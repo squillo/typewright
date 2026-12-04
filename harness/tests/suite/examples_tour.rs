@@ -1,5 +1,6 @@
 //! The Boa behaviour vectors of the eight practical examples (`typewright::examples`): `unmute`,
-//! `safe_greeting`, `settings`, `consent_banner`, `theme_toggle`, `disclosure`, `autosave` and `load_more`.
+//! `typed_safe_greeting`, `settings`, `typed_consent_banner`, `typed_theme_toggle`, `typed_disclosure`,
+//! `typed_autosave` and `typed_load_more`.
 //! Each vector runs one example's PRINTED program in the one Boa harness against a DOM page, a seeded host
 //! (storage, cookies, scripted `fetch` answers, virtual time) and the events a visitor would cause.
 //!
@@ -12,19 +13,19 @@
 //! depends on the harness (the stored time of `autosave`) is derived from the harness's own start constant.
 //! Every vector is run twice by `round_trip::accept` and the two verdicts must agree.
 //!
-//! What it does NOT prove. Only `unmute` is a typed-layer program. The other seven are L0 programs
-//! (`domain::ts_module`, built with the kit `examples::l0`), so the typed-layer claims, "well typed by
-//! construction" and "zero `tsc` diagnostics", do NOT cover them and are not claimed here for any example.
-//! What covers an L0 example is the printer's well-formedness (each test calls `round_trip::printed`: two
-//! compiles are equal and the JavaScript is the TypeScript with the annotation spellings removed) and these
-//! vectors. `tsc` (rung R6) and real browsers (rung R7) are not run for any example.
+//! What it does NOT prove. `unmute` and the six tour programs whose names start with `typed_` are
+//! typed-layer programs; the untyped L0 originals of the six are retired, and their vectors run here on the
+//! typed programs. `settings` is the one L0 program left (`domain::ts_module`, built with the kit
+//! `examples::l0`). What these tests add to a program's own layer is the printer's well-formedness (each test
+//! calls `round_trip::printed`: two compiles are equal and the JavaScript is the TypeScript with the
+//! annotation spellings removed) and these vectors. Real browsers (rung R7) are not run for any example.
 //!
 //! The `disclosure` vectors assert ATTRIBUTE STATE only: the `aria-expanded` text of each button and whether
 //! each panel carries `hidden`. The host dispatches only `click`, `ended` and `play`, so keyboard activation,
 //! focus order and what a screen reader announces are not exercised. A green run is NOT accessibility
-//! conformance evidence, and it is never a VPAT or HECVAT claim. Its first vector is also the first test that
-//! calls `NodeList.forEach` with a callback (`dom_selectors` only asserts the function's identity): that
-//! vector's first green run is the proof the callback form works in this host.
+//! conformance evidence, and it is never a VPAT or HECVAT claim. The typed program walks its buttons with
+//! `for...of`; the callback form of `NodeList.forEach`, which the retired original used, is run by
+//! `dom_selectors::for_each_visits_each_node_with_its_index_and_the_list`.
 //!
 //! The refusal of a `__proto__` key in `settings` is a build-time rule and leaves no program to run, so it is
 //! not a vector here; it is pinned by the doctest on `settings` and by the build-only tests elsewhere.
@@ -41,6 +42,7 @@
 //! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 //! - 2026-12-03T21:27:44Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the six tests of the retired L0 originals are gone, each vector of theirs already running on the typed program; their `round_trip::printed` checks move onto the typed programs with the typed annotation spellings; `scan_hazards` erases nothing (only the typed greeting is left); the negative control runs on `typed_theme_toggle`. No vector, label or expected value changes.
 
 /// Any failure of a build step or of a test.
 type Failure = crate::common::Failure;
@@ -139,14 +141,9 @@ fn greeting_vector(label: &str, visitor: &str, module: &Module) -> Made<Vector> 
 /// The byte scan Boa cannot do (an engine accepts a bare script close inside a string): neither printed
 /// projection of `module` holds a bare script close, a bare comment opener, U+2028 or U+2029, and, when
 /// `escaped_close` is set, both hold the script close in its escaped spelling. It also runs
-/// `round_trip::printed` with the one annotation the program prints (`: string`). Contract section 6.2.
+/// `round_trip::printed` with no annotation: the typed program prints none. Contract section 6.2.
 fn scan_hazards(label: &str, module: &Module, escaped_close: bool) -> Made<()> {
-  let annotations: &[&str] = if module.from_typed_layer() {
-    &[]
-  } else {
-    &[": string"]
-  };
-  let artifact = crate::common::round_trip::printed(module, annotations)?;
+  let artifact = crate::common::round_trip::printed(module, &[])?;
   let bare: [(&str, &str); 4] = [
     ("the script close", "\u{3c}/script"),
     ("the comment opener", "\u{3c}!--"),
@@ -326,8 +323,7 @@ fn disclosure_vector(
 }
 
 /// The three `disclosure` vectors on `module` (contract section 6.6): (1) a click at `first` opens it and
-/// shows its panel while `second` stays shut and hidden (the first call of `NodeList.forEach` with a
-/// callback: this vector's first green run is its proof); (2) two clicks at `first` close it again; (3) a
+/// shows its panel while `second` stays shut and hidden; (2) two clicks at `first` close it again; (3) a
 /// click at `second` then at `first` opens both, each on its own. Attribute state only.
 fn disclosure_vectors(module: &Module) -> Made<std::vec::Vec<Vector>> {
   let one = disclosure_vector(
@@ -528,26 +524,6 @@ fn unmute_turns_the_sound_on_and_a_page_without_a_video_is_left_alone() -> Made<
   crate::common::round_trip::accept(unmute_vectors(&module)?)
 }
 
-/// Test: `safe_greeting` for three visitor names, each printed and byte-scanned, then run.
-/// Vectors: a plain name, a name holding a quote, a backslash, a script close, a comment opener, both line
-/// separators and a newline, and a name that closes the script block and opens another: in every case
-/// `greeting.textContent` reads `Hello, ` and the name exactly, and no effect is recorded. Byte scan: neither
-/// printed projection holds a bare script close, comment opener, U+2028 or U+2029, and the last name's
-/// printed projections hold the escaped script close.
-/// Justification: the encoder is the only barrier between a registered name and the page's script block;
-/// Boa alone cannot see a bare script close (an engine accepts one inside a string), so the scan is the half
-/// of the proof that only bytes can give.
-#[test]
-fn safe_greeting_keeps_every_name_as_text_and_prints_no_bare_hazard() -> Made<()> {
-  let mut vectors = std::vec::Vec::new();
-  for (label, visitor, escaped_close) in GREETINGS {
-    let module = typewright::examples::safe_greeting::safe_greeting(visitor)?;
-    scan_hazards(label, &module, escaped_close)?;
-    vectors.push(greeting_vector(label, visitor, &module)?);
-  }
-  crate::common::round_trip::accept(vectors)
-}
-
 /// Test: `settings` built from `theme=dark` and `accept-language=fr`; its TypeScript and JavaScript are equal
 /// (no annotation slot). Vector: the console reads `theme,accept-language` and then `true`, and nothing else
 /// is observed.
@@ -561,78 +537,6 @@ fn settings_logs_its_keys_in_order_and_the_object_keeps_its_prototype() -> Made<
   crate::common::round_trip::accept(std::vec![settings_vector(&module)?])
 }
 
-/// Test: `consent_banner` printed (its `: MouseEvent` and `: void` annotations erase), then four vectors.
-/// Vectors: no cookie shows the banner; a click at `accept` hides it and the jar holds `consent=yes`; a
-/// seeded `consent=yes; theme=dark` hides it at load and leaves the jar as seeded; a seeded `noconsent=yes`
-/// is not consent, so the banner is shown.
-/// Justification: the lookalike cookie is what the `; ` separator the program adds is for; a one-year
-/// `Max-Age` that turned negative would make the host delete the cookie and leave the jar empty.
-#[test]
-fn consent_banner_asks_once_remembers_the_answer_and_is_not_fooled_by_a_lookalike() -> Made<()> {
-  let module = typewright::examples::consent_banner::consent_banner()?;
-  crate::common::round_trip::printed(&module, &[": MouseEvent", ": void"])?;
-  crate::common::round_trip::accept(consent_vectors(&module)?)
-}
-
-/// Test: `theme_toggle` printed (its `: MouseEvent`, `: string` and `: void` annotations erase), then four
-/// vectors.
-/// Vectors: empty storage loads light and not pressed; one click gives dark, pressed and a stored
-/// `theme=dark`; two clicks give light, not pressed and a stored `theme=light`; a seeded `theme=dark`
-/// loads dark and pressed with no click and storage unchanged.
-/// Justification: the page theme and the announced state come from one value, so they cannot disagree, and
-/// the choice survives a reload because it is stored.
-#[test]
-fn theme_toggle_persists_the_choice_and_announces_it() -> Made<()> {
-  let module = typewright::examples::theme_toggle::theme_toggle()?;
-  crate::common::round_trip::printed(&module, &[": MouseEvent", ": string", ": void"])?;
-  crate::common::round_trip::accept(theme_vectors(&module)?)
-}
-
-/// Test: `disclosure` printed (its `: MouseEvent`, `: Element` and `: void` annotations erase), then three
-/// vectors, asserting ATTRIBUTE STATE only (`aria-expanded` and `hidden`).
-/// Vectors: a click opens its own button and shows its own panel; a second click closes them again; clicks
-/// at both buttons open both, each on its own.
-/// Justification: a button that opens a panel without updating `aria-expanded` is the classic defect, and a
-/// handler that found its panel by position would open the wrong one in the third vector. NOT accessibility
-/// conformance evidence: keyboard use, focus and screen-reader output are not exercised, and a green run is
-/// never a VPAT or HECVAT claim. The first vector is the first test of `NodeList.forEach` with a callback;
-/// its first green run is the proof.
-#[test]
-fn disclosure_reports_and_hides_each_panel_on_its_own() -> Made<()> {
-  let module = typewright::examples::disclosure::disclosure()?;
-  crate::common::round_trip::printed(&module, &[": MouseEvent", ": Element", ": void"])?;
-  crate::common::round_trip::accept(disclosure_vectors(&module)?)
-}
-
-/// Test: `autosave` printed (its `: MouseEvent`, `: number` and `: void` annotations erase), then four
-/// vectors on virtual time; a click stands for one change because the host cannot type.
-/// Vectors: a burst one millisecond short of the delay has not saved; the same burst saves once, 300 ms
-/// after the last change; a change after a save is saved again; an earlier draft is reported as restored.
-/// Justification: each vector observes only the end state, so each time point is its own vector; a dropped
-/// `clearTimeout` would save the first change's timer early, and a delay typed `30` would fail the first two.
-#[test]
-fn autosave_saves_once_after_the_last_change_on_virtual_time() -> Made<()> {
-  let module = typewright::examples::autosave::autosave()?;
-  crate::common::round_trip::printed(&module, &[": MouseEvent", ": number", ": void"])?;
-  crate::common::round_trip::accept(autosave_vectors(&module)?)
-}
-
-/// Test: `load_more` printed (its `: MouseEvent`, `: Response`, `: string` and `: void` annotations erase),
-/// then three vectors against scripted `fetch` answers.
-/// Vectors: two answered pages append their items and advance `data-page` to `3`; a 500 answer is a visible
-/// failure and `data-page` stays `1`; no answer at all is the same visible failure, the retry asks for the
-/// SAME page, and each request is refused as unscripted.
-/// Justification: the counter advances only after a successful render, so a failure never skips a page.
-#[test]
-fn load_more_shows_a_failure_and_a_retry_asks_for_the_same_page() -> Made<()> {
-  let module = typewright::examples::load_more::load_more()?;
-  crate::common::round_trip::printed(
-    &module,
-    &[": MouseEvent", ": Response", ": string", ": void"],
-  )?;
-  crate::common::round_trip::accept(load_more_vectors(&module)?)
-}
-
 /// Test: the `theme_toggle` one-click vector with its stored theme expected the wrong way round (`light`,
 /// where the click stores `dark`) is NOT accepted, and the failure names the vector and says the outcome
 /// differs from what was expected (a mismatch, not a refusal to run).
@@ -641,7 +545,7 @@ fn load_more_shows_a_failure_and_a_retry_asks_for_the_same_page() -> Made<()> {
 /// expectation is wrong.
 #[test]
 fn a_wrong_expectation_is_not_accepted() -> Made<()> {
-  let module = typewright::examples::theme_toggle::theme_toggle()?;
+  let module = typewright::examples::theme_toggle::typed_theme_toggle()?;
   let name = "theme_toggle: one click, with the stored theme expected wrongly";
   let mut wrong = crate::common::example_pages::theme_vector(
     name,
@@ -672,6 +576,12 @@ fn a_wrong_expectation_is_not_accepted() -> Made<()> {
   }
 }
 
+/// Test: the typed safe greeting, consent banner, theme toggle, disclosure and autosave programs, each
+/// printed (two compiles equal, the JavaScript is the TypeScript minus the typed annotation spellings), then
+/// run against the vectors the retired L0 originals ran: the three greetings with their byte scans, the four
+/// consent vectors, the four theme vectors, the three disclosure vectors and the four autosave vectors.
+/// Justification: these are the programs the examples now are, so every vector the originals carried runs
+/// here, unchanged.
 #[test]
 fn typed_tour_replacements_meet_the_same_behavior_vectors() -> Made<()> {
   for (label, visitor, escaped_close) in GREETINGS {
@@ -679,23 +589,43 @@ fn typed_tour_replacements_meet_the_same_behavior_vectors() -> Made<()> {
     scan_hazards(label, &module, escaped_close)?;
     crate::common::round_trip::accept(vec![greeting_vector(label, visitor, &module)?])?;
   }
-  crate::common::round_trip::accept(consent_vectors(
-    &typewright::examples::consent_banner::typed_consent_banner()?,
-  )?)?;
-  crate::common::round_trip::accept(theme_vectors(
-    &typewright::examples::theme_toggle::typed_theme_toggle()?,
-  )?)?;
-  crate::common::round_trip::accept(disclosure_vectors(
-    &typewright::examples::disclosure::typed_disclosure()?,
-  )?)?;
-  crate::common::round_trip::accept(autosave_vectors(
-    &typewright::examples::autosave::typed_autosave()?,
-  )?)
+  let consent = typewright::examples::consent_banner::typed_consent_banner()?;
+  crate::common::round_trip::printed(&consent, &[": PointerEvent", ": void"])?;
+  crate::common::round_trip::accept(consent_vectors(&consent)?)?;
+  let theme = typewright::examples::theme_toggle::typed_theme_toggle()?;
+  crate::common::round_trip::printed(&theme, &[": PointerEvent", ": string", ": void"])?;
+  crate::common::round_trip::accept(theme_vectors(&theme)?)?;
+  let disclosure = typewright::examples::disclosure::typed_disclosure()?;
+  crate::common::round_trip::printed(&disclosure, &[": PointerEvent", ": void"])?;
+  crate::common::round_trip::accept(disclosure_vectors(&disclosure)?)?;
+  let autosave = typewright::examples::autosave::typed_autosave()?;
+  crate::common::round_trip::printed(&autosave, &[": PointerEvent", ": number", ": void"])?;
+  crate::common::round_trip::accept(autosave_vectors(&autosave)?)
 }
 
+/// Test: the typed load-more program, printed (two compiles equal, the JavaScript is the TypeScript minus
+/// the interface and the typed annotation spellings), then run against the three vectors the retired L0
+/// original ran and four boundary bodies: a wrong item, a wrong list and a body that is not JSON are the
+/// visible failure, and an extra key is ignored.
+/// Justification: the counter advances only after a decoded, rendered page, so a failure never skips one.
 #[test]
 fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()> {
   let module = typewright::examples::load_more::typed_load_more()?;
+  crate::common::round_trip::printed(
+    &module,
+    &[
+      "  interface ItemsPage {\n    items: string[];\n  }\n",
+      ": readonly unknown[]",
+      ": Promise< unknown>",
+      ": ItemsPage",
+      ": unknown",
+      ": string[]",
+      ": string",
+      ": Response",
+      ": PointerEvent",
+      ": void",
+    ],
+  )?;
   let mut vectors = load_more_vectors(&module)?;
   for (label, raw) in [
     ("wrong item", r#"{"items":[1]}"#),

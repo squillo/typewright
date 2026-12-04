@@ -9,11 +9,12 @@
 //! - Model form: `es_module_pair` and `theme_hook` are built from the model's `ModuleItem` forms, because
 //!   the typed layer does not cover ES module structure yet. `theme_hook` is a SvelteKit server hook that
 //!   applies a theme from a query parameter or a cookie only when it is `dark`, `light` or `system`.
-//! - Practical applications: eight small programs, each named for the problem it solves. They are
-//!   built from the shared kit `l0` (the body model's builders, with the constructs slated for
-//!   removal kept in one place), and `unmute` is the only typed one. The other seven are L0
-//!   programs: covered by the printer's well-formedness and by their Boa vectors, not by the
-//!   typed-layer claims (see `l0`).
+//! - Practical applications: eight small programs, each named for the problem it solves. Seven are
+//!   typed: `unmute`, and the six tour programs whose names start with `typed_`, each behind the DOM
+//!   features it uses (`typed_load_more` also needs `serde-trace`). Their untyped L0 originals are
+//!   retired. `settings` is the one L0 program left, built from the shared kit `l0` (the body model's
+//!   builders, with the constructs slated for removal kept in one place): it is covered by the printer's
+//!   well-formedness and by its Boa vector, not by the typed-layer claims (see `l0`).
 //!   - `unmute`: a click turns the sound on for an autoplay-muted video, and a page with no video
 //!     does not throw (the README quick start).
 //!   - `safe_greeting`: a visitor's name holding a quote or a script-closing tag stays text.
@@ -35,6 +36,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `theme_hook` declared, appended last, a second model-form example.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the intro names the six typed tour programs and `settings` as the one L0 program left; no declaration changes.
 
 pub mod click_handler;
 pub mod media_listeners;

@@ -13,9 +13,9 @@
 //! read them. A page publishes handles and probe results only; the example programs publish nothing.
 //!
 //! What these pages claim: nothing about correctness. They are fixtures. The programs they feed are the
-//! library's examples (`typewright::examples`); `unmute` is a typed-layer program and the other seven are
-//! body-model (L0) programs, covered by the printer's well-formedness and the behaviour vectors, not by the
-//! typed layer's guarantees.
+//! library's examples (`typewright::examples`); `unmute` and the six `typed_` tour programs are typed-layer
+//! programs (their untyped L0 originals are retired), and `settings` is the one body-model (L0) program left,
+//! covered by the printer's well-formedness and the behaviour vectors, not by the typed layer's guarantees.
 //!
 //! Globals that more than one page publishes, so no two of those pages may share a session: `film`
 //! (the two `unmute` pages), and `probe` (`consent_banner`, `theme_toggle`, `disclosure`, `load_more`; the
@@ -32,6 +32,7 @@
 //! - 2026-11-05T14:32:39Z @AI(PRD-875-EXT D0): NEW. One page function per example, and `probe_kickoff`.
 //! - 2026-11-05T14:36:00Z @AI(PRD-875-EXT D0): the `probe` collision is stated in the doc comment of each of the four pages that publish it.
 //! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). `clicks_then_probe`, `autosave_burst`, `autosave_vector` and `theme_vector` added from the private copies of `examples_tour` and `end_to_end`; the page functions are unchanged.
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the intro names the typed tour programs these pages now feed; comments only, no page changes.
 
 type Failure = crate::common::Failure;
 

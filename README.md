@@ -74,27 +74,28 @@ Boa harness runs. `src/examples/mod.rs` lists them all. The practical ones, by t
 | Example | The problem it solves | Layer |
 |---|---|---|
 | `unmute` | The first click turns the sound on for an autoplaying muted video, and a page with no video does not throw. | typed |
-| `safe_greeting` | A visitor's registered name holding a quote or a script-closing tag stays text. | model |
+| `safe_greeting` | A visitor's registered name holding a quote or a script-closing tag stays text. | typed |
 | `settings` | A `__proto__` key read from the URL is refused when the program is built. | model |
-| `consent_banner` | Ask for cookie consent once, and remember the answer. | model |
-| `theme_toggle` | Dark mode is persisted and announced with `aria-pressed`. | model |
-| `disclosure` | An FAQ button says whether its panel is open (`aria-expanded`) and hides the panel. | model |
-| `autosave` | One save after the last change, not one per change, on virtual time. | model |
-| `load_more` | The next page loads on demand, a failure is visible, and a retry asks for the same page. | model |
+| `consent_banner` | Ask for cookie consent once, and remember the answer. | typed |
+| `theme_toggle` | Dark mode is persisted and announced with `aria-pressed`. | typed |
+| `disclosure` | An FAQ button says whether its panel is open (`aria-expanded`) and hides the panel. | typed |
+| `autosave` | One save after the last change, not one per change, on virtual time. | typed |
+| `load_more` | The next page loads on demand, a failure is visible, and a retry asks for the same page. | typed |
 
-Only `unmute` is typed among the eight original entry points. The seven model-layer programs retain their byte pins and Boa vectors. Six also have typed entry points under the same example modules. Their names start with `typed_`. Each builds through `typewright::rust`. The six replacements passed their original behavior vectors in Boa and their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
+Only `unmute` is typed among the eight original entry points. The six model-layer programs other than `settings` are retired, on Scott's ruling "Approve, retire old later (Recommended)". Their typed replacements are the examples now. They live in the same example modules, their names start with `typed_`, and each builds through `typewright::rust`. Each needs the DOM features it uses, and `typed_load_more` also needs `serde-trace`. `settings` is the one model-layer program left. The six typed programs pass every behaviour vector the originals ran, in Boa. Their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
 
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
 `tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
-behaviour vectors run in the Boa harness (`harness/tests/suite/examples_tour.rs`). `disclosure` asserts
+behaviour vectors run in the Boa harness (`harness/tests/suite/examples_tour.rs`). The pins of the six typed
+programs run only on a leg that turns their features on, such as `--all-features`. `disclosure` asserts
 attribute state only: keyboard use, focus and what a screen reader announces are not tested, so a green run
 is not accessibility conformance evidence.
 
 A corpus pair built through the typed layer carries a label beside it, `<name>.<kind>.layer`, holding `typed` on
 one line, written by `emit_typed` (`tests/corpus/typed.rs`). The labelled stems are the two `unmute` pairs
-(`tour_unmute`) and every fixture in `tests/suite/` built through `typewright::rust`: those of `typed_script`,
+(`tour_unmute`), the six typed tour pairs (`typed_tour_<name>`) and every fixture in `tests/suite/` built through `typewright::rust`: those of `typed_script`,
 `typed_listeners`, `typed_primary_gate`, `typed_aria`, `typed_conversions`, `dom_members` and `dom_areas`, and the
-ones of `foreign_globals` built through `Script`. The seven model-layer examples carry no label, and neither do the other model-built or
+ones of `foreign_globals` built through `Script`. `settings`, the one model-layer example left, carries no label, and neither do the other model-built or
 randomized fixtures, which stay parser and digest coverage. `emit`, the writer of an unlabelled pair, refuses a
 module that holds a constant the typed layer declared, so such a fixture cannot be written without its label.
 The strict check for the six typed tour programs used TypeScript 6.0.3 with the ES2022 and DOM libraries. An environment-wide compiler verdict requires a run over every labelled stem with its own environment libraries.
@@ -232,10 +233,11 @@ choice can be built as a conditional expression, `test ? consequent : alternate`
 today. Those constructs are removed last: first the functional replacements are added, then everything that
 builds with the old ones moves over, and only then do the old ones go.
 
-The seven model-layer examples do not spell the old constructs themselves. Each builds a `let`, an assignment
-or an expression statement only through four named functions in `src/examples/l0.rs` (`run`, `set`, `cell`
-and `replace`), and none of the seven builds a statement-level `if`: choice is a conditional expression. Those
-four functions are the migration points, the one place in the examples where the removal described above lands.
+`settings`, the one model-layer example left, does not spell the old constructs itself. It builds its two
+expression statements only through `run` in `src/examples/l0.rs`, and it builds no statement-level `if`. Four
+functions there (`run`, `set`, `cell` and `replace`) are the migration points, the one place in the examples
+where the removal described above lands. Since the six model-layer tour programs were retired, `settings` is
+the only example that calls one of them.
 
 The typed layer writes one reassignment, and only one: the sealed timer cell (Scott's ruling "Sealed timer cell
 (Recommended)"). A debounce clears the timeout the last call scheduled and schedules another, so the id has to

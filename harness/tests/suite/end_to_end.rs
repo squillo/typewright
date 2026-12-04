@@ -11,7 +11,8 @@
 //!   in eight positions, is printed and then EVALUATED, and each result is compared with the value its
 //!   meaning declares. No other test runs a conditional.
 //! - S2, `a_typed_handler_and_a_model_script_share_one_page_without_colliding`: the typed `click_handler`
-//!   is loaded TWICE and `theme_toggle` once, onto one page. The two copies declare the same names, so only
+//!   is loaded TWICE and `typed_theme_toggle` once, onto one page (the test's name predates the retirement of
+//!   the L0 `theme_toggle`; the second script is now the typed one). The two copies declare the same names, so only
 //!   the house wrapper keeps them apart; the page also shows that each script still works after the others.
 //! - S3, `a_refused_program_builds_nothing_and_its_one_edit_twin_runs`: a program the library refuses to
 //!   build (a name declared twice, a `__proto__` key, a reserved word), each beside the program that
@@ -26,7 +27,8 @@
 //!
 //! Honest layers. The PRD-875 claims "well typed by construction" and "zero `tsc` diagnostics" cover the
 //! TYPED layer only. `click_handler` and the program of the name-declared-twice pair are typed-layer
-//! programs. Every other program here is an L0 program (the body model, built with the shared kit): it is
+//! programs, and so are `typed_theme_toggle` and `typed_autosave`, which replaced the retired L0 originals in
+//! S2 and S5. Every other program here is an L0 program (the body model, built with the shared kit): it is
 //! covered by the printer's own well-formedness and by what Boa observes, not by those two claims, and no
 //! test here words it as type checked.
 //!
@@ -45,6 +47,7 @@
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-21T22:35:06Z @AI(PRD-875-EXT, the release gate's format step): the one `guard_instance_of` line the typed layer's move left unformatted is in rustfmt's form, so `cargo fmt --check` passes in `harness/` (layout only; no assertion, expected value or test changes).
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): S2's shared page and S5's reload chains build `typed_theme_toggle` and `typed_autosave` in place of the retired L0 originals; no page, kickoff, vector label or expected value changes.
 
 /// Any test failure: a model refusal, a harness refusal, or a message of this module.
 type Failure = crate::common::Failure;
@@ -460,7 +463,7 @@ fn shared_session(
   reads: &[Read],
 ) -> std::result::Result<Session, Failure> {
   let handler = click_handler_module()?;
-  let toggle = typewright::examples::theme_toggle::theme_toggle()?;
+  let toggle = typewright::examples::theme_toggle::typed_theme_toggle()?;
   let mut session =
     crate::common::round_trip::session_of(shared_page()?, &handler, kickoffs, &segments(reads))?;
   session
@@ -769,7 +772,7 @@ fn reload(
 /// The chain for a theme: a click chooses dark and saves it; a reload with no click boots dark, announces
 /// it, and leaves the storage exactly as the first session left it.
 fn theme_reload() -> std::result::Result<(), Failure> {
-  let module = typewright::examples::theme_toggle::theme_toggle()?;
+  let module = typewright::examples::theme_toggle::typed_theme_toggle()?;
   let mut first = crate::common::example_pages::theme_vector(
     "a click chooses dark",
     &module,
@@ -798,7 +801,7 @@ fn theme_reload() -> std::result::Result<(), Failure> {
 /// The chain for a saved draft: a burst, then its quiet period, saves once at the virtual time the LAST
 /// click's timer fell due; a reload boots `restored`, and ten seconds more of virtual time change nothing.
 fn saved_draft_reload() -> std::result::Result<(), Failure> {
-  let module = typewright::examples::autosave::autosave()?;
+  let module = typewright::examples::autosave::typed_autosave()?;
   let mut first = crate::common::example_pages::autosave_vector(
     "a burst, then its quiet period",
     &module,
@@ -834,7 +837,7 @@ fn saved_draft_reload() -> std::result::Result<(), Failure> {
 /// `unsaved` and nothing stored; a reload boots `new` with nothing stored, and ten seconds more of virtual
 /// time save nothing, so the first session's timer did not leak into the second.
 fn pending_draft_reload() -> std::result::Result<(), Failure> {
-  let module = typewright::examples::autosave::autosave()?;
+  let module = typewright::examples::autosave::typed_autosave()?;
   let first = crate::common::example_pages::autosave_vector(
     "a burst, one millisecond short",
     &module,

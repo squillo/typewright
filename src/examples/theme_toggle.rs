@@ -3,22 +3,18 @@
 //! The problem: a visitor who chose dark mode must still have it on the next visit, and a screen reader
 //! must hear whether the toggle is on, which is what `aria-pressed` carries. The choice is stored under
 //! the key `theme` in local storage; the page theme is the `data-theme` attribute of the document element.
-//! A local typed arrow `apply` is the one place that sets both attributes, so a click and the load-time
-//! restore cannot disagree. Every choice is a conditional EXPRESSION (`Expr::conditional`), never a
-//! statement `if`, and the program has no `let` and no assignment: only constants and expression
-//! statements.
+//! A local typed arrow `apply` is the one place that sets both, so a click and the load-time restore cannot
+//! disagree.
 //!
-//! The page it needs: an element with id `theme-toggle`, `document.documentElement`, and `localStorage`.
+//! The page it needs: an element with id `theme-toggle`, `document.documentElement`, and `localStorage`. A
+//! page without the toggle is left alone.
 //!
-//! Layer and claim: this is an L0 program, built from the body model (`domain::ts_module`) through the
-//! shared kit `examples::l0`, not through the typed layer. Claims (a) "well-typed by construction" and
-//! (b) "zero `tsc` diagnostics" cover the typed layer (`rust`) only, so they do not cover it.
-//! What covers it is the printer's own well-formedness (the oxc parse-back and the erasure equivalence,
-//! rungs R3 and R4) and the Boa half of claim (c): the behaviour vectors. It has not been run in a
-//! browser (rungs R6 and R7 are not run).
-//!
-//! Its printed bytes are pinned in `tests/suite/examples_tour.rs`; the Boa vectors that run it are in
-//! `harness/tests/suite/examples_tour.rs`. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//! Layer and what covers it: the program is built only through the typed layer (`rust`). Its printed
+//! TypeScript is pinned byte for byte, with the JavaScript as that pin minus its annotation spellings, in
+//! `tests/suite/examples_tour.rs`, which also writes its labelled corpus pair for the independent oracle;
+//! the Boa vectors that run it are in `harness/tests/suite/examples_tour.rs`, and its reload chain and its
+//! shared-page scenario in `harness/tests/suite/end_to_end.rs`. It has not been run in a browser. The
+//! untyped L0 original that this program replaced is retired. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
 //!
 //! Revision History
 //! - 2026-11-05T14:25:26Z @AI(PRD-875-EXT D0): NEW.
@@ -30,109 +26,7 @@
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 //! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
-
-/// The model's expression type, under a short name for the helpers below.
-type Expr = crate::domain::ts_module::expr::Expr;
-
-/// A visitor who chose dark mode must still have it on the next visit, and a screen reader must hear
-/// whether the toggle is on.
-///
-/// At load the saved choice is read from local storage and applied (dark when the saved value is dark,
-/// light otherwise). A click flips the theme, saves the new choice and applies it. Applying sets
-/// `data-theme` on the document element and `aria-pressed` on the toggle. The page must provide the
-/// element id `theme-toggle`.
-///
-/// ```
-/// let module = typewright::examples::theme_toggle::theme_toggle()?;
-/// let artifact = typewright::domain::compile_native::compile_native(&module);
-/// let (ts, js) = (artifact.ts(), artifact.js());
-/// std::assert_ne!(ts, js);
-/// std::assert_eq!(
-///   js,
-///   ts.replace(": MouseEvent", "").replace(": string", "").replace(": void", "").as_str()
-/// );
-/// std::assert!(js.contains("localStorage.getItem('theme')"));
-/// std::assert!(js.contains("localStorage.setItem('theme', next)"));
-/// std::assert!(js.contains("root.setAttribute('data-theme', "));
-/// std::assert!(js.contains("toggle.setAttribute('aria-pressed', "));
-/// std::assert_eq!(js.matches(" ? ").count(), 3);
-/// std::assert!(!js.contains("if ("));
-/// std::assert!(!js.contains("let "));
-/// # std::result::Result::Ok::<(), std::boxed::Box<dyn std::error::Error>>(())
-/// ```
-pub fn theme_toggle() -> crate::examples::l0::Built {
-  let toggle = crate::examples::l0::by_id("toggle", "theme-toggle")?;
-  let document = crate::examples::l0::id("document")?;
-  let element = crate::examples::l0::dot(document, "documentElement")?;
-  let root = crate::examples::l0::bind("root", std::option::Option::None, element)?;
-  let arrow = apply_arrow()?;
-  let define = crate::examples::l0::bind("apply", std::option::Option::None, arrow)?;
-  let saved = restored_theme()?;
-  let first = crate::examples::l0::apply("apply", std::vec![saved])?;
-  let boot = crate::examples::l0::run(first);
-  let handler = flip_handler()?;
-  let listen = crate::examples::l0::listen::<crate::examples::l0::Click>(
-    crate::examples::l0::id("toggle")?,
-    handler,
-    false,
-  )?;
-  let body = std::vec![toggle, root, define, boot, listen];
-  std::result::Result::Ok(crate::examples::l0::page(body))
-}
-
-/// `theme === 'dark' ? dark : light`, for the typed parameter `theme` of the local arrow.
-fn tone(dark: &str, light: &str) -> crate::examples::l0::Made<Expr> {
-  let theme = crate::examples::l0::id("theme")?;
-  let is_dark = crate::examples::l0::eq(theme, Expr::string("dark"));
-  let choice = Expr::conditional(is_dark, Expr::string(dark), Expr::string(light));
-  std::result::Result::Ok(choice)
-}
-
-/// The local arrow `(theme: string): void => { ... }`: sets `data-theme` on the root and `aria-pressed`
-/// on the toggle from the one value it is given.
-fn apply_arrow() -> crate::examples::l0::Made<Expr> {
-  let root = crate::examples::l0::id("root")?;
-  let theme = crate::examples::l0::id("theme")?;
-  let page_args = std::vec![Expr::string("data-theme"), theme];
-  let page_theme = crate::examples::l0::call(root, "setAttribute", page_args)?;
-  let toggle = crate::examples::l0::id("toggle")?;
-  let pressed_args = std::vec![Expr::string("aria-pressed"), tone("true", "false")?];
-  let pressed = crate::examples::l0::call(toggle, "setAttribute", pressed_args)?;
-  let string_type = std::option::Option::Some(crate::domain::ts_module::types::TsType::String);
-  let void_type = std::option::Option::Some(crate::domain::ts_module::types::TsType::Void);
-  let params = std::vec![("theme", string_type)];
-  let body = std::vec![
-    crate::examples::l0::run(page_theme),
-    crate::examples::l0::run(pressed)
-  ];
-  crate::examples::l0::arrow(params, void_type, body)
-}
-
-/// The theme to apply at load: dark when the saved choice is dark, light otherwise (including no choice).
-fn restored_theme() -> crate::examples::l0::Made<Expr> {
-  let storage = crate::examples::l0::id("localStorage")?;
-  let saved = crate::examples::l0::call(storage, "getItem", std::vec![Expr::string("theme")])?;
-  let is_dark = crate::examples::l0::eq(saved, Expr::string("dark"));
-  let choice = Expr::conditional(is_dark, Expr::string("dark"), Expr::string("light"));
-  std::result::Result::Ok(choice)
-}
-
-/// The click listener: the opposite of the current `data-theme`, saved, then applied.
-fn flip_handler() -> crate::examples::l0::Made<Expr> {
-  let root = crate::examples::l0::id("root")?;
-  let attribute = std::vec![Expr::string("data-theme")];
-  let read = crate::examples::l0::call(root, "getAttribute", attribute)?;
-  let current = crate::examples::l0::eq(read, Expr::string("dark"));
-  let opposite = Expr::conditional(current, Expr::string("light"), Expr::string("dark"));
-  let next = crate::examples::l0::bind("next", std::option::Option::None, opposite)?;
-  let storage = crate::examples::l0::id("localStorage")?;
-  let key = std::vec![Expr::string("theme"), crate::examples::l0::id("next")?];
-  let save = crate::examples::l0::run(crate::examples::l0::call(storage, "setItem", key)?);
-  let next_arg = std::vec![crate::examples::l0::id("next")?];
-  let again = crate::examples::l0::run(crate::examples::l0::apply("apply", next_arg)?);
-  let body = std::vec![next, save, again];
-  crate::examples::l0::on_click(body)
-}
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so.
 
 /// Build the theme toggle tour program through the typed layer.
 ///

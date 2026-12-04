@@ -6,7 +6,9 @@
 //! here, one `const <NAME>_TS` per example, the way `typed_primary_gate.rs` pins the gate. Each const was
 //! DECLARED from the TypeScript the landing's examples contract prints for that program (PRD-875-EXT D0),
 //! not copied from a run and not read off the example's own code. A pin and a program are therefore two
-//! derivations, and a disagreement between them is information about one of them. The JavaScript is not a
+//! derivations, and a disagreement between them is information about one of them. The six `TYPED_<NAME>_TS`
+//! pins were declared instead from the typed output Scott approved (the comment above them says where). The
+//! JavaScript is not a
 //! second text: each test computes it as the pin with the example's annotation spellings removed by
 //! `str::replace` (the spellings that example's doctest lists), and asserts that the pin really contained
 //! every spelling, so an example whose annotations change fails here instead of passing silently.
@@ -17,12 +19,14 @@
 //! `the_readme_quick_start_is_the_unmute_program`, so a change to that pin changes the README in the same
 //! edit.
 //!
-//! WHAT IS NOT CLAIMED. `unmute` is a typed-layer program (`rust`). The other seven are L0
-//! programs (`domain::ts_module`, built through `examples::l0`): they are covered by the printer's
+//! WHAT IS NOT CLAIMED. `unmute` and the six tour programs whose names start with `typed_` are typed-layer
+//! programs (`rust`); the six are pinned only on a leg that turns on their DOM features (and `serde-trace` for
+//! `typed_load_more`), and the untyped L0 originals they replaced are retired. `settings` is the one L0
+//! program left (`domain::ts_module`, built through `examples::l0`): it is covered by the printer's
 //! well-formedness (the oxc parse-back and the erasure check, through the corpus pairs this file writes) and
-//! by the Boa vectors in the harness, and NOT by the typed-layer claims. Nothing here says a program is
-//! `tsc`-clean or ran in a browser. `disclosure` pins attribute strings only; it is not accessibility
-//! conformance evidence. Generic fixtures only: nothing here names a product.
+//! by its Boa vector in the harness, and NOT by the typed-layer claims. Nothing here says a program ran in a
+//! browser. `typed_disclosure` pins attribute strings only; it is not accessibility conformance evidence.
+//! Generic fixtures only: nothing here names a product.
 //!
 //! Revision History
 //! - 2026-11-05T14:53:46Z @AI(PRD-875-EXT D0): NEW. Eight pins (TypeScript, erased JavaScript, build-twice equality, corpus
@@ -38,6 +42,7 @@
 //! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emitted_as_a_pair` takes the pair writer, last; the two `unmute` pairs are written by `corpus_typed::emit_typed`, which labels them as typed-layer stems, and the seven model-layer programs by `corpus::emit`, unlabelled. No pin or expected value changes.
 //! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the six L0 originals' pins, JavaScript checks, build-twice checks and corpus pairs are retired with the programs; the typed programs get the same three checks against the approved typed pins, appended last. `settings`, `unmute`, the README guard, the scans and every other expected value are unchanged.
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -72,17 +77,6 @@ const UNMUTE_TS: &str = r#"(function () {
 /// The annotation spellings `unmute`'s doctest removes to get its JavaScript.
 const UNMUTE_ANNOTATIONS: &[&str] = &[": MouseEvent", ": void"];
 
-/// `safe_greeting("O'Neil")`, declared from the examples contract section 6.2.
-const SAFE_GREETING_TS: &str = r#"(function () {
-  const visitor: string = 'O\'Neil';
-  const greeting = document.getElementById('greeting');
-  greeting.textContent = 'Hello, ' + visitor;
-})();
-"#;
-
-/// The annotation spelling `safe_greeting`'s doctest removes.
-const SAFE_GREETING_ANNOTATIONS: &[&str] = &[": string"];
-
 /// `settings` over `SETTINGS_ENTRIES`, declared from the examples contract section 6.3. It has no
 /// annotation slot, so its JavaScript is the same text.
 const SETTINGS_TS: &str = r#"(function () {
@@ -103,106 +97,6 @@ const SETTINGS_ENTRIES: [(&str, &str); 2] = [("theme", "dark"), ("accept-languag
 const PROTO_KEY_DISPLAY: &str = "object entry 1 has the key `__proto__`, which sets the prototype \
   instead of creating a property: rename the key";
 
-/// `consent_banner`, declared from the examples contract section 6.4.
-const CONSENT_BANNER_TS: &str = r#"(function () {
-  const banner = document.getElementById('consent-banner');
-  const accept = document.getElementById('consent-accept');
-  ('; ' + document.cookie).includes('; consent=yes') ? banner.setAttribute('hidden', '') : banner.removeAttribute('hidden');
-  accept.addEventListener('click', (event: MouseEvent): void => {
-    document.cookie = 'consent=yes; Max-Age=31536000; Path=/; SameSite=Lax';
-    banner.setAttribute('hidden', '');
-  }, false);
-})();
-"#;
-
-/// The annotation spellings `consent_banner`'s doctest removes.
-const CONSENT_BANNER_ANNOTATIONS: &[&str] = &[": MouseEvent", ": void"];
-
-/// `theme_toggle`, declared from the examples contract section 6.5.
-const THEME_TOGGLE_TS: &str = r#"(function () {
-  const toggle = document.getElementById('theme-toggle');
-  const root = document.documentElement;
-  const apply = (theme: string): void => {
-    root.setAttribute('data-theme', theme);
-    toggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-  };
-  apply(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
-  toggle.addEventListener('click', (event: MouseEvent): void => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', next);
-    apply(next);
-  }, false);
-})();
-"#;
-
-/// The annotation spellings `theme_toggle`'s doctest removes.
-const THEME_TOGGLE_ANNOTATIONS: &[&str] = &[": MouseEvent", ": string", ": void"];
-
-/// `disclosure`, declared from the examples contract section 6.6. Attribute strings only: this is not
-/// accessibility conformance evidence.
-const DISCLOSURE_TS: &str = r#"(function () {
-  document.querySelectorAll('button[aria-controls]').forEach((button: Element): void => {
-    button.addEventListener('click', (event: MouseEvent): void => {
-      const open = button.getAttribute('aria-expanded') === 'true';
-      const panel = document.getElementById(button.getAttribute('aria-controls'));
-      button.setAttribute('aria-expanded', open ? 'false' : 'true');
-      open ? panel.setAttribute('hidden', '') : panel.removeAttribute('hidden');
-    }, false);
-  });
-})();
-"#;
-
-/// The annotation spellings `disclosure`'s doctest removes.
-const DISCLOSURE_ANNOTATIONS: &[&str] = &[": MouseEvent", ": Element", ": void"];
-
-/// `autosave`, declared from the examples contract section 6.7.
-const AUTOSAVE_TS: &str = r#"(function () {
-  const change = document.getElementById('change');
-  const state = document.getElementById('state');
-  state.textContent = localStorage.getItem('draft_saved_at') === null ? 'new' : 'restored';
-  let timer: number = 0;
-  change.addEventListener('click', (event: MouseEvent): void => {
-    state.textContent = 'unsaved';
-    clearTimeout(timer);
-    timer = setTimeout((): void => {
-      localStorage.setItem('draft_saved_at', String(Date.now()));
-      state.textContent = 'saved';
-    }, 300);
-  }, false);
-})();
-"#;
-
-/// The annotation spellings `autosave`'s doctest removes.
-const AUTOSAVE_ANNOTATIONS: &[&str] = &[": MouseEvent", ": number", ": void"];
-
-/// `load_more`, declared from the examples contract section 6.8.
-const LOAD_MORE_TS: &str = r#"(function () {
-  const more = document.getElementById('more');
-  const list = document.getElementById('results');
-  const note = document.getElementById('note');
-  more.addEventListener('click', (event: MouseEvent): void => {
-    const page = String(Number(more.getAttribute('data-page')) + 1);
-    note.textContent = 'Loading';
-    fetch('/v1/items?page=' + page).then((response: Response) => {
-      return response.ok ? response.json() : Promise.reject(response.status);
-    }).then((body) => {
-      body.items.forEach((item: string): void => {
-        const entry = document.createElement('li');
-        entry.textContent = item;
-        list.appendChild(entry);
-      });
-      more.setAttribute('data-page', page);
-      note.textContent = '';
-    }).catch((): void => {
-      note.textContent = 'Could not load more';
-    });
-  }, false);
-})();
-"#;
-
-/// The annotation spellings `load_more`'s doctest removes.
-const LOAD_MORE_ANNOTATIONS: &[&str] = &[": MouseEvent", ": Response", ": string", ": void"];
-
 /// `unmute` as a script of the given kind.
 fn unmute_of(kind: Kind) -> Built {
   std::result::Result::Ok(typewright::examples::unmute::unmute(kind)?)
@@ -213,39 +107,9 @@ fn built_unmute() -> Built {
   unmute_of(Kind::Classic)
 }
 
-/// `safe_greeting` for the contract's visitor.
-fn built_safe_greeting() -> Built {
-  typewright::examples::safe_greeting::safe_greeting("O'Neil")
-}
-
 /// `settings` over the contract's entries.
 fn built_settings() -> Built {
   typewright::examples::settings::settings(&SETTINGS_ENTRIES)
-}
-
-/// `consent_banner`.
-fn built_consent_banner() -> Built {
-  typewright::examples::consent_banner::consent_banner()
-}
-
-/// `theme_toggle`.
-fn built_theme_toggle() -> Built {
-  typewright::examples::theme_toggle::theme_toggle()
-}
-
-/// `disclosure`.
-fn built_disclosure() -> Built {
-  typewright::examples::disclosure::disclosure()
-}
-
-/// `autosave`.
-fn built_autosave() -> Built {
-  typewright::examples::autosave::autosave()
-}
-
-/// `load_more`.
-fn built_load_more() -> Built {
-  typewright::examples::load_more::load_more()
 }
 
 /// The module's two projections as owned text: `(typescript, javascript)`.
@@ -353,38 +217,6 @@ fn unmute_as_a_module_is_the_classic_bytes_and_a_module_pair() -> Checked {
   std::result::Result::Ok(())
 }
 
-/// Test: `safe_greeting` prints the pinned TypeScript.
-#[test]
-fn safe_greeting_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_safe_greeting(), SAFE_GREETING_TS)
-}
-
-/// Test: `safe_greeting`'s JavaScript is the pin without `: string`.
-#[test]
-fn safe_greeting_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(
-    built_safe_greeting(),
-    SAFE_GREETING_TS,
-    SAFE_GREETING_ANNOTATIONS,
-  )
-}
-
-/// Test: two builds of `safe_greeting` are equal modules with equal bytes.
-#[test]
-fn safe_greeting_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_safe_greeting(), built_safe_greeting())
-}
-
-/// Test: `safe_greeting` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn safe_greeting_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair(
-    "tour_safe_greeting",
-    built_safe_greeting(),
-    crate::corpus::emit,
-  )
-}
-
 /// Test: `settings` prints the pinned TypeScript.
 #[test]
 fn settings_prints_its_pinned_typescript() -> Checked {
@@ -434,142 +266,6 @@ fn the_near_twins_of_the_proto_key_build() -> Checked {
     std::assert!(built.is_ok(), "the key `{key}` was refused");
   }
   std::result::Result::Ok(())
-}
-
-/// Test: `consent_banner` prints the pinned TypeScript.
-#[test]
-fn consent_banner_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_consent_banner(), CONSENT_BANNER_TS)
-}
-
-/// Test: `consent_banner`'s JavaScript is the pin without `: MouseEvent` and `: void`.
-#[test]
-fn consent_banner_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(
-    built_consent_banner(),
-    CONSENT_BANNER_TS,
-    CONSENT_BANNER_ANNOTATIONS,
-  )
-}
-
-/// Test: two builds of `consent_banner` are equal modules with equal bytes.
-#[test]
-fn consent_banner_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_consent_banner(), built_consent_banner())
-}
-
-/// Test: `consent_banner` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn consent_banner_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair(
-    "tour_consent_banner",
-    built_consent_banner(),
-    crate::corpus::emit,
-  )
-}
-
-/// Test: `theme_toggle` prints the pinned TypeScript.
-#[test]
-fn theme_toggle_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_theme_toggle(), THEME_TOGGLE_TS)
-}
-
-/// Test: `theme_toggle`'s JavaScript is the pin without `: MouseEvent`, `: string` and `: void`.
-#[test]
-fn theme_toggle_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(
-    built_theme_toggle(),
-    THEME_TOGGLE_TS,
-    THEME_TOGGLE_ANNOTATIONS,
-  )
-}
-
-/// Test: two builds of `theme_toggle` are equal modules with equal bytes.
-#[test]
-fn theme_toggle_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_theme_toggle(), built_theme_toggle())
-}
-
-/// Test: `theme_toggle` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn theme_toggle_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair(
-    "tour_theme_toggle",
-    built_theme_toggle(),
-    crate::corpus::emit,
-  )
-}
-
-/// Test: `disclosure` prints the pinned TypeScript.
-#[test]
-fn disclosure_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_disclosure(), DISCLOSURE_TS)
-}
-
-/// Test: `disclosure`'s JavaScript is the pin without `: MouseEvent`, `: Element` and `: void`.
-#[test]
-fn disclosure_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(built_disclosure(), DISCLOSURE_TS, DISCLOSURE_ANNOTATIONS)
-}
-
-/// Test: two builds of `disclosure` are equal modules with equal bytes.
-#[test]
-fn disclosure_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_disclosure(), built_disclosure())
-}
-
-/// Test: `disclosure` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn disclosure_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_disclosure", built_disclosure(), crate::corpus::emit)
-}
-
-/// Test: `autosave` prints the pinned TypeScript.
-#[test]
-fn autosave_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_autosave(), AUTOSAVE_TS)
-}
-
-/// Test: `autosave`'s JavaScript is the pin without `: MouseEvent`, `: number` and `: void`.
-#[test]
-fn autosave_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(built_autosave(), AUTOSAVE_TS, AUTOSAVE_ANNOTATIONS)
-}
-
-/// Test: two builds of `autosave` are equal modules with equal bytes.
-#[test]
-fn autosave_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_autosave(), built_autosave())
-}
-
-/// Test: `autosave` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn autosave_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_autosave", built_autosave(), crate::corpus::emit)
-}
-
-/// Test: `load_more` prints the pinned TypeScript.
-#[test]
-fn load_more_prints_its_pinned_typescript() -> Checked {
-  ts_is_pin(built_load_more(), LOAD_MORE_TS)
-}
-
-/// Test: `load_more`'s JavaScript is the pin without `: MouseEvent`, `: Response`, `: string`, `: void`.
-#[test]
-fn load_more_javascript_is_its_pin_without_the_annotations() -> Checked {
-  js_is_pin_minus(built_load_more(), LOAD_MORE_TS, LOAD_MORE_ANNOTATIONS)
-}
-
-/// Test: two builds of `load_more` are equal modules with equal bytes.
-#[test]
-fn load_more_builds_to_equal_bytes_twice() -> Checked {
-  builds_equal(built_load_more(), built_load_more())
-}
-
-/// Test: `load_more` is emitted as a corpus pair holding the generator's own bytes.
-#[test]
-fn load_more_is_emitted_as_a_corpus_pair() -> Checked {
-  emitted_as_a_pair("tour_load_more", built_load_more(), crate::corpus::emit)
 }
 
 /// The opening line of the README's quick-start block: the one fenced block tagged `typescript`.
@@ -883,4 +579,563 @@ fn a_typed_load_more_validates_the_body_before_reading_items() -> Checked {
   let module = typewright::examples::load_more::typed_load_more()?;
   crate::corpus_typed::emit_typed("typed_tour_load_more", &module)?;
   Ok(())
+}
+
+// The typed tour programs' pins below were DECLARED from the per-program output Scott approved with the ruling
+// "Approve, retire old later (Recommended)" (slice 06, `PIN-DIFFS.md`, the `typed_tour_<name>.classic.ts` side
+// of each diff), and each list of annotation spellings from the `typed_tour_<name>.classic.js` side of the same
+// record. They replace the pins of the retired L0 originals with the same three checks per
+// program (the TypeScript byte for byte, the JavaScript as that pin minus its annotations, and two
+// builds equal), on the program that is now the example.
+
+/// `typed_safe_greeting("O'Neil")`, the approved typed tour pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_SAFE_GREETING_TS: &str = r#"(function () {
+  const visitor = 'O\'Neil';
+  const greeting = document.getElementById('greeting');
+  if (!(greeting instanceof HTMLParagraphElement)) {
+    return;
+  }
+  greeting.textContent = 'Hello, ' + visitor;
+})();
+"#;
+
+/// `typed_safe_greeting` prints no annotation, so its JavaScript is the pin itself.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_SAFE_GREETING_ANNOTATIONS: &[&str] = &[];
+
+/// `typed_safe_greeting`, as the pins build it.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+fn built_typed_safe_greeting() -> Built {
+  typewright::examples::safe_greeting::typed_safe_greeting("O'Neil")
+}
+
+/// Test: `typed_safe_greeting` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_safe_greeting_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_safe_greeting(), TYPED_SAFE_GREETING_TS)
+}
+
+/// Test: `typed_safe_greeting`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_safe_greeting_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_safe_greeting(),
+    TYPED_SAFE_GREETING_TS,
+    TYPED_SAFE_GREETING_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_safe_greeting` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_safe_greeting_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_safe_greeting(), built_typed_safe_greeting())
+}
+
+/// `typed_consent_banner()`, the approved typed tour pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_CONSENT_BANNER_TS: &str = r#"(function () {
+  const banner = document.getElementById('consent-banner');
+  if (banner === null) {
+    return;
+  }
+  const accept = document.getElementById('consent-accept');
+  if (accept === null) {
+    return;
+  }
+  ('; ' + document.cookie).includes('; consent=yes') ? banner.setAttribute('hidden', '') : banner.removeAttribute('hidden');
+  accept.addEventListener('click', (event: PointerEvent): void => {
+    document.cookie = 'consent=yes; Max-Age=31536000; Path=/; SameSite=Lax';
+    banner.setAttribute('hidden', '');
+  }, false);
+})();
+"#;
+
+/// The annotation spellings `typed_consent_banner` prints and its JavaScript does not.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_CONSENT_BANNER_ANNOTATIONS: &[&str] = &[": PointerEvent", ": void"];
+
+/// `typed_consent_banner`, as the pins build it.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+fn built_typed_consent_banner() -> Built {
+  typewright::examples::consent_banner::typed_consent_banner()
+}
+
+/// Test: `typed_consent_banner` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_consent_banner_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_consent_banner(), TYPED_CONSENT_BANNER_TS)
+}
+
+/// Test: `typed_consent_banner`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_consent_banner_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_consent_banner(),
+    TYPED_CONSENT_BANNER_TS,
+    TYPED_CONSENT_BANNER_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_consent_banner` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_consent_banner_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_consent_banner(), built_typed_consent_banner())
+}
+
+/// `typed_theme_toggle()`, the approved typed tour pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_THEME_TOGGLE_TS: &str = r#"(function () {
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle === null) {
+    return;
+  }
+  const root = document.documentElement;
+  const apply = (theme: string): void => {
+    root.setAttribute('data-theme', theme);
+    toggle.ariaPressed = theme === 'dark' ? 'true' : 'false';
+  };
+  apply(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+  toggle.addEventListener('click', (event: PointerEvent): void => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    apply(next);
+  }, false);
+})();
+"#;
+
+/// The annotation spellings `typed_theme_toggle` prints and its JavaScript does not.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_THEME_TOGGLE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": string", ": void"];
+
+/// `typed_theme_toggle`, as the pins build it.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+fn built_typed_theme_toggle() -> Built {
+  typewright::examples::theme_toggle::typed_theme_toggle()
+}
+
+/// Test: `typed_theme_toggle` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_theme_toggle_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_theme_toggle(), TYPED_THEME_TOGGLE_TS)
+}
+
+/// Test: `typed_theme_toggle`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_theme_toggle_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_theme_toggle(),
+    TYPED_THEME_TOGGLE_TS,
+    TYPED_THEME_TOGGLE_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_theme_toggle` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_theme_toggle_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_theme_toggle(), built_typed_theme_toggle())
+}
+
+/// `typed_disclosure()`, the approved typed tour pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_DISCLOSURE_TS: &str = r#"(function () {
+  for (const button of document.querySelectorAll('button')) {
+    if (button.hasAttribute('aria-controls') === false) {
+      continue;
+    }
+    button.addEventListener('click', (event: PointerEvent): void => {
+      const open = button.getAttribute('aria-expanded') === 'true';
+      const id = button.getAttribute('aria-controls');
+      if (id === null) {
+        return;
+      }
+      const panel = document.getElementById(id);
+      if (panel === null) {
+        return;
+      }
+      button.ariaExpanded = open ? 'false' : 'true';
+      open ? panel.setAttribute('hidden', '') : panel.removeAttribute('hidden');
+    }, false);
+  }
+})();
+"#;
+
+/// The annotation spellings `typed_disclosure` prints and its JavaScript does not.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_DISCLOSURE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": void"];
+
+/// `typed_disclosure`, as the pins build it.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+fn built_typed_disclosure() -> Built {
+  typewright::examples::disclosure::typed_disclosure()
+}
+
+/// Test: `typed_disclosure` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_disclosure_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_disclosure(), TYPED_DISCLOSURE_TS)
+}
+
+/// Test: `typed_disclosure`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_disclosure_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_disclosure(),
+    TYPED_DISCLOSURE_TS,
+    TYPED_DISCLOSURE_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_disclosure` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_disclosure_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_disclosure(), built_typed_disclosure())
+}
+
+/// `typed_autosave()`, the approved typed tour pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_AUTOSAVE_TS: &str = r#"(function () {
+  const change = document.getElementById('change');
+  if (change === null) {
+    return;
+  }
+  const state = document.getElementById('state');
+  if (!(state instanceof HTMLSpanElement)) {
+    return;
+  }
+  state.textContent = localStorage.getItem('draft_saved_at') === null ? 'new' : 'restored';
+  let timer: number = 0;
+  change.addEventListener('click', (event: PointerEvent): void => {
+    state.textContent = 'unsaved';
+    clearTimeout(timer);
+    timer = setTimeout((): void => {
+      localStorage.setItem('draft_saved_at', String(Date.now()));
+      state.textContent = 'saved';
+    }, 300);
+  }, false);
+})();
+"#;
+
+/// The annotation spellings `typed_autosave` prints and its JavaScript does not.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+const TYPED_AUTOSAVE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": number", ": void"];
+
+/// `typed_autosave`, as the pins build it.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+fn built_typed_autosave() -> Built {
+  typewright::examples::autosave::typed_autosave()
+}
+
+/// Test: `typed_autosave` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_autosave_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_autosave(), TYPED_AUTOSAVE_TS)
+}
+
+/// Test: `typed_autosave`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_autosave_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_autosave(),
+    TYPED_AUTOSAVE_TS,
+    TYPED_AUTOSAVE_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_autosave` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "dom-html",
+  feature = "dom-ui-events",
+  feature = "dom-window",
+  feature = "dom-files-storage"
+))]
+#[test]
+fn typed_autosave_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_autosave(), built_typed_autosave())
+}
+
+/// `typed_load_more()`, the approved typed tour pin.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+const TYPED_LOAD_MORE_TS: &str = r#"(function () {
+  interface ItemsPage {
+    items: string[];
+  }
+  const typewright$fail = (at: string) => {
+    throw new TypeError(at);
+  };
+  const typewright$elements = (value: readonly unknown[]): readonly unknown[] => value;
+  const typewright$decode$ItemsPage = (value: unknown): ItemsPage => typeof value === 'object' && value !== null && !Array.isArray(value) ? { items: typewright$decode$list$string(Object.prototype.hasOwnProperty.call(value, 'items') && 'items' in value ? value.items : undefined, 'ItemsPage.items') } : typewright$fail('ItemsPage');
+  const typewright$decode$list$string = (value: unknown, at: string): string[] => Array.isArray(value) ? typewright$elements(value).map((item: unknown): string => typewright$decode$string(item, at)) : typewright$fail(at);
+  const typewright$decode$string = (value: unknown, at: string): string => typeof value === 'string' ? value : typewright$fail(at);
+  const more = document.getElementById('more');
+  if (more === null) {
+    return;
+  }
+  const list = document.getElementById('results');
+  if (!(list instanceof HTMLUListElement)) {
+    return;
+  }
+  const note = document.getElementById('note');
+  if (!(note instanceof HTMLParagraphElement)) {
+    return;
+  }
+  more.addEventListener('click', (event: PointerEvent): void => {
+    const current = more.getAttribute('data-page');
+    if (current === null) {
+      return;
+    }
+    const typewright$number0 = Number(current);
+    if (current.trim() === '' || Number.isNaN(typewright$number0)) {
+      return;
+    }
+    const page = String(typewright$number0 + 1);
+    note.textContent = 'Loading';
+    fetch('/v1/items?page=' + page).then((response: Response): Promise< unknown> => response.ok ? response.json() : Promise.reject(response.status)).then(typewright$decode$ItemsPage).then((body: ItemsPage): void => {
+      for (const item of body.items) {
+        const entry = document.createElement('li');
+        entry.textContent = item;
+        list.appendChild(entry);
+      }
+      more.setAttribute('data-page', page);
+      note.textContent = '';
+    }).catch((): void => {
+      note.textContent = 'Could not load more';
+    });
+  }, false);
+})();
+"#;
+
+/// The annotation spellings `typed_load_more` prints and its JavaScript does not.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+const TYPED_LOAD_MORE_ANNOTATIONS: &[&str] = &[
+  "  interface ItemsPage {\n    items: string[];\n  }\n",
+  ": readonly unknown[]",
+  ": Promise< unknown>",
+  ": ItemsPage",
+  ": unknown",
+  ": string[]",
+  ": string",
+  ": Response",
+  ": PointerEvent",
+  ": void",
+];
+
+/// `typed_load_more`, as the pins build it.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+fn built_typed_load_more() -> Built {
+  typewright::examples::load_more::typed_load_more()
+}
+
+/// Test: `typed_load_more` prints its approved TypeScript pin.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+#[test]
+fn typed_load_more_prints_its_pinned_typescript() -> Checked {
+  ts_is_pin(built_typed_load_more(), TYPED_LOAD_MORE_TS)
+}
+
+/// Test: `typed_load_more`'s JavaScript is its pin without its annotation spellings.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+#[test]
+fn typed_load_more_javascript_is_its_pin_without_the_annotations() -> Checked {
+  js_is_pin_minus(
+    built_typed_load_more(),
+    TYPED_LOAD_MORE_TS,
+    TYPED_LOAD_MORE_ANNOTATIONS,
+  )
+}
+
+/// Test: two builds of `typed_load_more` are equal modules with equal bytes.
+#[cfg(all(
+  feature = "serde-trace",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+#[test]
+fn typed_load_more_builds_to_equal_bytes_twice() -> Checked {
+  builds_equal(built_typed_load_more(), built_typed_load_more())
 }

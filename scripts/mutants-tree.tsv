@@ -95,3 +95,21 @@ TXT84-insert-at-unknown-offset	harness/src/dom/range_insert_node.rs	"__retargete
 TXT85-get-stale-container	harness/src/dom/get_start_container.rs	Ok(start.into())	Ok(this.clone())	1	-
 TXT86-misname-live-getter	harness/src/dom/install_node_accessors.rs	"startContainer",	"endContainer",	1	-
 DEC48-prototype-field	src/domain/data_model/decoders.rs	if key == "__proto__"	if key == "prototype"	1	-
+# --- tour retirement, on Scott's ruling "Approve, retire old later (Recommended)": the behaviours rows E22-E25 and E30-E49 of mutants.tsv guarded in the retired L0 tour programs, moved onto the typed programs where no TOUR row already guarded them
+TOUR22-greeting-name-lowercased	src/examples/safe_greeting.rs	b.constant("visitor", &b.string(visitor))	b.constant("visitor", &b.string(&visitor.to_lowercase()))	1	-
+TOUR23-greeting-name-before-hello	src/examples/safe_greeting.rs	&b.string("Hello, ").concat(&visitor)	&visitor.concat(&b.string("Hello, "))	1	-
+TOUR24-greeting-written-to-inner-text	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(self, "innerText", value)	1	-
+TOUR25-consent-boot-branches-crossed	src/examples/consent_banner.rs	b.set_hidden_attribute(&banner, &consent)?;	b.set_hidden_attribute(&banner, &consent.strict_eq(&b.boolean(false)))?;	1	-
+TOUR26-consent-cookie-expires-at-once	src/examples/consent_banner.rs	Max-Age=31536000	Max-Age=0	1	-
+TOUR27-consent-accept-listens-for-play	src/examples/consent_banner.rs	crate::rust::click::Click,	crate::rust::play::Play,	1	-
+TOUR28-theme-pressed-announces-the-opposite	src/examples/theme_toggle.rs	.choose(&b.string("true"), &b.string("false"))	.choose(&b.string("false"), &b.string("true"))	1	-
+TOUR29-theme-choice-saved-under-another-key	src/examples/theme_toggle.rs	&b.string("theme"),	&b.string("colour"),	2	-
+TOUR30-theme-restore-picks-the-opposite	src/examples/theme_toggle.rs	.choose(&b.string("dark"), &b.string("light")),	.choose(&b.string("light"), &b.string("dark")),	1	-
+TOUR31-theme-click-keeps-the-current	src/examples/theme_toggle.rs	.choose(&b.string("light"), &b.string("dark")),	.choose(&b.string("dark"), &b.string("light")),	1	-
+TOUR32-disclosure-never-reports-open	src/examples/disclosure.rs	open.choose(&b.string("false"), &b.string("true"))	open.choose(&b.string("false"), &b.string("false"))	1	-
+TOUR33-disclosure-panel-shown-and-hidden-crossed	src/examples/disclosure.rs	b.set_hidden_attribute(&panel, &open)	b.set_hidden_attribute(&panel, &open.strict_eq(&b.boolean(false)))	1	-
+TOUR34-disclosure-walk-skips-every-button	src/examples/disclosure.rs	w.string("aria-controls")	w.string("aria-label")	1	-
+TOUR35-autosave-pending-save-never-cancelled	src/rust/timer_cell/restart_timer.rs	self.clear_timer(clear, &timer.cell)?;	let _ = &timer.cell;	1	-
+TOUR36-autosave-draft-saved-under-another-key	src/examples/autosave.rs	&b.string("draft_saved_at"),	&b.string("saved_at"),	2	-
+TOUR37-load-more-ok-test-reads-redirected	src/examples/load_more.rs	ResponseMembers::ok(&**response)?	ResponseMembers::redirected(&**response)?	1	-
+TOUR38-load-more-failure-handler-never-attached	src/examples/load_more.rs	b.run(&checked.then(&render)?.catch(&failed)?)	b.run(&checked.then(&render)?)	1	-
