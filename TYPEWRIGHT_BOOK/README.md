@@ -47,7 +47,7 @@ What the repository is not, stated once so no chapter has to repeat it:
 
 - It is unpublished. Its licence is Apache-2.0 (`LICENSE` at the repository root); the manifest's
   `license` and `publish` keys are the current statement.
-- Its examples have not been run in a browser and are not claimed to be `tsc`-clean.
+- The six typed tour replacements have a strict TypeScript 6.0.3 check for each shipped and audit projection. Their behavior evidence comes from the Boa vectors. Browser behavior requires a browser run.
 - The default typed layer has a small DOM vocabulary. Feature flags enable generated areas of lib.dom. The model layer checks names
   and shapes, not types; the typed-layer guarantees do not cover programs built from it.
 - A green run is not accessibility conformance evidence, and no chapter claims one.
@@ -94,6 +94,7 @@ because the work is planned and not built: everything tracked as planned work.
 - [13. The Rust Front End](./2.%20Fundamentals/13.%20The%20Rust%20Front%20End.md)
 - [14. Environments and the Audit](./2.%20Fundamentals/14.%20Environments%20and%20the%20Audit.md)
 - [15. Foreign Globals and Script Loading](./2.%20Fundamentals/15.%20Foreign%20Globals%20and%20Script%20Loading.md)
+- [16. Reading Data from the Wire](./2.%20Fundamentals/16.%20Reading%20Data%20from%20the%20Wire.md)
 
 ### 3. Reference
 

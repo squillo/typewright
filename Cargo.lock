@@ -747,11 +747,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
-name = "squillo-neutrality-guard"
-version = "0.1.0"
-source = "git+https://github.com/squillo/squillo-neutrality-guard?rev=e218682cecb2648bbff291c3c63763258c1c17c3#e218682cecb2648bbff291c3c63763258c1c17c3"
-
-[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -985,7 +980,6 @@ dependencies = [
  "serde",
  "serde-reflection",
  "serde_json",
- "squillo-neutrality-guard",
  "thiserror 2.0.21",
  "trybuild",
  "unicode-ident",

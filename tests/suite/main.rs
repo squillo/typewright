@@ -33,10 +33,10 @@
 //! - 2026-12-03T21:11:21Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
 //! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
 //! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
+//! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 10, on Scott's ruling "Move to the consumer (Recommended)"): Drop the consumer-owned guard link.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
-extern crate squillo_neutrality_guard as _;
 extern crate thiserror as _;
 extern crate unicode_ident as _;
 extern crate unicode_normalization as _;

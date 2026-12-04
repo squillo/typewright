@@ -82,11 +82,7 @@ Boa harness runs. `src/examples/mod.rs` lists them all. The practical ones, by t
 | `autosave` | One save after the last change, not one per change, on virtual time. | model |
 | `load_more` | The next page loads on demand, a failure is visible, and a retry asks for the same page. | model |
 
-Only `unmute` is typed: it is built through `typewright::rust`, where a mistyped program does not compile (the
-cases under `tests/ui/typed/`). The other seven are model-layer programs: they are built from the body model
-(`domain::ts_module`) through a small shared kit, `src/examples/l0.rs`, and the typed-layer claims do not
-cover them. What covers them is the printer's well-formedness (the `oxc` parse-back and the erasure check) and
-their Boa vectors. None of them is claimed to be `tsc`-clean, and none has been run in a browser.
+Only `unmute` is typed among the eight original entry points. The seven model-layer programs retain their byte pins and Boa vectors. Six also have typed entry points under the same example modules. Their names start with `typed_`. Each builds through `typewright::rust`. The six replacements passed their original behavior vectors in Boa and their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
 
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
 `tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
@@ -101,12 +97,11 @@ one line, written by `emit_typed` (`tests/corpus/typed.rs`). The labelled stems 
 ones of `foreign_globals` built through `Script`. The seven model-layer examples carry no label, and neither do the other model-built or
 randomized fixtures, which stay parser and digest coverage. `emit`, the writer of an unlabelled pair, refuses a
 module that holds a constant the typed layer declared, so such a fixture cannot be written without its label.
-UCE's R6 recipe applies the zero-diagnostic type verdict to exactly the labelled stems; until that recipe exists
-the verdict reads NOT-RUN, never a pass. No `tsc` runs in this crate.
+The strict check for the six typed tour programs used TypeScript 6.0.3 with the ES2022 and DOM libraries. An environment-wide compiler verdict requires a run over every labelled stem with its own environment libraries.
 
 ## Layout
 
-Four cargo roots, each with its own lock. The three dev roots are never dependencies of the crate.
+Four cargo roots support the main library. Each of the five roots has its own lock file. The library has no dependency on the four development tools.
 
 | Path | What it is |
 |---|---|
@@ -114,6 +109,7 @@ Four cargo roots, each with its own lock. The three dev roots are never dependen
 | `oracle/` | The independent `oxc` check. Dev-only. It does not depend on the generator. |
 | `harness/` | The Boa harness that runs vectors. Dev-only. |
 | `mutate/` | The mutation orchestrator, `typewright-mutate`. Dev-only. |
+| `dom-gen/` | The generator checks the DOM markers against pinned TypeScript declarations. Dev-only. |
 | `scripts/` | `verify.sh`, `release-gate.sh`, `mutate.sh` and `mutate-all.sh`, and the mutant lists (`mutants*.tsv`) they read. Not a cargo root. |
 | `src/examples/` | The worked programs above and the shared kit `l0.rs`. Part of the crate. |
 
