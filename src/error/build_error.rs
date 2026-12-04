@@ -15,6 +15,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `InvalidScriptIntegrity`, appended last.
 //! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `NullConstant`, appended last; its message test, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -108,6 +109,9 @@ pub enum BuildError {
     /// The name the block asked to declare.
     ident: std::string::String,
   },
+  /// TypeScript would infer `null[]` for an array made only of bare nulls.
+  #[error("an array needs at least one element other than bare null")]
+  AllNullArray,
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-12-01T18:23:24Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 type Failure = crate::common::Failure;
 type Module = typewright::domain::ts_module::module::TsModule;
@@ -51,7 +52,7 @@ fn conversions() -> std::result::Result<Module, typewright::error::build_error::
       let shown = b.string_of(&page)?;
       let label = b.string("Page ").concat(&shown);
       typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_label(&*more, b, &label)?;
-      let pages = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)]);
+      let pages = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)])?;
       let listed = b.constant("listed", &pages.includes(&page))?;
       let expanded = b.string_of(&listed)?;
       typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_expanded(

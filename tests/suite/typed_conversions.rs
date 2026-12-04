@@ -35,6 +35,7 @@
 //!
 //! Revision History
 //! - 2026-12-01T18:13:30Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const consented = ('; ' + document.cookie).includes('; consent=yes');\n  document.cookie = 'saved_at=' + String(Date.now());\n  const more = document.querySelector('button');\n  if (more === null) {\n    return;\n  }\n  more.ariaPressed = String(consented);\n  const raw = more.getAttribute('data-page');\n  if (raw === null) {\n    return;\n  }\n  const page = Number(raw);\n  more.ariaLabel = 'Page ' + String(page);\n  const listed = [1, 2, 3].includes(page);\n  more.ariaExpanded = String(listed);\n})();\n";
@@ -78,7 +79,7 @@ fn conversions() -> std::result::Result<
       let shown = b.string_of(&page)?;
       let label = b.string("Page ").concat(&shown);
       typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_label(&*more, b, &label)?;
-      let pages = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)]);
+      let pages = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)])?;
       let listed = b.constant("listed", &pages.includes(&page))?;
       let expanded = b.string_of(&listed)?;
       typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_expanded(

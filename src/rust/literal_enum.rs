@@ -13,6 +13,7 @@
 //! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
 //! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the stand-in widens, as every generated literal type does, and a test that a `const` holding an array of literals is annotated while one holding a literal or a read is not.
 //! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): literal matches can visit every variant.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 /// A string-literal type whose values are `Self`'s variants.
 pub trait LiteralEnum: crate::rust::non_null::NonNull + Copy {
@@ -95,7 +96,7 @@ mod tests {
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
-        let array = b.array(&b.literal(Probe::First), &[&b.literal(Probe::SecondOne)]);
+        let array = b.array(&b.literal(Probe::First), &[&b.literal(Probe::SecondOne)])?;
         let both = b.constant("both", &array)?;
         b.constant("again", &*both)?;
         b.constant("one", &b.literal(Probe::First))?;

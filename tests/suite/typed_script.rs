@@ -53,6 +53,7 @@
 //! - 2026-11-30T18:30:56Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `corpus::emit` refuses a typed-layer program with no constant, and `corpus_typed::emit_typed` refuses a model-layer program, each writing nothing; the two tests, appended LAST.
 //! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X1053): `corpus::emit` refuses a model-layer program whose body was copied from a typed-layer program declaring a constant, by its audit check (the provenance flag marks only what `Script` built); the test, appended LAST.
 //! - 2026-12-01T01:42:14Z @AI(PRD-875-EXT tour gap G1, on Scott's ruling "`Ex<TsString>::concat` (Recommended)"): a greeting joined from two strings, pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -254,9 +255,9 @@ fn an_array_or_an_index_that_reads_a_name_out_of_scope_is_refused() {
       let zero = b.number(0.0);
       let two = b.number(2.0);
       let read = if escaped_as == "element" {
-        b.array(&inner, &[]).index(&zero)
+        b.array(&inner, &[])?.index(&zero)
       } else {
-        b.array(&two, &[]).index(&inner)
+        b.array(&two, &[])?.index(&inner)
       };
       b.constant("read", &read)?;
       std::result::Result::Ok(())
@@ -375,14 +376,14 @@ fn a_slot_check_write_or_push_that_reads_a_name_out_of_scope_is_refused() {
         let a = h.string("a");
         let zero = h.number(0.0);
         match escaped_as {
-          "array" => array = std::option::Option::Some(h.constant("inner", &h.array(&a, &[]))?),
+          "array" => array = std::option::Option::Some(h.constant("inner", &h.array(&a, &[])?)?),
           "index" => number = std::option::Option::Some(h.constant("inner", &zero)?),
           _ => text = std::option::Option::Some(h.constant("inner", &a)?),
         }
         std::result::Result::Ok(())
       })?;
       let a = b.string("a");
-      let list = b.array(&a, &[]);
+      let list = b.array(&a, &[])?;
       let items = b.constant("items", &list)?;
       let zero = b.number(0.0);
       let index = b.constant("index", &zero)?;
@@ -608,7 +609,7 @@ fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
   let program = script_of(|b| {
     let a = b.string("a");
     let second = b.string("b");
-    let list = b.array(&a, &[&second]);
+    let list = b.array(&a, &[&second])?;
     let items = b.constant("items", &list)?;
     let one = b.number(1.0);
     let index = b.constant("index", &one)?;
@@ -704,7 +705,7 @@ fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
   let program = script_of(|b| {
     let a = b.string("a");
     let second = b.string("b");
-    let list = b.array(&a, &[&second]);
+    let list = b.array(&a, &[&second])?;
     let items = b.constant("items", &list)?;
     let one = b.number(1.0);
     let index = b.constant("index", &one)?;
@@ -1406,7 +1407,7 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
   // Justification: a bare literal receiver widens to string[], which rejects the narrower callback.
   type Mode = typewright::rust::dom::core::request_mode::RequestMode;
   let module = script_of(|b| {
-    let modes = b.array(&b.literal(Mode::Cors), &[]);
+    let modes = b.array(&b.literal(Mode::Cors), &[])?;
     let callback = b.arrow1::<Mode, _, _>("mode", |_, mode| Ok((**mode).clone()))?;
     b.constant("modes", &modes.map(&callback)?)?;
     let pred =
@@ -1425,7 +1426,7 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
     b.run(&modes.reduce(&fold, &b.literal(Mode::Cors))?)?;
     let bound = b.constant("bound", &modes)?;
     b.run(&bound.map(&callback)?)?;
-    let plain = b.array(&b.number(1.0), &[]);
+    let plain = b.array(&b.number(1.0), &[])?;
     let identity =
       b.arrow1::<typewright::rust::ts_number::TsNumber, _, _>("n", |_, n| Ok((**n).clone()))?;
     b.run(&plain.map(&identity)?)?;

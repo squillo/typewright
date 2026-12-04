@@ -4,6 +4,7 @@
 //! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
 //! - 2026-11-29T17:38:20Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Type the find predicate for holes and ascribe fresh widening combinator receivers.
 //! - 2026-12-01T18:09:06Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `includes`, `self.includes(item)` with the item of the array's own element type, written once for both markers, appended LAST; its tests, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {
@@ -298,7 +299,7 @@ mod tests {
       |b| {
         type Mode = crate::rust::dom::core::request_mode::RequestMode;
         let mode = b.constant("mode", &b.literal(Mode::Cors))?;
-        let array = b.array(&mode, &[]);
+        let array = b.array(&mode, &[])?;
         assert_eq!(array.combinator_receiver()?.refs(), mode.refs());
         // A readonly marker has its own spelling, even when the model expression is a fresh literal.
         type Readonly = crate::rust::ts_readonly_array::TsReadonlyArray<Mode>;
@@ -331,7 +332,7 @@ mod tests {
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let page = b.constant("page", &b.number(2.0))?;
-        let fresh = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)]);
+        let fresh = b.array(&b.number(1.0), &[&b.number(2.0), &b.number(3.0)])?;
         b.constant("listed", &fresh.includes(&page))?;
         let pages = b.constant("pages", &fresh)?;
         b.constant("held", &pages.includes(&page))?;
@@ -366,11 +367,11 @@ mod tests {
           let mut kept = std::option::Option::None;
           b.if_(&b.boolean(true), |inner| {
             kept = std::option::Option::Some(if receiver {
-              let read = inner.constant("inner", &inner.array(&inner.number(1.0), &[]))?;
+              let read = inner.constant("inner", &inner.array(&inner.number(1.0), &[])?)?;
               read.includes(&inner.number(1.0))
             } else {
               let read = inner.constant("inner", &inner.number(1.0))?;
-              inner.array(&inner.number(2.0), &[]).includes(&read)
+              inner.array(&inner.number(2.0), &[])?.includes(&read)
             });
             std::result::Result::Ok(())
           })?;

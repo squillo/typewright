@@ -69,6 +69,7 @@
 //! - 2026-12-01T18:10:48Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
 //! - 2026-12-01T18:27:45Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -289,11 +290,17 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// `[first, rest...]`: an array of `T`. At least one element, so TypeScript infers `T[]` for the unannotated
   /// `const` that holds it, unless `T` widens (a literal type, or what holds one), when `constant` annotates it.
+  ///
+  /// # Errors
+  /// An array of bare nulls would infer `null[]` and refuse a later typed write.
   pub fn array<T: crate::rust::ty::Ty>(
     &self,
     first: &crate::rust::ex::Ex<'s, T>,
     rest: &[&crate::rust::ex::Ex<'s, T>],
-  ) -> crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<T>> {
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<T>>,
+    crate::error::build_error::BuildError,
+  > {
     let items = std::iter::once(first).chain(rest.iter().copied());
     let mut exprs = std::vec::Vec::new();
     let mut refs = std::vec::Vec::new();
@@ -301,7 +308,20 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       exprs.push(item.expr().clone());
       refs.extend(item.refs().iter().cloned());
     }
-    crate::rust::ex::Ex::from_parts(crate::domain::ts_module::expr::Expr::array(exprs), refs)
+    if exprs.iter().all(|item| {
+      matches!(
+        item,
+        crate::domain::ts_module::expr::Expr::Literal(
+          crate::domain::ts_module::literal::Literal::Null
+        )
+      )
+    }) {
+      return Err(crate::error::build_error::BuildError::AllNullArray);
+    }
+    Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::array(exprs),
+      refs,
+    ))
   }
 
   /// `const name: Record<string, T> = { key: value, ... };`: declares a record of `T` holding `entries` in order, and
@@ -1782,7 +1802,7 @@ impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::
   }
 
   /// `if (test) { return; }`.
-  fn push_early_return(
+  pub(crate) fn push_early_return(
     &mut self,
     test: crate::domain::ts_module::expr::Expr,
     refs: &[crate::rust::decl_ref::DeclRef],
@@ -1918,7 +1938,7 @@ mod tests {
       |b| {
         let a = b.string("a");
         let second = b.string("b");
-        let list = b.array(&a, &[&second]);
+        let list = b.array(&a, &[&second])?;
         let items = b.constant("items", &list)?;
         let one = b.number(1.0);
         let index = b.constant("index", &one)?;
@@ -2169,7 +2189,7 @@ mod tests {
       |b| {
         let a = b.string("a");
         let second = b.string("b");
-        let list = b.array(&a, &[&second]);
+        let list = b.array(&a, &[&second])?;
         let items = b.constant("items", &list)?;
         let one = b.number(1.0);
         let index = b.constant("index", &one)?;
@@ -2306,7 +2326,7 @@ mod tests {
         let y = b.number(2.0);
         let z = b.number(3.0);
         std::assert_eq!(
-          b.array(&x, &[&y, &z]).expr(),
+          b.array(&x, &[&y, &z])?.expr(),
           &crate::domain::ts_module::expr::Expr::array(std::vec![
             crate::domain::ts_module::expr::Expr::number(1.0),
             crate::domain::ts_module::expr::Expr::number(2.0),

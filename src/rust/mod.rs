@@ -56,6 +56,7 @@
 //! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
+//! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
 
 pub mod any_function;
 pub mod block;
@@ -309,3 +310,6 @@ mod text_door;
 // `TypedRange<C>`: a DOM `Range` over the contents of an element of content model `C`, made only by
 #[cfg(feature = "dom-core")]
 pub mod typed_range;
+
+// Checked conversion in a void block.
+mod guard_number;

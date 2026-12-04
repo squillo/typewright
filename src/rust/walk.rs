@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -31,7 +32,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///   |b| {
   ///     let draft = b.string("draft");
   ///     let done = b.string("done");
-  ///     let states = b.array(&draft, &[&done]);
+  ///     let states = b.array(&draft, &[&done])?;
   ///     let states = b.constant("states", &states)?;
   ///     b.walk(&states, "state", |b, state| {
   ///       b.when(&state.strict_eq(&done), |b| std::result::Result::Ok(b.stop()))?;
@@ -175,7 +176,7 @@ mod tests {
     let module = script(|b| {
       let a = b.string("a");
       let z = b.string("z");
-      let letters = b.array(&a, &[&z]);
+      let letters = b.array(&a, &[&z])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "letter", |b, letter| {
         b.constant("seen", letter)?;
@@ -208,7 +209,7 @@ mod tests {
       let a = b.string("a");
       let m = b.string("m");
       let z = b.string("z");
-      let letters = b.array(&a, &[&m, &z]);
+      let letters = b.array(&a, &[&m, &z])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "letter", |b, letter| {
         b.when(&letter.strict_eq(&a), |b| {
@@ -243,7 +244,7 @@ mod tests {
     let module = script(|b| {
       let a = b.string("a");
       let z = b.string("z");
-      let letters = b.array(&a, &[&z]);
+      let letters = b.array(&a, &[&z])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "letter", |b, letter| {
         b.when(&letter.strict_ne(&a), |b| {
@@ -271,9 +272,9 @@ mod tests {
       let a = b.string("a");
       let bee = b.string("b");
       let c = b.string("c");
-      let first = b.array(&a, &[&bee]);
-      let second = b.array(&c, &[]);
-      let grid = b.array(&first, &[&second]);
+      let first = b.array(&a, &[&bee])?;
+      let second = b.array(&c, &[])?;
+      let grid = b.array(&first, &[&second])?;
       let rows = b.constant("rows", &grid)?;
       b.walk(&rows, "row", |b, row| {
         b.walk(row, "cell", |b, cell| {
@@ -330,7 +331,7 @@ mod tests {
     let module = script(|b| {
       let a = b.string("a");
       let z = b.string("z");
-      let letters = b.array(&a, &[&z]);
+      let letters = b.array(&a, &[&z])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "letter", |b, letter| {
         let _ = b.stop();
@@ -358,7 +359,7 @@ mod tests {
     // the name no longer exists.
     let kept_item = script(|b| {
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       let mut kept = std::option::Option::None;
       b.walk(&letters, "letter", |w, letter| {
@@ -376,7 +377,7 @@ mod tests {
     std::assert_eq!(kept_item, out_of_scope("letter"));
     let kept_constant = script(|b| {
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       let mut kept = std::option::Option::None;
       b.walk(&letters, "letter", |w, letter| {
@@ -399,13 +400,13 @@ mod tests {
     // Justification: a walk's reads are its statement's reads, as `if_`'s and `void_arrow1`'s are, so every frame
     // around it sees them; an arrow that holds such a walk reads `x` as surely as one that reads it itself.
     let through_the_list = kept_arrow(|inner, x| {
-      let list = inner.array(x, &[]);
+      let list = inner.array(x, &[])?;
       inner.walk(&list, "item", |w, _item| std::result::Result::Ok(w.again()))
     });
     std::assert_eq!(through_the_list, out_of_scope("x"));
     let through_the_body = kept_arrow(|inner, x| {
       let one = inner.string("one");
-      let list = inner.array(&one, &[]);
+      let list = inner.array(&one, &[])?;
       inner.walk(&list, "item", |w, _item| {
         w.run(x)?;
         std::result::Result::Ok(w.again())
@@ -414,7 +415,7 @@ mod tests {
     std::assert_eq!(through_the_body, out_of_scope("x"));
     let through_an_arm = kept_arrow(|inner, x| {
       let one = inner.string("one");
-      let list = inner.array(&one, &[]);
+      let list = inner.array(&one, &[])?;
       inner.walk(&list, "item", |w, item| {
         w.when(&item.strict_eq(&one), |arm| {
           arm.run(x)?;
@@ -426,7 +427,7 @@ mod tests {
     std::assert_eq!(through_an_arm, out_of_scope("x"));
     let through_a_test = kept_arrow(|inner, x| {
       let one = inner.string("one");
-      let list = inner.array(&one, &[]);
+      let list = inner.array(&one, &[])?;
       inner.walk(&list, "item", |w, item| {
         w.when(&item.strict_eq(x), |arm| {
           std::result::Result::Ok(arm.stop())
@@ -437,7 +438,7 @@ mod tests {
     std::assert_eq!(through_a_test, out_of_scope("x"));
     let through_a_listener = kept_arrow(|inner, x| {
       let one = inner.string("one");
-      let list = inner.array(&one, &[]);
+      let list = inner.array(&one, &[])?;
       inner.walk(&list, "item", |w, _item| {
         let document = w.document();
         w.add_event_listener(
@@ -453,7 +454,7 @@ mod tests {
     std::assert_eq!(through_a_listener, out_of_scope("x"));
     let reading_nothing = kept_arrow(|inner, _x| {
       let one = inner.string("one");
-      let list = inner.array(&one, &[]);
+      let list = inner.array(&one, &[])?;
       inner.walk(&list, "item", |w, item| {
         w.when(&item.strict_eq(&one), |arm| {
           std::result::Result::Ok(arm.stop())
@@ -476,7 +477,7 @@ mod tests {
       let mut kept = std::option::Option::None;
       b.if_(&yes, |h| {
         let a = h.string("a");
-        let letters = h.array(&a, &[]);
+        let letters = h.array(&a, &[])?;
         kept = std::option::Option::Some(h.constant("letters", &letters)?);
         std::result::Result::Ok(())
       })?;
@@ -498,7 +499,7 @@ mod tests {
         std::result::Result::Ok(())
       })?;
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       match kept {
         std::option::Option::Some(flag) => b.walk(&letters, "letter", |w, letter| {
@@ -523,7 +524,7 @@ mod tests {
     // its frame closes even when its body refuses, so nothing it declared poisons a later declaration.
     let taken = script(|b| {
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "letters", |w, _item| {
         std::result::Result::Ok(w.again())
@@ -537,7 +538,7 @@ mod tests {
     );
     let reserved = script(|b| {
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       b.walk(&letters, "return", |w, _item| {
         std::result::Result::Ok(w.again())
@@ -553,7 +554,7 @@ mod tests {
     );
     let after_a_refusal = script(|b| {
       let a = b.string("a");
-      let letters = b.array(&a, &[]);
+      let letters = b.array(&a, &[])?;
       let letters = b.constant("letters", &letters)?;
       let refused = b.walk(&letters, "letter", |w, letter| {
         w.constant("copy", letter)?;

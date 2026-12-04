@@ -61,6 +61,7 @@
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` digest test is deleted; the `Match` digest test reads the same grammar.
 //! - 2026-11-29T19:38:10Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin both node-list trees and the generic HTML collection reading.
 //! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin both audit script tags when a component writes a sink.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -140,7 +141,7 @@ fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
       let one = b.number(1.0);
-      let list = b.array(&one, &[]);
+      let list = b.array(&one, &[])?;
       let items = b.constant("items", &list)?;
       let zero = b.number(0.0);
       let index = b.constant("index", &zero)?;

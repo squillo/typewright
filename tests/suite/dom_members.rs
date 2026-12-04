@@ -58,6 +58,7 @@
 //! - 2026-12-01T01:56:23Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): the typed text door's program (`tests/fixtures/plain_text.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_door`; the fixture module and the test, appended LAST.
 //! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): the typed range's program (`tests/fixtures/text_range.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_range`; the fixture module and the test, appended LAST.
 //! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Pin the guard and emit the two-insert program.
 
 /// The member trait program's TypeScript projection, byte for byte.
@@ -740,7 +741,7 @@ fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
           let modes = h.array(
             &h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open),
             &[&h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Closed)],
-          );
+          )?;
           h.constant("modes", &modes)?;
           let built = typewright::rust::dom::core::shadow_root_init::ShadowRootInit::new(
             &h.literal(typewright::rust::dom::core::shadow_root_mode::ShadowRootMode::Open),
@@ -1600,7 +1601,7 @@ fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
           let read_control = controls.index(&zero);
           let maybe_control = h.constant("control", &read_control)?;
           let control = h.guard_defined(&maybe_control)?;
-          let single = h.array(&*control, &[]);
+          let single = h.array(&*control, &[])?;
           typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_controls_elements(
             &*div, h, &single,
           )?;
@@ -1655,7 +1656,7 @@ fn ice_server_urls_accept_both_arms_and_return_the_same_union()
       let constraint = typewright::rust::dom::core::constrain_dom_string_parameters::ConstrainDomStringParameters::new().exact(&mode).build()?;
       b.constant("constraint", &constraint)?;
       let url = b.string("stun:example.org");
-      let urls = b.array(&url, &[]);
+      let urls = b.array(&url, &[])?;
       let single = Server::new(&url).build()?;
       let single = b.constant("single", &single)?;
       let listed = Server::new(&urls).build()?;
@@ -1711,7 +1712,7 @@ fn mixed_primitive_dictionary_fields_keep_both_alternatives()
         b.void_arrow2::<Flag, Duration, _>(["flag", "duration"], |h, flag, duration| {
           let caps =
             typewright::rust::dom::media::media_track_capabilities::MediaTrackCapabilities::new()
-              .echo_cancellation(&h.array(flag, &[]))
+              .echo_cancellation(&h.array(flag, &[])?)
               .build()?;
           h.constant("caps", &caps)?;
           h.constant("timing", &Timing::new().duration(duration).build()?)?;
@@ -2717,6 +2718,8 @@ fn the_typed_range_inserts_a_text_node_into_a_paragraph()
   let audit = artifact.audit_ts();
   for line in [
     "  const note: HTMLParagraphElement | null = document.querySelector('p');\n",
+    "  const typewright$range10: Node = note;\n",
+    "  const typewright$range12: Text = text;\n",
     "  const range: Range = document.createRange();\n",
     "  const text: Text = document.createTextNode('<b>x</b>');\n",
   ] {

@@ -1,7 +1,7 @@
 //! Test: calling a method on an array element read by a run-time index does not compile.
 //! Justification: `items[i]` may be past the end, so its type is `Element | undefined`; like a nullable, it
 //! offers no member at all until `guard_defined` narrows it.
-
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 fn main() {
   let _ = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
@@ -12,7 +12,7 @@ fn main() {
       let found = document.query_selector(&selector)?;
       let found = b.constant("found", &found)?;
       let element = b.guard_not_null(&found)?;
-      let items = b.array(&element, &[]);
+      let items = b.array(&element, &[])?;
       let zero = b.number(0.0);
       let _ = items.index(&zero).closest(&selector);
       std::result::Result::Ok(())

@@ -1195,6 +1195,15 @@ TXT27-range-selects-another-member	src/rust/typed_range.rs	"selectNodeContents",
 TXT28-range-selects-the-range	src/rust/typed_range.rs	std::vec![target.expr().clone()],	std::vec![range.expr().clone()],	1	-
 TXT29-selection-reads-unchecked	src/rust/typed_range.rs	self.scope.check(element.refs())?;	self.scope.check(&[])?;	1	-
 TXT30-selection-not-printed	src/rust/typed_range.rs	self.run(&select)?;	let _ = &select;	1	-
+CNV25-numeric-contract-25	src/rust/block.rs	exprs.iter().all(|item|	exprs.iter().any(|item|	1	-
+CNV26-numeric-contract-26	src/rust/guard_number.rs	let mut suffix = 0u64;	let mut suffix = 9u64;	1	-
+CNV27-numeric-contract-27	src/rust/guard_number.rs	suffix += 1,	suffix += 3,	1	-
+CNV28-numeric-contract-28	src/rust/guard_number.rs	>("trim", vec![], &[])?	>("toString", vec![], &[])?	1	-
+CNV29-numeric-contract-29	src/rust/guard_number.rs	trimmed.strict_eq(&self.string(""))	trimmed.strict_ne(&self.string(""))	1	-
+CNV30-numeric-contract-30	src/rust/guard_number.rs	MemberName::new("isNaN")?	MemberName::new("isFinite")?	1	-
+CNV31-numeric-contract-31	src/rust/guard_number.rs	blank.or(&crate	blank.and(&crate	1	-
+CNV32-numeric-contract-32	src/rust/guard_number.rs	self.push_early_return(invalid.expr().clone(), invalid.refs())?;	self.run(&invalid)?;	1	-
+CNV33-numeric-contract-33	src/error/build_error.rs	an array needs at least one element other than bare null	an array needs a null	1	-
 TXT65-check-wrong-boundary	src/rust/typed_range.rs	AbstractRangeMembers::start_container	AbstractRangeMembers::end_container	1	-
 TXT66-invert-identity	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_ne(&self.target)	1	-
 TXT67-compare-start-to-itself	src/rust/typed_range.rs	start.strict_eq(&self.target)	start.strict_eq(&start)	1	-

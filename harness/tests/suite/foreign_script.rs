@@ -5,6 +5,7 @@
 //! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
 //! - 2026-11-29T17:31:47Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Execute nullary and ternary foreign functions installed by the host.
 //! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Port the review regression.
+//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -305,7 +306,7 @@ fn find_calls_its_non_null_predicate_only_for_present_rows() -> Result<(), Failu
     let select =
       b.arrow1::<typewright::rust::or_undefined::OrUndefined<Row>, _, _>("row", |inner, row| {
         // A void arrow can return at the hole. Its caller still returns a boolean.
-        let matches = inner.constant("matches", &inner.array(&inner.boolean(false), &[]))?;
+        let matches = inner.constant("matches", &inner.array(&inner.boolean(false), &[])?)?;
         let check = inner.void_arrow(|check| {
           let row = check.guard_defined(row)?;
           let seven =
