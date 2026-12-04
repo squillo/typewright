@@ -1,0 +1,55 @@
+(function () {
+  const source = document.querySelector('body');
+  if (source === null) {
+    return;
+  }
+  const nameText = source.getAttribute('data-name');
+  if (nameText === null) {
+    return;
+  }
+  const detailText = source.getAttribute('data-description');
+  if (detailText === null) {
+    return;
+  }
+  ((labelText: string, detailText: string): void => {
+    const parent = document.body;
+    if (!labelText.replaceAll('', ' ').trim() || !detailText.replaceAll('', ' ').trim() || parent?.tagName !== 'BODY') {
+      return;
+    }
+    const control = document.createElement('span');
+    control.setAttribute('role', 'checkbox');
+    control.setAttribute('tabindex', '0');
+    control.setAttribute('aria-checked', 'false');
+    const toggle = (): void => {
+      control.setAttribute('aria-checked', control.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    };
+    control.addEventListener('click', toggle);
+    control.addEventListener('keydown', (event): void => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) {
+          toggle();
+        }
+      }
+    });
+    const label = document.createElement('span');
+    label.id = 'tw-label';
+    while (document.getElementById(label.id)) {
+      label.id = label.id + '-';
+    }
+    label.appendChild(document.createTextNode(labelText));
+    control.setAttribute('aria-labelledby', label.id);
+    control.appendChild(label);
+    const group = document.createElement('span');
+    const detail = document.createElement('span');
+    detail.id = 'tw-description';
+    while (document.getElementById(detail.id)) {
+      detail.id = detail.id + '-';
+    }
+    detail.appendChild(document.createTextNode(detailText));
+    control.setAttribute('aria-describedby', detail.id);
+    group.appendChild(control);
+    group.appendChild(detail);
+    parent.appendChild(group);
+  })(nameText, detailText);
+})();

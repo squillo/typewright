@@ -19,6 +19,7 @@
 //! the tests do not).
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Exercise construction of both finished controls.
 //! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
 //! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the consumer contract tests.
 //! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): declare `corpus_typed`, the writer that labels a typed-layer pair (the doc names it beside the other corpus modules).
@@ -129,3 +130,6 @@ mod append_text;
 // Named native button construction.
 #[cfg(feature = "dom-html")]
 mod named_button;
+
+// Whole accessible controls and their printed programs.
+mod accessible_controls;

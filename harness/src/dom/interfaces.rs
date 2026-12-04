@@ -5,6 +5,7 @@
 //! its children.
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Model the keyboard event delivered to a checkbox.
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): `Window` (an `EventTarget`), the interface of the global object.
 //! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): `DOMTokenList` (extends nothing: it is not a node or an event target).
@@ -15,7 +16,7 @@
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 
 /// `(interface, the interface it extends)`, parents first.
-pub const INTERFACES: [(&str, std::option::Option<&str>); 17] = [
+pub const INTERFACES: [(&str, std::option::Option<&str>); 18] = [
   ("EventTarget", std::option::Option::None),
   ("Node", std::option::Option::Some("EventTarget")),
   ("Element", std::option::Option::Some("Node")),
@@ -33,4 +34,5 @@ pub const INTERFACES: [(&str, std::option::Option<&str>); 17] = [
   ("HTMLParagraphElement", Some("HTMLElement")),
   ("HTMLSpanElement", Some("HTMLElement")),
   ("HTMLUListElement", Some("HTMLElement")),
+  ("KeyboardEvent", Some("Event")),
 ];

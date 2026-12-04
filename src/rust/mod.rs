@@ -16,6 +16,7 @@
 //! sound-subset section.
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "Also dynamic and ID refs"): Share checked labels with whole-control construction.
 //! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The spike: the click-listener subset.
 //! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the rest of the shipped hero's listeners: `ended` and
 //!   `play` events, `HtmlElement`, `Unknown`, `AnyFunction` + `UntypedArg`, `GlobalThis`.
@@ -352,9 +353,13 @@ mod plus_number;
 pub mod append_text;
 
 // Visible label required at native button construction.
-#[cfg(feature = "dom-html")]
 pub mod button_label;
 
 // Construction of a labelled button.
 #[cfg(feature = "dom-html")]
 mod named_button;
+
+// A checked literal or a string expression to validate before attachment.
+pub mod control_text;
+// Finished, privately assembled accessible controls.
+pub mod control;

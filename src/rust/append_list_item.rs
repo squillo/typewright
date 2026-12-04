@@ -1,6 +1,7 @@
 //! Append a newly constructed list item to a checked unordered list.
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "Fresh text, built subtrees (Recommended)"): Check that a row cannot be the list parent or the list item text.
 //! - 2026-12-03T21:11:21Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
 //! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Take the checked list as a Block helper argument.
 
@@ -8,6 +9,25 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom:
   crate::rust::block::Block<'s, 'b, R, At>
 {
   /// Append a fresh li containing the supplied text. Its subtree is complete before attachment.
+  ///
+  /// ```compile_fail,E0308
+  /// fn row_is_not_list_item_text<'s>(
+  ///   b: &mut typewright::rust::block::Block<'s, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>,
+  ///   list: &typewright::rust::ex::Ex<'s, typewright::rust::dom::html::htmlu_list_element::HtmluListElement>,
+  ///   row: &typewright::rust::ex::Ex<'s, typewright::rust::dom::html::html_table_row_element::HtmlTableRowElement>,
+  /// ) {
+  ///   let _ = b.append_list_item(list, "entry", row);
+  /// }
+  /// ```
+  ///
+  /// ```compile_fail,E0308
+  /// fn a_row_cannot_receive_a_list_item<'s>(
+  ///   b: &mut typewright::rust::block::Block<'s, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>,
+  ///   row: &typewright::rust::ex::Ex<'s, typewright::rust::dom::html::html_table_row_element::HtmlTableRowElement>,
+  /// ) {
+  ///   let _ = b.append_list_item(row, "entry", &b.string("text"));
+  /// }
+  /// ```
   pub fn append_list_item(
     &mut self,
     list: &crate::rust::ex::Ex<'s, crate::rust::dom::html::htmlu_list_element::HtmluListElement>,

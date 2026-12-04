@@ -1,0 +1,12 @@
+(function () {
+  ((labelText: string): void => {
+    const parent = document.body;
+    if (!labelText.replaceAll('', ' ').trim() || parent?.tagName !== 'BODY') {
+      return;
+    }
+    const control = document.createElement('button');
+    control.setAttribute('type', 'button');
+    control.appendChild(document.createTextNode(labelText));
+    parent.appendChild(control);
+  })(' Save <draft> ');
+})();

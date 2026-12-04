@@ -2,10 +2,11 @@
 //!
 //! A `click` is a `MouseEvent` (its `button` and the four modifier keys), the media events plain
 //! `Event`s. `isTrusted` is `false`: the harness dispatches the event, not a user. `cancelable` is true
-//! for a click only. There is no `preventDefault` or `stopPropagation` yet: a listener that calls one
-//! fails with a `TypeError` until a seam needs it (the host is scoped by a census of what the seams use).
+//! for a click or keydown. Keyboard events support `preventDefault`. Other unsupported method calls
+//! fail with a `TypeError` until a seam needs it (the host is scoped by a census of what the seams use).
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Deliver the key value and repeat flag on a cancelable keyboard event.
 //! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
 
 /// A new event object of `event`, aimed at `target`.
@@ -16,6 +17,7 @@ pub fn make_event(
 ) -> boa_engine::JsResult<boa_engine::JsObject> {
   let interface = match event {
     typewright::domain::vectors::dom_event::DomEvent::MouseClick { .. } => "MouseEvent",
+    typewright::domain::vectors::dom_event::DomEvent::KeyDown { .. } => "KeyboardEvent",
     _ => "Event",
   };
   let prototype = crate::dom::protos::entry(interface, context)?;
@@ -44,6 +46,7 @@ pub fn make_event(
     boa_engine::JsValue::from(std::matches!(
       event,
       typewright::domain::vectors::dom_event::DomEvent::MouseClick { .. }
+        | typewright::domain::vectors::dom_event::DomEvent::KeyDown { .. }
     )),
     context,
   )?;
@@ -70,6 +73,10 @@ pub fn make_event(
     put("ctrlKey", boa_engine::JsValue::from(ctrl_key), context)?;
     put("shiftKey", boa_engine::JsValue::from(shift_key), context)?;
     put("altKey", boa_engine::JsValue::from(alt_key), context)?;
+  }
+  if let typewright::domain::vectors::dom_event::DomEvent::KeyDown { key, repeat } = event {
+    put("key", boa_engine::JsString::from(key).into(), context)?;
+    put("repeat", repeat.into(), context)?;
   }
   std::result::Result::Ok(object)
 }

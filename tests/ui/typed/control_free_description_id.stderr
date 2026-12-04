@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/ui/typed/control_free_description_id.rs:7:65
+  |
+7 | fn invalid(control: Control<'_>) { let _ = control.described_by("elsewhere"); }
+  |                                                    ------------ ^^^^^^^^^^^ expected `ControlText<'_>`, found `&str`
+  |                                                    |
+  |                                                    arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/rust/control.rs
+  |
+  |   pub fn described_by(mut self, description: crate::rust::control_text::ControlText<'s>) -> Self {
+  |          ^^^^^^^^^^^^

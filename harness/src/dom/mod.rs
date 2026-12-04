@@ -6,6 +6,7 @@
 //! grammar of `crate::selector`; anything else is refused.
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Bind default cancellation on keyboard events.
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): `install_window` declared.
 //! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the attribute surface declared: `classList` (`DOMTokenList`),
@@ -152,3 +153,6 @@ pub(crate) mod live_ranges;
 pub(crate) mod retarget_ranges;
 // The current start node of a range.
 pub(crate) mod get_start_container;
+
+// Cancel the default action of a keyboard event.
+pub mod prevent_default;

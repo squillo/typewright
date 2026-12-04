@@ -93,3 +93,16 @@ EW14-the-run-is-not-classified	harness/src/run_environment_session.rs	.map_err(|
 EW15-the-session-runs-in-the-page	harness/src/run_environment_session.rs	crate::run_in_world::run_in_world(&session.session, session.environment)	crate::run_in_world::run_in_world(&session.session, typewright::domain::environment::target_environment::Environment::Page)	1	-
 EW16-run-session-runs-in-a-worker	harness/src/run_session.rs	    typewright::domain::environment::target_environment::Environment::Page,	    typewright::domain::environment::target_environment::Environment::Worker,	1	-
 EW08-a-text-without-the-position-is-refused	harness/src/outside_profile.rs	.is_some_and(|position| position.starts_with(" ("))	.is_some_and(|position| position.starts_with(""))	1	-
+
+# G10. Finished accessible controls.
+G10-key-name	src/domain/vectors/dom_event.rs	KeyDown { .. } => "keydown"	KeyDown { .. } => "keyup"	1	-
+G10-key-bubbles	src/domain/vectors/dom_event.rs	DomEvent::MouseClick { .. } | DomEvent::KeyDown { .. } => true	DomEvent::MouseClick { .. } | DomEvent::KeyDown { .. } => matches!(self, DomEvent::MouseClick { .. })	1	-
+G10-prototype	harness/src/dom/interfaces.rs	("KeyboardEvent", Some("Event"))	("KeyboardEvent", None)	1	-
+G10-event-class	harness/src/dom/make_event.rs	KeyDown { .. } => "KeyboardEvent"	KeyDown { .. } => "Event"	1	-
+G10-cancelable	harness/src/dom/make_event.rs	| typewright::domain::vectors::dom_event::DomEvent::KeyDown { .. }	| typewright::domain::vectors::dom_event::DomEvent::MediaEnded	1	-
+G10-key-value	harness/src/dom/make_event.rs	JsString::from(key).into()	JsString::from(key.trim()).into()	1	-
+G10-key-repeat	harness/src/dom/make_event.rs	put("repeat", repeat.into()	put("repeat", (!repeat).into()	1	-
+G10-keyboard-method	harness/src/dom/install_methods.rs	"preventDefault",	"stopPropagation",	1	-
+G10-cancellation-condition	harness/src/dom/prevent_default.rs	js_string!("cancelable")	js_string!("bubbles")	1	-
+G10-cancellation-write	harness/src/dom/prevent_default.rs	js_string!("defaultPrevented")	js_string!("cancelable")	1	-
+G10-cancellation-result	harness/src/dom/prevent_default.rs	Ok(boa_engine::JsValue::undefined())	Ok(boa_engine::JsValue::null())	1	-

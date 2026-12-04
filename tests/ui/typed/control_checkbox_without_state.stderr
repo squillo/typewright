@@ -1,0 +1,15 @@
+error[E0061]: this function takes 2 arguments but 1 argument was supplied
+ --> tests/ui/typed/control_checkbox_without_state.rs:7:77
+  |
+7 | fn invalid(text: typewright::rust::control_text::ControlText<'_>) { let _ = Control::checkbox(text); }
+  |                                                                             ^^^^^^^^^^^^^^^^^------ argument #2 of type `bool` is missing
+  |
+note: associated function defined here
+ --> src/rust/control.rs
+  |
+  |   pub fn checkbox(name: crate::rust::control_text::ControlText<'s>, checked: bool) -> Self {
+  |          ^^^^^^^^
+help: provide the argument
+  |
+7 | fn invalid(text: typewright::rust::control_text::ControlText<'_>) { let _ = Control::checkbox(text, /* bool */); }
+  |                                                                                                   ++++++++++++

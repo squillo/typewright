@@ -1,0 +1,7 @@
+error[E0560]: struct `Control<'_>` has no field named `tab_index`
+ --> tests/ui/typed/control_checkbox_without_focus.rs:8:50
+  |
+8 |     let _ = typewright::rust::control::Control { tab_index: -1, ..finished };
+  |                                                  ^^^^^^^^^ `Control<'_>` does not have this field
+  |
+  = note: all struct fields are already assigned

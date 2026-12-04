@@ -1259,3 +1259,75 @@ DEC44-branch-scope	src/rust/serde_trace/enum_view.rs	vec![alias],	{ drop(alias);
 DEC45-result-ok-child	src/rust/serde_trace/enum_view.rs	E::trace_nested(T::trace_nested(trace)?)	E::trace_nested(trace)	1	-
 DEC46-result-err-child	src/rust/serde_trace/enum_view.rs	E::trace_nested(T::trace_nested(trace)?)	T::trace_nested(trace)	1	-
 DEC47-result-view	src/rust/serde_trace/enum_view.rs	1 => Some(fields.next_field::<E>().map(Err))	2 => Some(fields.next_field::<E>().map(Err))	1	-
+
+# G10. Finished accessible controls.
+G10-button-kind	src/rust/control.rs	checked: None	checked: Some(false)	1	-
+G10-default-name-mode	src/rust/control.rs	referenced_name: false	referenced_name: true	1	-
+G10-initial-state	src/rust/control.rs	Some(checked),	Some(!checked),	1	-
+G10-label-request	src/rust/control.rs	self.referenced_name = true	self.referenced_name = false	1	-
+G10-description-request	src/rust/control.rs	self.description = Some(description);	drop(description);	1	-
+G10-name-scope	src/rust/control.rs	[doc.refs(), name.refs()].concat()	doc.refs().to_vec()	1	-
+G10-name-argument	src/rust/control.rs	vec![name.expr().clone()]	vec![Expr::string("")]	1	-
+G10-name-parameter	src/rust/control.rs	id("labelText"), Type::String	id("labelText"), Type::Boolean	1	-
+G10-unicode-blank	src/rust/control.rs	"replaceAll"	"replace"	1	-
+G10-guard-trimming	src/rust/control.rs	"trim",	"toLowerCase",	1	-
+G10-guard-trim-character	src/rust/control.rs	Expr::string("\u{85}")	Expr::string("\u{84}")	1	-
+G10-guard-empty-name	src/rust/control.rs	let mut refused = blank("labelText");	let mut refused = Expr::boolean(false);	1	-
+G10-description-scope	src/rust/control.rs	refs.extend_from_slice(value.refs());	refs.extend_from_slice(name.refs());	1	-
+G10-description-argument	src/rust/control.rs	args.push(value.expr().clone());	args.push(name.expr().clone());	1	-
+G10-description-param	src/rust/control.rs	id("detailText"), Type::String	id("detailText"), Type::Number	1	-
+G10-description-blank	src/rust/control.rs	Op::Or, refused, blank("detailText")	Op::And, refused, blank("detailText")	1	-
+G10-root-body	src/rust/control.rs	member("body")	member("documentElement")	1	-
+G10-absent-parent	src/rust/control.rs	Expr::optional_member(read("parent")	Expr::member(read("parent")	1	-
+G10-root-kind	src/rust/control.rs	Op::StrictNotEquals,	Op::StrictEquals,	1	-
+G10-blank-or-wrong-parent	src/rust/control.rs	          Op::Or,	          Op::And,	1	-
+G10-refusal-return	src/rust/control.rs	vec![Stmt::Return(None)]	vec![]	1	-
+G10-control-tag	src/rust/control.rs	Self::create(if self.checked.is_some()	Self::create(if self.checked.is_none()	1	-
+G10-native-type	src/rust/control.rs	Self::attribute("type", Expr::string("button"))	Self::attribute("type", Expr::string("submit"))	1	-
+G10-labelled-mode	src/rust/control.rs	if self.referenced_name {	if !self.referenced_name {	1	-
+G10-label-relation	src/rust/control.rs	"aria-labelledby",	"aria-describedby",	1	-
+G10-label-child	src/rust/control.rs	Self::append("control", read("label"))	Self::append("parent", read("label"))	1	-
+G10-visible-name	src/rust/control.rs	Self::text("labelText")	Self::text("detailText")	1	-
+G10-description-mode	src/rust/control.rs	let has_description = self.description.is_some();	let has_description = self.description.is_none();	1	-
+G10-description-wrapper	src/rust/control.rs	Self::constant("group", Self::create("span"))	Self::constant("group", Self::create("button"))	1	-
+G10-description-relation	src/rust/control.rs	"aria-describedby",	"aria-labelledby",	1	-
+G10-distinct-id-stems	src/rust/control.rs	"tw-description",	"tw-label",	1	-
+G10-description-content	src/rust/control.rs	        "detailText",	        "labelText",	1	-
+G10-group-control	src/rust/control.rs	Self::append("group", read("control"))	Self::append("parent", read("control"))	1	-
+G10-group-description	src/rust/control.rs	Self::append("group", read("detail"))	Self::append("control", read("detail"))	1	-
+G10-attach-group	src/rust/control.rs	Self::append("parent", read("group"))	Self::append("parent", read("detail"))	1	-
+G10-attach-simple	src/rust/control.rs	Self::append("parent", read("control"))	Self::append("control", read("control"))	1	-
+G10-emit-arguments	src/rust/control.rs	        args,	        vec![],	1	-
+G10-private-body	src/rust/control.rs	Some(Type::Void), body	Some(Type::Void), vec![]	1	-
+G10-emit-scope	src/rust/control.rs	      &refs,	      &[],	1	-
+G10-binding-value	src/rust/control.rs	      init,	      init: crate::domain::ts_module::expr::Expr::null(),	1	-
+G10-member-receiver	src/rust/control.rs	      object,	      Self::local("document"),	1	-
+G10-create-element	src/rust/control.rs	"createElement",	"createTextNode",	1	-
+G10-fresh-text	src/rust/control.rs	"createTextNode",	"createElement",	1	-
+G10-append-child	src/rust/control.rs	"appendChild",	"replaceChildren",	1	-
+G10-attribute-write	src/rust/control.rs	"setAttribute",	"getAttribute",	1	-
+G10-state-read	src/rust/control.rs	"getAttribute",	"hasAttribute",	1	-
+G10-toggle-state	src/rust/control.rs	Op::StrictEquals, previous	Op::StrictNotEquals, previous	1	-
+G10-listener-install	src/rust/control.rs	"addEventListener",	"removeEventListener",	1	-
+G10-space-key	src/rust/control.rs	member("key")	member("code")	1	-
+G10-activation-key	src/rust/control.rs	        Expr::string(" "),	        Expr::string("Space"),	1	-
+G10-prevent-scroll	src/rust/control.rs	"preventDefault", vec![]	"stopPropagation", vec![]	1	-
+G10-repeat	src/rust/control.rs	Expr::logical_not(Expr::member(Self::local("event"), member("repeat")))	Expr::member(Self::local("event"), member("repeat"))	1	-
+G10-space-toggle	src/rust/control.rs	vec![Stmt::Expression(Expr::call(Self::local("toggle"), vec![]))]	vec![]	1	-
+G10-checkbox-role	src/rust/control.rs	Self::attribute("role", Expr::string("checkbox"))	Self::attribute("role", Expr::string("switch"))	1	-
+G10-tab-stop	src/rust/control.rs	Self::attribute("tabindex", Expr::string("0"))	Self::attribute("tabindex", Expr::string("-1"))	1	-
+G10-checked-attribute	src/rust/control.rs	        "aria-checked",	        "aria-pressed",	1	-
+G10-toggle-write	src/rust/control.rs	Self::attribute("aria-checked", next)	Self::attribute("aria-pressed", next)	1	-
+G10-click-toggle	src/rust/control.rs	listen("click",	listen("dblclick",	1	-
+G10-space-event	src/rust/control.rs	"keydown",	"keyup",	1	-
+G10-event-parameter	src/rust/control.rs	JsIdent::fixed("event")	JsIdent::fixed("key")	1	-
+G10-reference-field	src/rust/control.rs	MemberName::fixed("id")	MemberName::fixed("title")	1	-
+G10-reference-span	src/rust/control.rs	Self::constant(node, Self::create("span"))	Self::constant(node, Self::create("a"))	1	-
+G10-reference-start	src/rust/control.rs	set_id(Expr::string(stem))	set_id(Expr::string(""))	1	-
+G10-id-collision	src/rust/control.rs	"getElementById"	"querySelector"	1	-
+G10-id-suffix	src/rust/control.rs	Expr::string("-")	Expr::string(" ")	1	-
+G10-reference-target	src/rust/control.rs	Self::append(node, Self::text(value))	Self::append("control", Self::text(value))	1	-
+G10-reference-value	src/rust/control.rs	Self::attribute(relation, target_id())	Self::attribute(relation, Expr::string(stem))	1	-
+G10-bom-blank	src/rust/button_label.rs	split('\u{feff}')	split(' ')	1	-
+G10-literal-value	src/rust/control_text.rs	Expr::string(label.text())	Expr::string(label.text().trim())	1	-
+G10-dynamic-value	src/rust/control_text.rs	Self::Dynamic(value) => value	Self::Dynamic(value) => crate::rust::ex::Ex::from_parts(crate::domain::ts_module::expr::Expr::string(""), value.refs().to_vec())	1	-

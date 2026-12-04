@@ -14,6 +14,7 @@
 //! `unused_crate_dependencies` quiet for this one target (the library uses these crates, the tests do not).
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Run the typed control programs against the DOM host.
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): NEW. The twelve test files moved here from `tests/*.rs`.
 //! - 2026-10-24T20:50:00Z @AI(PRD-875-EXT P1): `dom_selectors` added (13 modules).
 //! - 2026-10-24T22:30:00Z @AI(PRD-875-EXT P1): `dom_nodes` added (14 modules).
@@ -74,3 +75,6 @@ mod typed_debounce;
 
 // Check JSON decoders against the Rust wire reader.
 mod decode_bytes;
+
+// Accessible control construction and activation.
+mod accessible_controls;

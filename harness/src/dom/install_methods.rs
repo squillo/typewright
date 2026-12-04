@@ -8,6 +8,7 @@
 //! `toggle` on `DOMTokenList`.
 //!
 //! Revision History
+//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Install keyboard default cancellation.
 //! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
 //! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the attribute methods, `getElementById` and the four
 //!   `DOMTokenList` methods (7 rows).
@@ -30,7 +31,7 @@ type Row = (
 );
 
 /// Every method the host provides.
-const METHODS: [Row; 37] = [
+const METHODS: [Row; 38] = [
   (
     "EventTarget",
     typewright::domain::ts_module::host_member::ADD_EVENT_LISTENER,
@@ -222,6 +223,12 @@ const METHODS: [Row; 37] = [
     "insertNode",
     1,
     crate::dom::range_insert_node::range_insert_node,
+  ),
+  (
+    "KeyboardEvent",
+    "preventDefault",
+    0,
+    crate::dom::prevent_default::prevent_default,
   ),
 ];
 
