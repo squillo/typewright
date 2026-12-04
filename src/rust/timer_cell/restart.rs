@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Share the checked clear and assignment with interval cells.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -26,16 +27,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
       &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    self.scope.check(timer.cell.refs())?;
-    let scheduled = self.set_timeout(delay, body)?;
-    self.clear_timeout(&timer.cell)?;
-    let assign = crate::domain::ts_module::expr::Expr::assign(
-      crate::domain::ts_module::reference::Reference::name(timer.cell.name().clone()),
-      scheduled.expr().clone(),
-    );
-    self.push(
-      crate::domain::ts_module::stmt::Stmt::Expression(assign),
-      &[timer.cell.refs(), scheduled.refs()].concat(),
+    self.restart_timer(
+      timer,
+      delay,
+      body,
+      crate::domain::ts_module::host_member::SET_TIMEOUT,
+      crate::domain::ts_module::host_member::CLEAR_TIMEOUT,
     )
   }
 }

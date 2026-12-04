@@ -21,6 +21,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `SELF` and `WINDOW`, the global object's own names, appended LAST (97 in all), in the window group; both join the identifier subset (18).
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER`, the names of a window's frames, the window that holds it and the window that opened it, appended LAST (100 in all), in the window group; all three join the identifier subset (21).
 //! - 2026-11-28T22:17:00Z @AI(PRD-875-EXT TW-10 E1, on Scott's ruling "Four environments"): the capability table supplies the test population. Independent spelling pins cover it, and every member must resolve to its listed capability.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Name the two interval globals.
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -347,6 +348,12 @@ pub const PARENT: &str = "parent";
 /// The global `opener`: the window that opened this one, or `null`; a worker has none. Appended last.
 pub const OPENER: &str = "opener";
 
+/// The repeating timer global.
+pub const SET_INTERVAL: &str = "setInterval";
+
+/// The global that cancels a repeating timer.
+pub const CLEAR_INTERVAL: &str = "clearInterval";
+
 #[cfg(test)]
 mod tests {
   type Outcome = std::result::Result<(), std::boxed::Box<dyn std::error::Error>>;
@@ -482,6 +489,8 @@ mod tests {
     (super::ARRAY_PUSH, "push"),
     (super::ARRAY_SPLICE, "splice"),
     (super::FOR_EACH, "forEach"),
+    (super::SET_INTERVAL, "setInterval"),
+    (super::CLEAR_INTERVAL, "clearInterval"),
   ];
 
   /// Every spelling in the production capability table.

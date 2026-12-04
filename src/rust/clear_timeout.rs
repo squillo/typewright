@@ -12,6 +12,7 @@
 //! Revision History
 //! - 2026-12-01T19:09:12Z @AI(PRD-875-EXT tour gap G5, on Scott's ruling "Arrow-only, sealed id (Recommended)"): NEW.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Share the checked timer call with intervals.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -28,13 +29,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
     &mut self,
     id: &crate::rust::ex::Ex<'s, crate::rust::timeout_id::TimeoutId>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
-    self.scope.check(id.refs())?;
-    let call = self.global_call::<crate::rust::ts_void::TsVoid>(
-      crate::domain::ts_module::host_member::CLEAR_TIMEOUT,
-      std::vec![id.expr().clone()],
-      id.refs(),
-    )?;
-    self.run(&call)
+    self.clear_timer(crate::domain::ts_module::host_member::CLEAR_TIMEOUT, id)
   }
 }
 

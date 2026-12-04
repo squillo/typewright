@@ -349,7 +349,7 @@ reason = "A string TimerHandler runs as script. Block::set_timeout accepts only 
 [[call]]
 owner = "WindowOrWorkerGlobalScope"
 member = "setInterval"
-reason = "a script sink: a string `TimerHandler` is compiled and run as script"
+reason = "A string TimerHandler runs as script. Block::set_interval accepts only a typed void arrow."
 
 [[call]]
 owner = "Worklet"

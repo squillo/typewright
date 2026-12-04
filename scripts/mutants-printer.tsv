@@ -1160,27 +1160,27 @@ WLK22-a-walk-body-loses-its-statements	src/rust/walk_body.rs	self.block.into_stm
 WLK23-a-walk-body-is-spelled-void	src/rust/in_walk.rs	std::option::Option::None	std::option::Option::Some(crate::domain::ts_module::types::TsType::Void)	1	-
 # --- tour gaps G5 and G6: the typed timer door (`set_timeout`, `clear_timeout`, the sealed `TimeoutId`) and the sealed timer cell (`timer_cell`, `restart`, `cancel`), on Scott's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"
 TMR01-a-timeout-id-is-spelled-string	src/rust/timeout_id.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	1	-
-TMR02-a-stale-delay-is-not-refused-before-the-read	src/rust/set_timeout.rs	self.scope.check(delay.refs())?;	self.scope.check(&[])?;	1	-
-TMR03-a-callback-loses-its-body	src/rust/set_timeout.rs	let callback = self.void_arrow(body)?;	let callback = self.void_arrow(|_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-
+TMR02-a-stale-delay-is-not-refused-before-the-read	src/rust/set_timer.rs	self.scope.check(delay.refs())?;	self.scope.check(&[])?;	1	-
+TMR03-a-callback-loses-its-body	src/rust/set_timer.rs	let callback = self.void_arrow(body)?;	let callback = self.void_arrow(|_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-
 TMR04-a-timeout-calls-clear-timeout	src/rust/set_timeout.rs	crate::domain::ts_module::host_member::SET_TIMEOUT,	crate::domain::ts_module::host_member::CLEAR_TIMEOUT,	1	-
-TMR05-a-timeout-puts-the-delay-first	src/rust/set_timeout.rs	std::vec![callback.expr().clone(), delay.expr().clone()],	std::vec![delay.expr().clone(), callback.expr().clone()],	1	-
-TMR06-a-timeout-drops-the-callback-reads	src/rust/set_timeout.rs	&[callback.refs(), delay.refs()].concat(),	delay.refs(),	1	-
-TMR07-a-timeout-drops-the-delay-reads	src/rust/set_timeout.rs	&[callback.refs(), delay.refs()].concat(),	callback.refs(),	1	-
-TMR08-a-stale-id-is-not-refused-before-the-read	src/rust/clear_timeout.rs	self.scope.check(id.refs())?;	self.scope.check(&[])?;	1	-
+TMR05-a-timeout-puts-the-delay-first	src/rust/set_timer.rs	std::vec![callback.expr().clone(), delay.expr().clone()],	std::vec![delay.expr().clone(), callback.expr().clone()],	1	-
+TMR06-a-timeout-drops-the-callback-reads	src/rust/set_timer.rs	&[callback.refs(), delay.refs()].concat(),	delay.refs(),	1	-
+TMR07-a-timeout-drops-the-delay-reads	src/rust/set_timer.rs	&[callback.refs(), delay.refs()].concat(),	callback.refs(),	1	-
+TMR08-a-stale-id-is-not-refused-before-the-read	src/rust/clear_timer.rs	self.scope.check(id.refs())?;	self.scope.check(&[])?;	1	-
 TMR09-a-clear-calls-set-timeout	src/rust/clear_timeout.rs	crate::domain::ts_module::host_member::CLEAR_TIMEOUT,	crate::domain::ts_module::host_member::SET_TIMEOUT,	1	-
-TMR10-a-clear-passes-no-id	src/rust/clear_timeout.rs	std::vec![id.expr().clone()],	std::vec::Vec::new(),	1	-
-TMR11-a-clear-drops-the-id-reads	src/rust/clear_timeout.rs	id.refs(),	&[],	1	-
-TMR12-a-clear-writes-nothing	src/rust/clear_timeout.rs	self.run(&call)	std::result::Result::Ok(())	1	-
-TMR13-a-cell-is-not-annotated	src/rust/timer_cell.rs	        binding,	        binding: crate::domain::ts_module::binding::Binding::untyped(binding.name().clone()),	1	-
-TMR14-a-cell-starts-at-one	src/rust/timer_cell.rs	crate::domain::ts_module::expr::Expr::number(0.0)	crate::domain::ts_module::expr::Expr::number(1.0)	1	-
-TMR15-a-cell-starts-undefined	src/rust/timer_cell.rs	init: std::option::Option::Some(crate::domain::ts_module::expr::Expr::number(0.0)),	init: std::option::Option::None,	1	-
-TMR16-a-stale-cell-is-not-refused-before-the-restart	src/rust/timer_cell/restart.rs	self.scope.check(timer.cell.refs())?;	self.scope.check(&[])?;	1	-
-TMR17-a-restart-callback-loses-its-body	src/rust/timer_cell/restart.rs	let scheduled = self.set_timeout(delay, body)?;	let scheduled = self.set_timeout(delay, |_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-
-TMR18-a-restart-does-not-clear	src/rust/timer_cell/restart.rs	self.clear_timeout(&timer.cell)?;	let _ = &timer.cell;	1	-
-TMR19-a-restart-assigns-another-name	src/rust/timer_cell/restart.rs	crate::domain::ts_module::reference::Reference::name(timer.cell.name().clone()),	crate::domain::ts_module::reference::Reference::name(crate::domain::js_literal::js_ident::JsIdent::new("other")?),	1	-
-TMR20-a-restart-keeps-the-old-id	src/rust/timer_cell/restart.rs	scheduled.expr().clone(),	timer.cell.expr().clone(),	1	-
-TMR21-a-restart-returns-the-assignment	src/rust/timer_cell/restart.rs	crate::domain::ts_module::stmt::Stmt::Expression(assign),	crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(assign)),	1	-
-TMR22-a-restart-drops-the-callback-reads	src/rust/timer_cell/restart.rs	&[timer.cell.refs(), scheduled.refs()].concat(),	timer.cell.refs(),	1	-
+TMR10-a-clear-passes-no-id	src/rust/clear_timer.rs	std::vec![id.expr().clone()],	std::vec::Vec::new(),	1	-
+TMR11-a-clear-drops-the-id-reads	src/rust/clear_timer.rs	id.refs(),	&[],	1	-
+TMR12-a-clear-writes-nothing	src/rust/clear_timer.rs	self.run(&call)	std::result::Result::Ok(())	1	-
+TMR13-a-cell-is-not-annotated	src/rust/timer_cell/new_timer_cell.rs	        binding,	        binding: crate::domain::ts_module::binding::Binding::untyped(binding.name().clone()),	1	-
+TMR14-a-cell-starts-at-one	src/rust/timer_cell/new_timer_cell.rs	crate::domain::ts_module::expr::Expr::number(0.0)	crate::domain::ts_module::expr::Expr::number(1.0)	1	-
+TMR15-a-cell-starts-undefined	src/rust/timer_cell/new_timer_cell.rs	init: std::option::Option::Some(crate::domain::ts_module::expr::Expr::number(0.0)),	init: std::option::Option::None,	1	-
+TMR16-a-stale-cell-is-not-refused-before-the-restart	src/rust/timer_cell/restart_timer.rs	self.scope.check(timer.cell.refs())?;	self.scope.check(&[])?;	1	-
+TMR17-a-restart-callback-loses-its-body	src/rust/timer_cell/restart_timer.rs	let scheduled = self.set_timer::<Id, _>(set, delay, body)?;	let scheduled = self.set_timer::<Id, _>(set, delay, |_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-
+TMR18-a-restart-does-not-clear	src/rust/timer_cell/restart_timer.rs	self.clear_timer(clear, &timer.cell)?;	let _ = &timer.cell;	1	-
+TMR19-a-restart-assigns-another-name	src/rust/timer_cell/restart_timer.rs	crate::domain::ts_module::reference::Reference::name(timer.cell.name().clone()),	crate::domain::ts_module::reference::Reference::name(crate::domain::js_literal::js_ident::JsIdent::new("other")?),	1	-
+TMR20-a-restart-keeps-the-old-id	src/rust/timer_cell/restart_timer.rs	scheduled.expr().clone(),	timer.cell.expr().clone(),	1	-
+TMR21-a-restart-returns-the-assignment	src/rust/timer_cell/restart_timer.rs	crate::domain::ts_module::stmt::Stmt::Expression(assign),	crate::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(assign)),	1	-
+TMR22-a-restart-drops-the-callback-reads	src/rust/timer_cell/restart_timer.rs	&[timer.cell.refs(), scheduled.refs()].concat(),	timer.cell.refs(),	1	-
 TMR23-a-cancel-writes-nothing	src/rust/timer_cell/cancel.rs	self.clear_timeout(&timer.cell)	std::result::Result::Ok(())	1	-
 # Typed element content models and Range
 TXT19-door-writes-another-member	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(self, "textContents", value)	1	-
@@ -1331,3 +1331,19 @@ G10-reference-value	src/rust/control.rs	Self::attribute(relation, target_id())	S
 G10-bom-blank	src/rust/button_label.rs	split('\u{feff}')	split(' ')	1	-
 G10-literal-value	src/rust/control_text.rs	Expr::string(label.text())	Expr::string(label.text().trim())	1	-
 G10-dynamic-value	src/rust/control_text.rs	Self::Dynamic(value) => value	Self::Dynamic(value) => crate::rust::ex::Ex::from_parts(crate::domain::ts_module::expr::Expr::string(""), value.refs().to_vec())	1	-
+
+# Slice 12: repeating timers and type-specific cells.
+INT01-misspell-setInterval	src/domain/ts_module/host_member.rs	&str = "setInterval";	&str = "setIntervals";	1	-
+INT02-omit-setInterval-from-timers	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::SET_INTERVAL,	      // omitted	1	-
+INT03-misspell-clearInterval	src/domain/ts_module/host_member.rs	&str = "clearInterval";	&str = "clearIntervals";	1	-
+INT04-omit-clearInterval-from-timers	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::CLEAR_INTERVAL,	      // omitted	1	-
+INT05-id-annotated-as-string	src/rust/interval_id.rs	TsType::Number	TsType::String	1	-
+INT06-set-uses-timeout	src/rust/set_interval.rs	host_member::SET_INTERVAL	host_member::SET_TIMEOUT	1	-
+INT07-clear-uses-timeout	src/rust/clear_interval.rs	host_member::CLEAR_INTERVAL	host_member::CLEAR_TIMEOUT	1	-
+INT08-timeout-cell-name-lost	src/rust/timer_cell.rs	self.new_timer_cell(name)	self.new_timer_cell("other")	1	-
+INT09-interval-cell-name-lost	src/rust/timer_cell/interval_cell.rs	self.new_timer_cell(name)	self.new_timer_cell("other")	1	-
+INT10-restart-timeout-uses-wrong-set	src/rust/timer_cell/restart.rs	host_member::SET_TIMEOUT	host_member::SET_INTERVAL	1	-
+INT11-restart-timeout-uses-wrong-clear	src/rust/timer_cell/restart.rs	host_member::CLEAR_TIMEOUT	host_member::CLEAR_INTERVAL	1	-
+INT12-restart-interval-uses-wrong-set	src/rust/timer_cell/restart_interval.rs	host_member::SET_INTERVAL	host_member::SET_TIMEOUT	1	-
+INT13-restart-interval-uses-wrong-clear	src/rust/timer_cell/restart_interval.rs	host_member::CLEAR_INTERVAL	host_member::CLEAR_TIMEOUT	1	-
+INT14-cancel-leaves-interval-running	src/rust/timer_cell/cancel_interval.rs	self.clear_interval(&timer.cell)	Ok(())	1	-

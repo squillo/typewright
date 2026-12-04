@@ -13,6 +13,7 @@
 //! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER` joins ExtensionRuntime, beside `CHROME`.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `WINDOW` joins Dom and `SELF` joins GlobalScope, each appended last in its list, so the audit roots a chain at either as it does at `globalThis`.
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER` join Dom, appended last after `WINDOW`, so the audit roots a chain at each where there is a DOM and refuses each where there is none, as it does `window`.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Include interval scheduling and cancellation in Timers.
 
 /// The host member names `capability` covers, in a fixed order.
 pub const fn capability_members(
@@ -79,6 +80,8 @@ pub const fn capability_members(
     crate::domain::environment::capability::Capability::Timers => &[
       crate::domain::ts_module::host_member::SET_TIMEOUT,
       crate::domain::ts_module::host_member::CLEAR_TIMEOUT,
+      crate::domain::ts_module::host_member::SET_INTERVAL,
+      crate::domain::ts_module::host_member::CLEAR_INTERVAL,
     ],
     crate::domain::environment::capability::Capability::GlobalScope => &[
       crate::domain::ts_module::host_member::GLOBAL_THIS,

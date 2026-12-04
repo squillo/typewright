@@ -30,6 +30,7 @@
 //! - 2026-12-01T18:44:44Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `dom_walk` declared, appended LAST: the typed walk over a page's buttons run in Boa.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
+//! - 2026-12-04T03:26:42Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -78,3 +79,6 @@ mod decode_bytes;
 
 // Accessible control construction and activation.
 mod accessible_controls;
+
+// Repeating timers and sealed interval cells.
+mod typed_interval;

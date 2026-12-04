@@ -62,6 +62,7 @@
 //! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 //! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
 //! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Expose the typed interval operations.
 
 pub mod any_function;
 pub mod block;
@@ -363,3 +364,16 @@ mod named_button;
 pub mod control_text;
 // Finished, privately assembled accessible controls.
 pub mod control;
+
+// The sealed id of a repeating timer.
+pub mod interval_id;
+// Schedule a repeating void arrow.
+mod set_interval;
+// Clear an interval by its handle.
+mod clear_interval;
+
+// Build a timer call with a checked delay and a typed void arrow.
+mod set_timer;
+
+// Emit a timer cancellation after checking its handle.
+mod clear_timer;

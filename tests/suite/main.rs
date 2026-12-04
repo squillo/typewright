@@ -35,6 +35,7 @@
 //! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
 //! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
 //! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 10, on Scott's ruling "Move to the consumer (Recommended)"): Drop the consumer-owned guard link.
+//! - 2026-12-04T03:26:42Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -133,3 +134,7 @@ mod named_button;
 
 // Whole accessible controls and their printed programs.
 mod accessible_controls;
+
+// Repeating timers and sealed interval cells.
+#[cfg(all(feature = "dom-window", feature = "dom-files-storage"))]
+mod typed_interval;

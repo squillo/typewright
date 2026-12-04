@@ -23,11 +23,12 @@
 //! Revision History
 //! - 2026-12-01T19:09:45Z @AI(PRD-875-EXT tour gap G6, on Scott's ruling "Sealed timer cell (Recommended)"): NEW.
 //! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Index each sealed cell by its handle type.
 
 /// A timer cell, `let name: number = 0;`, holding the id of the timeout it last scheduled. Only `Block::restart` and
 /// `Block::cancel` use it.
-pub struct TimerCell<'s> {
-  cell: crate::rust::var::Var<'s, crate::rust::timeout_id::TimeoutId>,
+pub struct TimerCell<'s, Id: crate::rust::ty::Ty = crate::rust::timeout_id::TimeoutId> {
+  cell: crate::rust::var::Var<'s, Id>,
 }
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
@@ -44,15 +45,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
   ) -> std::result::Result<TimerCell<'s>, crate::error::build_error::BuildError> {
-    let (binding, cell) = self.parameter::<crate::rust::timeout_id::TimeoutId>(name)?;
-    self.push(
-      crate::domain::ts_module::stmt::Stmt::Let {
-        binding,
-        init: std::option::Option::Some(crate::domain::ts_module::expr::Expr::number(0.0)),
-      },
-      &[],
-    )?;
-    std::result::Result::Ok(TimerCell { cell })
+    self.new_timer_cell(name)
   }
 }
 
@@ -281,3 +274,16 @@ mod tests {
 mod restart;
 // Clear the pending timeout.
 mod cancel;
+
+// Declare a cell that holds an interval handle.
+mod interval_cell;
+// Replace a running interval.
+mod restart_interval;
+// Cancel a running interval.
+mod cancel_interval;
+
+// Declare the private variable for a timer cell.
+mod new_timer_cell;
+
+// Clear a timer and assign its replacement in the same scope.
+mod restart_timer;
