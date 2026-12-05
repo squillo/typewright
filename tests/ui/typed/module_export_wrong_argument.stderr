@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/module_export_wrong_argument.rs:11:21
+   |
+11 |   let _ = key.call1(&b.number(1.0));
+   |               ----- ^^^^^^^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
+   |               |
+   |               arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, TsString>`
+              found reference `&Ex<'_, TsNumber>`
+note: method defined here
+  --> src/rust/fn1.rs
+   |
+   |   pub fn call1(&self, arg: &crate::rust::ex::Ex<'s, A>) -> crate::rust::ex::Ex<'s, R> {
+   |          ^^^^^

@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `typewright::rust::dom::html::htmli_frame_element::HtmliFrameElement: Insertable` is not satisfied
+  --> tests/ui/dom/insert_node_a_built_iframe.rs:15:28
+   |
+15 |       b.insert_node_at_end(&note, &frame)
+   |         ------------------ ^^^^^ the trait `Insertable` is not implemented for `typewright::rust::dom::html::htmli_frame_element::HtmliFrameElement`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `Insertable`:
+             typewright::rust::dom::html::html_data_element::HtmlDataElement
+             typewright::rust::dom::html::html_div_element::HtmlDivElement
+             typewright::rust::dom::html::html_field_set_element::HtmlFieldSetElement
+             typewright::rust::dom::html::html_heading_element::HtmlHeadingElement
+             typewright::rust::dom::html::html_input_element::HtmlInputElement
+             typewright::rust::dom::html::html_label_element::HtmlLabelElement
+             typewright::rust::dom::html::html_legend_element::HtmlLegendElement
+             typewright::rust::dom::html::html_meter_element::HtmlMeterElement
+           and $N others
+   = note: required for `TextContent` to implement `AdmitsChild<Made<typewright::rust::dom::html::htmli_frame_element::HtmliFrameElement>>`
+note: required by a bound in `rust::insert_node::<impl typewright::rust::block::Block<'s, '_, R, At>>::insert_node_at_end`
+  --> src/rust/insert_node.rs
+   |
+   |   pub fn insert_node_at_end<E, N>(
+   |          ------------------ required by a bound in this associated function
+...
+   |     E::Model: crate::rust::admits_child::AdmitsChild<N>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::insert_node::<impl Block<'s, '_, R, At>>::insert_node_at_end`

@@ -13,6 +13,7 @@
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): two tests, appended last: a CLASSIC script's dynamic import of a constant specifier is served its stub, and refused into its catch without one; an extension URL's import asks the loader for what `chrome.runtime.getURL` returned, and without `chrome` the catch runs.
 //! - 2026-12-05T02:33:29Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the extension popup example run against a stand-in `chrome` (`recorded`, `chrome_stand_in`), a typed `try_` whose attempt does not throw, so its catch does not run, and a parsed value decoded against a data model (`DecodedFrame`), refused into the catch when it does not match; their shared `reported`; the typed `Block::dynamic_import`, served its stub and rejected without one; and the extension page's JSON writes built from typed parts, a `__proto__` key an own property.
+//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the popup's module calls against a good shim stub, one missing an export and one whose export is not a function (`shim_stub`).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -1104,5 +1105,172 @@ fn the_extension_storage_writes_json_built_from_typed_parts_and_a_proto_key_stay
     values[6],
     serde_json::json!("{\"origins\":[\"https://a.test/*\"],\"permissions\":[\"debugger\"]}")
   );
+  std::result::Result::Ok(())
+}
+
+/// The shim stub: `default` returns a resolved promise, and each string export joins its arguments; `row` is left out when `row` is
+/// `None`, and is the number 1 when it is `Some(false)`.
+fn shim_stub(
+  row: std::option::Option<bool>,
+) -> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure> {
+  type Expr = typewright::domain::ts_module::expr::Expr;
+  type Item = typewright::domain::ts_module::module_item::ModuleItem;
+  let param =
+    |name: &str| -> std::result::Result<typewright::domain::ts_module::binding::Binding, Failure> {
+      std::result::Result::Ok(typewright::domain::ts_module::binding::Binding::untyped(
+        crate::common::ident(name)?,
+      ))
+    };
+  let join = |parts: std::vec::Vec<Expr>| {
+    parts
+      .into_iter()
+      .reduce(|left, right| {
+        Expr::binary(
+          typewright::domain::ts_module::binary_op::BinaryOp::Add,
+          Expr::binary(
+            typewright::domain::ts_module::binary_op::BinaryOp::Add,
+            left,
+            Expr::string("|"),
+          ),
+          right,
+        )
+      })
+      .unwrap_or(Expr::string(""))
+  };
+  let export = |name: &str, init: Expr| -> std::result::Result<Item, Failure> {
+    std::result::Result::Ok(Item::ExportConst {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident(
+        name,
+      )?),
+      init,
+    })
+  };
+  let mut items = std::vec![
+    Item::ExportDefault(Expr::value_arrow(
+      std::vec![param("url")?],
+      std::option::Option::None,
+      crate::common::call(
+        crate::common::name("Promise")?,
+        "resolve",
+        std::vec![crate::common::name("url")?]
+      )?,
+    )),
+    export(
+      "version",
+      Expr::value_arrow(std::vec![], std::option::Option::None, Expr::string("1.0"))
+    )?,
+  ];
+  for (name, prefix) in [
+    ("origin_key", "key:"),
+    ("site_label", "label:"),
+    ("site_title", "title:"),
+  ] {
+    items.push(export(
+      name,
+      Expr::value_arrow(
+        std::vec![param("a")?],
+        std::option::Option::None,
+        Expr::binary(
+          typewright::domain::ts_module::binary_op::BinaryOp::Add,
+          Expr::string(prefix),
+          crate::common::name("a")?,
+        ),
+      ),
+    )?);
+  }
+  let three = |name: &str| -> std::result::Result<Item, Failure> {
+    export(
+      name,
+      Expr::value_arrow(
+        std::vec![param("a")?, param("b")?, param("c")?],
+        std::option::Option::None,
+        join(std::vec![
+          crate::common::name("a")?,
+          crate::common::name("b")?,
+          crate::common::name("c")?
+        ]),
+      ),
+    )
+  };
+  items.push(three("summarize")?);
+  items.push(three("compose")?);
+  match row {
+    std::option::Option::Some(true) => items.push(three("row")?),
+    std::option::Option::Some(false) => items.push(export("row", Expr::number(1.0))?),
+    std::option::Option::None => {}
+  }
+  std::result::Result::Ok(typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    items,
+  ))
+}
+
+/// The popup's module calls run with `stub` served as `./wasm/shim.js`, reading `keys`.
+fn module_session(
+  stub_module: typewright::domain::ts_module::module::TsModule,
+  keys: &[&str],
+) -> std::result::Result<Outcome, Failure> {
+  let program = typewright::examples::extension_popup::module_calls()?;
+  let mut session = crate::common::session(reported(&program)?, std::vec![], keys)?;
+  session.stub_modules = std::vec![stub("./wasm/shim.js", &stub_module)];
+  std::result::Result::Ok(typewright_boa::run_session::run_session(&session)?)
+}
+
+#[test]
+fn the_popup_module_calls_go_through_a_shim_that_keeps_its_contract()
+-> std::result::Result<(), Failure> {
+  // Test: with a shim stub exporting every function the contract lists, `default` is awaited and each export is
+  // called with its arguments: the version, the three one-argument labels, the two three-argument joins, and `row`
+  // with a string and with `null`; nothing reports `refused`.
+  // Justification: the narrowed namespace must call the module's own functions with the declared arguments in order,
+  // and a `string | null` parameter must pass `null` through, not a sentinel.
+  let keys = [
+    "version", "key", "label", "title", "summary", "composed", "row", "bare",
+  ];
+  let outcome = module_session(shim_stub(std::option::Option::Some(true))?, &keys)?;
+  let expected = [
+    "1.0",
+    "key:https://a.test",
+    "label:https://a.test",
+    "title:https://a.test",
+    "https://a.test|on|wf-1",
+    "wf-1|https://a.test|on",
+    "https://a.test|wf-1|on",
+    "https://a.test|null|on",
+  ];
+  for (index, want) in expected.iter().enumerate() {
+    std::assert_eq!(
+      json_at(&outcome, index)?,
+      serde_json::json!(want),
+      "{}",
+      keys[index]
+    );
+  }
+  std::assert!(outcome.refusals.is_empty(), "{:?}", outcome.refusals);
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_shim_missing_an_export_or_exporting_a_non_function_is_refused_into_the_catch()
+-> std::result::Result<(), Failure> {
+  // Test: a shim stub without `row`, and one whose `row` is the number 1, each make the contract check throw, so the
+  // catch reports `refused` and no export is called.
+  // Justification: the namespace is narrowed only when every listed export is a function; a check that passed a
+  // missing or non-function export would call it, and the call would throw after earlier calls had run.
+  for row in [std::option::Option::None, std::option::Option::Some(false)] {
+    let outcome = module_session(shim_stub(row)?, &["module", "version"])?;
+    std::assert_eq!(
+      json_at(&outcome, 0)?,
+      serde_json::json!("refused"),
+      "{row:?}"
+    );
+    std::assert!(
+      std::matches!(
+        outcome.values[1].value,
+        typewright::domain::vectors::read_value::ReadValue::Undefined
+      ),
+      "{row:?}"
+    );
+  }
   std::result::Result::Ok(())
 }

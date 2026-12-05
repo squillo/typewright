@@ -1437,3 +1437,22 @@ STCG11-keys-object-value-null	src/rust/json_object_of_keys.rs	value: held.expr()
 STCG12-keys-object-maps	src/rust/json_object_of_keys.rs	"reduce",	"map",	1	-
 STCG13-record-field-type-unchecked	src/rust/serde_trace/field_writes.rs	if rust != field.ty {	if false {	1	-
 STCG14-record-missing-field-accepted	src/rust/serde_trace/field_writes.rs	if self.written.len() != self.fields.len() {	if false {	1	-
+R3E01-made-reference-nullable	src/rust/child_reference.rs	const NULLABLE: bool = false;	const NULLABLE: bool = true;	4	-
+R3E02-nullable-child-not-nullable	src/rust/child_reference.rs	const NULLABLE: bool = true;	const NULLABLE: bool = false;	2	-
+R3E03-null-arm-never	src/rust/insert_node.rs	if F::NULLABLE {	if false {	1	-
+R3E04-null-arm-always	src/rust/insert_node.rs	if F::NULLABLE {	if true {	1	-
+R3E05-null-arm-and	src/rust/insert_node.rs	crate::domain::ts_module::binary_op::BinaryOp::Or,	crate::domain::ts_module::binary_op::BinaryOp::And,	1	-
+R3E06-append-reference-not-null	src/rust/insert_node.rs	crate::domain::ts_module::expr::Expr::null()	crate::domain::ts_module::expr::Expr::string("null")	2	-
+R3E07-parent-check-inverted	src/rust/insert_node.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	1	-
+R3E08-insert-drops-reference	src/rust/insert_node.rs	std::vec![node.expr().clone(), reference.expr().clone()],	std::vec![node.expr().clone()],	1	-
+G4M01-unlisted-export-read	src/rust/namespace.rs	if !C::exports().iter().any(|spec| spec.name() == X::NAME) {	if false {	1	-
+G4M02-export-check-object	src/rust/narrow_namespace.rs	Expr::string("function"),	Expr::string("object"),	1	-
+G4M03-namespace-check-function	src/rust/narrow_namespace.rs	Expr::string("object"),	Expr::string("function"),	1	-
+G4M04-contract-message	src/rust/narrow_namespace.rs	Expr::string("module contract")	Expr::string("contract")	1	-
+G4M05-namespace-not-asserted	src/rust/narrow_namespace.rs	Expr::as_type(read(), ty)	read()	1	-
+G4M06-null-namespace-passes	src/rust/narrow_namespace.rs	Expr::null(),	Expr::string("null"),	1	-
+G4M07-first-label	src/rust/export_signature.rs	std::vec![("a", A::ts_type())]	std::vec![("b", A::ts_type())]	1	-
+G4M08-third-label	src/rust/export_signature.rs	("c", C::ts_type())	("b", C::ts_type())	1	-
+G4M09-call3-order	src/rust/export_calls.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()],	std::vec![a.expr().clone(), c.expr().clone(), b.expr().clone()],	1	-
+G4M10-async-catch-binds	src/rust/async_try.rs	param: std::option::Option::None,	param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
+G4M11-made-unannotated	src/rust/made.rs	    E::ts_type()	    std::option::Option::None	1	-

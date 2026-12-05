@@ -40,6 +40,7 @@
 //! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the intro names the six typed tour programs and `settings` as the one L0 program left; no declaration changes.
 //! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_popup`, appended last: the extension page built from the typed builders alone.
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `page_activation`, `content_script` and `extension_storage`, appended last, with `serde-trace`: the extension page's JSON writes built from typed parts.
+//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `popup_module`, appended last: the popup's consumer-declared contract for its WASM shim.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -85,3 +86,5 @@ pub mod content_script;
 // The extension page's JSON writes built from typed parts, with `serde-trace`.
 #[cfg(feature = "serde-trace")]
 pub mod extension_storage;
+// The popup's consumer-declared module contract for its WASM shim.
+pub mod popup_module;

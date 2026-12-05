@@ -72,6 +72,8 @@
 //! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin inference-only returns and destructured names in audit text.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a test, appended last: a classic script awaiting two dynamic imports inside a `try`, pinned in both projections and by its digest, and written to the corpus.
 //! - 2026-12-05T03:16:37Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's JSON writes (`examples::extension_storage`), pinned TS and JS and written to the typed corpus as `typed_extension_storage`; the test, appended last.
+//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): the popup's site rows (`examples::extension_popup::site_rows`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows`; the test, appended last.
+//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's module calls (`examples::extension_popup::module_calls`), pinned TS and JS and written to the typed corpus as `typed_extension_module_calls`; the test, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4146,5 +4148,218 @@ fn the_extension_storage_writes_json_built_from_typed_parts() -> Result<(), Fail
 "#
   );
   crate::corpus_typed::emit_typed("typed_extension_storage", &module)?;
+  Ok(())
+}
+
+#[test]
+#[cfg(feature = "dom-html")]
+fn the_popup_site_rows_insert_built_elements_before_child_references() -> Result<(), Failure> {
+  // Test: the site rows print each built element as `document.createElement`, and each insertion as one
+  // `insertBefore` over saved operands, guarded by `reference === null || reference.parentNode === parent`.
+  // Justification: the node doors must print lib.dom.d.ts's own `insertBefore` once per insertion over exactly the
+  // operands given, and a nullable reference must append when it is `null`; another guard or a second evaluation of
+  // an operand would change these bytes.
+  let module = typewright::examples::extension_popup::site_rows()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const list = document.getElementById("stc-site-list");
+  if (list === null) {
+    return;
+  }
+  const holder = list.parentNode;
+  if (!(holder instanceof HTMLDivElement)) {
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.appendChild(document.createTextNode("Sites"));
+  const typewright$range13 = holder;
+  const typewright$range14 = heading;
+  const typewright$range15 = list.nextSibling;
+  if (typewright$range15 === null || typewright$range15.parentNode === typewright$range13) {
+    typewright$range13.insertBefore(typewright$range14, typewright$range15);
+  }
+  const note = document.createElement("p");
+  note.appendChild(document.createTextNode("Allowed sites run the extension."));
+  const typewright$range17 = holder;
+  const typewright$range18 = note;
+  const typewright$range19 = heading.nextSibling;
+  if (typewright$range19 === null || typewright$range19.parentNode === typewright$range17) {
+    typewright$range17.insertBefore(typewright$range18, typewright$range19);
+  }
+  const rows = document.createElement("ul");
+  const typewright$range21 = holder;
+  const typewright$range22 = rows;
+  const typewright$range23 = note.nextSibling;
+  if (typewright$range23 === null || typewright$range23.parentNode === typewright$range21) {
+    typewright$range21.insertBefore(typewright$range22, typewright$range23);
+  }
+  const allow = document.createElement("label");
+  allow.appendChild(document.createTextNode("Allow"));
+  const allowBox = document.createElement("input");
+  allowBox.type = "checkbox";
+  const typewright$range26 = allow;
+  const typewright$range27 = allowBox;
+  const typewright$range28 = allow.firstChild;
+  if (typewright$range28 === null || typewright$range28.parentNode === typewright$range26) {
+    typewright$range26.insertBefore(typewright$range27, typewright$range28);
+  }
+  const typewright$range29 = holder;
+  const typewright$range30 = allow;
+  typewright$range29.insertBefore(typewright$range30, null);
+  const pause = document.createElement("label");
+  pause.appendChild(document.createTextNode("Pause"));
+  const pauseBox = document.createElement("input");
+  pauseBox.type = "checkbox";
+  const typewright$range33 = pause;
+  const typewright$range34 = pauseBox;
+  const typewright$range35 = pause.firstChild;
+  if (typewright$range35 === null || typewright$range35.parentNode === typewright$range33) {
+    typewright$range33.insertBefore(typewright$range34, typewright$range35);
+  }
+  const typewright$range36 = holder;
+  const typewright$range37 = pause;
+  typewright$range36.insertBefore(typewright$range37, null);
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const list = document.getElementById("stc-site-list");
+  if (list === null) {
+    return;
+  }
+  const holder = list.parentNode;
+  if (!(holder instanceof HTMLDivElement)) {
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.appendChild(document.createTextNode("Sites"));
+  const typewright$range13 = holder;
+  const typewright$range14 = heading;
+  const typewright$range15 = list.nextSibling;
+  if (typewright$range15 === null || typewright$range15.parentNode === typewright$range13) {
+    typewright$range13.insertBefore(typewright$range14, typewright$range15);
+  }
+  const note = document.createElement("p");
+  note.appendChild(document.createTextNode("Allowed sites run the extension."));
+  const typewright$range17 = holder;
+  const typewright$range18 = note;
+  const typewright$range19 = heading.nextSibling;
+  if (typewright$range19 === null || typewright$range19.parentNode === typewright$range17) {
+    typewright$range17.insertBefore(typewright$range18, typewright$range19);
+  }
+  const rows = document.createElement("ul");
+  const typewright$range21 = holder;
+  const typewright$range22 = rows;
+  const typewright$range23 = note.nextSibling;
+  if (typewright$range23 === null || typewright$range23.parentNode === typewright$range21) {
+    typewright$range21.insertBefore(typewright$range22, typewright$range23);
+  }
+  const allow = document.createElement("label");
+  allow.appendChild(document.createTextNode("Allow"));
+  const allowBox = document.createElement("input");
+  allowBox.type = "checkbox";
+  const typewright$range26 = allow;
+  const typewright$range27 = allowBox;
+  const typewright$range28 = allow.firstChild;
+  if (typewright$range28 === null || typewright$range28.parentNode === typewright$range26) {
+    typewright$range26.insertBefore(typewright$range27, typewright$range28);
+  }
+  const typewright$range29 = holder;
+  const typewright$range30 = allow;
+  typewright$range29.insertBefore(typewright$range30, null);
+  const pause = document.createElement("label");
+  pause.appendChild(document.createTextNode("Pause"));
+  const pauseBox = document.createElement("input");
+  pauseBox.type = "checkbox";
+  const typewright$range33 = pause;
+  const typewright$range34 = pauseBox;
+  const typewright$range35 = pause.firstChild;
+  if (typewright$range35 === null || typewright$range35.parentNode === typewright$range33) {
+    typewright$range33.insertBefore(typewright$range34, typewright$range35);
+  }
+  const typewright$range36 = holder;
+  const typewright$range37 = pause;
+  typewright$range36.insertBefore(typewright$range37, null);
+})();
+"#
+  );
+  let audit = artifact.audit_ts();
+  std::assert!(
+    audit.contains("  const heading: HTMLHeadingElement = document.createElement(\"h2\");\n"),
+    "a built element is typed as its marker in the audit projection:\n{audit}"
+  );
+  crate::corpus_typed::emit_typed("typed_extension_site_rows", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_popup_module_calls_narrow_the_namespace_and_call_each_export() -> Result<(), Failure> {
+  // Test: the module calls print the awaited import inside a try, the run-time check of every export the contract
+  // lists (`typeof Reflect.get(t, name) !== "function"`) throwing a `TypeError`, the namespace asserted to the
+  // contract's object type, and one call per export with its arguments.
+  // Justification: a check that skipped an export, a call to another member, or a namespace typed without its
+  // contract would change these bytes; the corpus pair lets the oracle and the pinned compiler check the text.
+  let module = typewright::examples::extension_popup::module_calls()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var report: (a: string, b: string) => void;
+(function () {
+  (async (): Promise< void> => {
+    try {
+      const loaded = await (import("./wasm/shim.js") as Promise< unknown>);
+      const typewright$held0 = loaded;
+      if (typeof typewright$held0 !== "object" || typewright$held0 === null || typeof Reflect.get(typewright$held0, "default") !== "function" || typeof Reflect.get(typewright$held0, "version") !== "function" || typeof Reflect.get(typewright$held0, "origin_key") !== "function" || typeof Reflect.get(typewright$held0, "site_label") !== "function" || typeof Reflect.get(typewright$held0, "site_title") !== "function" || typeof Reflect.get(typewright$held0, "summarize") !== "function" || typeof Reflect.get(typewright$held0, "compose") !== "function" || typeof Reflect.get(typewright$held0, "row") !== "function") {
+        throw new TypeError("module contract");
+      }
+      const shim = (typewright$held0 as { default: (a: string) => Promise< unknown>; version: () => string; origin_key: (a: string) => string; site_label: (a: string) => string; site_title: (a: string) => string; summarize: (a: string, b: string, c: string) => string; compose: (a: string, b: string, c: string) => string; row: (a: string, b: string | null, c: string) => string });
+      await shim.default("wasm/shim_bg.wasm");
+      report("version", shim.version());
+      report("key", shim.origin_key("https://a.test"));
+      report("label", shim.site_label("https://a.test"));
+      report("title", shim.site_title("https://a.test"));
+      report("summary", shim.summarize("https://a.test", "on", "wf-1"));
+      report("composed", shim.compose("wf-1", "https://a.test", "on"));
+      report("row", shim.row("https://a.test", "wf-1", "on"));
+      report("bare", shim.row("https://a.test", null, "on"));
+    } catch {
+      report("module", "refused");
+    }
+  })();
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  (async () => {
+    try {
+      const loaded = await (import("./wasm/shim.js"));
+      const typewright$held0 = loaded;
+      if (typeof typewright$held0 !== "object" || typewright$held0 === null || typeof Reflect.get(typewright$held0, "default") !== "function" || typeof Reflect.get(typewright$held0, "version") !== "function" || typeof Reflect.get(typewright$held0, "origin_key") !== "function" || typeof Reflect.get(typewright$held0, "site_label") !== "function" || typeof Reflect.get(typewright$held0, "site_title") !== "function" || typeof Reflect.get(typewright$held0, "summarize") !== "function" || typeof Reflect.get(typewright$held0, "compose") !== "function" || typeof Reflect.get(typewright$held0, "row") !== "function") {
+        throw new TypeError("module contract");
+      }
+      const shim = (typewright$held0);
+      await shim.default("wasm/shim_bg.wasm");
+      report("version", shim.version());
+      report("key", shim.origin_key("https://a.test"));
+      report("label", shim.site_label("https://a.test"));
+      report("title", shim.site_title("https://a.test"));
+      report("summary", shim.summarize("https://a.test", "on", "wf-1"));
+      report("composed", shim.compose("wf-1", "https://a.test", "on"));
+      report("row", shim.row("https://a.test", "wf-1", "on"));
+      report("bare", shim.row("https://a.test", null, "on"));
+    } catch {
+      report("module", "refused");
+    }
+  })();
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("typed_extension_module_calls", &module)?;
   Ok(())
 }

@@ -1,0 +1,11 @@
+error[E0599]: no method named `export` found for reference `&Ex<'s, typewright::rust::unknown::Unknown>` in the current scope
+ --> tests/ui/typed/module_export_without_narrow.rs:7:18
+  |
+7 |   let _ = loaded.export::<typewright::examples::popup_module::Version>();
+  |                  ^^^^^^
+  |
+help: there is a method `expr` with a similar name
+  |
+7 -   let _ = loaded.export::<typewright::examples::popup_module::Version>();
+7 +   let _ = loaded.expr::<typewright::examples::popup_module::Version>();
+  |

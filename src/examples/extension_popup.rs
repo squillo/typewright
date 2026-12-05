@@ -14,6 +14,8 @@
 //! Revision History
 //! - 2026-12-05T02:11:44Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `permissions_request` takes its API permissions; the popup asks for none, so it prints as before.
+//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `site_rows`, appended last, with `dom-html`: the popup's five element insertions through the node doors.
+//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `module_calls`, appended last: the popup's WASM shim imported, its namespace narrowed by the consumer's contract (`examples::popup_module`), and each export called with its declared types.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -184,6 +186,182 @@ pub fn program() -> std::result::Result<
           tell(e, &report, "failed", &no)
         },
       )
+    },
+  )
+}
+
+/// The popup's site rows (with `dom-html`): in the `div` that holds `#stc-site-list`, an `h2`, a `p` and a `ul`, each
+/// inserted before the previous node's next sibling (`null` appends), then two checkbox rows, each an `input` put into
+/// its `label` before the label's first child, a text node.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+#[cfg(feature = "dom-html")]
+pub fn site_rows() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let lookup = crate::rust::dom::core::document::DocumentMembers::get_element_by_id(
+        &*b.document(),
+        &b.string("stc-site-list"),
+      )?;
+      let list = b.constant("list", &lookup)?;
+      let list = b.guard_not_null(&list)?;
+      let parent = crate::rust::dom::core::node::NodeMembers::parent_node(&*list)?;
+      let holder = b.constant("holder", &parent)?;
+      let holder = b
+        .guard_instance_of::<_, crate::rust::dom::html::html_div_element::HtmlDivElement>(
+          &holder,
+        )?;
+      let heading = b.build_element("heading", crate::rust::dom::tags::H2Tag)?;
+      heading.element().append_text(b, &b.string("Sites"))?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&*list)?;
+      b.insert_node_before(&holder, &heading, &after)?;
+      let note = b.build_element("note", crate::rust::dom::tags::PTag)?;
+      note
+        .element()
+        .append_text(b, &b.string("Allowed sites run the extension."))?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&heading.element())?;
+      b.insert_node_before(&holder, &note, &after)?;
+      let rows = b.build_element("rows", crate::rust::dom::tags::UlTag)?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&note.element())?;
+      b.insert_node_before(&holder, &rows, &after)?;
+      for (label_name, box_name, text) in [
+        ("allow", "allowBox", "Allow"),
+        ("pause", "pauseBox", "Pause"),
+      ] {
+        let label = b.build_element(label_name, crate::rust::dom::tags::LabelTag)?;
+        label.element().append_text(b, &b.string(text))?;
+        let check = b.build_element(box_name, crate::rust::dom::tags::InputTag)?;
+        crate::rust::dom::html::html_input_element::HtmlInputElementMembers::set_type(
+          &check.element(),
+          b,
+          &b.string("checkbox"),
+        )?;
+        let first = crate::rust::dom::core::node::NodeMembers::first_child(&label.element())?;
+        b.insert_node_before(&label.element(), &check, &first)?;
+        b.insert_node_at_end(&holder, &label)?;
+      }
+      std::result::Result::Ok(())
+    },
+  )
+}
+
+/// The popup's module calls: in an async arrow, `import("./wasm/shim.js")` awaited inside a try, its namespace
+/// narrowed by the contract `PopupModule` (a mismatch throws into the catch), `default` called and awaited, then
+/// each export called and its result passed to `report`. A failed import or a refused namespace reports `refused`.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+pub fn module_calls() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  type Text = crate::rust::ts_string::TsString;
+  type Void = crate::rust::ts_void::TsVoid;
+  type Contract = crate::examples::popup_module::PopupModule;
+  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
+    "report",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let run = b.async_void_arrow(|a| {
+        a.try_(
+          |t| {
+            let loading = t.body().dynamic_import(
+              crate::domain::ts_module::import_specifier::ImportSpecifier::literal::<
+                crate::examples::popup_module::ShimModule,
+              >(),
+            )?;
+            let loaded = t.await_const("loaded", &loading)?;
+            let shim = loaded.narrow::<Contract>(t.body(), "shim")?;
+            let wasm = t.body().string("wasm/shim_bg.wasm");
+            let ready = shim
+              .export::<crate::examples::popup_module::Init>()?
+              .call1(&wasm);
+            t.wait(&ready)?;
+            let origin = t.body().string("https://a.test");
+            let state = t.body().string("on");
+            let workflow = t.body().string("wf-1");
+            let results = [
+              (
+                "version",
+                shim
+                  .export::<crate::examples::popup_module::Version>()?
+                  .call0(),
+              ),
+              (
+                "key",
+                shim
+                  .export::<crate::examples::popup_module::OriginKey>()?
+                  .call1(&origin),
+              ),
+              (
+                "label",
+                shim
+                  .export::<crate::examples::popup_module::SiteLabel>()?
+                  .call1(&origin),
+              ),
+              (
+                "title",
+                shim
+                  .export::<crate::examples::popup_module::SiteTitle>()?
+                  .call1(&origin),
+              ),
+              (
+                "summary",
+                shim
+                  .export::<crate::examples::popup_module::Summarize>()?
+                  .call3(&origin, &state, &workflow),
+              ),
+              (
+                "composed",
+                shim
+                  .export::<crate::examples::popup_module::Compose>()?
+                  .call3(&workflow, &origin, &state),
+              ),
+              (
+                "row",
+                shim.export::<crate::examples::popup_module::Row>()?.call3(
+                  &origin,
+                  &workflow.or_null(),
+                  &state,
+                ),
+              ),
+              (
+                "bare",
+                shim.export::<crate::examples::popup_module::Row>()?.call3(
+                  &origin,
+                  &t.body().null::<Text>(),
+                  &state,
+                ),
+              ),
+            ];
+            for (key, value) in results {
+              let key = t.body().string(key);
+              let call = t.body().foreign_call2(&report, &key, &value)?;
+              t.body().run(&call)?;
+            }
+            std::result::Result::Ok(())
+          },
+          |c| {
+            let key = c.body().string("module");
+            let refused = c.body().string("refused");
+            let call = c.body().foreign_call2(&report, &key, &refused)?;
+            c.body().run(&call)
+          },
+        )
+      })?;
+      b.run(&run.call0())
     },
   )
 }

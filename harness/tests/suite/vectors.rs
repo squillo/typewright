@@ -20,6 +20,7 @@
 //! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
 //! - 2026-12-05T02:29:23Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
+//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): two vectors for the popup's site rows, appended last: the list last in its holder (each `nextSibling` is `null`, so each insertion appends), and the list followed by a footer (each insertion lands before the previous node's next sibling).
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1077,6 +1078,152 @@ fn the_insertion_door_appends_on_a_null_reference_and_lands_before_a_reference()
           "nextSibling"
         ],
         json(serde_json::Value::Null)
+      ),
+    ],
+  )?])
+}
+
+/// The site rows' page: a `div` holding `ul#stc-site-list`, and with `footer` a `p` after it.
+fn site_rows_page(footer: bool) -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+  let mut page = std::vec![
+    element("holder", "div")?,
+    element("list", "ul")?,
+    attribute("list", "id", "stc-site-list")?,
+    append(crate::common::name("holder")?, "list")?,
+  ];
+  if footer {
+    page.push(element("footer", "p")?);
+    page.push(assign("footer", "textContent", crate::common::text("end"))?);
+    page.push(append(crate::common::name("holder")?, "footer")?);
+  }
+  page.push(append(body()?, "holder")?);
+  page.push(publish("holder")?);
+  std::result::Result::Ok(page)
+}
+
+#[test]
+fn the_site_rows_append_after_a_last_list_and_put_each_checkbox_first_in_its_label()
+-> std::result::Result<(), Failure> {
+  // Test: with `#stc-site-list` the holder's last child, the `h2`, `p` and `ul` each land after it in that order (each
+  // reference, a `nextSibling`, is `null`, so each appends), then the two labels; each label's first child is its
+  // checkbox `input`, before its text.
+  // Justification: a `null` reference appends, a reference that is still a child takes the node before it, and the
+  // built elements reach the page whole; this runs the printed JavaScript the root crate pins byte for byte.
+  accept_all(std::vec![vector(
+    "site rows, list last",
+    site_rows_page(false)?,
+    typewright::examples::extension_popup::site_rows()?,
+    std::vec![],
+    std::vec![
+      (
+        &["holder", "firstChild", "nodeName"],
+        json(serde_json::json!("UL"))
+      ),
+      (
+        &["holder", "firstChild", "nextSibling", "nodeName"],
+        json(serde_json::json!("H2"))
+      ),
+      (
+        &[
+          "holder",
+          "firstChild",
+          "nextSibling",
+          "nextSibling",
+          "nodeName"
+        ],
+        json(serde_json::json!("P"))
+      ),
+      (
+        &[
+          "holder",
+          "firstChild",
+          "nextSibling",
+          "nextSibling",
+          "nextSibling",
+          "nodeName"
+        ],
+        json(serde_json::json!("UL"))
+      ),
+      (
+        &["holder", "textContent"],
+        json(serde_json::json!(
+          "SitesAllowed sites run the extension.AllowPause"
+        ))
+      ),
+      (
+        &["holder", "lastChild", "nodeName"],
+        json(serde_json::json!("LABEL"))
+      ),
+      (
+        &["holder", "lastChild", "firstChild", "nodeName"],
+        json(serde_json::json!("INPUT"))
+      ),
+      (
+        &["holder", "lastChild", "firstChild", "type"],
+        json(serde_json::json!("checkbox"))
+      ),
+      (
+        &["holder", "lastChild", "firstChild", "nextSibling", "data"],
+        json(serde_json::json!("Pause"))
+      ),
+      (
+        &[
+          "holder",
+          "lastChild",
+          "previousSibling",
+          "firstChild",
+          "nodeName"
+        ],
+        json(serde_json::json!("INPUT"))
+      ),
+    ],
+  )?])
+}
+
+#[test]
+fn the_site_rows_land_before_a_footer_that_follows_the_list() -> std::result::Result<(), Failure> {
+  // Test: with a footer `p` after `#stc-site-list`, the `h2`, `p` and `ul` land between the list and the footer, in
+  // that order, each before the previous node's next sibling; the labels follow the footer.
+  // Justification: a reference that is a child of the holder takes the new node before it, so the chain keeps its
+  // order ahead of whatever followed the list.
+  accept_all(std::vec![vector(
+    "site rows, footer after the list",
+    site_rows_page(true)?,
+    typewright::examples::extension_popup::site_rows()?,
+    std::vec![],
+    std::vec![
+      (
+        &["holder", "firstChild", "nextSibling", "nodeName"],
+        json(serde_json::json!("H2"))
+      ),
+      (
+        &[
+          "holder",
+          "firstChild",
+          "nextSibling",
+          "nextSibling",
+          "nextSibling",
+          "nodeName"
+        ],
+        json(serde_json::json!("UL"))
+      ),
+      (
+        &[
+          "holder",
+          "firstChild",
+          "nextSibling",
+          "nextSibling",
+          "nextSibling",
+          "nextSibling",
+          "textContent"
+        ],
+        json(serde_json::json!("end"))
+      ),
+      (
+        &["holder", "textContent"],
+        json(serde_json::json!(
+          "SitesAllowed sites run the extension.endAllowPause"
+        ))
       ),
     ],
   )?])

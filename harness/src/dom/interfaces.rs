@@ -14,9 +14,10 @@
 //! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): `Range` (extends nothing), the result of `createRange`, appended LAST.
 //! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `HTMLDivElement`, appended last: the class of a `div`, which the popup's site rows narrow their holder to.
 
 /// `(interface, the interface it extends)`, parents first.
-pub const INTERFACES: [(&str, std::option::Option<&str>); 18] = [
+pub const INTERFACES: [(&str, std::option::Option<&str>); 19] = [
   ("EventTarget", std::option::Option::None),
   ("Node", std::option::Option::Some("EventTarget")),
   ("Element", std::option::Option::Some("Node")),
@@ -35,4 +36,5 @@ pub const INTERFACES: [(&str, std::option::Option<&str>); 18] = [
   ("HTMLSpanElement", Some("HTMLElement")),
   ("HTMLUListElement", Some("HTMLElement")),
   ("KeyboardEvent", Some("Event")),
+  ("HTMLDivElement", Some("HTMLElement")),
 ];

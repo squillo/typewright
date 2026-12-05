@@ -66,6 +66,8 @@
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `dynamic_import`, appended last: `Block::dynamic_import`, a promise of `unknown`.
 //! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's typed builders, each appended last: `try_catch`, `if_else`, `ts_set`, `set_of`, `string_ops`, `math_random`, `radix`, `number_text`, `if_array`, `readonly_length`, `json_value`, `json_text`, `json_parse`, `json_stringify`, `json_field`, `json_decode`, `chrome_call`, `runtime_port`, `chrome_runtime`, `chrome_storage`, `chrome_permissions`, `chrome_scripting`; and `insert_before`, the content-model door for `insertBefore` (and "Typed content model (Recommended)").
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the consumer's JSON gaps, each appended last: `api_permission`, `json_number`, `guard_json_number` (and G8 "Guard NaN and blank (Recommended)"), `json_literal`, `json_entry`, `json_object`, `json_object_of_keys`, `writes_as` and `data_record_build`.
+//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `made`, `insertable`, `insertable_elements`, `child_reference`, `build_element`, `admits_child` and `insert_node`, appended last: the node doors for built elements.
+//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `export_signature`, `module_export`, `module_contract`, `export_spec`, `namespace`, `narrow_namespace`, `async_try`, `export_calls` (`call3`) and `or_null`, appended last: a dynamically imported module checked against a consumer contract.
 
 pub mod any_function;
 pub mod block;
@@ -451,3 +453,42 @@ pub mod writes_as;
 // `Block::record_writes` and `Block::data_record`: a data record from typed field values, with `serde-trace`.
 #[cfg(feature = "serde-trace")]
 mod data_record_build;
+// `Made<E>`: an element this script made with `createElement`, the only element the insertion doors admit.
+#[cfg(feature = "dom-core")]
+pub mod made;
+// `Insertable`: the closed list of element markers a built element of which may be inserted.
+#[cfg(feature = "dom-core")]
+pub mod insertable;
+// The `Insertable` impls, one per admitted element marker, with `dom-html`.
+#[cfg(feature = "dom-html")]
+mod insertable_elements;
+// `ChildReference`: the node `insert_before` inserts before, or a nullable one.
+#[cfg(feature = "dom-core")]
+pub mod child_reference;
+// `Block::build_element`: `document.createElement(tag)` as a `Made` element.
+#[cfg(feature = "dom-core")]
+mod build_element;
+// `AdmitsChild<N>`: what a content model admits through the node doors.
+#[cfg(feature = "dom-core")]
+pub mod admits_child;
+// `Block::insert_node_before` and `Block::insert_node_at_end`, the node doors for text and built elements.
+#[cfg(feature = "dom-core")]
+mod insert_node;
+// `ExportSignature`: the function markers a module export may have, and their function types.
+pub mod export_signature;
+// `ModuleExport`: one export of a consumer-declared module contract.
+pub mod module_export;
+// `ModuleContract`: the consumer-declared exports of a dynamically imported module.
+pub mod module_contract;
+// `ExportSpec`: an export's name and function type.
+pub mod export_spec;
+// `Namespace<C>`: a module namespace checked against the contract `C`.
+pub mod namespace;
+// `Ex<Unknown>::narrow`: the run-time check of a namespace against its contract.
+mod narrow_namespace;
+// `AsyncBlock::try_`: a try whose arms are async bodies.
+mod async_try;
+// `call3`: a call of a three-parameter function.
+mod export_calls;
+// `Ex::or_null`: a value as its nullable type.
+mod or_null;
