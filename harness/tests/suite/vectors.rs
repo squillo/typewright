@@ -19,6 +19,7 @@
 //! - 2026-12-01T20:47:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): run the typed range's shared program on a page whose paragraph already holds a text node, and read that the inserted markup-like text is a text node before it; the fixture module and the test, appended LAST.
 //! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
+//! - 2026-12-05T02:29:23Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1018,6 +1019,64 @@ fn detaching_the_selected_element_prevents_the_next_range_insert() -> Result<(),
       (
         &["wrapper", "textContent"],
         json(serde_json::json!("after")),
+      ),
+    ],
+  )?])
+}
+
+// The content-model door's byte-pinned program.
+#[path = "../../../tests/fixtures/insert_before.rs"]
+mod insert_before;
+
+#[test]
+fn the_insertion_door_appends_on_a_null_reference_and_lands_before_a_reference()
+-> std::result::Result<(), Failure> {
+  // Test: on a page with a `p` holding the text node `tail`, the program leaves the paragraph's text
+  // `tail<b>mid</b>end`: `end` was appended after `tail` (no reference), and `mid`, a text node, landed before `end`;
+  // there is no fourth child.
+  // Justification: a null reference appends at the end and a reference that is still a child of the parent takes the
+  // node in front of it; the text stays text. This runs the printed JavaScript the root crate pins byte for byte.
+  let page = std::vec![
+    element("note", "p")?,
+    crate::common::bind(
+      "tail",
+      crate::common::call(
+        crate::common::name("document")?,
+        "createTextNode",
+        std::vec![crate::common::text("tail")],
+      )?,
+    )?,
+    append(crate::common::name("note")?, "tail")?,
+    append(body()?, "note")?,
+    publish("note")?,
+  ];
+  accept_all(std::vec![vector(
+    "insert before",
+    page,
+    insert_before::program()?,
+    std::vec![],
+    std::vec![
+      (
+        &["note", "textContent"],
+        json(serde_json::json!("tail<b>mid</b>end"))
+      ),
+      (
+        &["note", "firstChild", "nextSibling", "data"],
+        json(serde_json::json!("<b>mid</b>"))
+      ),
+      (
+        &["note", "firstChild", "nextSibling", "nextSibling", "data"],
+        json(serde_json::json!("end"))
+      ),
+      (
+        &[
+          "note",
+          "firstChild",
+          "nextSibling",
+          "nextSibling",
+          "nextSibling"
+        ],
+        json(serde_json::Value::Null)
       ),
     ],
   )?])

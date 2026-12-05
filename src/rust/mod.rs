@@ -63,6 +63,9 @@
 //! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
 //! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
 //! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Expose the typed interval operations.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `dynamic_import`, appended last: `Block::dynamic_import`, a promise of `unknown`.
+//! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's typed builders, each appended last: `try_catch`, `if_else`, `ts_set`, `set_of`, `string_ops`, `math_random`, `radix`, `number_text`, `if_array`, `readonly_length`, `json_value`, `json_text`, `json_parse`, `json_stringify`, `json_field`, `json_decode`, `chrome_call`, `runtime_port`, `chrome_runtime`, `chrome_storage`, `chrome_permissions`, `chrome_scripting`; and `insert_before`, the content-model door for `insertBefore` (and "Typed content model (Recommended)").
+//! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the consumer's JSON gaps, each appended last: `api_permission`, `json_number`, `guard_json_number` (and G8 "Guard NaN and blank (Recommended)"), `json_literal`, `json_entry`, `json_object`, `json_object_of_keys`, `writes_as` and `data_record_build`.
 
 pub mod any_function;
 pub mod block;
@@ -377,3 +380,74 @@ mod set_timer;
 
 // Emit a timer cancellation after checking its handle.
 mod clear_timer;
+
+// A dynamic import, typed as a promise of `unknown`.
+mod dynamic_import;
+// `try { … } catch { … }`, its catch binding no name.
+mod try_catch;
+// `if (test) { … } else { … }`.
+mod if_else;
+// `Set<T>`, a collection of unique values of one checked type.
+pub mod ts_set;
+// Declares an empty, annotated set.
+mod set_of;
+// `length`, `slice` and `replace` on a string.
+mod string_ops;
+// `Math.random()`.
+mod math_random;
+// The bases 2 to 36 of `Number.prototype.toString`.
+pub mod radix;
+// `Number.prototype.toString(radix)`.
+mod number_text;
+// `if (Array.isArray(subject))`, narrowing an unknown to a read-only list.
+mod if_array;
+// `length` on a read-only array.
+mod readonly_length;
+// JSON data of an unknown shape, sealed to `JSON.parse` and typed reads of it.
+pub mod json_value;
+// The types `JSON.stringify` takes back.
+pub mod json_text;
+// `JSON.parse(text)`.
+mod json_parse;
+// `JSON.stringify(value)`.
+mod json_stringify;
+// A typed read of one field of JSON data.
+mod json_field;
+// The decoder door on JSON data, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+mod json_decode;
+// The one builder of a call on the `chrome` extension API.
+mod chrome_call;
+// A `chrome.runtime.Port` and its typed events.
+pub mod runtime_port;
+// `chrome.runtime`: a packaged file's URL, the manifest, a port, the last error.
+mod chrome_runtime;
+// `chrome.storage.local`.
+mod chrome_storage;
+// `chrome.permissions` for host origins.
+mod chrome_permissions;
+// The registered content scripts of `chrome.scripting`.
+mod chrome_scripting;
+// `Block::insert_before`, the content-model door for `insertBefore`.
+#[cfg(feature = "dom-core")]
+mod insert_before;
+// `ApiPermission`: the closed set of optional API permissions `chrome.permissions.request` asks for.
+pub mod api_permission;
+// `JsonNumber`: a finite number, the one number that is `JsonText`.
+pub mod json_number;
+// `Block::guard_json_number`: text read as a finite number.
+mod guard_json_number;
+// `Block::json_number`: an integer literal as a `JsonNumber`.
+mod json_literal;
+// `JsonEntry`: one computed-key entry of a typed JSON object.
+pub mod json_entry;
+// `Block::json_object`: a JSON object of own properties from typed entries.
+mod json_object;
+// `Block::json_object_of_keys`: one value under every key of a list.
+mod json_object_of_keys;
+// `WritesAs<M>`: a value written into a data-model field marked `M`, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+pub mod writes_as;
+// `Block::record_writes` and `Block::data_record`: a data record from typed field values, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+mod data_record_build;

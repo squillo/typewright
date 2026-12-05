@@ -1,0 +1,12 @@
+error[E0015]: cannot call non-const function `chosen` in constants
+  --> tests/ui/typed/import_specifier_from_a_runtime_string.rs:14:30
+   |
+14 |   const PATH: &'static str = chosen();
+   |                              ^^^^^^^^
+   |
+note: function `chosen` is not const
+  --> tests/ui/typed/import_specifier_from_a_runtime_string.rs:9:1
+   |
+ 9 | fn chosen() -> &'static str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: calls in constants are limited to constant functions, tuple structs and tuple variants

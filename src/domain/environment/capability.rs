@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): comment only. `Dom` names the window and `GlobalScope` names `self`, the two names the capability table now files under them.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): comment only. `ExtensionRuntime` names `chrome.runtime`, a port's events and `chrome.storage`; `ExtensionScripting` names the registered content scripts and `chrome.permissions`, which a content script lacks too.
 
 /// What a script may reach.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -24,9 +25,12 @@ pub enum Capability {
   GlobalScope,
   /// The language's built-in objects and methods (`JSON`, `Map`, `Promise`, `Reflect`, array methods).
   Language,
-  /// The extension API every extension context has: the `chrome` global and the message sender's fields.
+  /// The extension API every extension context has: the `chrome` global, the message sender's fields,
+  /// `chrome.runtime`, a port's events and `chrome.storage`.
   ExtensionRuntime,
-  /// `chrome.scripting`: injecting a function into a page. Only an extension's service worker has it.
+  /// `chrome.scripting` (injecting a function into a page, registering content scripts) and `chrome.permissions`:
+  /// the extension API a content script does not have. Of the four environments, only an extension's service worker
+  /// has it.
   ExtensionScripting,
 }
 

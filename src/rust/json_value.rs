@@ -1,0 +1,32 @@
+//! `JsonValue`: a value `JSON.parse` returned, or a typed read of one: JSON data whose shape is not known.
+//!
+//! SEALED: the only builders that make one are `Block::json_parse`, `Block::json_field`, and `Block::json_object` and
+//! `Block::json_object_of_keys`, which build it from `JsonText` parts (an `Ex` has no public
+//! constructor, pinned by `tests/ui`). It is spelled `unknown`, so TypeScript makes the program narrow it, and it is
+//! narrowed the ways an `Unknown` is: `unknown` widens it to one, and with `serde-trace` the decoder door
+//! (`decode`) checks it against a data model. Because it came from JSON text, `JSON.stringify` takes it back
+//! (`Block::json_stringify`) and always gives a string.
+//!
+//! Revision History
+//! - 2026-12-05T02:11:44Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
+//! - 2026-12-05T03:13:17Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Block::json_object` and `Block::json_object_of_keys` also make one, from `JsonText` parts.
+
+/// JSON data of a shape not known yet.
+#[derive(Debug)]
+pub enum JsonValue {}
+
+impl crate::rust::seal::Seal for JsonValue {}
+
+impl crate::rust::ty::Ty for JsonValue {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, JsonValue> {
+  /// The same value as an `Unknown`, for the narrowing doors an unknown has (`Block::if_array`,
+  /// `Block::if_unknown_function`). Nothing is printed: the two are spelled alike.
+  pub fn unknown(&self) -> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
+    crate::rust::ex::Ex::from_parts(self.expr().clone(), self.refs().to_vec())
+  }
+}

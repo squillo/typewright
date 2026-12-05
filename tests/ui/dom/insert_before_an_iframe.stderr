@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/dom/insert_before_an_iframe.rs:23:30
+   |
+23 |       b.insert_before(&note, &frame, None)
+   |         -------------        ^^^^^^ expected `&Ex<'_, Text>`, found `&Var<'_, HtmliFrameElement>`
+   |         |
+   |         arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, typewright::rust::dom::core::text::Text>`
+              found reference `&Var<'_, typewright::rust::dom::html::htmli_frame_element::HtmliFrameElement>`
+note: method defined here
+  --> src/rust/insert_before.rs
+   |
+   |   pub fn insert_before<E, N>(
+   |          ^^^^^^^^^^^^^

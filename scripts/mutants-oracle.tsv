@@ -340,3 +340,5 @@ DEC51-field-key	oracle/src/decoder_agreement.rs	if !same_key	if false	1	-
 DEC52-field-type	oracle/src/decoder_agreement.rs	!oxc::span::ContentEq::content_eq(&returns.type_annotation, &annotation.type_annotation)	false	1	-
 DEC53-own-read	oracle/src/decoder_agreement.rs	!read.is_some_and(|read| oxc::span::ContentEq::content_eq(read, &expected))	false	1	-
 DEC54-unresolved	oracle/src/parse_clean.rs	name.starts_with("typewright$decode$")	name.starts_with("typewright$missing$")	1	-
+STC-O1-dynamic-import-digest-renamed	oracle/src/digest.rs	out.push_str("(dynimport ");	out.push_str("(import ");	1	-
+STC-O2-dynamic-import-options-unmarked	oracle/src/digest.rs	if load.options.is_none() && load.phase.is_none() =>	if load.phase.is_none() =>	1	-

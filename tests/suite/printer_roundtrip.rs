@@ -70,6 +70,8 @@
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` corpus pair `switch` is deleted; the `match` pair is the switch statement the oracle verifies.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check collection annotations against the corpus.
 //! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin inference-only returns and destructured names in audit text.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a test, appended last: a classic script awaiting two dynamic imports inside a `try`, pinned in both projections and by its digest, and written to the corpus.
+//! - 2026-12-05T03:16:37Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's JSON writes (`examples::extension_storage`), pinned TS and JS and written to the typed corpus as `typed_extension_storage`; the test, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -3967,5 +3969,182 @@ export const handle: Handle = sequence(async (input) => {
 });
 "#
   );
+  Ok(())
+}
+
+/// The shim's path inside the extension package, a compile-time constant.
+struct ShimPath;
+
+impl typewright::domain::ts_module::static_path::StaticPath for ShimPath {
+  const PATH: &'static str = "wasm/shim.js";
+}
+
+/// A module beside the script, a compile-time constant.
+struct LocalModule;
+
+impl typewright::domain::ts_module::static_path::StaticPath for LocalModule {
+  const PATH: &'static str = "./local.js";
+}
+
+#[test]
+fn a_classic_script_awaits_two_dynamic_imports_inside_a_try() -> Result<(), Failure> {
+  // Test: a classic script whose async arrow awaits the import of an extension URL and of a constant path inside a
+  // `try` with an empty `catch` prints each import in its own group, asserted `Promise<unknown>` in TypeScript and
+  // bare in JavaScript; the model's digest pins the same tree; the pair joins the corpus the oracle parses.
+  // Justification: the oracle's digest of oxc's parse must equal the model's, which holds the grouping and the
+  // assertion to the tree the model means in both projections; a classic script must stay a script.
+  type Specifier = typewright::domain::ts_module::import_specifier::ImportSpecifier;
+  let shim = Expr::await_of(Expr::dynamic_import(Specifier::extension_url(
+    typewright::domain::ts_module::extension_url::ExtensionUrl::get_url::<ShimPath>(),
+  )));
+  let local = Expr::await_of(Expr::dynamic_import(Specifier::literal::<LocalModule>()));
+  let bind = |name: &str, init: Expr| -> Result<Stmt, Failure> {
+    Ok(Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::typed(
+        typewright::domain::js_literal::js_ident::JsIdent::new(name)?,
+        typewright::domain::ts_module::types::TsType::Unknown,
+      ),
+      init,
+    })
+  };
+  let load = Expr::async_arrow(
+    std::vec![],
+    Some(typewright::domain::ts_module::types::TsType::promise(
+      typewright::domain::ts_module::types::TsType::Void,
+    )),
+    std::vec![Stmt::Try {
+      block: std::vec![bind("shim", shim)?, bind("local", local)?],
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: None,
+          body: std::vec![],
+        },
+      ),
+    }],
+  );
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    std::vec![Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(
+        typewright::domain::js_literal::js_ident::JsIdent::new("load")?,
+      ),
+      init: load,
+    }],
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const load = async (): Promise< void> => {\n    try {\n      const shim: unknown = await (import(chrome.runtime.getURL('wasm/shim.js')) as Promise< unknown>);\n      const local: unknown = await (import('./local.js') as Promise< unknown>);\n    } catch {}\n  };\n})();\n"
+  );
+  assert_eq!(
+    artifact.js(),
+    "(function () {\n  const load = async () => {\n    try {\n      const shim = await (import(chrome.runtime.getURL('wasm/shim.js')));\n      const local = await (import('./local.js'));\n    } catch {}\n  };\n})();\n"
+  );
+  assert_eq!(
+    crate::corpus::digest::digest(&module, false),
+    "(program (iife (const (bind load) (asyncarrow (params) (body (try (block (const (bind shim) (await (dynimport (call (member (member (name chrome) runtime) getURL) (str \"wasm/shim.js\"))))) (const (bind local) (await (dynimport (str \"./local.js\"))))) (catch)))))))"
+  );
+  crate::corpus::emit("dynamic_import", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_extension_popup_prints_its_typed_builders() -> Result<(), Failure> {
+  // Test: the extension popup example prints, in TypeScript and in JavaScript, exactly the program below, and
+  // the pair joins the corpus as built through the typed layer.
+  // Justification: every typed builder the consumer asked for is spelled here once; a builder that printed
+  // another member, dropped a group or bound the catch would change these bytes, and the oracle's digest of
+  // the corpus pair holds the parse to the model.
+  let module = typewright::examples::extension_popup::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(
+    artifact.ts(),
+    "declare var report: (a: string, b: string) => void;\n(function () {\n  try {\n    report(\"broken\", JSON.stringify((JSON.parse(\"{\") as unknown)));\n  } catch {\n    report(\"broken\", \"caught\");\n  }\n  const frame = (JSON.parse(\"{\\\"row\\\":{\\\"a\\\":1},\\\"actions\\\":[1,2]}\") as unknown);\n  report(\"row\", JSON.stringify(((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null) as unknown)));\n  const actions = ((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"actions\") ? Reflect.get(frame, \"actions\") : null) as unknown);\n  if (Array.isArray(actions)) {\n    report(\"count\", String(actions.length));\n  }\n  const seen: Set< string> = new Set();\n  seen.add(\"https://a.test\");\n  if (seen.has(\"https://a.test\")) {\n    report(\"held\", \"yes\");\n  } else {\n    report(\"held\", \"no\");\n  }\n  report(\"deleted\", String(seen.delete(\"https://a.test\")));\n  report(\"replaced\", \"stc-a.test\".replace(\".\", () => \"$&\"));\n  report(\"sliced\", \"stc-a.test\".slice(4, \"stc-a.test\".length));\n  report(\"hex\", (255).toString(16));\n  report(\"roll\", String(Math.random()));\n  report(\"url\", chrome.runtime.getURL(\"wasm/shim.js\"));\n  const manifest = (chrome.runtime.getManifest() as unknown);\n  const port = chrome.runtime.connect({ name: \"popup\" });\n  port.onMessage.addListener((message: unknown): void => {\n    report(\"message\", JSON.stringify(message));\n  });\n  port.onDisconnect.addListener((): void => {\n    report(\"disconnected\", \"yes\");\n  });\n  port.postMessage(manifest);\n  (chrome.storage.local.get([\"grant\"]) as Promise< unknown>);\n  chrome.storage.local.set((frame as Record< string, unknown>));\n  chrome.storage.local.remove([\"grant\"]);\n  chrome.permissions.contains({ origins: [\"https://a.test/*\"] }).then((granted: boolean): void => {\n    report(\"granted\", String(granted));\n  });\n  chrome.permissions.request({ origins: [\"https://a.test/*\"] });\n  chrome.permissions.remove({ origins: [\"https://a.test/*\"] });\n  chrome.scripting.registerContentScripts((((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null) as unknown) as unknown[]));\n  chrome.scripting.unregisterContentScripts({ ids: [\"stc-a\"] });\n  if (chrome.runtime.lastError !== undefined) {\n    report(\"failed\", \"yes\");\n  } else {\n    report(\"failed\", \"no\");\n  }\n})();\n"
+  );
+  assert_eq!(
+    artifact.js(),
+    "(function () {\n  try {\n    report(\"broken\", JSON.stringify((JSON.parse(\"{\"))));\n  } catch {\n    report(\"broken\", \"caught\");\n  }\n  const frame = (JSON.parse(\"{\\\"row\\\":{\\\"a\\\":1},\\\"actions\\\":[1,2]}\"));\n  report(\"row\", JSON.stringify(((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null))));\n  const actions = ((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"actions\") ? Reflect.get(frame, \"actions\") : null));\n  if (Array.isArray(actions)) {\n    report(\"count\", String(actions.length));\n  }\n  const seen = new Set();\n  seen.add(\"https://a.test\");\n  if (seen.has(\"https://a.test\")) {\n    report(\"held\", \"yes\");\n  } else {\n    report(\"held\", \"no\");\n  }\n  report(\"deleted\", String(seen.delete(\"https://a.test\")));\n  report(\"replaced\", \"stc-a.test\".replace(\".\", () => \"$&\"));\n  report(\"sliced\", \"stc-a.test\".slice(4, \"stc-a.test\".length));\n  report(\"hex\", (255).toString(16));\n  report(\"roll\", String(Math.random()));\n  report(\"url\", chrome.runtime.getURL(\"wasm/shim.js\"));\n  const manifest = (chrome.runtime.getManifest());\n  const port = chrome.runtime.connect({ name: \"popup\" });\n  port.onMessage.addListener((message) => {\n    report(\"message\", JSON.stringify(message));\n  });\n  port.onDisconnect.addListener(() => {\n    report(\"disconnected\", \"yes\");\n  });\n  port.postMessage(manifest);\n  (chrome.storage.local.get([\"grant\"]));\n  chrome.storage.local.set((frame));\n  chrome.storage.local.remove([\"grant\"]);\n  chrome.permissions.contains({ origins: [\"https://a.test/*\"] }).then((granted) => {\n    report(\"granted\", String(granted));\n  });\n  chrome.permissions.request({ origins: [\"https://a.test/*\"] });\n  chrome.permissions.remove({ origins: [\"https://a.test/*\"] });\n  chrome.scripting.registerContentScripts((((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null))));\n  chrome.scripting.unregisterContentScripts({ ids: [\"stc-a\"] });\n  if (chrome.runtime.lastError !== undefined) {\n    report(\"failed\", \"yes\");\n  } else {\n    report(\"failed\", \"no\");\n  }\n})();\n"
+  );
+  crate::corpus_typed::emit_typed("typed_extension_popup", &module)?;
+  Ok(())
+}
+
+#[test]
+#[cfg(feature = "serde-trace")]
+fn the_extension_storage_writes_json_built_from_typed_parts() -> Result<(), Failure> {
+  // Test: the extension page's JSON writes print a computed-key object per stored value, a record literal under the
+  // keys its serde impl writes, one value under every key of a list, a finite number guard, and one permission
+  // request with origins and the `debugger` permission.
+  // Justification: every key a value is stored under is a computed key, so a `__proto__` key is an own property; a
+  // builder that printed a plain key, another wire key, or a second request would change these bytes.
+  let module = typewright::examples::extension_storage::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var report: (a: string, b: string) => void;
+(function () {
+  const origin = "https://a.test";
+  const toggle = { ["toggle:" + origin]: true };
+  chrome.storage.local.set((toggle as Record< string, unknown>));
+  report("toggle", JSON.stringify(toggle));
+  const page = { ["page_activation:" + origin]: { workflow_id: "wf-1", expires_at_ms: 1700, write_class: "drive" } };
+  chrome.storage.local.set((page as Record< string, unknown>));
+  report("activation", JSON.stringify(page));
+  const proto = { ["__proto__"]: true };
+  report("proto", JSON.stringify(proto));
+  const typewright$held0 = false;
+  const denied = ["a", "b"].reduce((entries, key) => ({ ...entries, [key]: typewright$held0 }), {});
+  chrome.storage.local.set((denied as Record< string, unknown>));
+  report("denied", JSON.stringify(denied));
+  const scripts = [{ id: "stc-a", matches: ["https://a.test/*"], js: ["content.js"], runAt: "document_idle" }];
+  chrome.scripting.registerContentScripts((scripts as unknown[]));
+  report("scripts", JSON.stringify(scripts));
+  const limit = "42";
+  const typewright$number0 = Number(limit);
+  if (limit.trim() === "" || Number.isNaN(typewright$number0)) {
+    return;
+  }
+  if (!Number.isFinite(typewright$number0)) {
+    return;
+  }
+  report("limit", JSON.stringify(typewright$number0));
+  chrome.permissions.request({ origins: ["https://a.test/*"], permissions: ["debugger"] });
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const origin = "https://a.test";
+  const toggle = { ["toggle:" + origin]: true };
+  chrome.storage.local.set((toggle));
+  report("toggle", JSON.stringify(toggle));
+  const page = { ["page_activation:" + origin]: { workflow_id: "wf-1", expires_at_ms: 1700, write_class: "drive" } };
+  chrome.storage.local.set((page));
+  report("activation", JSON.stringify(page));
+  const proto = { ["__proto__"]: true };
+  report("proto", JSON.stringify(proto));
+  const typewright$held0 = false;
+  const denied = ["a", "b"].reduce((entries, key) => ({ ...entries, [key]: typewright$held0 }), {});
+  chrome.storage.local.set((denied));
+  report("denied", JSON.stringify(denied));
+  const scripts = [{ id: "stc-a", matches: ["https://a.test/*"], js: ["content.js"], runAt: "document_idle" }];
+  chrome.scripting.registerContentScripts((scripts));
+  report("scripts", JSON.stringify(scripts));
+  const limit = "42";
+  const typewright$number0 = Number(limit);
+  if (limit.trim() === "" || Number.isNaN(typewright$number0)) {
+    return;
+  }
+  if (!Number.isFinite(typewright$number0)) {
+    return;
+  }
+  report("limit", JSON.stringify(typewright$number0));
+  chrome.permissions.request({ origins: ["https://a.test/*"], permissions: ["debugger"] });
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("typed_extension_storage", &module)?;
   Ok(())
 }

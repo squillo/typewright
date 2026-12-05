@@ -1,0 +1,20 @@
+error[E0277]: the trait bound `TsNumber: JsonText` is not satisfied
+ --> tests/ui/serde/json_stringify_of_a_raw_number.rs:8:28
+  |
+8 |   let _ = b.json_stringify(&ratio);
+  |             -------------- ^^^^^^ the trait `JsonText` is not implemented for `TsNumber`
+  |             |
+  |             required by a bound introduced by this call
+  |
+  = help: the following other types implement trait `JsonText`:
+            JsonNumber
+            JsonValue
+            TsArray<T>
+            TsBoolean
+            TsString
+            typewright::rust::serde_trace::data::Data<R>
+note: required by a bound in `rust::json_stringify::<impl typewright::rust::block::Block<'s, 'b, R, At>>::json_stringify`
+ --> src/rust/json_stringify.rs
+  |
+  |   pub fn json_stringify<T: crate::rust::json_text::JsonText>(
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::json_stringify::<impl Block<'s, 'b, R, At>>::json_stringify`

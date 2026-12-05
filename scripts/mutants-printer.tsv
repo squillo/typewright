@@ -1347,3 +1347,93 @@ INT11-restart-timeout-uses-wrong-clear	src/rust/timer_cell/restart.rs	host_membe
 INT12-restart-interval-uses-wrong-set	src/rust/timer_cell/restart_interval.rs	host_member::SET_INTERVAL	host_member::SET_TIMEOUT	1	-
 INT13-restart-interval-uses-wrong-clear	src/rust/timer_cell/restart_interval.rs	host_member::CLEAR_INTERVAL	host_member::CLEAR_TIMEOUT	1	-
 INT14-cancel-leaves-interval-running	src/rust/timer_cell/cancel_interval.rs	self.clear_interval(&timer.cell)	Ok(())	1	-
+STC01-runtime-misspelled	src/domain/ts_module/host_member.rs	pub const RUNTIME: &str = "runtime";	pub const RUNTIME: &str = "runtimes";	1	-
+STC02-get-url-misspelled	src/domain/ts_module/host_member.rs	pub const GET_URL: &str = "getURL";	pub const GET_URL: &str = "getURLs";	1	-
+STC03-get-manifest-misspelled	src/domain/ts_module/host_member.rs	pub const GET_MANIFEST: &str = "getManifest";	pub const GET_MANIFEST: &str = "getManifests";	1	-
+STC04-connect-misspelled	src/domain/ts_module/host_member.rs	pub const CONNECT: &str = "connect";	pub const CONNECT: &str = "connects";	1	-
+STC05-last-error-misspelled	src/domain/ts_module/host_member.rs	pub const LAST_ERROR: &str = "lastError";	pub const LAST_ERROR: &str = "lastErrors";	1	-
+STC06-on-message-misspelled	src/domain/ts_module/host_member.rs	pub const ON_MESSAGE: &str = "onMessage";	pub const ON_MESSAGE: &str = "onMessages";	1	-
+STC07-on-disconnect-misspelled	src/domain/ts_module/host_member.rs	pub const ON_DISCONNECT: &str = "onDisconnect";	pub const ON_DISCONNECT: &str = "onDisconnects";	1	-
+STC08-add-listener-misspelled	src/domain/ts_module/host_member.rs	pub const ADD_LISTENER: &str = "addListener";	pub const ADD_LISTENER: &str = "addListeners";	1	-
+STC09-storage-misspelled	src/domain/ts_module/host_member.rs	pub const STORAGE: &str = "storage";	pub const STORAGE: &str = "storages";	1	-
+STC10-permissions-misspelled	src/domain/ts_module/host_member.rs	pub const PERMISSIONS: &str = "permissions";	pub const PERMISSIONS: &str = "permissionss";	1	-
+STC11-permissions-request-misspelled	src/domain/ts_module/host_member.rs	pub const PERMISSIONS_REQUEST: &str = "request";	pub const PERMISSIONS_REQUEST: &str = "requests";	1	-
+STC12-contains-misspelled	src/domain/ts_module/host_member.rs	pub const CONTAINS: &str = "contains";	pub const CONTAINS: &str = "containss";	1	-
+STC13-register-content-scripts-misspelled	src/domain/ts_module/host_member.rs	pub const REGISTER_CONTENT_SCRIPTS: &str = "registerContentScripts";	pub const REGISTER_CONTENT_SCRIPTS: &str = "registerContentScriptss";	1	-
+STC14-unregister-content-scripts-misspelled	src/domain/ts_module/host_member.rs	pub const UNREGISTER_CONTENT_SCRIPTS: &str = "unregisterContentScripts";	pub const UNREGISTER_CONTENT_SCRIPTS: &str = "unregisterContentScriptss";	1	-
+STC15-insert-before-misspelled	src/domain/ts_module/host_member.rs	pub const INSERT_BEFORE: &str = "insertBefore";	pub const INSERT_BEFORE: &str = "insertBefores";	1	-
+STC16-set-class-misspelled	src/domain/ts_module/host_member.rs	pub const SET_CLASS: &str = "Set";	pub const SET_CLASS: &str = "Sets";	1	-
+STC17-set-add-misspelled	src/domain/ts_module/host_member.rs	pub const SET_ADD: &str = "add";	pub const SET_ADD: &str = "adds";	1	-
+STC18-array-misspelled	src/domain/ts_module/host_member.rs	pub const ARRAY: &str = "Array";	pub const ARRAY: &str = "Arrays";	1	-
+STC19-array-is-array-misspelled	src/domain/ts_module/host_member.rs	pub const ARRAY_IS_ARRAY: &str = "isArray";	pub const ARRAY_IS_ARRAY: &str = "isArrays";	1	-
+STC20-slice-misspelled	src/domain/ts_module/host_member.rs	pub const SLICE: &str = "slice";	pub const SLICE: &str = "slices";	1	-
+STC21-length-misspelled	src/domain/ts_module/host_member.rs	pub const LENGTH: &str = "length";	pub const LENGTH: &str = "lengths";	1	-
+STC22-math-misspelled	src/domain/ts_module/host_member.rs	pub const MATH: &str = "Math";	pub const MATH: &str = "Maths";	1	-
+STC23-math-random-misspelled	src/domain/ts_module/host_member.rs	pub const MATH_RANDOM: &str = "random";	pub const MATH_RANDOM: &str = "randoms";	1	-
+STC24-to-string-misspelled	src/domain/ts_module/host_member.rs	pub const TO_STRING: &str = "toString";	pub const TO_STRING: &str = "toStrings";	1	-
+STC25-get-url-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::GET_URL,	      // no GET_URL	1	-
+STC26-add-listener-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::ADD_LISTENER,	      // no ADD_LISTENER	1	-
+STC27-permissions-request-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::PERMISSIONS_REQUEST,	      // no PERMISSIONS_REQUEST	1	-
+STC28-insert-before-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::INSERT_BEFORE,	      // no INSERT_BEFORE	1	-
+STC29-math-random-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::MATH_RANDOM,	      // no MATH_RANDOM	1	-
+STC30-register-content-scripts-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::REGISTER_CONTENT_SCRIPTS,	      // no REGISTER_CONTENT_SCRIPTS	1	-
+STC31-array-is-array-unfiled	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::ARRAY_IS_ARRAY,	      // no ARRAY_IS_ARRAY	1	-
+STC32-dynamic-import-no-assertion	src/domain/ts_module/expr_printer.rs	if crate::domain::ts_module::projection::Projection::prints_types(projection) {	if false {	1	-
+STC33-dynamic-import-not-grouped	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::OpenParen);	();	5	-
+STC34-dynamic-import-asserts-a-list	src/domain/ts_module/expr_printer.rs	TsType::<V>::PromiseOf(std::boxed::Box::new(	TsType::<V>::ArrayOf(std::boxed::Box::new(	1	-
+STC35-dynamic-import-not-primary	src/domain/ts_module/precedence.rs	Expr::DynamicImport(_) => Precedence::Primary	Expr::DynamicImport(_) => Precedence::Assignment	1	-
+STC36-dynamic-import-node-module-allowed	src/domain/environment/audit.rs	&& crate::domain::environment::node_surface::NodeSurface::module(path)	&& false	1	-
+STC37-dynamic-import-specifier-unaudited	src/domain/environment/audit.rs	expr(&specifier.expr::<V>(), environment, port, bound)	std::result::Result::Ok(())	1	-
+STC38-extension-url-has-module-path	src/domain/ts_module/import_specifier.rs	if self.in_extension {	if false {	1	-
+STC39-extension-url-prints-bare-path	src/domain/ts_module/import_specifier.rs	if !self.in_extension {	if true {	1	-
+STC40-literal-is-extension	src/domain/ts_module/import_specifier.rs	in_extension: false,	in_extension: true,	1	-
+STC41-extension-url-reads-browser	src/domain/ts_module/import_specifier.rs	          crate::domain::ts_module::host_member::CHROME,	          crate::domain::ts_module::host_member::BROWSER,	1	-
+STC42-dynamic-import-holds-no-chrome	src/rust/dynamic_import.rs	    if specifier.module_path().is_none() {	    if false {	1	-
+STC43-catch-binds-a-name	src/rust/try_catch.rs	            param: std::option::Option::None,	            param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
+STC44-if-else-drops-else	src/rust/if_else.rs	        alternate: std::option::Option::Some(alternate),	        alternate: std::option::Option::None,	1	-
+STC45-set-of-holds-array	src/rust/set_of.rs	      .ambient(crate::domain::ts_module::host_member::SET_CLASS)?;	      .ambient(crate::domain::ts_module::host_member::ARRAY)?;	1	-
+STC46-set-add-is-has	src/rust/ts_set.rs	      crate::domain::ts_module::host_member::SET_ADD,	      crate::domain::ts_module::host_member::REFLECT_HAS,	1	-
+STC47-set-delete-is-has	src/rust/ts_set.rs	      crate::domain::ts_module::host_member::MAP_DELETE,	      crate::domain::ts_module::host_member::REFLECT_HAS,	1	-
+STC48-set-type-is-map	src/rust/ts_set.rs	      crate::domain::ts_module::host_member::SET_CLASS,	      crate::domain::ts_module::host_member::MAP,	1	-
+STC49-slice-drops-end	src/rust/string_ops.rs	      std::vec![start.expr().clone(), end.expr().clone()],	      std::vec![start.expr().clone()],	1	-
+STC50-replace-is-replace-all	src/rust/string_ops.rs	      "replace",	      "replaceAll",	1	-
+STC51-radix-dropped	src/rust/number_text.rs	std::vec![crate::domain::ts_module::expr::Expr::number(f64::from(	std::vec![crate::domain::ts_module::expr::Expr::number(1.0 + f64::from(	1	-
+STC52-if-array-holds-set	src/rust/if_array.rs	      .ambient(crate::domain::ts_module::host_member::ARRAY)?;	      .ambient(crate::domain::ts_module::host_member::SET_CLASS)?;	1	-
+STC53-json-parse-not-unknown	src/rust/json_parse.rs	        crate::domain::ts_module::types::TsType::Unknown,	        crate::domain::ts_module::types::TsType::String,	1	-
+STC54-json-parse-holds-math	src/rust/json_parse.rs	      .ambient(crate::domain::ts_module::host_member::JSON)?;	      .ambient(crate::domain::ts_module::host_member::MATH)?;	1	-
+STC55-json-stringify-holds-math	src/rust/json_stringify.rs	      .ambient(crate::domain::ts_module::host_member::JSON)?;	      .ambient(crate::domain::ts_module::host_member::MATH)?;	1	-
+STC56-json-field-no-object-check	src/rust/json_field.rs	      Expr::string("object"),	      Expr::string("function"),	1	-
+STC57-json-field-own-check-is-in	src/rust/json_field.rs	        fixed("hasOwnProperty"),	        fixed("propertyIsEnumerable"),	1	-
+STC58-json-field-reads-another-key	src/rust/json_field.rs	      std::vec![read(), Expr::string(key)],	      std::vec![read(), Expr::string("key")],	2	-
+STC59-chrome-call-holds-browser	src/rust/chrome_call.rs	      .ambient(crate::domain::ts_module::host_member::CHROME)?;	      .ambient(crate::domain::ts_module::host_member::BROWSER)?;	1	-
+STC60-connect-info-key	src/rust/chrome_runtime.rs	std::vec![("name", name.expr().clone())]	std::vec![("label", name.expr().clone())]	1	-
+STC61-manifest-not-called	src/rust/chrome_runtime.rs	      std::option::Option::Some(std::vec::Vec::new()),	      std::option::Option::None,	1	-
+STC62-last-error-reads-runtime	src/rust/chrome_runtime.rs	        crate::domain::ts_module::host_member::LAST_ERROR,	        crate::domain::ts_module::host_member::GET_MANIFEST,	1	-
+STC63-storage-area-misspelled	src/rust/chrome_storage.rs	const LOCAL_AREA: &'static str = "local";	const LOCAL_AREA: &'static str = "locals";	1	-
+STC64-storage-get-is-set	src/rust/chrome_storage.rs	        crate::domain::ts_module::host_member::GET,	        crate::domain::ts_module::host_member::SET,	1	-
+STC65-storage-set-not-record	src/rust/chrome_storage.rs	crate::domain::ts_module::types::TsType::record(	crate::domain::ts_module::types::TsType::array(	1	-
+STC66-permissions-key	src/rust/chrome_permissions.rs	std::vec![("origins", origins.expr().clone())]	std::vec![("permissions", origins.expr().clone())]	1	-
+STC67-permissions-contains-is-request	src/rust/chrome_permissions.rs	      crate::domain::ts_module::host_member::CONTAINS,	      crate::domain::ts_module::host_member::PERMISSIONS_REQUEST,	1	-
+STC68-permissions-remove-is-request	src/rust/chrome_permissions.rs	host_member::REMOVE, origins, &[])	host_member::PERMISSIONS_REQUEST, origins, &[])	1	-
+STC69-unregister-key	src/rust/chrome_scripting.rs	std::vec![("ids", ids.expr().clone())]	std::vec![("names", ids.expr().clone())]	1	-
+STC70-register-not-array	src/rust/chrome_scripting.rs	        crate::domain::ts_module::types::TsType::array(	        crate::domain::ts_module::types::TsType::record(	1	-
+STC71-port-disconnect-is-message	src/rust/runtime_port.rs	      crate::domain::ts_module::host_member::ON_DISCONNECT,	      crate::domain::ts_module::host_member::ON_MESSAGE,	1	-
+STC72-port-post-sends-nothing	src/rust/runtime_port.rs	        std::vec![message.expr().clone()],	        std::vec::Vec::new(),	1	-
+STC73-insert-before-no-reference-check	src/rust/insert_before.rs	            crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	            crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	1	-
+STC74-insert-before-reference-dropped	src/rust/insert_before.rs	            std::vec![node.expr().clone(), reference.expr().clone()],	            std::vec![node.expr().clone(), crate::domain::ts_module::expr::Expr::null()],	1	-
+STC75-insert-before-checks-node-parent	src/rust/insert_before.rs	        let holder = reference.read_member	        let holder = node.read_member	1	-
+STC76-json-value-not-unknown	src/rust/json_value.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	    std::option::Option::None	1	-
+STCG01-api-permission-misspelled	src/rust/api_permission.rs	ApiPermission::Debugger => "debugger",	ApiPermission::Debugger => "debuggers",	1	-
+STCG02-api-permissions-dropped	src/rust/chrome_permissions.rs	if !apis.is_empty() {	if false {	1	-
+STCG03-api-permissions-key	src/rust/chrome_permissions.rs	"permissions",	"permission",	1	-
+STCG04-api-permissions-always	src/rust/chrome_permissions.rs	if !apis.is_empty() {	if true {	1	-
+STCG05-infinity-not-refused	src/rust/guard_json_number.rs	crate::domain::ts_module::expr::Expr::logical_not(finite),	finite,	1	-
+STCG06-finite-is-nan	src/rust/guard_json_number.rs	MemberName::new("isFinite")	MemberName::new("isNaN")	1	-
+STCG07-json-number-shifted	src/rust/json_literal.rs	Expr::number(f64::from(value))	Expr::number(f64::from(value) + 1.0)	1	-
+STCG08-entry-key-is-value	src/rust/json_entry.rs	key: self.key,	key: self.value.clone(),	1	-
+STCG09-object-drops-entries	src/rust/json_object.rs	properties.push(property);	drop(property);	1	-
+STCG10-keys-object-drops-spread	src/rust/json_object_of_keys.rs	crate::domain::ts_module::object_property::ObjectProperty::Spread(	crate::domain::ts_module::object_property::ObjectProperty::Spread(crate::domain::ts_module::expr::Expr::null()), crate::domain::ts_module::object_property::ObjectProperty::Spread(	1	-
+STCG11-keys-object-value-null	src/rust/json_object_of_keys.rs	value: held.expr().clone(),	value: crate::domain::ts_module::expr::Expr::null(),	1	-
+STCG12-keys-object-maps	src/rust/json_object_of_keys.rs	"reduce",	"map",	1	-
+STCG13-record-field-type-unchecked	src/rust/serde_trace/field_writes.rs	if rust != field.ty {	if false {	1	-
+STCG14-record-missing-field-accepted	src/rust/serde_trace/field_writes.rs	if self.written.len() != self.fields.len() {	if false {	1	-

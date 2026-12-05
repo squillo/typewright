@@ -70,6 +70,7 @@
 //! - 2026-11-29T17:31:42Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): audit collection heads in worker programs.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -765,6 +766,19 @@ fn expr<
         });
       }
       port.foreign(name.as_str(), environment)
+    }
+    // A constant path that names a Node.js built-in is refused as a static import of it is; an extension URL is
+    // audited as the `chrome.runtime.getURL` call it prints.
+    crate::domain::ts_module::expr::Expr::DynamicImport(specifier) => {
+      if let std::option::Option::Some(path) = specifier.module_path()
+        && crate::domain::environment::node_surface::NodeSurface::module(path)
+      {
+        return std::result::Result::Err(Refusal::NodeModule {
+          environment,
+          specifier: std::string::String::from(path),
+        });
+      }
+      expr(&specifier.expr::<V>(), environment, port, bound)
     }
   }
 }
@@ -2242,5 +2256,95 @@ mod tests {
       }
       assert_eq!(audited(vec![stmt], Environment::Page), OK);
     }
+  }
+
+  #[test]
+  fn a_dynamic_import_is_audited_by_its_specifier() {
+    // Test: in each of the four environments, the import of the constant `./a.js` is `Ok` and of `node:fs` is
+    // `NodeModule`; the import of an extension URL is `Ok` where there is an extension runtime (a content script,
+    // a service worker) and refuses its `chrome` as a `Global` where there is none (a page, a worker).
+    // Justification: a dynamic import must not load a Node.js built-in a static import may not, and the
+    // `chrome.runtime.getURL` the URL prints is read where it runs, so it is judged as that chain.
+    struct Local;
+    impl crate::domain::ts_module::static_path::StaticPath for Local {
+      const PATH: &'static str = "./a.js";
+    }
+    struct Builtin;
+    impl crate::domain::ts_module::static_path::StaticPath for Builtin {
+      const PATH: &'static str = "node:fs";
+    }
+    type Specifier = crate::domain::ts_module::import_specifier::ImportSpecifier;
+    let url = || {
+      Expr::dynamic_import(Specifier::extension_url(
+        crate::domain::ts_module::extension_url::ExtensionUrl::get_url::<Local>(),
+      ))
+    };
+    for environment in Environment::ALL {
+      std::assert_eq!(
+        read(
+          Expr::dynamic_import(Specifier::literal::<Local>()),
+          environment
+        ),
+        OK
+      );
+      std::assert_eq!(
+        read(
+          Expr::dynamic_import(Specifier::literal::<Builtin>()),
+          environment
+        ),
+        std::result::Result::Err(Refusal::NodeModule {
+          environment,
+          specifier: std::string::String::from("node:fs"),
+        })
+      );
+      let runtime = std::matches!(
+        environment,
+        Environment::ContentScript | Environment::ServiceWorker
+      );
+      std::assert_eq!(
+        read(url(), environment),
+        if runtime {
+          OK
+        } else {
+          global(environment, Capability::ExtensionRuntime, "chrome")
+        },
+        "{environment}"
+      );
+    }
+  }
+
+  #[test]
+  fn the_extension_page_names_are_judged_along_a_chrome_chain() {
+    // Test: `chrome.storage.local.get` and `chrome.runtime.getURL` are `Ok` in a content script;
+    // `chrome.permissions.request` is refused there at `permissions` (ExtensionScripting) and `Ok` in a service
+    // worker; `chrome.scripting.registerContentScripts` is refused in a content script at `scripting`; and
+    // `Math.random` is `Ok` in a worker.
+    // Justification: the names are filed where their API exists, and the audit refuses by that filing, so a
+    // permissions call in a content script, where `chrome.permissions` is undefined, never passes.
+    let chain = |root: &str, members: &[&str]| {
+      members
+        .iter()
+        .fold(free(root), |object, spelled| member(object, spelled))
+    };
+    let content = Environment::ContentScript;
+    std::assert_eq!(
+      read(chain("chrome", &["storage", "local", "get"]), content),
+      OK
+    );
+    std::assert_eq!(read(chain("chrome", &["runtime", "getURL"]), content), OK);
+    let request = chain("chrome", &["permissions", "request"]);
+    std::assert_eq!(
+      read(request.clone(), content),
+      refused_member(content, Capability::ExtensionScripting, "permissions")
+    );
+    std::assert_eq!(read(request, Environment::ServiceWorker), OK);
+    std::assert_eq!(
+      read(
+        chain("chrome", &["scripting", "registerContentScripts"]),
+        content
+      ),
+      refused_member(content, Capability::ExtensionScripting, "scripting")
+    );
+    std::assert_eq!(read(chain("Math", &["random"]), Environment::Worker), OK);
   }
 }

@@ -14,6 +14,7 @@
 //! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `WINDOW` joins Dom and `SELF` joins GlobalScope, each appended last in its list, so the audit roots a chain at either as it does at `globalThis`.
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER` join Dom, appended last after `WINDOW`, so the audit roots a chain at each where there is a DOM and refuses each where there is none, as it does `window`.
 //! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Include interval scheduling and cancellation in Timers.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the 24 new member consts, each appended last in its list: `chrome.runtime`, a port's events and `chrome.storage` join ExtensionRuntime (every extension context has them); `chrome.permissions` and the registered content scripts join ExtensionScripting (a content script has neither); `contains` and `insertBefore` join Dom; the nine built-ins join Language. A test, appended last.
 
 /// The host member names `capability` covers, in a fixed order.
 pub const fn capability_members(
@@ -70,6 +71,8 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::FRAMES,
       crate::domain::ts_module::host_member::PARENT,
       crate::domain::ts_module::host_member::OPENER,
+      crate::domain::ts_module::host_member::CONTAINS,
+      crate::domain::ts_module::host_member::INSERT_BEFORE,
     ],
     crate::domain::environment::capability::Capability::Events => {
       &[crate::domain::ts_module::host_member::ADD_EVENT_LISTENER]
@@ -121,12 +124,30 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::ARRAY_PUSH,
       crate::domain::ts_module::host_member::ARRAY_SPLICE,
       crate::domain::ts_module::host_member::FOR_EACH,
+      crate::domain::ts_module::host_member::SET_CLASS,
+      crate::domain::ts_module::host_member::SET_ADD,
+      crate::domain::ts_module::host_member::ARRAY,
+      crate::domain::ts_module::host_member::ARRAY_IS_ARRAY,
+      crate::domain::ts_module::host_member::SLICE,
+      crate::domain::ts_module::host_member::LENGTH,
+      crate::domain::ts_module::host_member::MATH,
+      crate::domain::ts_module::host_member::MATH_RANDOM,
+      crate::domain::ts_module::host_member::TO_STRING,
     ],
     crate::domain::environment::capability::Capability::ExtensionRuntime => &[
       crate::domain::ts_module::host_member::CHROME,
       crate::domain::ts_module::host_member::DOCUMENT_ID,
       crate::domain::ts_module::host_member::PORT_SENDER,
       crate::domain::ts_module::host_member::BROWSER,
+      crate::domain::ts_module::host_member::RUNTIME,
+      crate::domain::ts_module::host_member::GET_URL,
+      crate::domain::ts_module::host_member::GET_MANIFEST,
+      crate::domain::ts_module::host_member::CONNECT,
+      crate::domain::ts_module::host_member::LAST_ERROR,
+      crate::domain::ts_module::host_member::ON_MESSAGE,
+      crate::domain::ts_module::host_member::ON_DISCONNECT,
+      crate::domain::ts_module::host_member::ADD_LISTENER,
+      crate::domain::ts_module::host_member::STORAGE,
     ],
     crate::domain::environment::capability::Capability::ExtensionScripting => &[
       crate::domain::ts_module::host_member::SCRIPTING,
@@ -137,6 +158,10 @@ pub const fn capability_members(
       crate::domain::ts_module::host_member::INJECTION_RESULT,
       crate::domain::ts_module::host_member::INJECTION_TAB_ID,
       crate::domain::ts_module::host_member::INJECTION_TARGET,
+      crate::domain::ts_module::host_member::PERMISSIONS,
+      crate::domain::ts_module::host_member::PERMISSIONS_REQUEST,
+      crate::domain::ts_module::host_member::REGISTER_CONTENT_SCRIPTS,
+      crate::domain::ts_module::host_member::UNREGISTER_CONTENT_SCRIPTS,
     ],
   }
 }
@@ -260,5 +285,74 @@ mod tests {
         "{capability}"
       );
     }
+  }
+
+  #[test]
+  fn each_extension_page_name_is_filed_where_its_api_exists() {
+    // Test: each of the 24 names the consumer's extension page asked for resolves to the capability it is filed
+    // under, read through the consts: the runtime, port and storage names to ExtensionRuntime, the permissions and
+    // registered-content-script names to ExtensionScripting, `contains` and `insertBefore` to Dom, and the nine
+    // built-ins to Language.
+    // Justification: the audit refuses by this answer, so a name filed one capability over would admit
+    // `chrome.permissions` in a content script, where it does not exist, or refuse `Math.random()` somewhere.
+    type Capability = crate::domain::environment::capability::Capability;
+    let filed: [(&[&str], Capability); 4] = [
+      (
+        &[
+          crate::domain::ts_module::host_member::RUNTIME,
+          crate::domain::ts_module::host_member::GET_URL,
+          crate::domain::ts_module::host_member::GET_MANIFEST,
+          crate::domain::ts_module::host_member::CONNECT,
+          crate::domain::ts_module::host_member::LAST_ERROR,
+          crate::domain::ts_module::host_member::ON_MESSAGE,
+          crate::domain::ts_module::host_member::ON_DISCONNECT,
+          crate::domain::ts_module::host_member::ADD_LISTENER,
+          crate::domain::ts_module::host_member::STORAGE,
+        ],
+        Capability::ExtensionRuntime,
+      ),
+      (
+        &[
+          crate::domain::ts_module::host_member::PERMISSIONS,
+          crate::domain::ts_module::host_member::PERMISSIONS_REQUEST,
+          crate::domain::ts_module::host_member::REGISTER_CONTENT_SCRIPTS,
+          crate::domain::ts_module::host_member::UNREGISTER_CONTENT_SCRIPTS,
+        ],
+        Capability::ExtensionScripting,
+      ),
+      (
+        &[
+          crate::domain::ts_module::host_member::CONTAINS,
+          crate::domain::ts_module::host_member::INSERT_BEFORE,
+        ],
+        Capability::Dom,
+      ),
+      (
+        &[
+          crate::domain::ts_module::host_member::SET_CLASS,
+          crate::domain::ts_module::host_member::SET_ADD,
+          crate::domain::ts_module::host_member::ARRAY,
+          crate::domain::ts_module::host_member::ARRAY_IS_ARRAY,
+          crate::domain::ts_module::host_member::SLICE,
+          crate::domain::ts_module::host_member::LENGTH,
+          crate::domain::ts_module::host_member::MATH,
+          crate::domain::ts_module::host_member::MATH_RANDOM,
+          crate::domain::ts_module::host_member::TO_STRING,
+        ],
+        Capability::Language,
+      ),
+    ];
+    let mut count = 0;
+    for (names, expected) in filed {
+      for name in names {
+        count += 1;
+        std::assert_eq!(
+          super::capability_of(name),
+          std::option::Option::Some(expected),
+          "{name}"
+        );
+      }
+    }
+    std::assert_eq!(count, 24);
   }
 }

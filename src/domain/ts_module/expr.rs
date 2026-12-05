@@ -57,6 +57,7 @@
 //! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): add the expression-bodied async arrow.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, appended last, with `dynamic_import`, appended last: `import(specifier)` in a classic script, its specifier sealed and its result a promise of `unknown`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -234,6 +235,13 @@ pub enum Expr<
     /// The value the arrow returns.
     value: std::boxed::Box<Expr<V>>,
   },
+  /// `import(specifier)`, typed as a promise of `unknown`: the TypeScript projection prints
+  /// `(import(specifier) as Promise< unknown>)` and the JavaScript projection `(import(specifier))`, each in its own
+  /// parentheses as `Expr::As` is. It is an expression, so a CLASSIC script may hold it and stays a script (a
+  /// static import would make the file a module). The specifier is sealed (`ImportSpecifier`): a compile-time
+  /// constant or an `ExtensionUrl`, never a string the program computes. The module namespace it resolves to is
+  /// `unknown`, so TypeScript makes the program narrow it before any use. Appended last.
+  DynamicImport(crate::domain::ts_module::import_specifier::ImportSpecifier),
 }
 
 impl Expr {
@@ -704,6 +712,26 @@ impl Expr {
       returns,
       value: std::boxed::Box::new(value),
     }
+  }
+
+  /// `import(specifier)`, typed as a promise of `unknown` (`Expr::DynamicImport`).
+  ///
+  /// ```
+  /// struct Shim;
+  /// impl typewright::domain::ts_module::static_path::StaticPath for Shim {
+  ///   const PATH: &'static str = "wasm/shim.js";
+  /// }
+  /// let load = typewright::domain::ts_module::expr::Expr::dynamic_import(
+  ///   typewright::domain::ts_module::import_specifier::ImportSpecifier::extension_url(
+  ///     typewright::domain::ts_module::extension_url::ExtensionUrl::get_url::<Shim>(),
+  ///   ),
+  /// );
+  /// std::assert!(std::matches!(load, typewright::domain::ts_module::expr::Expr::DynamicImport(_)));
+  /// ```
+  pub fn dynamic_import(
+    specifier: crate::domain::ts_module::import_specifier::ImportSpecifier,
+  ) -> Expr {
+    Expr::DynamicImport(specifier)
   }
 }
 

@@ -1,0 +1,5 @@
+error[E0451]: field `path` of struct `ExtensionUrl` is private
+ --> tests/ui/typed/extension_url_by_hand.rs:8:72
+  |
+8 |   let _ = typewright::domain::ts_module::extension_url::ExtensionUrl { path: path.leak() };
+  |                                                                        ^^^^ private field

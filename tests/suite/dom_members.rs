@@ -60,6 +60,7 @@
 //! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Pin the guard and emit the two-insert program.
+//! - 2026-12-05T02:28:42Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s program (`tests/fixtures/insert_before.rs`), pinned byte for byte and written to the oracle's corpus as `typed_insert_before`; the fixture module and the test, appended LAST.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -2735,5 +2736,42 @@ fn the_typed_range_inserts_a_text_node_into_a_paragraph()
 #[test]
 fn the_detached_range_program_is_in_the_typed_corpus() -> Result<(), Box<dyn std::error::Error>> {
   crate::corpus_typed::emit_typed("typed_text_range_detached", &text_range::program(true)?)?;
+  Ok(())
+}
+
+#[path = "../fixtures/insert_before.rs"]
+mod insert_before;
+
+#[test]
+fn the_insertion_door_appends_on_none_and_inserts_before_a_child_reference()
+-> Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: the shared program appends `end` with no reference (`insertBefore(node, null)`) and inserts `mid` before
+  // `end` only while `end.parentNode` is the paragraph, each operand saved once, in order.
+  // Justification: the door must print lib.dom.d.ts's own `insertBefore` over exactly the operands it was given, guard
+  // the reference by identity as the typed range guards its container, and the corpus pair lets the oracle and the
+  // pinned compiler check that text independently.
+  let module = insert_before::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let expected = r#"(function () {
+  const note = document.querySelector('p');
+  if (note === null) {
+    return;
+  }
+  const end = document.createTextNode('end');
+  const typewright$range10 = note;
+  const typewright$range11 = end;
+  typewright$range10.insertBefore(typewright$range11, null);
+  const mid = document.createTextNode('<b>mid</b>');
+  const typewright$range13 = note;
+  const typewright$range14 = mid;
+  const typewright$range15 = end;
+  if (typewright$range15.parentNode === typewright$range13) {
+    typewright$range13.insertBefore(typewright$range14, typewright$range15);
+  }
+})();
+"#;
+  std::assert_eq!(artifact.ts(), expected);
+  std::assert_eq!(artifact.js(), expected);
+  crate::corpus_typed::emit_typed("typed_insert_before", &module)?;
   Ok(())
 }

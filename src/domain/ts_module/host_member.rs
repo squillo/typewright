@@ -22,6 +22,7 @@
 //! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER`, the names of a window's frames, the window that holds it and the window that opened it, appended LAST (100 in all), in the window group; all three join the identifier subset (21).
 //! - 2026-11-28T22:17:00Z @AI(PRD-875-EXT TW-10 E1, on Scott's ruling "Four environments"): the capability table supplies the test population. Independent spelling pins cover it, and every member must resolve to its listed capability.
 //! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Name the two interval globals.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): 24 member consts appended LAST (126 in all): the `chrome` extension API an extension page calls (R1, 14, reusing `GET`, `SET` and `REMOVE`; `local` is kept out, since a free `local` is an ordinary name), `insertBefore` (R3) and nine language built-ins (R4); spelling pins and an identifier test for the three new class globals.
 
 /// `target.addEventListener(event, listener, capture)`: registers a listener on an event target.
 pub const ADD_EVENT_LISTENER: &str = "addEventListener";
@@ -354,6 +355,90 @@ pub const SET_INTERVAL: &str = "setInterval";
 /// The global that cancels a repeating timer.
 pub const CLEAR_INTERVAL: &str = "clearInterval";
 
+// The `chrome` extension API an extension page calls, appended LAST: `chrome.runtime`, a port's events,
+// `chrome.storage.local`, `chrome.permissions` and the registered content scripts of `chrome.scripting`. A spelling
+// another owner shares (`get`, `set`, `remove`, `contains`) is the one const of that spelling, as `get` is.
+
+/// `chrome.runtime`: the extension API namespace for the extension's own package, its manifest and its ports.
+pub const RUNTIME: &str = "runtime";
+
+/// `chrome.runtime.getURL(path)`: the full URL of a file inside the extension's package.
+pub const GET_URL: &str = "getURL";
+
+/// `chrome.runtime.getManifest()`: the extension's parsed manifest.
+pub const GET_MANIFEST: &str = "getManifest";
+
+/// `chrome.runtime.connect(info)`: opens a long-lived `Port` to another part of the extension.
+pub const CONNECT: &str = "connect";
+
+/// `chrome.runtime.lastError`: the error of the last extension API callback, or `undefined`.
+pub const LAST_ERROR: &str = "lastError";
+
+/// `port.onMessage`: the event a `chrome.runtime.Port` fires for each message from the other end.
+pub const ON_MESSAGE: &str = "onMessage";
+
+/// `port.onDisconnect`: the event a `chrome.runtime.Port` fires when the other end goes away.
+pub const ON_DISCONNECT: &str = "onDisconnect";
+
+/// `event.addListener(callback)`: registers a callback on an extension event (`port.onMessage`).
+pub const ADD_LISTENER: &str = "addListener";
+
+/// `chrome.storage`: the extension API namespace of the extension's own storage areas.
+pub const STORAGE: &str = "storage";
+
+/// `chrome.permissions`: the extension API namespace that asks for, checks and gives up optional permissions.
+pub const PERMISSIONS: &str = "permissions";
+
+/// `chrome.permissions.request(permissions)`: asks the user for optional permissions; resolves to whether granted.
+pub const PERMISSIONS_REQUEST: &str = "request";
+
+/// `contains`: ONE spelling, two owners, ONE const named by the operation: `Node.prototype.contains(node)` (is the
+/// node an inclusive descendant) and `chrome.permissions.contains(permissions)` (are they all granted). It is filed
+/// with the DOM, its first owner, so a page's `document.body.contains(node)` keeps its answer.
+pub const CONTAINS: &str = "contains";
+
+/// `chrome.scripting.registerContentScripts(scripts)`: registers content scripts the browser injects by itself.
+pub const REGISTER_CONTENT_SCRIPTS: &str = "registerContentScripts";
+
+/// `chrome.scripting.unregisterContentScripts(filter)`: removes registered content scripts.
+pub const UNREGISTER_CONTENT_SCRIPTS: &str = "unregisterContentScripts";
+
+/// `parent.insertBefore(node, child)`: puts a node into a parent before a child and returns it. Appended last. The
+/// generated surface withholds it as it withholds `appendChild` (`dom-gen/exclusions.toml`): it puts any node into any
+/// parent, a script element included. The typed door is `Block::insert_before`, bound on the parent's content model.
+pub const INSERT_BEFORE: &str = "insertBefore";
+
+// Language built-ins appended LAST: `Set`, `Array`, strings, `Math` and the one `length` and `toString` every
+// owner shares.
+
+/// The global `Set`: the collection class of unique values.
+pub const SET_CLASS: &str = "Set";
+
+/// `set.add(value)`: puts a value into a `Set` and returns the set.
+pub const SET_ADD: &str = "add";
+
+/// The global `Array`: the array class and its static helpers.
+pub const ARRAY: &str = "Array";
+
+/// `Array.isArray(value)`: whether the value is an array.
+pub const ARRAY_IS_ARRAY: &str = "isArray";
+
+/// `slice(start, end)`: ONE spelling, ONE const: `String.prototype.slice` and `Array.prototype.slice`, a copy of a
+/// part.
+pub const SLICE: &str = "slice";
+
+/// `length`: ONE spelling, ONE const: a string's, an array's or a function's length.
+pub const LENGTH: &str = "length";
+
+/// The global `Math`: the namespace of the number functions.
+pub const MATH: &str = "Math";
+
+/// `Math.random()`: a number in `[0, 1)`, NOT from a cryptographic source.
+pub const MATH_RANDOM: &str = "random";
+
+/// `value.toString()`: ONE spelling, ONE const: the string form every object has.
+pub const TO_STRING: &str = "toString";
+
 #[cfg(test)]
 mod tests {
   type Outcome = std::result::Result<(), std::boxed::Box<dyn std::error::Error>>;
@@ -491,6 +576,33 @@ mod tests {
     (super::FOR_EACH, "forEach"),
     (super::SET_INTERVAL, "setInterval"),
     (super::CLEAR_INTERVAL, "clearInterval"),
+    (super::RUNTIME, "runtime"),
+    (super::GET_URL, "getURL"),
+    (super::GET_MANIFEST, "getManifest"),
+    (super::CONNECT, "connect"),
+    (super::LAST_ERROR, "lastError"),
+    (super::ON_MESSAGE, "onMessage"),
+    (super::ON_DISCONNECT, "onDisconnect"),
+    (super::ADD_LISTENER, "addListener"),
+    (super::STORAGE, "storage"),
+    (super::PERMISSIONS, "permissions"),
+    (super::PERMISSIONS_REQUEST, "request"),
+    (super::CONTAINS, "contains"),
+    (super::REGISTER_CONTENT_SCRIPTS, "registerContentScripts"),
+    (
+      super::UNREGISTER_CONTENT_SCRIPTS,
+      "unregisterContentScripts",
+    ),
+    (super::INSERT_BEFORE, "insertBefore"),
+    (super::SET_CLASS, "Set"),
+    (super::SET_ADD, "add"),
+    (super::ARRAY, "Array"),
+    (super::ARRAY_IS_ARRAY, "isArray"),
+    (super::SLICE, "slice"),
+    (super::LENGTH, "length"),
+    (super::MATH, "Math"),
+    (super::MATH_RANDOM, "random"),
+    (super::TO_STRING, "toString"),
   ];
 
   /// Every spelling in the production capability table.
@@ -636,5 +748,16 @@ mod tests {
         );
       }
     }
+  }
+
+  #[test]
+  fn the_set_array_and_math_classes_are_identifiers() -> Outcome {
+    // Test: `Set`, `Array` and `Math`, read as plain globals, pass the identifier check.
+    // Justification: a consumer reads the three classes as free names (`new Set()`, `Array.isArray(v)`,
+    // `Math.random()`), so each must be a valid binding name, or the program it builds would not compile.
+    for name in [super::SET_CLASS, super::ARRAY, super::MATH] {
+      crate::domain::js_literal::js_ident::JsIdent::new(name)?;
+    }
+    std::result::Result::Ok(())
   }
 }

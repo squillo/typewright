@@ -1,0 +1,11 @@
+error[E0599]: no variant, associated function, or constant named `R37` found for enum `Radix` in the current scope
+ --> tests/ui/typed/radix_out_of_range.rs:8:61
+  |
+8 |   let _ = n.to_string_radix(typewright::rust::radix::Radix::R37);
+  |                                                             ^^^ variant, associated function, or constant not found in `Radix`
+  |
+help: there is a variant with a similar name
+  |
+8 -   let _ = n.to_string_radix(typewright::rust::radix::Radix::R37);
+8 +   let _ = n.to_string_radix(typewright::rust::radix::Radix::R3);
+  |

@@ -1,0 +1,21 @@
+error[E0277]: the trait bound `TsNumber: WritesAs<TsNumber>` is not satisfied
+  --> tests/ui/serde/record_field_of_a_raw_number.rs:14:31
+   |
+14 |   let _ = writes.field::<f64>(&at);
+   |                  -----        ^^^ the trait `WritesAs<TsNumber>` is not implemented for `TsNumber`
+   |                  |
+   |                  required by a bound introduced by this call
+   |
+help: the trait `WritesAs<TsNumber>` is implemented for `JsonNumber`
+  --> src/rust/writes_as.rs
+   |
+   | impl WritesAs<crate::rust::ts_number::TsNumber> for crate::rust::json_number::JsonNumber {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `FieldWrites::<'s, R>::field`
+  --> src/rust/serde_trace/field_writes.rs
+   |
+   |   pub fn field<W: crate::rust::serde_trace::wire::Wire>(
+   |          ----- required by a bound in this associated function
+   |     &mut self,
+   |     value: &crate::rust::ex::Ex<'s, impl crate::rust::writes_as::WritesAs<W::Marker>>,
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `FieldWrites::<'s, R>::field`

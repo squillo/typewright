@@ -83,6 +83,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X535): a test, appended LAST, pins a marked LEFT operand beside `??`, the one place `mixes_coalesce` alone adds the parentheses (a right operand at the same level is grouped by precedence anyway, so the crossing-mark test's right-hand case could not see the mark).
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `DynamicImport` arm, appended last: `(import(specifier) as Promise< unknown>)` in TypeScript, `(import(specifier))` in JavaScript; a test, appended last.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -256,6 +257,25 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       }
     }
     crate::domain::ts_module::expr::Expr::ForeignGlobal(name) => writer.ident(name),
+    // Its own group in both projections, as an assertion is; the TypeScript projection asserts the promise of
+    // `unknown` the dynamic import resolves to, so the program must narrow the namespace before using it.
+    crate::domain::ts_module::expr::Expr::DynamicImport(specifier) => {
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      writer.token(crate::domain::ts_module::token::Token::Import);
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      print_expr(writer, &specifier.expr::<V>(), projection);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      if crate::domain::ts_module::projection::Projection::prints_types(projection) {
+        writer.spaced(crate::domain::ts_module::token::Token::As);
+        crate::domain::ts_module::type_printer::print_type(
+          writer,
+          &crate::domain::ts_module::types::TsType::<V>::PromiseOf(std::boxed::Box::new(
+            crate::domain::ts_module::types::TsType::Unknown,
+          )),
+        );
+      }
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    }
   }
 }
 
@@ -2578,5 +2598,47 @@ mod tests {
         pins(&Expr::binary(outer, left, read("c")), spelled, spelled);
       }
     }
+  }
+
+  #[test]
+  fn a_dynamic_import_is_its_own_group_and_asserts_a_promise_of_unknown_in_typescript() {
+    // Test: a constant specifier prints `(import('./a.js') as Promise<unknown>)` in TypeScript and
+    // `(import('./a.js'))` in JavaScript; an extension URL prints the `chrome.runtime.getURL` call inside; as an
+    // `await` operand and as a member object it adds no second group.
+    // Justification: the assertion is what makes TypeScript type the namespace `unknown` (a bare `import()` is
+    // `Promise<any>`), and the group keeps `as` from reaching past the call it asserts.
+    type Expr = crate::domain::ts_module::expr::Expr;
+    struct Module;
+    impl crate::domain::ts_module::static_path::StaticPath for Module {
+      const PATH: &'static str = "./a.js";
+    }
+    let literal = Expr::dynamic_import(
+      crate::domain::ts_module::import_specifier::ImportSpecifier::literal::<Module>(),
+    );
+    pins(
+      &literal,
+      "(import('./a.js') as Promise< unknown>)",
+      "(import('./a.js'))",
+    );
+    let url = Expr::dynamic_import(
+      crate::domain::ts_module::import_specifier::ImportSpecifier::extension_url(
+        crate::domain::ts_module::extension_url::ExtensionUrl::get_url::<Module>(),
+      ),
+    );
+    pins(
+      &url,
+      "(import(chrome.runtime.getURL('./a.js')) as Promise< unknown>)",
+      "(import(chrome.runtime.getURL('./a.js')))",
+    );
+    pins(
+      &Expr::await_of(literal.clone()),
+      "await (import('./a.js') as Promise< unknown>)",
+      "await (import('./a.js'))",
+    );
+    pins(
+      &dot(literal, "then"),
+      "(import('./a.js') as Promise< unknown>).then",
+      "(import('./a.js')).then",
+    );
   }
 }

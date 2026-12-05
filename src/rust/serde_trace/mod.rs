@@ -37,6 +37,7 @@
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Expose the typed enum schema and its view.
+//! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `field_writes`, appended last: a data record's fields written from typed values.
 
 pub mod data_trace;
 pub(crate) mod lower_container;
@@ -81,3 +82,6 @@ pub mod enum_view;
 
 // Enum and view declarations.
 pub mod data_enum;
+
+// The typed writes of a data record's fields.
+pub mod field_writes;

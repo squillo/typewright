@@ -4,8 +4,9 @@
 //! program the Boa harness (`harness/`) executes. They live in the library, not in a test file, so
 //! the byte pins and the behaviour vectors build the SAME program. There are three kinds.
 //!
-//! - Typed layer: `click_handler`, `media_listeners` and `primary_click_gate` are built ONLY
-//!   through `rust`.
+//! - Typed layer: `click_handler`, `media_listeners`, `primary_click_gate` and `extension_popup` are
+//!   built ONLY through `rust`; `extension_popup` is an extension page whose every member is spelled by
+//!   a typed builder.
 //! - Model form: `es_module_pair` and `theme_hook` are built from the model's `ModuleItem` forms, because
 //!   the typed layer does not cover ES module structure yet. `theme_hook` is a SvelteKit server hook that
 //!   applies a theme from a query parameter or a cookie only when it is `dark`, `light` or `system`.
@@ -37,6 +38,8 @@
 //! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `theme_hook` declared, appended last, a second model-form example.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 //! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the intro names the six typed tour programs and `settings` as the one L0 program left; no declaration changes.
+//! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_popup`, appended last: the extension page built from the typed builders alone.
+//! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `page_activation`, `content_script` and `extension_storage`, appended last, with `serde-trace`: the extension page's JSON writes built from typed parts.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -71,3 +74,14 @@ pub mod theme_hook;
   feature = "dom-ui-events"
 ))]
 mod items_page;
+// The typed builders an extension popup needs, in one classic script.
+pub mod extension_popup;
+// The record an extension page stores when a page is activated, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+pub mod page_activation;
+// The content script record an extension page registers, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+pub mod content_script;
+// The extension page's JSON writes built from typed parts, with `serde-trace`.
+#[cfg(feature = "serde-trace")]
+pub mod extension_storage;

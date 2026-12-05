@@ -116,6 +116,7 @@
 //! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): read the same tree with executable annotation slots omitted.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Share recognition of the generated IIFE with the decoder check.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests as `(dynimport EXPR)`; one with import options or a phase is marked unsupported.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -987,6 +988,14 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
     oxc::ast::ast::Expression::ParenthesizedExpression(inner) => expr(&inner.expression, out),
     oxc::ast::ast::Expression::NewExpression(construct) => construct_digest(construct, out),
     oxc::ast::ast::Expression::ArrayExpression(array) => array_digest(array, out),
+    // A dynamic import: `(dynimport EXPR)`. Import options and a phase are marked, never skipped.
+    oxc::ast::ast::Expression::ImportExpression(load)
+      if load.options.is_none() && load.phase.is_none() =>
+    {
+      out.push_str("(dynimport ");
+      expr(&load.source, out);
+      out.push(')');
+    }
     _ => out.push_str("(unsupported expression)"),
   }
 }

@@ -74,3 +74,5 @@ D66-value-arrow-drops-async	tests/corpus/digest.rs	"(asyncvaluearrow"	"(valuearr
 D67-digest-head	tests/corpus/digest.rs	if *of.name() ==	if *of.name() !=	1	-
 D68-digest-generic-name	tests/corpus/digest.rs	out.push_str(of.name().text());	out.push_str("List");	1	-
 D69-digest-argument	tests/corpus/digest.rs	for argument in of.arguments() {	for argument in of.arguments().iter().skip(1) {	1	-
+STC-D1-dynamic-import-digest-renamed	tests/corpus/digest.rs	out.push_str("(dynimport ");	out.push_str("(import ");	1	-
+STC-D2-dynamic-import-assertion-dropped	tests/corpus/digest.rs	out.push_str("(dynimport ");	out.push_str("(as (dynimport ");	1	-

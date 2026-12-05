@@ -1,0 +1,20 @@
+error[E0277]: the trait bound `TsNumber: JsonText` is not satisfied
+  --> tests/ui/serde/post_message_of_a_raw_number.rs:10:29
+   |
+10 |   let _ = port.post_message(&ratio);
+   |                ------------ ^^^^^^ the trait `JsonText` is not implemented for `TsNumber`
+   |                |
+   |                required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `JsonText`:
+             JsonNumber
+             JsonValue
+             TsArray<T>
+             TsBoolean
+             TsString
+             typewright::rust::serde_trace::data::Data<R>
+note: required by a bound in `runtime_port::<impl Ex<'s, RuntimePort>>::post_message`
+  --> src/rust/runtime_port.rs
+   |
+   |   pub fn post_message<T: crate::rust::json_text::JsonText>(
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `runtime_port::<impl Ex<'s, RuntimePort>>::post_message`

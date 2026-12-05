@@ -34,6 +34,7 @@
 //! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
 //! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
+//! - 2026-12-05T03:20:01Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `held_temporary`, appended last: the private name of a value `Block::json_object_of_keys` reads once per key.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -171,6 +172,14 @@ impl JsIdent {
   }
 }
 
+impl JsIdent {
+  /// A private binding holding a value a typed builder reads more than once, in the generator namespace.
+  pub(crate) fn held_temporary(index: u64) -> Self {
+    Self {
+      text: format!("typewright$held{index}"),
+    }
+  }
+}
 #[cfg(test)]
 mod tests {
   #[test]

@@ -1,0 +1,29 @@
+//! `JsonNumber`: a number whose JSON text is that number: finite, so never `NaN` or an infinity, which
+//! `JSON.stringify` writes as `null`.
+//!
+//! SEALED: made only by `Block::guard_json_number`, which reads it from text through `guard_number` (Scott's G8 ruling
+//! "Guard NaN and blank (Recommended)") and also returns early on an infinity, and by `Block::json_number`, which
+//! takes a finite Rust literal. A raw `TsNumber` is not `JsonText` (pinned by `tests/ui`). It is spelled `number`, and
+//! `number` widens it to a `TsNumber`.
+//!
+//! Revision History
+//! - 2026-12-05T03:12:52Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and G8 "Guard NaN and blank (Recommended)"): NEW.
+
+/// A finite number.
+#[derive(Debug)]
+pub enum JsonNumber {}
+
+impl crate::rust::seal::Seal for JsonNumber {}
+
+impl crate::rust::ty::Ty for JsonNumber {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)
+  }
+}
+
+impl<'s> crate::rust::ex::Ex<'s, JsonNumber> {
+  /// The same value as a `TsNumber`. Nothing is printed: the two are spelled alike.
+  pub fn number(&self) -> crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber> {
+    crate::rust::ex::Ex::from_parts(self.expr().clone(), self.refs().to_vec())
+  }
+}

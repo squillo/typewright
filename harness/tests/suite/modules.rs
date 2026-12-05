@@ -11,6 +11,8 @@
 //! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
 //! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_is_read_by_a_default_import_and_through_the_namespace`.
 //! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): two tests, appended last: a CLASSIC script's dynamic import of a constant specifier is served its stub, and refused into its catch without one; an extension URL's import asks the loader for what `chrome.runtime.getURL` returned, and without `chrome` the catch runs.
+//! - 2026-12-05T02:33:29Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the extension popup example run against a stand-in `chrome` (`recorded`, `chrome_stand_in`), a typed `try_` whose attempt does not throw, so its catch does not run, and a parsed value decoded against a data model (`DecodedFrame`), refused into the catch when it does not match; their shared `reported`; the typed `Block::dynamic_import`, served its stub and rejected without one; and the extension page's JSON writes built from typed parts, a `__proto__` key an own property.
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -539,5 +541,568 @@ fn a_default_export_is_read_by_a_default_import_and_through_the_namespace()
       "read {index}"
     );
   }
+  std::result::Result::Ok(())
+}
+
+/// The path of the `./values.js` stub inside a pretend extension package, a compile-time constant.
+struct ValuesFile;
+
+impl typewright::domain::ts_module::static_path::StaticPath for ValuesFile {
+  const PATH: &'static str = "values.js";
+}
+
+/// The literal specifier of the `./values.js` stub, a compile-time constant.
+struct ValuesSpecifier;
+
+impl typewright::domain::ts_module::static_path::StaticPath for ValuesSpecifier {
+  const PATH: &'static str = typewright::examples::es_module_pair::VALUES_SPECIFIER;
+}
+
+/// A classic script whose async arrow runs `try { const ns = await import(specifier); publish('answer',
+/// Reflect.get(ns, 'answer')) } catch { publish('answer', 'caught') }`, after `prelude`.
+fn dynamic_import_session(
+  prelude: std::vec::Vec<typewright::domain::ts_module::stmt::Stmt>,
+  specifier: typewright::domain::ts_module::import_specifier::ImportSpecifier,
+  stubs: std::vec::Vec<typewright::domain::vectors::stub_module::StubModule>,
+) -> std::result::Result<typewright::domain::vectors::script_session::ScriptSession, Failure> {
+  let loaded = crate::common::Expr::await_of(crate::common::Expr::dynamic_import(specifier));
+  let tried = std::vec![
+    crate::common::bind("ns", loaded)?,
+    crate::common::set_global(
+      "answer",
+      crate::common::call(
+        crate::common::name("Reflect")?,
+        "get",
+        std::vec![crate::common::name("ns")?, crate::common::text("answer")],
+      )?,
+    )?,
+  ];
+  let caught = typewright::domain::ts_module::try_rest::CatchClause {
+    param: std::option::Option::None,
+    body: std::vec![crate::common::set_global(
+      "answer",
+      crate::common::text("caught")
+    )?],
+  };
+  let load = crate::common::Expr::async_arrow(
+    std::vec![],
+    std::option::Option::None,
+    std::vec![crate::common::Stmt::Try {
+      block: tried,
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(caught),
+    }],
+  );
+  let mut body = prelude;
+  body.push(crate::common::bind("load", load)?);
+  body.push(crate::common::run(crate::common::Expr::call(
+    crate::common::name("load")?,
+    std::vec![],
+  )));
+  let mut session = crate::common::session(body, std::vec![], &["answer"])?;
+  session.stub_modules = stubs;
+  std::result::Result::Ok(session)
+}
+
+#[test]
+fn a_classic_script_imports_a_constant_specifier_and_a_refused_one_is_caught()
+-> std::result::Result<(), Failure> {
+  // Test: a CLASSIC script's dynamic import of the constant `./values.js` is served the stub and publishes its
+  // `answer`, 42; with no stub declared, the same import is refused and recorded, its promise rejects, and the
+  // surrounding try/catch publishes `caught`, so the session ends normally.
+  // Justification: `import()` is the one way a classic script loads a module and stays a script, and a consumer
+  // degrades on a failed load; a printed `import` that did not parse, did not reach the loader with the constant
+  // specifier, or rejected past the catch would show here.
+  let served = typewright_boa::run_session::run_session(&dynamic_import_session(
+    std::vec![],
+    typewright::domain::ts_module::import_specifier::ImportSpecifier::literal::<ValuesSpecifier>(),
+    std::vec![stub(
+      typewright::examples::es_module_pair::VALUES_SPECIFIER,
+      &typewright::examples::es_module_pair::values()?
+    )],
+  )?)?;
+  std::assert_eq!(json_at(&served, 0)?, serde_json::json!(42));
+  std::assert_eq!(served.requested_specifiers, std::vec!["./values.js"]);
+  std::assert!(served.refusals.is_empty(), "{:?}", served.refusals);
+  let refused = typewright_boa::run_session::run_session(&dynamic_import_session(
+    std::vec![],
+    typewright::domain::ts_module::import_specifier::ImportSpecifier::literal::<ValuesSpecifier>(),
+    std::vec![],
+  )?)?;
+  std::assert_eq!(json_at(&refused, 0)?, serde_json::json!("caught"));
+  std::assert_eq!(
+    refused.refusals,
+    std::vec![
+      typewright::domain::vectors::refusal::Refusal::UnknownSpecifier {
+        specifier: std::string::String::from("./values.js")
+      }
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn an_extension_url_import_reads_get_url_and_without_chrome_it_is_caught()
+-> std::result::Result<(), Failure> {
+  // Test: with a stand-in `chrome.runtime.getURL` that prefixes `./` published first, the import of the
+  // extension URL of `values.js` asks the loader for `./values.js` and publishes 42; with no `chrome` at all, the
+  // read of `chrome` throws inside the try, nothing is requested, and the catch publishes `caught`.
+  // Justification: the specifier is printed as the `getURL` call with the constant path, so the loader sees
+  // exactly what `getURL` returned for it; Boa has no extension runtime, so the stand-in is the test's, and the
+  // second run shows the degrade path a page without the extension API takes.
+  let get_url = crate::common::Expr::value_arrow(
+    std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+      crate::common::ident("path")?
+    )],
+    std::option::Option::None,
+    crate::common::Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Add,
+      crate::common::text("./"),
+      crate::common::name("path")?,
+    ),
+  );
+  let chrome = crate::common::Expr::object(std::vec![(
+    "runtime",
+    crate::common::Expr::object(std::vec![("getURL", get_url)])?,
+  )])?;
+  let url = || {
+    typewright::domain::ts_module::import_specifier::ImportSpecifier::extension_url(
+      typewright::domain::ts_module::extension_url::ExtensionUrl::get_url::<ValuesFile>(),
+    )
+  };
+  let served = typewright_boa::run_session::run_session(&dynamic_import_session(
+    std::vec![crate::common::set_global("chrome", chrome)?],
+    url(),
+    std::vec![stub(
+      typewright::examples::es_module_pair::VALUES_SPECIFIER,
+      &typewright::examples::es_module_pair::values()?
+    )],
+  )?)?;
+  std::assert_eq!(json_at(&served, 0)?, serde_json::json!(42));
+  std::assert_eq!(served.requested_specifiers, std::vec!["./values.js"]);
+  let absent = typewright_boa::run_session::run_session(&dynamic_import_session(
+    std::vec![],
+    url(),
+    std::vec![],
+  )?)?;
+  std::assert_eq!(json_at(&absent, 0)?, serde_json::json!("caught"));
+  std::assert!(absent.requested_specifiers.is_empty());
+  std::result::Result::Ok(())
+}
+
+/// `(name) => { publish(key, JSON.stringify(name)); return Promise.resolve(true); }`: a stand-in extension call that
+/// publishes its argument as JSON text under `key` and resolves to `true`.
+fn recorded(key: &str) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  let text = crate::common::call(
+    crate::common::name("JSON")?,
+    "stringify",
+    std::vec![crate::common::name("given")?],
+  )?;
+  let resolved = crate::common::call(
+    crate::common::name("Promise")?,
+    "resolve",
+    std::vec![crate::common::Expr::boolean(true)],
+  )?;
+  std::result::Result::Ok(crate::common::Expr::arrow(
+    std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+      crate::common::ident("given")?
+    )],
+    std::option::Option::None,
+    std::vec![
+      crate::common::set_global(key, text)?,
+      crate::common::Stmt::Return(std::option::Option::Some(resolved)),
+    ],
+  ))
+}
+
+/// A stand-in `chrome`: `runtime` (a URL under `chrome-extension://id/`, a manifest named `popup`, a port that
+/// delivers `{ hello: name }`, disconnects at once and publishes what it is sent, no last error), and `storage.local`,
+/// `permissions` and `scripting` calls that each publish their argument (`recorded`).
+fn chrome_stand_in() -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  type Expr = typewright::domain::ts_module::expr::Expr;
+  let one =
+    |name: &str| -> std::result::Result<typewright::domain::ts_module::binding::Binding, Failure> {
+      std::result::Result::Ok(typewright::domain::ts_module::binding::Binding::untyped(
+        crate::common::ident(name)?,
+      ))
+    };
+  let get_url = Expr::value_arrow(
+    std::vec![one("path")?],
+    std::option::Option::None,
+    Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Add,
+      crate::common::text("chrome-extension://id/"),
+      crate::common::name("path")?,
+    ),
+  );
+  let manifest = Expr::value_arrow(
+    std::vec![],
+    std::option::Option::None,
+    Expr::object(std::vec![("name", crate::common::text("popup"))])?,
+  );
+  let deliver = Expr::value_arrow(
+    std::vec![one("listener")?],
+    std::option::Option::None,
+    Expr::call(
+      crate::common::name("listener")?,
+      std::vec![Expr::object(std::vec![(
+        "hello",
+        crate::common::dot(crate::common::name("info")?, "name")?
+      )])?],
+    ),
+  );
+  let hang_up = Expr::value_arrow(
+    std::vec![one("listener")?],
+    std::option::Option::None,
+    Expr::call(crate::common::name("listener")?, std::vec![]),
+  );
+  let port = Expr::object(std::vec![
+    (
+      "onMessage",
+      Expr::object(std::vec![("addListener", deliver)])?
+    ),
+    (
+      "onDisconnect",
+      Expr::object(std::vec![("addListener", hang_up)])?
+    ),
+    ("postMessage", recorded("posted")?),
+  ])?;
+  let connect = Expr::value_arrow(std::vec![one("info")?], std::option::Option::None, port);
+  let runtime = Expr::object(std::vec![
+    ("getURL", get_url),
+    ("getManifest", manifest),
+    ("connect", connect),
+    ("lastError", Expr::undefined()),
+  ])?;
+  let local = Expr::object(std::vec![
+    ("get", recorded("got")?),
+    ("set", recorded("stored")?),
+    ("remove", recorded("removed")?),
+  ])?;
+  let permissions = Expr::object(std::vec![
+    ("request", recorded("requested")?),
+    ("contains", recorded("contains")?),
+    ("remove", recorded("revoked")?),
+  ])?;
+  let scripting = Expr::object(std::vec![
+    ("registerContentScripts", recorded("registered")?),
+    ("unregisterContentScripts", recorded("unregistered")?),
+  ])?;
+  std::result::Result::Ok(Expr::object(std::vec![
+    ("runtime", runtime),
+    ("storage", Expr::object(std::vec![("local", local)])?),
+    ("permissions", permissions),
+    ("scripting", scripting),
+  ])?)
+}
+
+#[test]
+fn the_extension_popup_runs_each_typed_builder_against_a_stand_in_chrome()
+-> std::result::Result<(), Failure> {
+  // Test: the extension popup example, run after a stand-in `chrome` and a `report` that publishes, reports what
+  // each typed builder computed: the malformed JSON is caught, the frame's row and list are read, the set holds
+  // and deletes its origin, the string edits and the base-16 text are exact, the roll is in [0, 1), the
+  // extension URL, the port's message, disconnect and post, the storage, permission and content-script calls each
+  // reached the stand-in with their JSON, the permission promise resolved, and no last error is seen.
+  // Justification: these are the builders' behaviours in an engine, each read back by name; a builder that
+  // printed another member or argument would publish another value or none.
+  let program = typewright::examples::extension_popup::program()?;
+  let report = crate::common::Expr::value_arrow(
+    std::vec![
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("key")?),
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("text")?),
+    ],
+    std::option::Option::None,
+    crate::common::Expr::call(
+      crate::common::name(typewright::domain::vectors::host::publish_global::PUBLISH_GLOBAL)?,
+      std::vec![crate::common::name("key")?, crate::common::name("text")?],
+    ),
+  );
+  let mut body = std::vec![
+    crate::common::set_global("chrome", chrome_stand_in()?)?,
+    crate::common::set_global("report", report)?,
+  ];
+  body.extend(program.body().iter().cloned());
+  let keys = [
+    "broken",
+    "row",
+    "count",
+    "held",
+    "deleted",
+    "replaced",
+    "sliced",
+    "hex",
+    "roll",
+    "url",
+    "message",
+    "disconnected",
+    "posted",
+    "got",
+    "stored",
+    "removed",
+    "granted",
+    "contains",
+    "requested",
+    "revoked",
+    "registered",
+    "unregistered",
+    "failed",
+  ];
+  let values = crate::common::values(body, &keys)?;
+  let origins = serde_json::json!("{\"origins\":[\"https://a.test/*\"]}");
+  std::assert_eq!(values[0], serde_json::json!("caught"));
+  std::assert_eq!(values[1], serde_json::json!("{\"a\":1}"));
+  std::assert_eq!(values[2], serde_json::json!("2"));
+  std::assert_eq!(values[3], serde_json::json!("yes"));
+  std::assert_eq!(values[4], serde_json::json!("true"));
+  std::assert_eq!(values[5], serde_json::json!("stc-a$&test"));
+  std::assert_eq!(values[6], serde_json::json!("a.test"));
+  std::assert_eq!(values[7], serde_json::json!("ff"));
+  let roll: f64 = values[8].as_str().unwrap_or("x").parse()?;
+  std::assert!((0.0..1.0).contains(&roll), "{roll}");
+  std::assert_eq!(
+    values[9],
+    serde_json::json!("chrome-extension://id/wasm/shim.js")
+  );
+  std::assert_eq!(values[10], serde_json::json!("{\"hello\":\"popup\"}"));
+  std::assert_eq!(values[11], serde_json::json!("yes"));
+  std::assert_eq!(values[12], serde_json::json!("{\"name\":\"popup\"}"));
+  std::assert_eq!(values[13], serde_json::json!("[\"grant\"]"));
+  std::assert_eq!(
+    values[14],
+    serde_json::json!("{\"row\":{\"a\":1},\"actions\":[1,2]}")
+  );
+  std::assert_eq!(values[15], serde_json::json!("[\"grant\"]"));
+  std::assert_eq!(values[16], serde_json::json!("true"));
+  std::assert_eq!(values[17], origins);
+  std::assert_eq!(values[18], origins);
+  std::assert_eq!(values[19], origins);
+  std::assert_eq!(values[20], serde_json::json!("{\"a\":1}"));
+  std::assert_eq!(values[21], serde_json::json!("{\"ids\":[\"stc-a\"]}"));
+  std::assert_eq!(values[22], serde_json::json!("no"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_typed_try_whose_attempt_does_not_throw_skips_its_catch() -> std::result::Result<(), Failure> {
+  // Test: a typed `try_` whose attempt publishes `ran` as `attempt` and does not throw, and whose catch would publish
+  // it as `catch`, leaves `ran` as `attempt`.
+  // Justification: the catch is a recovery, not a `finally`: printed as anything that ran it after a quiet attempt,
+  // the second write would win.
+  let publish = typewright::rust::foreign_global::ForeignGlobal::<
+    typewright::rust::fn2::Fn2<
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_void::TsVoid,
+    >,
+  >::function2(
+    "report",
+    &[typewright::domain::environment::target_environment::Environment::Page],
+  )?;
+  let program = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      b.try_(
+        |t| {
+          let key = t.string("ran");
+          let value = t.string("attempt");
+          let call = t.foreign_call2(&publish, &key, &value)?;
+          t.run(&call)
+        },
+        |c| {
+          let key = c.string("ran");
+          let value = c.string("catch");
+          let call = c.foreign_call2(&publish, &key, &value)?;
+          c.run(&call)
+        },
+      )
+    },
+  )?;
+  let values = crate::common::values(reported(&program)?, &["ran"])?;
+  std::assert_eq!(values, std::vec![serde_json::json!("attempt")]);
+  std::result::Result::Ok(())
+}
+
+typewright::data_record! {
+  /// The data model the decoder door checks a parsed value against.
+  #[derive(serde::Deserialize,serde::Serialize)]
+  pub struct DecodedFrame { pub rows: Vec<String> }
+}
+
+#[test]
+fn a_parsed_value_that_matches_its_data_model_decodes_and_one_that_does_not_is_caught()
+-> std::result::Result<(), Failure> {
+  // Test: `{"rows":["a"]}` parsed and decoded as `DecodedFrame` is stringified back unchanged; `{"rows":1}` makes the
+  // generated decoder throw, and the typed catch publishes `refused`.
+  // Justification: the decoder door is the only way from parsed JSON to a data model, so it must accept exactly the
+  // values of the model and refuse the rest before any field is read.
+  let publish = typewright::rust::foreign_global::ForeignGlobal::<
+    typewright::rust::fn2::Fn2<
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_void::TsVoid,
+    >,
+  >::function2(
+    "report",
+    &[typewright::domain::environment::target_environment::Environment::Page],
+  )?;
+  let program = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      for (key, raw) in [("good", "{\"rows\":[\"a\"]}"), ("bad", "{\"rows\":1}")] {
+        b.try_(
+          |t| {
+            let raw = t.string(raw);
+            let parsed = t.json_parse(&raw)?;
+            let frame = parsed.decode::<DecodedFrame>(t)?;
+            let text = t.json_stringify(&frame)?;
+            let key = t.string(key);
+            let call = t.foreign_call2(&publish, &key, &text)?;
+            t.run(&call)
+          },
+          |c| {
+            let key = c.string(key);
+            let refused = c.string("refused");
+            let call = c.foreign_call2(&publish, &key, &refused)?;
+            c.run(&call)
+          },
+        )?;
+      }
+      std::result::Result::Ok(())
+    },
+  )?;
+  let values = crate::common::values(reported(&program)?, &["good", "bad"])?;
+  std::assert_eq!(
+    values,
+    std::vec![
+      serde_json::json!("{\"rows\":[\"a\"]}"),
+      serde_json::json!("refused")
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+/// The program's body after a `report(key, text)` that publishes `text` under `key`.
+fn reported(
+  program: &typewright::domain::ts_module::module::TsModule,
+) -> std::result::Result<std::vec::Vec<crate::common::Stmt>, Failure> {
+  let report = crate::common::Expr::value_arrow(
+    std::vec![
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("key")?),
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("text")?),
+    ],
+    std::option::Option::None,
+    crate::common::Expr::call(
+      crate::common::name(typewright::domain::vectors::host::publish_global::PUBLISH_GLOBAL)?,
+      std::vec![crate::common::name("key")?, crate::common::name("text")?],
+    ),
+  );
+  let mut body = std::vec![crate::common::set_global("report", report)?];
+  body.extend(program.body().iter().cloned());
+  std::result::Result::Ok(body)
+}
+
+#[test]
+fn the_typed_dynamic_import_is_served_its_stub_and_rejects_without_one()
+-> std::result::Result<(), Failure> {
+  // Test: a classic script built with `Block::dynamic_import` of the constant `./values.js` reports `loaded` from its
+  // fulfilment handler when the stub is declared, and `refused` from its rejection handler when it is not.
+  // Justification: the typed builder is the consumer's door to `import()`; its promise must settle as the loader
+  // does, so a refused load reaches the program's own handler rather than escaping.
+  let report = typewright::rust::foreign_global::ForeignGlobal::<
+    typewright::rust::fn2::Fn2<
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_void::TsVoid,
+    >,
+  >::function2(
+    "report",
+    &[typewright::domain::environment::target_environment::Environment::Page],
+  )?;
+  let program = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let loading =
+        b.dynamic_import(
+          typewright::domain::ts_module::import_specifier::ImportSpecifier::literal::<
+            ValuesSpecifier,
+          >(),
+        )?;
+      let loaded = b.void_arrow1::<typewright::rust::unknown::Unknown, _>("module", |b, _| {
+        let key = b.string("load");
+        let text = b.string("loaded");
+        let call = b.foreign_call2(&report, &key, &text)?;
+        b.run(&call)
+      })?;
+      let refused = b.void_arrow(|b| {
+        let key = b.string("load");
+        let text = b.string("refused");
+        let call = b.foreign_call2(&report, &key, &text)?;
+        b.run(&call)
+      })?;
+      b.run(&loading.then(&loaded)?.catch(&refused)?)
+    },
+  )?;
+  let mut served = crate::common::session(reported(&program)?, std::vec![], &["load"])?;
+  served.stub_modules = std::vec![stub(
+    typewright::examples::es_module_pair::VALUES_SPECIFIER,
+    &typewright::examples::es_module_pair::values()?
+  )];
+  let served = typewright_boa::run_session::run_session(&served)?;
+  std::assert_eq!(json_at(&served, 0)?, serde_json::json!("loaded"));
+  let refused = crate::common::session(reported(&program)?, std::vec![], &["load"])?;
+  let refused = typewright_boa::run_session::run_session(&refused)?;
+  std::assert_eq!(json_at(&refused, 0)?, serde_json::json!("refused"));
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_extension_storage_writes_json_built_from_typed_parts_and_a_proto_key_stays_a_property()
+-> std::result::Result<(), Failure> {
+  // Test: run after a stand-in `chrome` and a `report` that publishes, the extension storage example reports the
+  // toggle under its computed key, the activation record under its own, `{"__proto__":true}`, every listed key
+  // denied, the content script record, and the number 42; the stand-in saw one permission request carrying the
+  // origins and `debugger`.
+  // Justification: a computed key defines an own property, so `__proto__` is stringified as a key; had the literal
+  // set the prototype, `JSON.stringify` would give `{}`. Each other value is read back as the JSON the consumer
+  // stores.
+  let program = typewright::examples::extension_storage::program()?;
+  let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
+  body.extend(reported(&program)?);
+  let keys = [
+    "toggle",
+    "activation",
+    "proto",
+    "denied",
+    "scripts",
+    "limit",
+    "requested",
+  ];
+  let values = crate::common::values(body, &keys)?;
+  std::assert_eq!(
+    values[0],
+    serde_json::json!("{\"toggle:https://a.test\":true}")
+  );
+  std::assert_eq!(
+    values[1],
+    serde_json::json!(
+      "{\"page_activation:https://a.test\":{\"workflow_id\":\"wf-1\",\"expires_at_ms\":1700,\"write_class\":\"drive\"}}"
+    )
+  );
+  std::assert_eq!(values[2], serde_json::json!("{\"__proto__\":true}"));
+  std::assert_eq!(values[3], serde_json::json!("{\"a\":false,\"b\":false}"));
+  std::assert_eq!(
+    values[4],
+    serde_json::json!(
+      "[{\"id\":\"stc-a\",\"matches\":[\"https://a.test/*\"],\"js\":[\"content.js\"],\"runAt\":\"document_idle\"}]"
+    )
+  );
+  std::assert_eq!(values[5], serde_json::json!("42"));
+  std::assert_eq!(
+    values[6],
+    serde_json::json!("{\"origins\":[\"https://a.test/*\"],\"permissions\":[\"debugger\"]}")
+  );
   std::result::Result::Ok(())
 }

@@ -39,6 +39,7 @@
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //!             or (optcall EXPR ARG*)
+//!           | (dynimport EXPR)   a dynamic import, inside (as ... (ty promise (ty unknown))) in the TypeScript reading
 //! PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
 //! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
 //! BODY     := (body STMT*)
@@ -126,6 +127,7 @@
 //! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): digest the checked collection annotation.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` digests as `(dynimport EXPR)`, inside the `as` assertion of a promise of `unknown` in the TypeScript reading; the grammar line, appended.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1135,6 +1137,25 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     typewright::domain::ts_module::expr::Expr::ForeignGlobal(name) => {
       out.push_str(&format!("(name {})", name.as_str()));
+    }
+    // Printed as `(import(X) as Promise<unknown>)`, the assertion erased in the JavaScript reading.
+    typewright::domain::ts_module::expr::Expr::DynamicImport(specifier) => {
+      if typed {
+        out.push_str("(as ");
+      }
+      out.push_str("(dynimport ");
+      expr(&specifier.expr(), typed, out);
+      out.push(')');
+      if typed {
+        out.push(' ');
+        ty(
+          &typewright::domain::ts_module::types::TsType::promise(
+            typewright::domain::ts_module::types::TsType::Unknown,
+          ),
+          out,
+        );
+        out.push(')');
+      }
     }
   }
 }

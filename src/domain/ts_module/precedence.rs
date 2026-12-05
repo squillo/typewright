@@ -48,6 +48,7 @@
 //! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` binds as an arrow does (`Assignment`), its arm appended last.
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): rank the async value arrow as an assignment.
+//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` is `Primary`: it prints inside its own parentheses.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -123,6 +124,8 @@ impl Precedence {
       crate::domain::ts_module::expr::Expr::ValueArrow { .. } => Precedence::Assignment,
       crate::domain::ts_module::expr::Expr::ForeignGlobal(_) => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::AsyncValueArrow { .. } => Precedence::Assignment,
+      // A dynamic import prints inside its own parentheses (see `Expr::DynamicImport`), as an assertion does.
+      crate::domain::ts_module::expr::Expr::DynamicImport(_) => Precedence::Primary,
     }
   }
 

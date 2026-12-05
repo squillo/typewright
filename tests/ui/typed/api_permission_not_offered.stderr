@@ -1,0 +1,5 @@
+error[E0599]: no variant, associated function, or constant named `Tabs` found for enum `ApiPermission` in the current scope
+ --> tests/ui/typed/api_permission_not_offered.rs:7:60
+  |
+7 |   let _ = typewright::rust::api_permission::ApiPermission::Tabs;
+  |                                                            ^^^^ variant, associated function, or constant not found in `ApiPermission`

@@ -1,0 +1,13 @@
+error[E0624]: associated function `from_parts` is private
+ --> tests/ui/typed/json_value_by_hand.rs:8:31
+  |
+8 |       typewright::rust::ex::Ex::from_parts(typewright::domain::ts_module::expr::Expr::null(), std::vec::Vec::new());
+  |                                 ^^^^^^^^^^ private associated function
+  |
+ ::: src/rust/ex.rs
+  |
+  | /   pub(crate) fn from_parts(
+  | |     expr: crate::domain::ts_module::expr::Expr,
+  | |     refs: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+  | |   ) -> Ex<'s, T> {
+  | |________________- private associated function defined here
