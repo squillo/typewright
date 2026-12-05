@@ -70,6 +70,9 @@
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `export_signature`, `module_export`, `module_contract`, `export_spec`, `namespace`, `narrow_namespace`, `async_try`, `export_calls` (`call3`) and `or_null`, appended last: a dynamically imported module checked against a consumer contract.
 //! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `flow_tag`, `flow_tags`, `tagged`, `parent_model` and `guard_tag`, appended last: a found plain `HTMLElement` checked by its tag as a flow parent.
 //! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_contract`, `hook_entry`, `hook_writes` and `export_hooks`, appended last: an opt-in, write-only hook object.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `class_replace`, appended last: replace-all over a closed character class.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `widen`, appended last: a zero-cost typed upcast.
+//! - 2026-12-05T21:59:19Z @AI(PRD-875-EXT 21-literal-guard, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `literal_decl`, `literal` and `guard_literal`, appended last: a consumer's literal set and the guard that narrows a string to one.
 
 pub mod any_function;
 pub mod block;
@@ -517,3 +520,14 @@ pub mod hook_entry;
 pub mod hook_writes;
 // `Block::export_hooks`: typed functions written into a hook object when one is there.
 mod export_hooks;
+// Replace-all over a closed character class.
+mod class_replace;
+// `Ex::widen`: a zero-cost typed upcast.
+mod widen;
+// `LiteralDecl` and `literal_enum!`: a consumer-declared closed set of string literals.
+pub mod literal_decl;
+// `Literal<L>`: the typed marker and value of a consumer's literal set.
+pub mod literal;
+// `Block::guard_literal`: a string narrowed to a closed literal set.
+#[cfg(feature = "dom-core")]
+mod guard_literal;

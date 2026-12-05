@@ -1,0 +1,5 @@
+error[E0451]: field `outside` of struct `CharClass` is private
+ --> tests/ui/typed/char_class_from_a_runtime_string.rs:8:66
+  |
+8 |   let _ = typewright::domain::ts_module::char_class::CharClass { outside: body };
+  |                                                                  ^^^^^^^ private field

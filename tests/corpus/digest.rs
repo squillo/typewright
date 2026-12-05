@@ -40,6 +40,7 @@
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //!             or (optcall EXPR ARG*)
 //!           | (dynimport EXPR)   a dynamic import, inside (as ... (ty promise (ty unknown))) in the TypeScript reading
+//!           | (regex STR STR)   a regular-expression literal: its body and its flags
 //! PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
 //! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
 //! BODY     := (body STMT*)
@@ -128,6 +129,7 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): digest the checked collection annotation.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` digests as `(dynimport EXPR)`, inside the `as` assertion of a promise of `unknown` in the TypeScript reading; the grammar line, appended.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` digests as `(regex STR STR)`; the grammar line, appended.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1156,6 +1158,14 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
         );
         out.push(')');
       }
+    }
+    // `/body/flags`: `(regex STR STR)`, the body and the flags quoted.
+    typewright::domain::ts_module::expr::Expr::Regex(literal) => {
+      out.push_str("(regex ");
+      out.push_str(&string(literal.body()));
+      out.push(' ');
+      out.push_str(&string(literal.flags()));
+      out.push(')');
     }
   }
 }

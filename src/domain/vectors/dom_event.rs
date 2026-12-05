@@ -11,6 +11,7 @@
 //! - 2026-10-23T16:00:53Z @AI(PRD-875-EXT P1): variants named `MouseClick`, `MediaEnded`, `MediaPlay`, NOT `Click`, `Ended`, `Play`: those names are the typed layer's marker structs, and a shared name makes rustc print the markers with long paths, which reorders and changes the sealed-implementor sample in the `forge_a_type` compile-fail diagnostic (measured). Distinct names keep that pinned diagnostic stable.
 //! - 2026-11-06T02:51:05Z @AI(PRD-875-EXT D0): data contracts. `type_name` returns each event's `EventKey::NAME` (`Click`, `Ended`, `Play`) instead of re-spelling the three names; the test that pins the spellings is unchanged.
 //! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `FormChange`, appended last: a form control's bubbling, non-cancelable `change`, for the toggle's vector.
 
 /// An event to dispatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +40,9 @@ pub enum DomEvent {
     /// Whether the held key is repeating.
     repeat: bool,
   },
+  /// A form control's `change` `Event`: it bubbles and cannot be cancelled. Named `FormChange`, not `Change`, for the
+  /// reason the three above are not named after their markers. Appended last.
+  FormChange,
 }
 
 impl DomEvent {
@@ -51,6 +55,7 @@ impl DomEvent {
       DomEvent::MediaEnded => <crate::rust::ended::Ended as crate::rust::event_key::EventKey>::NAME,
       DomEvent::KeyDown { .. } => "keydown",
       DomEvent::MediaPlay => <crate::rust::play::Play as crate::rust::event_key::EventKey>::NAME,
+      DomEvent::FormChange => "change",
     }
   }
 
@@ -58,6 +63,7 @@ impl DomEvent {
   pub const fn bubbles(self) -> bool {
     match self {
       DomEvent::MouseClick { .. } | DomEvent::KeyDown { .. } => true,
+      DomEvent::FormChange => true,
       DomEvent::MediaEnded | DomEvent::MediaPlay => false,
     }
   }

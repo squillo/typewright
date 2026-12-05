@@ -61,6 +61,7 @@
 //! - 2026-11-28T23:59:24Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Re-pin the row"): the row "an async arrow with an expression body" is re-pinned from `(unsupported expression-bodied-arrow)` to `(asyncvaluearrow (params) (num 0x3ff0000000000000))`, since a plain async expression body is now its own model node.
 //! - 2026-11-29T21:52:21Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): two tests, last, pin the `.layer` marker as the `.environment` marker's tests pin it: a well-formed label (alone, without its line break, or beside an environment label) passes, and an empty, blank, two-line or orphan label is a `Corpus` refusal naming the marker.
 //! - 2026-12-05T02:40:16Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests its specifier, and one with import options stays marked; the test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as its pattern text and flags; the test, appended last.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -2332,6 +2333,23 @@ fn a_dynamic_import_digests_its_specifier_and_one_with_options_stays_marked() {
   for (source, expected) in [
     ("import('./a.js')", "(dynimport (str \"./a.js\"))"),
     ("import('./a.js', {})", "(unsupported expression)"),
+  ] {
+    match typewright_oracle::digest::expression_digest(source, js) {
+      std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),
+      std::result::Result::Err(error) => std::panic!("{source}: {error:?}"),
+    }
+  }
+}
+
+#[test]
+fn a_regex_literal_digests_its_pattern_and_its_flags() {
+  // Test: `/[^a-zA-Z0-9]/g` digests as `(regex "[^a-zA-Z0-9]" "g")`, and `/[a-z]/gi` keeps both flags.
+  // Justification: the model prints only closed-class literals with the global flag, and the oracle must read the
+  // pattern and every flag, so a printed literal that differed in either would not match the model's digest.
+  let js = typewright_oracle::language::Language::JavaScript;
+  for (source, expected) in [
+    ("/[^a-zA-Z0-9]/g", "(regex \"[^a-zA-Z0-9]\" \"g\")"),
+    ("/[a-z]/gi", "(regex \"[a-z]\" \"gi\")"),
   ] {
     match typewright_oracle::digest::expression_digest(source, js) {
       std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),

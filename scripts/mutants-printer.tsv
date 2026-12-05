@@ -1465,3 +1465,13 @@ G5H04-hook-write-drops-value	src/rust/export_hooks.rs	std::vec![hook.expr().clon
 G5H05-hook-global-unchecked	src/rust/export_hooks.rs	let global = crate::rust::hook_writes::HookWrites::<'s, C>::checked(C::GLOBAL)?;	let global = C::GLOBAL;	1	-
 G5H06-prototype-names-pass	src/rust/hook_writes.rs	if ["__proto__", "constructor", "prototype"].contains(&name) {	if false {	1	-
 G5H07-non-identifier-passes	src/rust/hook_writes.rs	crate::domain::js_literal::js_ident::JsIdent::new(name).map_err(|_| refused())?;	let _ = crate::domain::js_literal::js_ident::JsIdent::new(name);	1	-
+G6C01-regex-flags-dropped	src/domain/ts_module/expr_printer.rs	writer.fixed(literal.flags());	writer.fixed("");	1	-
+G6C02-regex-slash-misprinted	src/domain/ts_module/expr_printer.rs	writer.fixed("/");	writer.fixed("|");	2	-
+G6C03-class-loses-digits	src/domain/ts_module/char_class.rs	outside: "[^a-zA-Z0-9]",	outside: "[^a-zA-Z]",	1	-
+G6C04-regex-not-global	src/domain/ts_module/regex_literal.rs	flags: "g",	flags: "y",	1	-
+G8L01-guard-not-equal	src/rust/guard_literal.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	1	-
+G8L02-guard-not-negated	src/rust/guard_literal.rs	crate::domain::ts_module::expr::Expr::logical_not(listed),	listed,	1	-
+G8L04-literal-text-first	src/rust/literal.rs	L::TEXTS[self.0.position()]	L::TEXTS[0]	1	-
+G8L05-duplicate-never	src/rust/literal_decl.rs	if same {	if false {	1	-
+G8L06-duplicate-by-length	src/rust/literal_decl.rs	same = left[k] == right[k];	same = true;	1	-
+G8L03-union-left-nested	src/rust/literal.rs	.rev()	.skip(0)	1	-

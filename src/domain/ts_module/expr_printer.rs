@@ -84,6 +84,7 @@
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
 //! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X535): a test, appended LAST, pins a marked LEFT operand beside `??`, the one place `mixes_coalesce` alone adds the parentheses (a right operand at the same level is grouped by precedence anyway, so the crossing-mark test's right-hand case could not see the mark).
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `DynamicImport` arm, appended last: `(import(specifier) as Promise< unknown>)` in TypeScript, `(import(specifier))` in JavaScript; a test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: `/body/flags` as it is.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -275,6 +276,14 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
         );
       }
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
+    }
+    // A regular-expression literal from a closed class: its body and flags are compile-time constants, printed as
+    // they are in both projections.
+    crate::domain::ts_module::expr::Expr::Regex(literal) => {
+      writer.fixed("/");
+      writer.fixed(literal.body());
+      writer.fixed("/");
+      writer.fixed(literal.flags());
     }
   }
 }

@@ -1,0 +1,9 @@
+error[E0080]: evaluation panicked: literal_enum!: a text is written twice
+ --> tests/ui/typed/literal_enum_duplicate_text.rs:6:1
+  |
+6 | / typewright::literal_enum! {
+7 | |   pub enum Twice { First = "same", Second = "same" }
+8 | | }
+  | |_^ evaluation of `_` failed here
+  |
+  = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::literal_enum` (in Nightly builds, run with -Z macro-backtrace for more info)

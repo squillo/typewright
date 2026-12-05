@@ -71,6 +71,7 @@
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): audit collection heads in worker programs.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: a closed-class literal reads nothing.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -780,6 +781,8 @@ fn expr<
       }
       expr(&specifier.expr::<V>(), environment, port, bound)
     }
+    // A regular-expression literal from a closed class reads no name and calls nothing.
+    crate::domain::ts_module::expr::Expr::Regex(_) => std::result::Result::Ok(()),
   }
 }
 

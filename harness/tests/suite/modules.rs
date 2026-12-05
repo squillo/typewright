@@ -15,6 +15,8 @@
 //! - 2026-12-05T02:33:29Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the extension popup example run against a stand-in `chrome` (`recorded`, `chrome_stand_in`), a typed `try_` whose attempt does not throw, so its catch does not run, and a parsed value decoded against a data model (`DecodedFrame`), refused into the catch when it does not match; their shared `reported`; the typed `Block::dynamic_import`, served its stub and rejected without one; and the extension page's JSON writes built from typed parts, a `__proto__` key an own property.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the popup's module calls against a good shim stub, one missing an export and one whose export is not a function (`shim_stub`).
 //! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the popup's test hooks with no hook object (nothing happens, nothing throws) and with one (each of the five entries read and called).
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the site key over an ASCII origin, a non-ASCII one and an empty one.
+//! - 2026-12-05T21:59:19Z @AI(PRD-875-EXT 21-literal-guard, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the verb dispatch over a listed verb, an unlisted one, one in another case and `__proto__`.
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -1357,5 +1359,58 @@ fn the_popup_hooks_write_nothing_without_a_hook_object_and_answer_through_one()
       serde_json::json!("https://a.test|wf-1|on"),
     ]
   );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_site_key_replaces_each_code_unit_outside_ascii_letters_and_digits_with_a_dash()
+-> std::result::Result<(), Failure> {
+  // Test: `https://a.b:8080` gives `stc-non-catalog-https---a-b-8080`; `é😀` (one code unit, then two) gives three
+  // dashes; the empty origin gives the prefix alone.
+  // Justification: the id is stored in users' profiles, so every code unit outside `a-zA-Z0-9` must become exactly
+  // one `-`, and the replacement must stay literal.
+  let program = typewright::examples::extension_popup::site_key()?;
+  for (origin, key) in [
+    ("https://a.b:8080", "stc-non-catalog-https---a-b-8080"),
+    ("\u{e9}\u{1f600}", "stc-non-catalog----"),
+    ("", "stc-non-catalog-"),
+  ] {
+    let mut body = std::vec![crate::common::set_global(
+      "siteOrigin",
+      crate::common::text(origin)
+    )?];
+    body.extend(reported(&program)?);
+    let values = crate::common::values(body, &["key"])?;
+    std::assert_eq!(values, std::vec![serde_json::json!(key)], "{origin:?}");
+  }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_verb_dispatch_runs_a_listed_verb_and_returns_on_any_other_string()
+-> std::result::Result<(), Failure> {
+  // Test: `toggle` reaches its arm and reports `toggled`; `Toggle`, `jump` and `__proto__` each return at the guard,
+  // so nothing is reported: the `verb` set before the run is still `unset`, and nothing threw.
+  // Justification: the guard is the only door from a run-time string to the literal set; a string of another case,
+  // an unlisted one, or a prototype key must never reach an arm.
+  let program = typewright::examples::extension_popup::verb_dispatch()?;
+  let mut body = std::vec![crate::common::set_global(
+    "requestedVerb",
+    crate::common::text("toggle")
+  )?];
+  body.extend(reported(&program)?);
+  std::assert_eq!(
+    crate::common::values(body, &["verb"])?,
+    std::vec![serde_json::json!("toggled")]
+  );
+  for refused in ["Toggle", "jump", "__proto__"] {
+    let mut body = std::vec![
+      crate::common::set_global("requestedVerb", crate::common::text(refused))?,
+      crate::common::set_global("verb", crate::common::text("unset"))?,
+    ];
+    body.extend(reported(&program)?);
+    let values = crate::common::values(body, &["verb"])?;
+    std::assert_eq!(values, std::vec![serde_json::json!("unset")], "{refused}");
+  }
   std::result::Result::Ok(())
 }

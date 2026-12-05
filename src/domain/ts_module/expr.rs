@@ -58,6 +58,7 @@
 //! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
 //! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): add the expression-bodied async arrow.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, appended last, with `dynamic_import`, appended last: `import(specifier)` in a classic script, its specifier sealed and its result a promise of `unknown`.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex`, appended last: a regular-expression literal from a closed character class.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -242,6 +243,9 @@ pub enum Expr<
   /// constant or an `ExtensionUrl`, never a string the program computes. The module namespace it resolves to is
   /// `unknown`, so TypeScript makes the program narrow it before any use. Appended last.
   DynamicImport(crate::domain::ts_module::import_specifier::ImportSpecifier),
+  /// `/body/flags`: a regular-expression literal from a closed `CharClass` (`RegexLiteral`). Both projections print
+  /// it as it is; it reads nothing. Appended last.
+  Regex(crate::domain::ts_module::regex_literal::RegexLiteral),
 }
 
 impl Expr {

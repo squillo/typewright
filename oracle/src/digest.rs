@@ -117,6 +117,7 @@
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Share recognition of the generated IIFE with the decoder check.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests as `(dynimport EXPR)`; one with import options or a phase is marked unsupported.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as `(regex STR STR)`, its pattern text and its flags.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -994,6 +995,14 @@ fn expr(expression: &oxc::ast::ast::Expression, out: &mut Sink<'_>) {
     {
       out.push_str("(dynimport ");
       expr(&load.source, out);
+      out.push(')');
+    }
+    // A regular-expression literal: `(regex STR STR)`, its pattern text and its flags.
+    oxc::ast::ast::Expression::RegExpLiteral(literal) => {
+      out.push_str("(regex ");
+      out.push_str(&string(literal.regex.pattern.text.as_str()));
+      out.push(' ');
+      out.push_str(&string(&literal.regex.flags.to_string()));
       out.push(')');
     }
     _ => out.push_str("(unsupported expression)"),

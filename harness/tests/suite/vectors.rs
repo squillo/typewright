@@ -22,6 +22,7 @@
 //! - 2026-12-05T02:29:23Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): two vectors for the popup's site rows, appended last: the list last in its holder (each `nextSibling` is `null`, so each insertion appends), and the list followed by a footer (each insertion lands before the previous node's next sibling).
 //! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section`, and a `div` holder that the section variant leaves untouched, appended last.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the toggle's vector, appended last: `change` dispatched at the built checkbox after it is checked, and the handler reports `true`.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1290,4 +1291,63 @@ fn the_site_rows_go_into_a_found_section_and_skip_a_holder_of_another_tag()
       ],
     )?,
   ])
+}
+
+#[test]
+fn the_toggle_handler_sees_its_checkbox_checked_on_change() -> std::result::Result<(), Failure> {
+  // Test: on a page with `div#toggles` and a `report` that keeps its text as `checkedText`, the toggle's checkbox lands
+  // in the div; a kickoff checks it, a `change` dispatched at it runs the handler, and `checkedText` is `true`.
+  // Justification: `widen` prints nothing, so the listener is on the built checkbox itself, and its handler reads
+  // that element's `checked`.
+  let keep = Expr::value_arrow(
+    std::vec![
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("key")?),
+      typewright::domain::ts_module::binding::Binding::untyped(crate::common::ident("text")?),
+    ],
+    std::option::Option::None,
+    Expr::assign(
+      typewright::domain::ts_module::reference::Reference::member(
+        crate::common::name("globalThis")?,
+        typewright::domain::ts_module::member_name::MemberName::new("checkedText")?,
+      ),
+      crate::common::name("text")?,
+    ),
+  );
+  let check = arrow(
+    &[],
+    std::vec![crate::common::run(Expr::assign(
+      typewright::domain::ts_module::reference::Reference::member(
+        crate::common::dot(crate::common::name("toggles")?, "firstChild")?,
+        typewright::domain::ts_module::member_name::MemberName::new("checked")?,
+      ),
+      Expr::boolean(true),
+    ))],
+  )?;
+  let page = std::vec![
+    element("toggles", "div")?,
+    attribute("toggles", "id", "toggles")?,
+    append(body()?, "toggles")?,
+    publish("toggles")?,
+    crate::common::set_global("report", keep)?,
+    crate::common::set_global("check", check)?,
+  ];
+  accept_all(std::vec![vector(
+    "toggle change",
+    page,
+    typewright::examples::extension_popup::toggle_listener()?,
+    std::vec![
+      call_global("check")?,
+      typewright::domain::vectors::kickoff::Kickoff::Dispatch {
+        target: crate::common::path_of("toggles", &["firstChild"])?,
+        event: typewright::domain::vectors::dom_event::DomEvent::FormChange,
+      },
+    ],
+    std::vec![
+      (
+        &["toggles", "firstChild", "type"],
+        json(serde_json::json!("checkbox"))
+      ),
+      (&["checkedText"], json(serde_json::json!("true"))),
+    ],
+  )?])
 }

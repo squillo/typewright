@@ -18,6 +18,9 @@
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `module_calls`, appended last: the popup's WASM shim imported, its namespace narrowed by the consumer's contract (`examples::popup_module`), and each export called with its declared types.
 //! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `site_rows_in_section`, appended last: the site rows with a found `section` holder, narrowed by `guard_tag`.
 //! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_exports`, appended last: the popup's five typed functions written into a test harness's hook object (`examples::popup_hooks`), when one is there.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `site_key`, appended last: a content-script id from an origin, every code unit outside ASCII letters and digits replaced by `-`.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `toggle_listener`, appended last: `change` on a built checkbox, listened on through `widen::<HtmlElement>`.
+//! - 2026-12-05T21:59:19Z @AI(PRD-875-EXT 21-literal-guard, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `verb_dispatch`, appended last: a requested verb narrowed by `guard_literal` and matched exhaustively.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -482,6 +485,147 @@ pub fn hook_exports() -> std::result::Result<
         h.set::<crate::examples::popup_hooks::OnReady>(&ready)?;
         h.set::<crate::examples::popup_hooks::DescribeSite>(&describe)?;
         h.set::<crate::examples::popup_hooks::OnRow>(&row)
+      })
+    },
+  )
+}
+
+/// The popup's content-script id: `"stc-non-catalog-" + siteOrigin.replace(/[^a-zA-Z0-9]/g, () => "-")`, reported as
+/// `key`. `siteOrigin` is a consumer-declared global string.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+pub fn site_key() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  type Text = crate::rust::ts_string::TsString;
+  type Void = crate::rust::ts_void::TsVoid;
+  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
+    "report",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  let origin = crate::rust::foreign_global::ForeignGlobal::<Text>::value(
+    "siteOrigin",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let origin = b.foreign_read(&origin)?;
+      let dash = b.string("-");
+      let safe = origin.replace_all_outside(
+        crate::domain::ts_module::char_class::CharClass::ASCII_ALNUM,
+        &dash,
+      )?;
+      let key = b.constant("key", &b.string("stc-non-catalog-").concat(&safe))?;
+      let call = b.foreign_call2(&report, &b.string("key"), &key)?;
+      b.run(&call)
+    },
+  )
+}
+
+/// The popup's toggle (with `dom-html`): a built checkbox put into `#toggles`, its `change` listened on through
+/// `widen::<HtmlElement>`, the handler reporting `checked` as `true` or `false`.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+#[cfg(feature = "dom-html")]
+pub fn toggle_listener() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  type Text = crate::rust::ts_string::TsString;
+  type Void = crate::rust::ts_void::TsVoid;
+  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
+    "report",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let lookup = crate::rust::dom::core::document::DocumentMembers::get_element_by_id(
+        &*b.document(),
+        &b.string("toggles"),
+      )?;
+      let found = b.constant("found", &lookup)?;
+      let holder =
+        b.guard_instance_of::<_, crate::rust::dom::html::html_div_element::HtmlDivElement>(&found)?;
+      let toggle = b.build_element("toggle", crate::rust::dom::tags::InputTag)?;
+      crate::rust::dom::html::html_input_element::HtmlInputElementMembers::set_type(
+        &toggle.element(),
+        b,
+        &b.string("checkbox"),
+      )?;
+      b.insert_node_at_end(&holder, &toggle)?;
+      let widened = toggle
+        .element()
+        .widen::<crate::rust::html_element::HtmlElement>();
+      b.listen(
+        &widened,
+        crate::rust::dom::events::Change,
+        "event",
+        false,
+        |h, _| {
+          let checked =
+            crate::rust::dom::html::html_input_element::HtmlInputElementMembers::checked(
+              &toggle.element(),
+            )?;
+          let text = h.string_of(&checked)?;
+          let call = h.foreign_call2(&report, &h.string("checked"), &text)?;
+          h.run(&call)
+        },
+      )
+    },
+  )
+}
+
+/// The popup's verb dispatch (with `dom-core`): a `fallback` verb held as the literal union, then the consumer-declared
+/// global `requestedVerb` narrowed to `Verb` by
+/// `guard_literal`, then matched exhaustively, each arm reporting its verb.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+#[cfg(feature = "dom-core")]
+pub fn verb_dispatch() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  type Text = crate::rust::ts_string::TsString;
+  type Void = crate::rust::ts_void::TsVoid;
+  type Verb = crate::rust::literal::Literal<crate::examples::verb::Verb>;
+  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
+    "report",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  let requested = crate::rust::foreign_global::ForeignGlobal::<Text>::value(
+    "requestedVerb",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let fallback = b.literal(crate::rust::literal::Literal::of(
+        crate::examples::verb::Verb::Open,
+      ));
+      b.constant("fallback", &fallback)?;
+      let read = b.foreign_read(&requested)?;
+      let text = b.constant("verb", &read)?;
+      let verb = b.guard_literal::<Verb>(&text)?;
+      b.match_literal(&verb, |arm, literal| {
+        let done = match literal.value() {
+          crate::examples::verb::Verb::Open => "opened",
+          crate::examples::verb::Verb::Close => "closed",
+          crate::examples::verb::Verb::Toggle => "toggled",
+        };
+        let call = arm.foreign_call2(&report, &arm.string("verb"), &arm.string(done))?;
+        arm.run(&call)
       })
     },
   )

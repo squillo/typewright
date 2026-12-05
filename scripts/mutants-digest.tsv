@@ -76,3 +76,4 @@ D68-digest-generic-name	tests/corpus/digest.rs	out.push_str(of.name().text());	o
 D69-digest-argument	tests/corpus/digest.rs	for argument in of.arguments() {	for argument in of.arguments().iter().skip(1) {	1	-
 STC-D1-dynamic-import-digest-renamed	tests/corpus/digest.rs	out.push_str("(dynimport ");	out.push_str("(import ");	1	-
 STC-D2-dynamic-import-assertion-dropped	tests/corpus/digest.rs	out.push_str("(dynimport ");	out.push_str("(as (dynimport ");	1	-
+G6D1-regex-digest-renamed	tests/corpus/digest.rs	out.push_str("(regex ");	out.push_str("(re ");	1	-

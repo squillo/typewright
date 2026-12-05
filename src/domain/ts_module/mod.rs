@@ -56,6 +56,7 @@
 //! - 2026-11-28T21:27:42Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared factory type constructor.
 //! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): expose checked DOM generic annotations.
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_url`, `import_specifier` and `static_path`, appended last, for the dynamic import.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `char_class`, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -185,3 +186,5 @@ pub mod extension_url;
 pub mod import_specifier;
 // A path fixed when the Rust program is compiled.
 pub mod static_path;
+// `CharClass`: the closed regular-expression character classes.
+pub mod char_class;

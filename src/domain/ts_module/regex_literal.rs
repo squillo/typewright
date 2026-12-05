@@ -1,12 +1,35 @@
-//! `RegexLiteral` — PRE-DECLARED and empty at the charter; owned by M1A.
+//! `RegexLiteral`: a regular-expression literal, `/body/flags`, made only from a closed `CharClass`.
 //!
-//! Prints `/body/flags` after validation; refuses with `crate::error::regex_error::RegexError` (W0-A,
-//! filled). Per plan D5 (CORRECTED 2026-10-15) the printer writes `<\/script` and `<[!]--` instead
-//! of refusing them (plan §8.3 O-16, 2026-10-15: `<[!]--` is a character class, valid under every
-//! flag including `u` and `v`; a backslash before the `!` is an invalid identity escape, a
-//! SyntaxError under `u` and `v`), and every rule has a Boa vector and an html5ever vector.
+//! No general regular expression is offered: the only body is a class's complement (`outside`), compile-time
+//! constants that hold no `/`, line terminator, `<` or trailing `\`, and the only flag is `g`. So the literal
+//! needs none of the validation `RegexError` names, and both projections print it as it is.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the `<!--` spelling corrected to
-//!   `<[!]--` per plan §8.3 O-16 (it had named the backslash-escaped `!`); docs only.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the node, filled: a body from a `CharClass` and the global flag.
+
+/// `/body/flags`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegexLiteral {
+  body: &'static str,
+  flags: &'static str,
+}
+
+impl RegexLiteral {
+  /// `/[^…]/g`: every code unit outside `class`.
+  pub fn every_outside(class: crate::domain::ts_module::char_class::CharClass) -> RegexLiteral {
+    RegexLiteral {
+      body: class.outside(),
+      flags: "g",
+    }
+  }
+
+  /// The body, between the slashes.
+  pub fn body(&self) -> &'static str {
+    self.body
+  }
+
+  /// The flags, after the closing slash.
+  pub fn flags(&self) -> &'static str {
+    self.flags
+  }
+}

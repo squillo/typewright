@@ -76,6 +76,7 @@
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's module calls (`examples::extension_popup::module_calls`), pinned TS and JS and written to the typed corpus as `typed_extension_module_calls`; the test, appended last.
 //! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section` (`examples::extension_popup::site_rows_in_section`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows_section`; the test, appended last.
 //! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's test hooks (`examples::extension_popup::hook_exports`), pinned TS and JS and written to the typed corpus as `typed_extension_hook_exports`; the test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's site key, toggle listener and verb dispatch (`examples::extension_popup::{site_key, toggle_listener, verb_dispatch}`), pinned TS and JS and written to the typed corpus; the verb dispatch's audit projection holds the literal union; three tests, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4565,5 +4566,160 @@ fn the_popup_hooks_are_written_into_a_hook_object_only_when_there_is_one() -> Re
 "#
   );
   crate::corpus_typed::emit_typed("typed_extension_hook_exports", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_site_key_replaces_every_code_unit_outside_ascii_letters_and_digits() -> Result<(), Failure> {
+  // Test: the site key prints `siteOrigin.replace(/[^a-zA-Z0-9]/g, () => "-")` after its prefix.
+  // Justification: the id is frozen in users' profiles, so its pattern, flag and replacement are pinned byte for byte,
+  // and its digest reads the literal as `(regex \"[^a-zA-Z0-9]\" \"g\")`.
+  let module = typewright::examples::extension_popup::site_key()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var siteOrigin: string;
+declare var report: (a: string, b: string) => void;
+(function () {
+  const key = "stc-non-catalog-" + siteOrigin.replace(/[^a-zA-Z0-9]/g, () => "-");
+  report("key", key);
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const key = "stc-non-catalog-" + siteOrigin.replace(/[^a-zA-Z0-9]/g, () => "-");
+  report("key", key);
+})();
+"#
+  );
+  std::assert!(
+    crate::corpus::digest::digest(&module, false).contains("(regex \"[^a-zA-Z0-9]\" \"g\")"),
+    "{}",
+    crate::corpus::digest::digest(&module, false)
+  );
+  crate::corpus_typed::emit_typed("typed_extension_site_key", &module)?;
+  Ok(())
+}
+
+#[test]
+#[cfg(feature = "dom-html")]
+fn the_toggle_listens_for_change_on_a_built_checkbox_widened_to_html_element() -> Result<(), Failure>
+{
+  // Test: the toggle prints the built checkbox, its insertion, and `addEventListener("change", …)` on it, with the
+  // handler reading `toggle.checked`.
+  // Justification: `widen` prints nothing, so the listener is on the very element the script built.
+  let module = typewright::examples::extension_popup::toggle_listener()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var report: (a: string, b: string) => void;
+(function () {
+  const found = document.getElementById("toggles");
+  if (!(found instanceof HTMLDivElement)) {
+    return;
+  }
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  const typewright$range11 = found;
+  const typewright$range12 = toggle;
+  typewright$range11.insertBefore(typewright$range12, null);
+  toggle.addEventListener("change", (event: Event): void => {
+    report("checked", String(toggle.checked));
+  }, false);
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const found = document.getElementById("toggles");
+  if (!(found instanceof HTMLDivElement)) {
+    return;
+  }
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  const typewright$range11 = found;
+  const typewright$range12 = toggle;
+  typewright$range11.insertBefore(typewright$range12, null);
+  toggle.addEventListener("change", (event) => {
+    report("checked", String(toggle.checked));
+  }, false);
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("typed_extension_toggle", &module)?;
+  Ok(())
+}
+
+#[test]
+#[cfg(feature = "dom-core")]
+fn the_verb_dispatch_narrows_a_string_to_the_literal_union_and_matches_it() -> Result<(), Failure> {
+  // Test: the dispatch prints `if (!(verb === "open" || verb === "close" || verb === "toggle")) { return; }` and a
+  // switch with one case per verb; the audit projection types `fallback` as `"open" | "close" | "toggle"`.
+  // Justification: an unlisted string must return before any arm, and the union is what TypeScript narrows to.
+  let module = typewright::examples::extension_popup::verb_dispatch()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var requestedVerb: string;
+declare var report: (a: string, b: string) => void;
+(function () {
+  const fallback = "open";
+  const verb = requestedVerb;
+  if (!(verb === "open" || verb === "close" || verb === "toggle")) {
+    return;
+  }
+  switch ((verb as "open" | "close" | "toggle")) {
+    case "open": {
+      report("verb", "opened");
+      break;
+    }
+    case "close": {
+      report("verb", "closed");
+      break;
+    }
+    case "toggle": {
+      report("verb", "toggled");
+      break;
+    }
+  }
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const fallback = "open";
+  const verb = requestedVerb;
+  if (!(verb === "open" || verb === "close" || verb === "toggle")) {
+    return;
+  }
+  switch ((verb)) {
+    case "open": {
+      report("verb", "opened");
+      break;
+    }
+    case "close": {
+      report("verb", "closed");
+      break;
+    }
+    case "toggle": {
+      report("verb", "toggled");
+      break;
+    }
+  }
+})();
+"#
+  );
+  std::assert!(
+    artifact
+      .audit_ts()
+      .contains("  const fallback: \"open\" | \"close\" | \"toggle\" = \"open\";\n"),
+    "{}",
+    artifact.audit_ts()
+  );
+  crate::corpus_typed::emit_typed("typed_extension_verb_dispatch", &module)?;
   Ok(())
 }

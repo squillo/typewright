@@ -1,0 +1,11 @@
+error: no rules expected `}`
+ --> tests/ui/typed/literal_enum_empty.rs:7:21
+  |
+7 |   pub enum Nothing {}
+  |                     ^ no rules expected this token in macro call
+  |
+note: while trying to match meta-variable `$variant:ident`
+ --> src/rust/literal_decl.rs
+  |
+  |     $vis:vis enum $name:ident { $( $(#[$vmeta:meta])* $variant:ident = $text:literal ),+ $(,)? }
+  |                                                       ^^^^^^^^^^^^^^
