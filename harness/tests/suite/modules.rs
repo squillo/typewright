@@ -14,6 +14,7 @@
 //! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): two tests, appended last: a CLASSIC script's dynamic import of a constant specifier is served its stub, and refused into its catch without one; an extension URL's import asks the loader for what `chrome.runtime.getURL` returned, and without `chrome` the catch runs.
 //! - 2026-12-05T02:33:29Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the extension popup example run against a stand-in `chrome` (`recorded`, `chrome_stand_in`), a typed `try_` whose attempt does not throw, so its catch does not run, and a parsed value decoded against a data model (`DecodedFrame`), refused into the catch when it does not match; their shared `reported`; the typed `Block::dynamic_import`, served its stub and rejected without one; and the extension page's JSON writes built from typed parts, a `__proto__` key an own property.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the popup's module calls against a good shim stub, one missing an export and one whose export is not a function (`shim_stub`).
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the popup's test hooks with no hook object (nothing happens, nothing throws) and with one (each of the five entries read and called).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -1272,5 +1273,89 @@ fn a_shim_missing_an_export_or_exporting_a_non_function_is_refused_into_the_catc
       "{row:?}"
     );
   }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_popup_hooks_write_nothing_without_a_hook_object_and_answer_through_one()
+-> std::result::Result<(), Failure> {
+  // Test: with no `__STC_TEST_HOOK__`, and with one that is a string, the program runs to its end and reports nothing;
+  // with an object, the harness reads each of the five entries and calls it: the two grant entries and `onReady`
+  // report what they were given, `describeSite` returns `site:` and the origin, and `onRow` joins its three
+  // arguments.
+  // Justification: the hooks are opt-in: an absent or non-object hook must be a quiet no-op, never a throw; a
+  // present one must receive exactly the typed functions, under their names.
+  let program = typewright::examples::extension_popup::hook_exports()?;
+  for absent in [
+    std::option::Option::None,
+    std::option::Option::Some(crate::common::text("off")),
+  ] {
+    let mut body = std::vec::Vec::new();
+    if let std::option::Option::Some(value) = absent.clone() {
+      body.push(crate::common::set_global("__STC_TEST_HOOK__", value)?);
+    }
+    body.extend(reported(&program)?);
+    body.push(crate::common::set_global(
+      "finished",
+      crate::common::text("yes"),
+    )?);
+    body.push(crate::common::set_global(
+      "readType",
+      typewright::domain::ts_module::expr::Expr::type_of(crate::common::dot(
+        crate::common::name("globalThis")?,
+        "ready",
+      )?),
+    )?);
+    let values = crate::common::values(body, &["finished", "readType"])?;
+    std::assert_eq!(
+      values,
+      std::vec![serde_json::json!("yes"), serde_json::json!("undefined")],
+      "{absent:?}"
+    );
+  }
+  let hook = || crate::common::name("__STC_TEST_HOOK__");
+  let entry = |name: &str, args: std::vec::Vec<typewright::domain::ts_module::expr::Expr>| {
+    crate::common::call(hook()?, name, args)
+  };
+  let mut body = std::vec![crate::common::set_global(
+    "__STC_TEST_HOOK__",
+    typewright::domain::ts_module::expr::Expr::object(std::vec::Vec::new())?
+  )?];
+  body.extend(reported(&program)?);
+  body.push(crate::common::run(entry(
+    "onGrantGranted",
+    std::vec![crate::common::text("https://a.test")],
+  )?));
+  body.push(crate::common::run(entry(
+    "onGrantDenied",
+    std::vec![crate::common::text("https://b.test")],
+  )?));
+  body.push(crate::common::run(entry("onReady", std::vec::Vec::new())?));
+  body.push(crate::common::set_global(
+    "described",
+    entry(
+      "describeSite",
+      std::vec![crate::common::text("https://a.test")],
+    )?,
+  )?);
+  body.push(crate::common::run(entry(
+    "onRow",
+    std::vec![
+      crate::common::text("https://a.test"),
+      crate::common::text("wf-1"),
+      crate::common::text("on")
+    ],
+  )?));
+  let values = crate::common::values(body, &["granted", "denied", "ready", "described", "row"])?;
+  std::assert_eq!(
+    values,
+    std::vec![
+      serde_json::json!("https://a.test"),
+      serde_json::json!("https://b.test"),
+      serde_json::json!("yes"),
+      serde_json::json!("site:https://a.test"),
+      serde_json::json!("https://a.test|wf-1|on"),
+    ]
+  );
   std::result::Result::Ok(())
 }

@@ -41,6 +41,7 @@
 //! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_popup`, appended last: the extension page built from the typed builders alone.
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `page_activation`, `content_script` and `extension_storage`, appended last, with `serde-trace`: the extension page's JSON writes built from typed parts.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `popup_module`, appended last: the popup's consumer-declared contract for its WASM shim.
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `popup_hooks`, appended last: the popup's consumer-declared test hook contract.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -88,3 +89,5 @@ pub mod content_script;
 pub mod extension_storage;
 // The popup's consumer-declared module contract for its WASM shim.
 pub mod popup_module;
+// The popup's consumer-declared test hook contract.
+pub mod popup_hooks;

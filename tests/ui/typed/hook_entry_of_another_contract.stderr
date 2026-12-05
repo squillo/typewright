@@ -1,0 +1,11 @@
+error[E0271]: type mismatch resolving `<OnReady as HookEntry>::Contract == Other`
+  --> tests/ui/typed/hook_entry_of_another_contract.rs:18:46
+   |
+18 |       b.export_hooks::<Other, _>(|h| h.set::<typewright::examples::popup_hooks::OnReady>(&ready))
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Other`, found `PopupHook`
+   |
+note: required by a bound in `HookWrites::<'s, C>::set`
+  --> src/rust/hook_writes.rs
+   |
+   |   pub fn set<E: crate::rust::hook_entry::HookEntry<Contract = C>>(
+   |                                                    ^^^^^^^^^^^^ required by this bound in `HookWrites::<'s, C>::set`

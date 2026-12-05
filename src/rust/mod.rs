@@ -68,6 +68,8 @@
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the consumer's JSON gaps, each appended last: `api_permission`, `json_number`, `guard_json_number` (and G8 "Guard NaN and blank (Recommended)"), `json_literal`, `json_entry`, `json_object`, `json_object_of_keys`, `writes_as` and `data_record_build`.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `made`, `insertable`, `insertable_elements`, `child_reference`, `build_element`, `admits_child` and `insert_node`, appended last: the node doors for built elements.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `export_signature`, `module_export`, `module_contract`, `export_spec`, `namespace`, `narrow_namespace`, `async_try`, `export_calls` (`call3`) and `or_null`, appended last: a dynamically imported module checked against a consumer contract.
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `flow_tag`, `flow_tags`, `tagged`, `parent_model` and `guard_tag`, appended last: a found plain `HTMLElement` checked by its tag as a flow parent.
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_contract`, `hook_entry`, `hook_writes` and `export_hooks`, appended last: an opt-in, write-only hook object.
 
 pub mod any_function;
 pub mod block;
@@ -492,3 +494,26 @@ mod async_try;
 mod export_calls;
 // `Ex::or_null`: a value as its nullable type.
 mod or_null;
+// `FlowTag`: the closed list of HTMLElement-only flow-content tags.
+#[cfg(feature = "dom-core")]
+pub mod flow_tag;
+// The `FlowTag` impls, with `dom-html`.
+#[cfg(feature = "dom-html")]
+mod flow_tags;
+// `Tagged<K>`: an HTMLElement checked to be of the tag `K`.
+#[cfg(feature = "dom-core")]
+pub mod tagged;
+// `ParentModel`: a node door's parent and its children's content model.
+#[cfg(feature = "dom-core")]
+pub mod parent_model;
+// `Block::guard_tag`: a found element narrowed to one tag.
+#[cfg(feature = "dom-core")]
+mod guard_tag;
+// `HookContract`: the global of a consumer's opt-in, write-only hook object.
+pub mod hook_contract;
+// `HookEntry`: one entry of a hook contract.
+pub mod hook_entry;
+// `HookWrites`: the entries one `export_hooks` writes.
+pub mod hook_writes;
+// `Block::export_hooks`: typed functions written into a hook object when one is there.
+mod export_hooks;

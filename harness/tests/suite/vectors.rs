@@ -21,6 +21,7 @@
 //! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
 //! - 2026-12-05T02:29:23Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): two vectors for the popup's site rows, appended last: the list last in its holder (each `nextSibling` is `null`, so each insertion appends), and the list followed by a footer (each insertion lands before the previous node's next sibling).
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section`, and a `div` holder that the section variant leaves untouched, appended last.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1227,4 +1228,66 @@ fn the_site_rows_land_before_a_footer_that_follows_the_list() -> std::result::Re
       ),
     ],
   )?])
+}
+
+/// A page whose `#stc-site-list` sits in a `<tag>` holder, published as `holder`.
+fn site_rows_in(tag: &str) -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
+  std::result::Result::Ok(std::vec![
+    element("holder", tag)?,
+    element("list", "ul")?,
+    attribute("list", "id", "stc-site-list")?,
+    append(crate::common::name("holder")?, "list")?,
+    append(body()?, "holder")?,
+    publish("holder")?,
+  ])
+}
+
+#[test]
+fn the_site_rows_go_into_a_found_section_and_skip_a_holder_of_another_tag()
+-> std::result::Result<(), Failure> {
+  // Test: with a `section` holder, the section variant inserts the `h2`, `p`, `ul` and both labels after the list;
+  // with a `div` holder, an `HTMLElement` of another tag, it returns at the tag check and the holder keeps only the
+  // list.
+  // Justification: the tag check is what makes a found `HTMLElement` a flow parent; a holder of another tag must
+  // degrade as a failed `instanceof` does, not be written into.
+  accept_all(std::vec![
+    vector(
+      "site rows, section holder",
+      site_rows_in("section")?,
+      typewright::examples::extension_popup::site_rows_in_section()?,
+      std::vec![],
+      std::vec![
+        (
+          &["holder", "firstChild", "nextSibling", "nodeName"],
+          json(serde_json::json!("H2"))
+        ),
+        (
+          &["holder", "textContent"],
+          json(serde_json::json!(
+            "SitesAllowed sites run the extension.AllowPause"
+          ))
+        ),
+        (
+          &["holder", "lastChild", "firstChild", "type"],
+          json(serde_json::json!("checkbox"))
+        ),
+      ],
+    )?,
+    vector(
+      "site rows, div holder skipped",
+      site_rows_in("div")?,
+      typewright::examples::extension_popup::site_rows_in_section()?,
+      std::vec![],
+      std::vec![
+        (
+          &["holder", "firstChild", "nodeName"],
+          json(serde_json::json!("UL"))
+        ),
+        (
+          &["holder", "firstChild", "nextSibling"],
+          json(serde_json::Value::Null)
+        ),
+      ],
+    )?,
+  ])
 }

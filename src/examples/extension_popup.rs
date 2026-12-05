@@ -16,6 +16,8 @@
 //! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `permissions_request` takes its API permissions; the popup asks for none, so it prints as before.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `site_rows`, appended last, with `dom-html`: the popup's five element insertions through the node doors.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `module_calls`, appended last: the popup's WASM shim imported, its namespace narrowed by the consumer's contract (`examples::popup_module`), and each export called with its declared types.
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `site_rows_in_section`, appended last: the site rows with a found `section` holder, narrowed by `guard_tag`.
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_exports`, appended last: the popup's five typed functions written into a test harness's hook object (`examples::popup_hooks`), when one is there.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -362,6 +364,125 @@ pub fn module_calls() -> std::result::Result<
         )
       })?;
       b.run(&run.call0())
+    },
+  )
+}
+
+/// The popup's site rows in a found `section` (with `dom-html`): in the `section` that holds `#stc-site-list`, narrowed
+/// by `guard_tag`, an `h2`, a `p` and a `ul`, each
+/// inserted before the previous node's next sibling (`null` appends), then two checkbox rows, each an `input` put into
+/// its `label` before the label's first child, a text node.
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+#[cfg(feature = "dom-html")]
+pub fn site_rows_in_section() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let lookup = crate::rust::dom::core::document::DocumentMembers::get_element_by_id(
+        &*b.document(),
+        &b.string("stc-site-list"),
+      )?;
+      let list = b.constant("list", &lookup)?;
+      let list = b.guard_not_null(&list)?;
+      let parent = crate::rust::dom::core::node::NodeMembers::parent_node(&*list)?;
+      let holder = b.constant("holder", &parent)?;
+      let holder = b.guard_tag::<_, crate::rust::dom::tags::SectionTag>(&holder)?;
+      let heading = b.build_element("heading", crate::rust::dom::tags::H2Tag)?;
+      heading.element().append_text(b, &b.string("Sites"))?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&*list)?;
+      b.insert_node_before(&holder, &heading, &after)?;
+      let note = b.build_element("note", crate::rust::dom::tags::PTag)?;
+      note
+        .element()
+        .append_text(b, &b.string("Allowed sites run the extension."))?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&heading.element())?;
+      b.insert_node_before(&holder, &note, &after)?;
+      let rows = b.build_element("rows", crate::rust::dom::tags::UlTag)?;
+      let after = crate::rust::dom::core::node::NodeMembers::next_sibling(&note.element())?;
+      b.insert_node_before(&holder, &rows, &after)?;
+      for (label_name, box_name, text) in [
+        ("allow", "allowBox", "Allow"),
+        ("pause", "pauseBox", "Pause"),
+      ] {
+        let label = b.build_element(label_name, crate::rust::dom::tags::LabelTag)?;
+        label.element().append_text(b, &b.string(text))?;
+        let check = b.build_element(box_name, crate::rust::dom::tags::InputTag)?;
+        crate::rust::dom::html::html_input_element::HtmlInputElementMembers::set_type(
+          &check.element(),
+          b,
+          &b.string("checkbox"),
+        )?;
+        let first = crate::rust::dom::core::node::NodeMembers::first_child(&label.element())?;
+        b.insert_node_before(&label.element(), &check, &first)?;
+        b.insert_node_at_end(&holder, &label)?;
+      }
+      std::result::Result::Ok(())
+    },
+  )
+}
+
+/// The popup's test hooks: five typed functions, each passing what it is given to `report`, written into
+/// `globalThis.__STC_TEST_HOOK__` when a harness has set it to an object (`examples::popup_hooks`).
+///
+/// # Errors
+///
+/// A builder's refusal; none is expected.
+pub fn hook_exports() -> std::result::Result<
+  crate::domain::ts_module::module::TsModule,
+  crate::error::build_error::BuildError,
+> {
+  type Text = crate::rust::ts_string::TsString;
+  type Void = crate::rust::ts_void::TsVoid;
+  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
+    "report",
+    &[crate::domain::environment::target_environment::Environment::Page],
+  )?;
+  crate::rust::script::Script::iife(
+    crate::domain::artifact::script_kind::ScriptKind::Classic,
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    |b| {
+      let granted = b.void_arrow1::<Text, _>("origin", |b, origin| {
+        let call = b.foreign_call2(&report, &b.string("granted"), origin)?;
+        b.run(&call)
+      })?;
+      let denied = b.void_arrow1::<Text, _>("origin", |b, origin| {
+        let call = b.foreign_call2(&report, &b.string("denied"), origin)?;
+        b.run(&call)
+      })?;
+      let ready = b.void_arrow(|b| {
+        let call = b.foreign_call2(&report, &b.string("ready"), &b.string("yes"))?;
+        b.run(&call)
+      })?;
+      let describe = b.arrow1::<Text, Text, _>("origin", |b, origin| {
+        std::result::Result::Ok(b.string("site:").concat(origin))
+      })?;
+      let row = b.void_arrow3::<Text, Text, Text, _>(
+        ["origin", "workflow", "state"],
+        |b, origin, workflow, state| {
+          let bar = b.string("|");
+          let joined = origin
+            .concat(&bar)
+            .concat(workflow)
+            .concat(&bar)
+            .concat(state);
+          let call = b.foreign_call2(&report, &b.string("row"), &joined)?;
+          b.run(&call)
+        },
+      )?;
+      b.export_hooks::<crate::examples::popup_hooks::PopupHook, _>(|h| {
+        h.set::<crate::examples::popup_hooks::OnGrantGranted>(&granted)?;
+        h.set::<crate::examples::popup_hooks::OnGrantDenied>(&denied)?;
+        h.set::<crate::examples::popup_hooks::OnReady>(&ready)?;
+        h.set::<crate::examples::popup_hooks::DescribeSite>(&describe)?;
+        h.set::<crate::examples::popup_hooks::OnRow>(&row)
+      })
     },
   )
 }

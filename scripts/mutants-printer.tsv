@@ -1456,3 +1456,12 @@ G4M08-third-label	src/rust/export_signature.rs	("c", C::ts_type())	("b", C::ts_t
 G4M09-call3-order	src/rust/export_calls.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()],	std::vec![a.expr().clone(), c.expr().clone(), b.expr().clone()],	1	-
 G4M10-async-catch-binds	src/rust/async_try.rs	param: std::option::Option::None,	param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
 G4M11-made-unannotated	src/rust/made.rs	    E::ts_type()	    std::option::Option::None	1	-
+R3T01-tag-check-inverted	src/rust/guard_tag.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	1	-
+R3T02-tag-check-another-tag	src/rust/guard_tag.rs	crate::domain::ts_module::expr::Expr::string(K::NAME),	crate::domain::ts_module::expr::Expr::string("div"),	1	-
+G5H01-hook-test-or	src/rust/export_hooks.rs	crate::domain::ts_module::binary_op::BinaryOp::And,	crate::domain::ts_module::binary_op::BinaryOp::Or,	1	-
+G5H02-hook-not-null-test	src/rust/export_hooks.rs	Expr::null(),	Expr::string("null"),	1	-
+G5H03-hook-object-test	src/rust/export_hooks.rs	Expr::string("object"),	Expr::string("function"),	1	-
+G5H04-hook-write-drops-value	src/rust/export_hooks.rs	std::vec![hook.expr().clone(), Expr::string(name), value],	std::vec![hook.expr().clone(), Expr::string(name)],	1	-
+G5H05-hook-global-unchecked	src/rust/export_hooks.rs	let global = crate::rust::hook_writes::HookWrites::<'s, C>::checked(C::GLOBAL)?;	let global = C::GLOBAL;	1	-
+G5H06-prototype-names-pass	src/rust/hook_writes.rs	if ["__proto__", "constructor", "prototype"].contains(&name) {	if false {	1	-
+G5H07-non-identifier-passes	src/rust/hook_writes.rs	crate::domain::js_literal::js_ident::JsIdent::new(name).map_err(|_| refused())?;	let _ = crate::domain::js_literal::js_ident::JsIdent::new(name);	1	-

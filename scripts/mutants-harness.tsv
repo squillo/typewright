@@ -107,3 +107,4 @@ G10-cancellation-condition	harness/src/dom/prevent_default.rs	js_string!("cancel
 G10-cancellation-write	harness/src/dom/prevent_default.rs	js_string!("defaultPrevented")	js_string!("cancelable")	1	-
 G10-cancellation-result	harness/src/dom/prevent_default.rs	Ok(boa_engine::JsValue::undefined())	Ok(boa_engine::JsValue::null())	1	-
 R3EH1-a-div-is-a-plain-element	harness/src/dom/make_element.rs	"div" => "HTMLDivElement",	"div" => "HTMLElement",	1	-
+R3TH1-local-name-misspelled	harness/src/dom/make_element.rs	boa_engine::JsString::from("localName"),	boa_engine::JsString::from("localname"),	1	-

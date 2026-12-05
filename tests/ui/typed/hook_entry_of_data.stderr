@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/hook_entry_of_data.rs:13:68
+   |
+13 |         h.set::<typewright::examples::popup_hooks::OnGrantGranted>(&data)
+   |           -------------------------------------------------------- ^^^^^ expected `&Ex<'_, Fn1<TsString, TsVoid>>`, found `&Ex<'_, TsString>`
+   |           |
+   |           arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, Fn1<TsString, TsVoid>>`
+              found reference `&Ex<'_, TsString>`
+note: method defined here
+  --> src/rust/hook_writes.rs
+   |
+   |   pub fn set<E: crate::rust::hook_entry::HookEntry<Contract = C>>(
+   |          ^^^

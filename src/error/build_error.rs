@@ -17,6 +17,7 @@
 //! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `NullConstant`, appended last; its message test, appended LAST.
 //! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `HookName`, appended last: a refused hook contract name.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -120,6 +121,15 @@ pub enum BuildError {
     rust: String,
     /// Source of the refusal.
     reason: String,
+  },
+  /// A hook contract's global or entry name that is not a plain identifier, or is `__proto__`, `constructor` or
+  /// `prototype`, which would reach an object's prototype rather than a property of its own.
+  #[error(
+    "the hook name {name:?} is refused: use a plain identifier other than __proto__, constructor or prototype"
+  )]
+  HookName {
+    /// The name as given.
+    name: std::string::String,
   },
 }
 

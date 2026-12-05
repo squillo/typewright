@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `typewright::rust::html_element::HtmlElement: ParentModel` is not satisfied
+  --> tests/ui/dom/insert_node_into_an_untagged_element.rs:15:28
+   |
+15 |       b.insert_node_at_end(&holder, &span)
+   |         ------------------ ^^^^^^^ the trait `ContentModel` is not implemented for `typewright::rust::html_element::HtmlElement`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `ContentModel`:
+             typewright::rust::dom::html::html_anchor_element::HtmlAnchorElement
+             typewright::rust::dom::html::html_area_element::HtmlAreaElement
+             typewright::rust::dom::html::html_audio_element::HtmlAudioElement
+             typewright::rust::dom::html::html_base_element::HtmlBaseElement
+             typewright::rust::dom::html::html_body_element::HtmlBodyElement
+             typewright::rust::dom::html::html_button_element::HtmlButtonElement
+             typewright::rust::dom::html::html_canvas_element::HtmlCanvasElement
+             typewright::rust::dom::html::html_data_element::HtmlDataElement
+           and $N others
+   = note: required for `typewright::rust::html_element::HtmlElement` to implement `ParentModel`
+note: required by a bound in `rust::insert_node::<impl typewright::rust::block::Block<'s, '_, R, At>>::insert_node_at_end`
+  --> src/rust/insert_node.rs
+   |
+   |   pub fn insert_node_at_end<E, N>(
+   |          ------------------ required by a bound in this associated function
+...
+   |     E: crate::rust::parent_model::ParentModel,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::insert_node::<impl Block<'s, '_, R, At>>::insert_node_at_end`

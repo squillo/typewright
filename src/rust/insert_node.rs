@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the parent is any `ParentModel`: a `ContentModel` marker, or a `Tagged` element of a `FlowTag`.
 
 impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, R, At>
@@ -28,7 +29,7 @@ impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom
     reference: &crate::rust::ex::Ex<'s, F>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
   where
-    E: crate::rust::content_model::ContentModel,
+    E: crate::rust::parent_model::ParentModel,
     E::Model: crate::rust::admits_child::AdmitsChild<N>,
     N: crate::rust::ty::Ty,
     F: crate::rust::child_reference::ChildReference,
@@ -77,7 +78,7 @@ impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom
     node: &crate::rust::ex::Ex<'s, N>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError>
   where
-    E: crate::rust::content_model::ContentModel,
+    E: crate::rust::parent_model::ParentModel,
     E::Model: crate::rust::admits_child::AdmitsChild<N>,
     N: crate::rust::ty::Ty,
   {

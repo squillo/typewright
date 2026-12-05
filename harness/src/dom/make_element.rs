@@ -13,6 +13,7 @@
 //! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
 //! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): a `div` is an `HTMLDivElement`.
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): an element carries its `localName`, the lower-case tag, as it carries `tagName`.
 
 /// A detached element for `tag`.
 pub fn make_element(
@@ -67,6 +68,11 @@ pub fn make_element(
     boa_engine::JsValue::from(boa_engine::JsString::from(
       lowered.to_ascii_uppercase().as_str(),
     )),
+    context,
+  )?;
+  element.create_data_property_or_throw(
+    boa_engine::JsString::from("localName"),
+    boa_engine::JsValue::from(boa_engine::JsString::from(lowered.as_str())),
     context,
   )?;
   if is_video {

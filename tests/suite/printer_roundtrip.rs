@@ -74,6 +74,8 @@
 //! - 2026-12-05T03:16:37Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's JSON writes (`examples::extension_storage`), pinned TS and JS and written to the typed corpus as `typed_extension_storage`; the test, appended last.
 //! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): the popup's site rows (`examples::extension_popup::site_rows`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows`; the test, appended last.
 //! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's module calls (`examples::extension_popup::module_calls`), pinned TS and JS and written to the typed corpus as `typed_extension_module_calls`; the test, appended last.
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section` (`examples::extension_popup::site_rows_in_section`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows_section`; the test, appended last.
+//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's test hooks (`examples::extension_popup::hook_exports`), pinned TS and JS and written to the typed corpus as `typed_extension_hook_exports`; the test, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4361,5 +4363,207 @@ fn the_popup_module_calls_narrow_the_namespace_and_call_each_export() -> Result<
 "#
   );
   crate::corpus_typed::emit_typed("typed_extension_module_calls", &module)?;
+  Ok(())
+}
+
+#[test]
+#[cfg(feature = "dom-html")]
+fn the_popup_site_rows_take_a_found_section_checked_by_its_tag() -> Result<(), Failure> {
+  // Test: the section variant narrows the holder with `instanceof HTMLElement` and `localName !== "section"`, each
+  // returning early, and then inserts as the div variant does.
+  // Justification: a found `section` is typed `HTMLElement`, which may be a `noscript`; the tag check is what makes it
+  // a flow parent, so a guard that skipped it, or checked another tag, would change these bytes.
+  let module = typewright::examples::extension_popup::site_rows_in_section()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"(function () {
+  const list = document.getElementById("stc-site-list");
+  if (list === null) {
+    return;
+  }
+  const holder = list.parentNode;
+  if (!(holder instanceof HTMLElement)) {
+    return;
+  }
+  if (holder.localName !== "section") {
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.appendChild(document.createTextNode("Sites"));
+  const typewright$range14 = holder;
+  const typewright$range15 = heading;
+  const typewright$range16 = list.nextSibling;
+  if (typewright$range16 === null || typewright$range16.parentNode === typewright$range14) {
+    typewright$range14.insertBefore(typewright$range15, typewright$range16);
+  }
+  const note = document.createElement("p");
+  note.appendChild(document.createTextNode("Allowed sites run the extension."));
+  const typewright$range18 = holder;
+  const typewright$range19 = note;
+  const typewright$range20 = heading.nextSibling;
+  if (typewright$range20 === null || typewright$range20.parentNode === typewright$range18) {
+    typewright$range18.insertBefore(typewright$range19, typewright$range20);
+  }
+  const rows = document.createElement("ul");
+  const typewright$range22 = holder;
+  const typewright$range23 = rows;
+  const typewright$range24 = note.nextSibling;
+  if (typewright$range24 === null || typewright$range24.parentNode === typewright$range22) {
+    typewright$range22.insertBefore(typewright$range23, typewright$range24);
+  }
+  const allow = document.createElement("label");
+  allow.appendChild(document.createTextNode("Allow"));
+  const allowBox = document.createElement("input");
+  allowBox.type = "checkbox";
+  const typewright$range27 = allow;
+  const typewright$range28 = allowBox;
+  const typewright$range29 = allow.firstChild;
+  if (typewright$range29 === null || typewright$range29.parentNode === typewright$range27) {
+    typewright$range27.insertBefore(typewright$range28, typewright$range29);
+  }
+  const typewright$range30 = holder;
+  const typewright$range31 = allow;
+  typewright$range30.insertBefore(typewright$range31, null);
+  const pause = document.createElement("label");
+  pause.appendChild(document.createTextNode("Pause"));
+  const pauseBox = document.createElement("input");
+  pauseBox.type = "checkbox";
+  const typewright$range34 = pause;
+  const typewright$range35 = pauseBox;
+  const typewright$range36 = pause.firstChild;
+  if (typewright$range36 === null || typewright$range36.parentNode === typewright$range34) {
+    typewright$range34.insertBefore(typewright$range35, typewright$range36);
+  }
+  const typewright$range37 = holder;
+  const typewright$range38 = pause;
+  typewright$range37.insertBefore(typewright$range38, null);
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const list = document.getElementById("stc-site-list");
+  if (list === null) {
+    return;
+  }
+  const holder = list.parentNode;
+  if (!(holder instanceof HTMLElement)) {
+    return;
+  }
+  if (holder.localName !== "section") {
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.appendChild(document.createTextNode("Sites"));
+  const typewright$range14 = holder;
+  const typewright$range15 = heading;
+  const typewright$range16 = list.nextSibling;
+  if (typewright$range16 === null || typewright$range16.parentNode === typewright$range14) {
+    typewright$range14.insertBefore(typewright$range15, typewright$range16);
+  }
+  const note = document.createElement("p");
+  note.appendChild(document.createTextNode("Allowed sites run the extension."));
+  const typewright$range18 = holder;
+  const typewright$range19 = note;
+  const typewright$range20 = heading.nextSibling;
+  if (typewright$range20 === null || typewright$range20.parentNode === typewright$range18) {
+    typewright$range18.insertBefore(typewright$range19, typewright$range20);
+  }
+  const rows = document.createElement("ul");
+  const typewright$range22 = holder;
+  const typewright$range23 = rows;
+  const typewright$range24 = note.nextSibling;
+  if (typewright$range24 === null || typewright$range24.parentNode === typewright$range22) {
+    typewright$range22.insertBefore(typewright$range23, typewright$range24);
+  }
+  const allow = document.createElement("label");
+  allow.appendChild(document.createTextNode("Allow"));
+  const allowBox = document.createElement("input");
+  allowBox.type = "checkbox";
+  const typewright$range27 = allow;
+  const typewright$range28 = allowBox;
+  const typewright$range29 = allow.firstChild;
+  if (typewright$range29 === null || typewright$range29.parentNode === typewright$range27) {
+    typewright$range27.insertBefore(typewright$range28, typewright$range29);
+  }
+  const typewright$range30 = holder;
+  const typewright$range31 = allow;
+  typewright$range30.insertBefore(typewright$range31, null);
+  const pause = document.createElement("label");
+  pause.appendChild(document.createTextNode("Pause"));
+  const pauseBox = document.createElement("input");
+  pauseBox.type = "checkbox";
+  const typewright$range34 = pause;
+  const typewright$range35 = pauseBox;
+  const typewright$range36 = pause.firstChild;
+  if (typewright$range36 === null || typewright$range36.parentNode === typewright$range34) {
+    typewright$range34.insertBefore(typewright$range35, typewright$range36);
+  }
+  const typewright$range37 = holder;
+  const typewright$range38 = pause;
+  typewright$range37.insertBefore(typewright$range38, null);
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("typed_extension_site_rows_section", &module)?;
+  Ok(())
+}
+
+#[test]
+fn the_popup_hooks_are_written_into_a_hook_object_only_when_there_is_one() -> Result<(), Failure> {
+  // Test: the hooks print one read of `Reflect.get(globalThis, "__STC_TEST_HOOK__")`, a test that it is a non-null
+  // object, and inside it one `Reflect.set` per entry, in order, each of a typed arrow the script built.
+  // Justification: an absent hook must write nothing and throw nothing, and each write must be a plain property
+  // write of a function the harness can read; another guard, key or value would change these bytes.
+  let module = typewright::examples::extension_popup::hook_exports()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    r#"declare var report: (a: string, b: string) => void;
+(function () {
+  const typewright$held0 = Reflect.get(globalThis, "__STC_TEST_HOOK__");
+  if (typewright$held0 !== null && typeof typewright$held0 === "object") {
+    Reflect.set(typewright$held0, "onGrantGranted", (origin: string): void => {
+      report("granted", origin);
+    });
+    Reflect.set(typewright$held0, "onGrantDenied", (origin: string): void => {
+      report("denied", origin);
+    });
+    Reflect.set(typewright$held0, "onReady", (): void => {
+      report("ready", "yes");
+    });
+    Reflect.set(typewright$held0, "describeSite", (origin: string): string => "site:" + origin);
+    Reflect.set(typewright$held0, "onRow", (origin: string, workflow: string, state: string): void => {
+      report("row", origin + "|" + workflow + "|" + state);
+    });
+  }
+})();
+"#
+  );
+  std::assert_eq!(
+    artifact.js(),
+    r#"(function () {
+  const typewright$held0 = Reflect.get(globalThis, "__STC_TEST_HOOK__");
+  if (typewright$held0 !== null && typeof typewright$held0 === "object") {
+    Reflect.set(typewright$held0, "onGrantGranted", (origin) => {
+      report("granted", origin);
+    });
+    Reflect.set(typewright$held0, "onGrantDenied", (origin) => {
+      report("denied", origin);
+    });
+    Reflect.set(typewright$held0, "onReady", () => {
+      report("ready", "yes");
+    });
+    Reflect.set(typewright$held0, "describeSite", (origin) => "site:" + origin);
+    Reflect.set(typewright$held0, "onRow", (origin, workflow, state) => {
+      report("row", origin + "|" + workflow + "|" + state);
+    });
+  }
+})();
+"#
+  );
+  crate::corpus_typed::emit_typed("typed_extension_hook_exports", &module)?;
   Ok(())
 }

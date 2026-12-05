@@ -1,0 +1,30 @@
+//! `Tagged<K>`: an `HTMLElement` whose `localName` was checked, when the script ran, to be the tag `K`
+//! (`Block::guard_tag`).
+//!
+//! lib.dom.d.ts types a found `section` as a plain `HTMLElement`, which has no content model: the same type covers
+//! `noscript`. A `Tagged<K>` of a `FlowTag` has the flow model (`ParentModel`), so the node doors take it as a
+//! parent. It is spelled `HTMLElement`, and `element` gives the same value as an `HtmlElement` for its typed
+//! members. Made only by `guard_tag`.
+//!
+//! Revision History
+//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+
+/// An `HTMLElement` checked to be of the tag `K`.
+pub struct Tagged<K>(std::marker::PhantomData<fn() -> K>);
+
+impl<K: crate::rust::tag_name::TagName + 'static> crate::rust::seal::Seal for Tagged<K> {}
+
+impl<K: crate::rust::tag_name::TagName + 'static> crate::rust::ty::Ty for Tagged<K> {
+  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+    <crate::rust::html_element::HtmlElement as crate::rust::ty::Ty>::ts_type()
+  }
+}
+
+impl<K: crate::rust::tag_name::TagName + 'static> crate::rust::non_null::NonNull for Tagged<K> {}
+
+impl<'s, K: crate::rust::tag_name::TagName + 'static> crate::rust::ex::Ex<'s, Tagged<K>> {
+  /// The same element as an `HtmlElement`. Nothing is printed: the two are spelled alike.
+  pub fn element(&self) -> crate::rust::ex::Ex<'s, crate::rust::html_element::HtmlElement> {
+    crate::rust::ex::Ex::from_parts(self.expr().clone(), self.refs().to_vec())
+  }
+}
