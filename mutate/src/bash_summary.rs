@@ -1,6 +1,6 @@
 //! `bash_summary`: reads what the bash mutation tool printed and turns it into evidence, or refuses it.
 //!
-//! The `mutate` gate judges this tool's own code, so the orchestrator never runs it (SQUILLO_BOOK ch15 §78): the
+//! The `mutate` gate judges this tool's own code, so the orchestrator never runs it (the design book ch15 §78): the
 //! bash tool (`scripts/mutate.sh`) does, and `receipt write` is handed its output file. That file is an input
 //! anything may have written, so the parser accepts exactly the shape the bash tool prints and nothing looser:
 //! ONE line `== N mutants: K KILLED, S SURVIVED, E EXPECTED, I INVALID, A NOT APPLIED, F stale note(s)` whose seven
@@ -13,8 +13,9 @@
 //! a gate unclean.
 //!
 //! Revision History
-//! - 2026-11-06T19:46:19Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L4).
-//! - 2026-11-06T20:50:09Z @AI(PRD-875-EXT P14 phase 5, lane L11-U): test that the quoted summary line is cut at sixty characters, not bytes, and escaped.
+//! - 2026-11-06T19:46:19Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
+//! - 2026-11-06T20:50:09Z @AI(typewright-v1 P14 phase 5, lane L11-U): test that the quoted summary line is cut at sixty characters, not bytes, and escaped.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// What every line of the summary starts with.
 const SUMMARY_PREFIX: &str = "== ";

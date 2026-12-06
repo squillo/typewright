@@ -23,4 +23,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): NEW.
+// - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): NEW.

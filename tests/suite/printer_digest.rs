@@ -7,61 +7,62 @@
 //! from the walker's output (a number's bits are the IEEE-754 pattern: 1.5 is 0x3ff8..., -0 is 0x8000...).
 //!
 //! Revision History
-//! - 2026-10-23T22:05:00Z @AI(PRD-875-EXT P2): NEW.
-//! - 2026-11-01T15:18:50Z @AI(PRD-875-EXT P11 step A1): one test pins the `(cond ...)` node, hand-derived from the grammar; no existing test changed.
-//! - 2026-11-08T20:58:53Z @AI(PRD-875-EXT W6 landing lane E): three tests pin `(new ...)`, `(array ...)` and the operator word `gt`, hand-derived from the grammar; no existing test changed.
-//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_digest_with_the_words_lt_le_ge`.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_digests_with_its_name_its_parameters_and_its_body`.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_digest_with_their_own_words`.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
-//! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
-//! - 2026-11-17T20:30:00Z @AI(PRD-875-EXT TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): the hand pin for `(index EXPR KEY)`.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the hand pin for `neg`, `pow` and `in`.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the hand pin for `switch`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `any`, function types and object types.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `as`, in both readings.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for a class, in both readings.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): the hand pin for `NodeListOf`.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the hand pin for `export class`.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the hand pin for an optional call.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
-//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): the hand pin for a named type and a generic.
-//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): the hand pin for a type import in both readings.
-//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_digests_as_its_text` pins a `UnicodeIdent` binding, write and read.
-//! - 2026-11-18T18:40:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's rules"): `structure()` and `the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle`, the positive control written as `svelte_structure`.
-//! - 2026-11-18T19:58:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the sink digest test expects the markup inside `(call (name typewright$html) ...)` after the wrapper's `const`, and one typed row with the ambient declaration.
-//! - 2026-11-18T20:05:46Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): two components pinned by hand and emitted for the oracle: one whose script writes a sink (`svelte_sink_script`), one whose markup alone does (`svelte_sink_markup`, a script holding the wrapper alone).
-//! - 2026-11-18T20:20:09Z @AI(PRD-875-EXT TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
-//! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `an_interface_and_a_type_alias_digest_in_the_typescript_reading_only`, written by hand from the grammar.
-//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `a_literal_type_digests_as_its_one_value`, written by hand from the grammar.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
-//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): one test pins Nimble's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with Scott's permission, derived by hand from the grammar.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
-//! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
-//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin the switch tree of a match.
-//! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin and emit all four forms in a projected class.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` digest test is deleted; the `Match` digest test reads the same grammar.
-//! - 2026-11-29T19:38:10Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin both node-list trees and the generic HTML collection reading.
-//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin both audit script tags when a component writes a sink.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-10-23T22:05:00Z @AI(typewright-v1 P2): NEW.
+//! - 2026-11-01T15:18:50Z @AI(typewright-v1 P11 step A1): one test pins the `(cond ...)` node, hand-derived from the grammar; no existing test changed.
+//! - 2026-11-08T20:58:53Z @AI(typewright-v1 W6 landing lane E): three tests pin `(new ...)`, `(array ...)` and the operator word `gt`, hand-derived from the grammar; no existing test changed.
+//! - 2026-11-09T15:47:49Z @AI(typewright-v1 /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): one test pins the operator words `sub`, `mul`, `div` and `rem` over their operands in source order, and the two nestings of `-` apart; no existing test changed.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): `the_comparisons_digest_with_the_words_lt_le_ge`.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `a_function_declaration_digests_with_its_name_its_parameters_and_its_body`.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `async_and_await_digest_with_their_own_words`.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `a_default_export_and_the_import_forms_digest_with_their_own_words`.
+//! - 2026-11-15T10:20:00Z @AI(typewright-v1 phase 0): `an_exported_function_declaration_digests_as_an_export`, found missing by the mutation gate (row X110 survived).
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): the template literal test for this file (TW-11 L3).
+//! - 2026-11-17T20:30:00Z @AI(typewright-v1 TW-11 L5, L7, L10): hand pins for `coalesce`, the optional chain, `throw`/`try`/`forof`/`while`/`break`/`continue` and the container types. Their digest mutants (X159, X163, X164, X169-X171, X175, X176) survived on the M1 without them.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): the hand pin for `(index EXPR KEY)`.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): the hand pin for `neg`, `pow` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): the hand pin for `switch`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): the hand pin for `any`, function types and object types.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): the hand pin for `as`, in both readings.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): the hand pin for a class, in both readings.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): the hand pin for `NodeListOf`.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): the hand pin for `export class`.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): the hand pin for an optional call.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): the hand pin for a spread in a call, a `new` and an array.
+//! - 2026-11-18T12:55:00Z @AI(typewright-v1 TW-11 L10, on the owner's ruling (2026-11-18, "One neutral word")): two expected digests re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): the hand pin for a named type and a generic.
+//! - 2026-11-18T13:22:00Z @AI(typewright-v1 TW-11 L9, type imports): the hand pin for a type import in both readings.
+//! - 2026-11-18T13:32:00Z @AI(typewright-v1 TW-11 L8, destructuring): the hand pin for a destructuring in both readings.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): the component digest (`corpus/component.rs`) is pinned here by hand, and this target writes the Svelte components the oracle reads (`the_svelte_components_are_written_for_the_oracle`).
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `a_unicode_name_digests_as_its_text` pins a `UnicodeIdent` binding, write and read.
+//! - 2026-11-18T18:40:00Z @AI(typewright-v1 TW-11, the Svelte content model, on the owner's ruling "Refuse both, Svelte's rules"): `structure()` and `the_structure_the_content_model_admits_is_printed_and_written_for_the_oracle`, the positive control written as `svelte_structure`.
+//! - 2026-11-18T19:58:38Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Always", whose card re-pinned this crate's sink pins): the sink digest test expects the markup inside `(call (name typewright$html) ...)` after the wrapper's `const`, and one typed row with the ambient declaration.
+//! - 2026-11-18T20:05:46Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Module script, declare var" and "One wrapper per component"): two components pinned by hand and emitted for the oracle: one whose script writes a sink (`svelte_sink_script`), one whose markup alone does (`svelte_sink_markup`, a script holding the wrapper alone).
+//! - 2026-11-18T20:20:09Z @AI(typewright-v1 TW-11, Trusted Types): a module that writes a sink digests its declaration and wrapper after its imports (`declare global` beside an import, `declare var` for a run alone), by hand.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `undefined` digests as `(name undefined)`. A typed array read digests its run-time key as `(index (name items) (name index))`.
+//! - 2026-11-19T04:02:31Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `an_interface_and_a_type_alias_digest_in_the_typescript_reading_only`, written by hand from the grammar.
+//! - 2026-11-19T04:44:06Z @AI(typewright-v1, literal types, for the a consumer lane's ports): `a_literal_type_digests_as_its_one_value`, written by hand from the grammar.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports for a consumer's Layout-by-route, on the owner's ruling "Typed imports field"): every component built here gains `imports: vec![]`; two tests pin a component's imports, in both projections with hand-written digests, and write `svelte_imports` and `svelte_type_import` for the oracle. No expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `if_branch` and one test pinning an `{#if}` block (`{:else if}`, `{:else}`, a nested block) in both projections with hand-written digests, written as `svelte_if_blocks` for the oracle; one test that a sink written in a block's condition or branch is served by the component's wrapper, written as `svelte_sink_block_condition` and `svelte_sink_block_branch`. No expected value changed.
+//! - 2026-11-20T03:16:00Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): one test pins a consumer's Layout, `$props()` destructured to its typed `children`, then `<Fill_HOME_HEADER />{@render children()}`, in both projections with hand-written digests, and writes `svelte_layout` for the oracle. No expected value changed.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-26T13:34:45Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): a hand pin for `(ty readonlyarray TYPE)`, appended last.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted. The sink digest test loses its `document.write` row, and its typed row writes `el.innerHTML`; `write_p` is `el.innerHTML = '<p>w</p>'`, so the four tests that write it expect `(assign (member (name el) innerHTML) ...)` and print `el.innerHTML = typewright$html('<p>w</p>');`. Pinned values edited with the owner's permission, derived by hand from the grammar.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/printer_digest.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus::digest`, `crate::component`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:40:46Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): a test that a value arrow digests as `(valuearrow ...)`, appended last.
+//! - 2026-11-28T20:41:39Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): pin the switch tree of a match.
+//! - 2026-11-28T21:05:33Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin and emit all four forms in a projected class.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:09:27Z @AI(typewright-v1 TW-11 take-in, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` digest test is deleted; the `Match` digest test reads the same grammar.
+//! - 2026-11-29T19:38:10Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): pin both node-list trees and the generic HTML collection reading.
+//! - 2026-11-29T19:27:46Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin both audit script tags when a component writes a sink.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -1866,7 +1867,7 @@ fn a_component_whose_script_writes_a_sink_declares_trusted_types_in_a_module_scr
   // Test: a component whose script writes a sink prints, in TypeScript, the module script declaring `trustedTypes`,
   // then the instance script with the wrapper first, then the markup; in JavaScript no module script. Both digest
   // as written here by hand, and are written to the corpus as `svelte_sink_script`.
-  // Justification: Scott's ruling "Module script, declare var" (2026-11-18): a `declare` in the instance script is
+  // Justification: the owner's ruling "Module script, declare var" (2026-11-18): a `declare` in the instance script is
   // refused where svelte-check puts it (inside its render function), and Svelte refuses `declare global`; a module
   // script is read at module scope and its `declare var` is dropped by Svelte's own strip.
   let built = Component {
@@ -1926,7 +1927,7 @@ fn a_component_whose_markup_alone_writes_a_sink_gets_a_script_holding_the_wrappe
   // holding the wrapper alone (and, in TypeScript, the module script before it), and the arrow calls the wrapper by
   // name; a component with no sink anywhere prints no script at all (`svelte_structure`, above). Written to the
   // corpus as `svelte_sink_markup`.
-  // Justification: Scott's ruling "One wrapper per component" (2026-11-18): Svelte compiles the markup in the
+  // Justification: the owner's ruling "One wrapper per component" (2026-11-18): Svelte compiles the markup in the
   // instance script's scope, so the markup's sink writes are served by the script's one wrapper.
   let arrow = Expr::arrow(vec![], None, vec![write_p()?]);
   let built = Component {
@@ -2066,7 +2067,7 @@ fn a_components_imports_print_first_and_are_written_for_the_oracle() -> Result<(
   // three imports first in its script, then a `const` annotated with the imported type, then markup reading
   // `page.route.id`; the JavaScript drops the type import and the annotation. Both digest as written here by hand,
   // and are written to the corpus as `svelte_imports`.
-  // Justification: Scott's ruling "Typed imports field" (2026-11-19), for Nimble's Layout-by-route: the imports are
+  // Justification: the owner's ruling "Typed imports field" (2026-11-19), for a consumer's Layout-by-route: the imports are
   // the module printer's, so the oracle reads them as it reads a module's; a type import kept in the JavaScript, a
   // value import dropped from it, or an import printed after a statement differs here or in the oracle.
   let built = Component {
@@ -2176,7 +2177,7 @@ fn an_if_block_prints_its_branches_in_place_and_is_written_for_the_oracle() -> R
   // `{#if page.route.id === '/'}` holding an `h1`, `{:else if …}` whose condition is the hostile label holding an
   // expression, and `{:else}` holding text and a nested block with one empty branch. The markup is the same in both
   // projections; both digest as written here by hand, and are written to the corpus as `svelte_if_blocks`.
-  // Justification: Nimble's Layout-by-route chooses its markup by route. The conditions are the one expression
+  // Justification: a consumer's Layout-by-route chooses its markup by route. The conditions are the one expression
   // printer's, so a quote or brace in one cannot end the block, and the oracle reads the markers in the printer's
   // order among one element's children: a lost marker, a branch printed out of order or text merged across a block
   // differs here or there.
@@ -2269,7 +2270,7 @@ fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result
   // script holding the wrapper alone and, in TypeScript, the module script before it, with the block in place. The
   // first two digest as written here by hand and are written to the corpus as `svelte_sink_block_condition` and
   // `svelte_sink_block_branch`.
-  // Justification: Scott's ruling "One wrapper per component" (2026-11-18): a sink written anywhere in the markup is
+  // Justification: the owner's ruling "One wrapper per component" (2026-11-18): a sink written anywhere in the markup is
   // served by the script's wrapper, and a block's conditions and branches are markup; a printer that did not count
   // them would print a call to a wrapper no script declares.
   let arrow = || -> Result<Expr, Failure> { Ok(Expr::arrow(vec![], None, vec![write_p()?])) };
@@ -2375,7 +2376,7 @@ fn a_sink_written_in_a_block_is_served_by_the_components_one_wrapper() -> Result
 #[test]
 fn a_layout_takes_its_children_from_props_and_renders_them_after_a_child_component()
 -> Result<(), Failure> {
-  // Test: Nimble's Layout: the type `Snippet` and a sibling component imported, `let { children }: { children:
+  // Test: a consumer's Layout: the type `Snippet` and a sibling component imported, `let { children }: { children:
   // Snippet } = $props();`, then markup of the component tag `<Fill_HOME_HEADER />` and `{@render children()}`. The
   // JavaScript drops the type import and the annotation; the markup is the same in both. Both digest as written here
   // by hand, and are written to the corpus as `svelte_layout`.

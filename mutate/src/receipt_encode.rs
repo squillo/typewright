@@ -11,8 +11,9 @@
 //! The line words live here, once: the decoder reads these constants, it does not spell them again.
 //!
 //! Revision History
-//! - 2026-11-06T19:48:17Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-11-06T19:48:17Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first line of every receipt; the number is the format version (only version 1 exists).
 pub const HEADER: &str = "typewright-mutate receipt v1";

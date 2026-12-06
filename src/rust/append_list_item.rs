@@ -1,9 +1,10 @@
 //! Append a newly constructed list item to a checked unordered list.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "Fresh text, built subtrees (Recommended)"): Check that a row cannot be the list parent or the list item text.
-//! - 2026-12-03T21:11:21Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
-//! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Take the checked list as a Block helper argument.
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "Fresh text, built subtrees (Recommended)"): Check that a row cannot be the list parent or the list item text.
+//! - 2026-12-03T21:11:21Z @AI(typewright-v1 G10, on the owner's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
+//! - 2026-12-03T23:16:00Z @AI(typewright-v1 06, on the owner's ruling "Approve, retire old later (Recommended)"): Take the checked list as a Block helper argument.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, 'b, R, At>

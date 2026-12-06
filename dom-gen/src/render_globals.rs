@@ -2,10 +2,11 @@
 //!
 //! They are one inherent impl of `Block`, for every return type and place, each method rendered by its
 //! `GlobalMember` and gated on the areas its types need beyond its home's own. The impl sits in the home's file, beside
-//! the member the global also is (Scott's ruling "Beside its member"), so it is compiled exactly when that file is.
+//! the member the global also is (the owner's ruling "Beside its member"), so it is compiled exactly when that file is.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The impl of `Block` declaring `members`, each with the areas its `cfg` line names, for the globals the interface
 /// `lib` declares; nothing when there are none.

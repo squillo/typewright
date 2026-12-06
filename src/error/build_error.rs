@@ -3,21 +3,22 @@
 //! Every way the typed builders refuse is a variant here, and each `Display` message names the
 //! candidate and the fix, because a refusal a caller cannot act on is a refusal that gets unwrapped.
 //! An identifier refusal is carried through unchanged (`Ident`), so the typed layer adds no second
-//! spelling of it. No `Other` arm: a new refusal is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172).
+//! spelling of it. No `Other` arm: a new refusal is a LAST-POSITION variant (the design book ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The typed layer's refusals: an identifier
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. The typed layer's refusals: an identifier
 //!   refusal, a re-declared name, an out-of-scope name and an unannotatable type.
-//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's ruling "Annotated const"): `Print` (a print refusal,
+//! - 2026-11-19T00:03:26Z @AI(typewright-v1 TW-11, record read, on the owner's ruling "Annotated const"): `Print` (a print refusal,
 //!   carried through unchanged: a record's `__proto__` key) and `DuplicateKey` (a record key written twice),
 //!   appended LAST; the message test names the new candidate.
-//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `InvalidScriptIntegrity`, appended last.
-//! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `NullConstant`, appended last; its message test, appended LAST.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `HookName`, appended last: a refused hook contract name.
+//! - 2026-11-19T03:11:47Z @AI(typewright-v1 TW-11, keyed record, on the owner's ruling "Typed key, no guard"): `UnknownKey` (a key asked of a keyed record that was not declared with it), appended LAST; the message test names it.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): `InvalidScriptIntegrity`, appended last.
+//! - 2026-12-01T15:27:26Z @AI(typewright-v1 tour gap G4, on the owner's ruling "constant refuses bare null (Recommended)"): `NullConstant`, appended last; its message test, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `HookName`, appended last: a refused hook contract name.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]

@@ -5,7 +5,7 @@
 //! `HostEnv` seeds it before any script loads, and `read_host` reads it back as the run left it, in the
 //! core's `settled()` form, so a vector asserts what a script stored by comparing two values.
 //!
-//! WHAT IS BOUND, by what the shipped seams use (the P1 census, PRD-875-EXT): `localStorage` and
+//! WHAT IS BOUND, by what the shipped seams use (the P1 census, typewright-v1): `localStorage` and
 //! `sessionStorage` with `getItem`, `setItem`, `removeItem`, `clear`, `key` and `length`;
 //! `document.cookie` read and write; `location`'s parts (`href`, `origin`, `protocol`, `host`,
 //! `hostname`, `port`, `pathname`, `search`, `hash`) read from the session's location, and `assign`,
@@ -52,17 +52,18 @@
 //! calls.
 //!
 //! Revision History
-//! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH declared: `install_fetch`, `fetch`, `fetch_response`, `fetch_answer`, `resolve_fetch_url`, `read_fetch_init`, `record_fetch_request`, `record_refusal`, `read_refusals`, `to_promise`, and the `Response` / `Headers` pieces (`make_response`, `make_headers`, `response_getter`, `response_members`, `response_json`, `response_text`, `take_body`, `headers_get`, `headers_has`).
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the FETCH paragraphs (what is bound and what is not).
-//! - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): `test_receivers` declared (tests only): the foreign receivers
+//! - 2026-10-24T03:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): FETCH declared: `install_fetch`, `fetch`, `fetch_response`, `fetch_answer`, `resolve_fetch_url`, `read_fetch_init`, `record_fetch_request`, `record_refusal`, `read_refusals`, `to_promise`, and the `Response` / `Headers` pieces (`make_response`, `make_headers`, `response_getter`, `response_members`, `response_json`, `response_text`, `take_body`, `headers_get`, `headers_has`).
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): the FETCH paragraphs (what is bound and what is not).
+//! - 2026-10-24T23:55:00Z @AI(typewright-v1 P1): `test_receivers` declared (tests only): the foreign receivers
 //!   a brand-checked `Response` / `Headers` native must refuse.
-//! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): `record_html_sink` declared: HTML sink writes are recorded in
+//! - 2026-10-24T21:15:00Z @AI(typewright-v1 P1): `record_html_sink` declared: HTML sink writes are recorded in
 //!   the effects log beside navigations (the bound sinks are `innerHTML` and `insertAdjacentHTML`).
-//! - 2026-11-08T22:41:52Z @AI(PRD-875-EXT A2, lane H): PUBLISH declared (`install_publish`, `publish`, `published_name`): the test-host-only capability that sets a global, installed last, never shipped.
-//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
-//! - 2026-11-15T16:10:00Z @AI(PRD-875-EXT D3): response headers are modelled; `header_pairs` declared.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): TRUSTED TYPES declared (`install_trusted_types`, `create_policy`, `policy_create_html`, `trusted_markup`): the enforcing host's fake, installed only when the fixture asks for it.
+//! - 2026-11-08T22:41:52Z @AI(typewright-v1 A2, lane H): PUBLISH declared (`install_publish`, `publish`, `published_name`): the test-host-only capability that sets a global, installed last, never shipped.
+//! - 2026-11-09T15:47:49Z @AI(typewright-v1 /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-15T16:10:00Z @AI(typewright-v1 D3): response headers are modelled; `header_pairs` declared.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): TRUSTED TYPES declared (`install_trusted_types`, `create_policy`, `policy_create_html`, `trusted_markup`): the enforcing host's fake, installed only when the fixture asks for it.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod advance_time;
 pub mod clear_timer;

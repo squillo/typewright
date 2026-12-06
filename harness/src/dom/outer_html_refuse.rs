@@ -1,13 +1,14 @@
 //! `element.outerHTML`, read or written: refused.
 //!
-//! The host binds an HTML sink only where the census of the shipped seams found a call (SQUILLO_BOOK ch15
+//! The host binds an HTML sink only where the census of the shipped seams found a call (the design book ch15
 //! §527): `innerHTML` and `insertAdjacentHTML`. `outerHTML` has no call, so it is a refusal and not an
 //! absent property: an absent one would let `el.outerHTML = x` create a plain data property and pass, which
 //! is the silent green the census rule exists to stop. This one native serves as both getter and setter.
 //!
 //! Revision History
-//! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T21:05:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native getter and setter of `Element.prototype.outerHTML`.
 pub fn outer_html_refuse(

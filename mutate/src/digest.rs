@@ -2,10 +2,11 @@
 //! (`Key`, the tree hash, the record checksum) goes through it, so changing the function is a change to this file.
 //!
 //! SHA-256 is the hash N_BOOK `1. Getting Started/2. Workspaces.md` names for content-addressed caches
-//! (`sha256-{input_hash}`), and `sha2` is the vetted RustCrypto implementation (Scott's ruling D2, 2026-10-27).
+//! (`sha256-{input_hash}`), and `sha2` is the vetted RustCrypto implementation (the owner's ruling D2, 2026-10-27).
 //!
 //! Revision History
-//! - 2026-10-27T23:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-27T23:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The SHA-256 of `bytes` as 64 lowercase hexadecimal digits.
 pub fn sha256_hex(bytes: &[u8]) -> std::string::String {

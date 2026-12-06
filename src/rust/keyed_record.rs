@@ -1,6 +1,6 @@
 //! `KeyedRecord<'s, T>`: an object with a closed key set, every value a `T`, written and read by a typed key.
 //!
-//! Scott's write contract ("All three") gives a record whose keys are known in advance a write by a run-time key,
+//! the owner's write contract ("All three") gives a record whose keys are known in advance a write by a run-time key,
 //! and his rulings on the keyed record say how. "Typed key, no guard": the record hands out keys from its own set
 //! only (`key`, `choose`), so `record[key] = value;` needs no run-time check; a name not in the set is refused when
 //! the key is made (`BuildError::UnknownKey`), and a key from outside goes to a map (`TsMap`). "Object type": the
@@ -12,9 +12,10 @@
 //! The key set is kept here, so a key is checked against the record it indexes and against no other.
 //!
 //! Revision History
-//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): NEW.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): retain the checked name when indexing a declared record.
+//! - 2026-11-19T03:11:47Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): NEW.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-28T22:22:43Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): retain the checked name when indexing a declared record.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A declared object of `T` values with a closed key set.
 pub struct KeyedRecord<'s, T: crate::rust::ty::Ty> {

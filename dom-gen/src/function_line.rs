@@ -4,12 +4,13 @@
 //! derived from the items rather than kept by hand, as `assignable_line` is.
 //!
 //! Revision History
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file holding `items`: the FnN line when they name `Fn0` to `Fn5`, else nothing.
 pub fn function_line(items: &str) -> &'static str {
   if (0..=5).any(|arity| items.contains(&std::format!("crate::rust::fn{arity}::Fn{arity}<"))) {
-    "//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings \"Exact type only\", \"Fn1 through Fn5 now\", \"Void returns only\" and \"Map structurally\"): its members take or return functions (`Fn0` to `Fn5`), generated.\n"
+    "//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings \"Exact type only\", \"Fn1 through Fn5 now\", \"Void returns only\" and \"Map structurally\"): its members take or return functions (`Fn0` to `Fn5`), generated.\n"
   } else {
     ""
   }

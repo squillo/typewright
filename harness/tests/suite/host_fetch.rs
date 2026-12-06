@@ -10,10 +10,11 @@
 //! nothing here is hand-written JavaScript.
 //!
 //! Revision History
-//! - 2026-10-24T23:40:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the fragment case (`Response.url` drops it, the request keeps it).
-//! - 2026-10-25T02:40:00Z @AI(PRD-875-EXT P1): each method named in its own unscripted refusal (the fetch gate found `FR15` survived: every unscripted test used a GET).
-//! - 2026-11-15T16:00:00Z @AI(PRD-875-EXT D3): `a_scripted_response_carries_its_headers_and_another_carries_its_own`, the acceptance vector.
+//! - 2026-10-24T23:40:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): the fragment case (`Response.url` drops it, the request keeps it).
+//! - 2026-10-25T02:40:00Z @AI(typewright-v1 P1): each method named in its own unscripted refusal (the fetch gate found `FR15` survived: every unscripted test used a GET).
+//! - 2026-11-15T16:00:00Z @AI(typewright-v1 D3): `a_scripted_response_carries_its_headers_and_another_carries_its_own`, the acceptance vector.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;

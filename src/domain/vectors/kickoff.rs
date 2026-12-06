@@ -4,7 +4,7 @@
 //! function by `GlobalPath` and gives its arguments as JSON values, which the executor converts
 //! into the engine's values itself. A session's kickoffs run in order after its scripts load and its
 //! jobs drain. Further kinds of kickoff (a DOM event dispatch, HOST-B) are LAST-POSITION variants
-//! (SQUILLO_BOOK ch15 §172).
+//! (the design book ch15 §172).
 //!
 //! THE CONVERSION RULE every executor shares (plan D11): an object argument's members are created
 //! in `json_member_order`'s order (ascending key bytes), at every depth, never in
@@ -12,13 +12,14 @@
 //! Arrays keep their element order; scalars convert to the JavaScript value JSON names.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `Call`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the object-conversion rule
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `Call`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the object-conversion rule
 //!   (`json_member_order`), so an argument's observable key order is one answer in every cargo root.
-//! - 2026-10-23T15:41:02Z @AI(PRD-875-EXT P1): `Dispatch` added LAST-POSITION (§172): a DOM event dispatched at a node, as typed data.
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `AdvanceTime` added LAST-POSITION (§172): virtual time moves
+//! - 2026-10-23T15:41:02Z @AI(typewright-v1 P1): `Dispatch` added LAST-POSITION (§172): a DOM event dispatched at a node, as typed data.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): `AdvanceTime` added LAST-POSITION (§172): virtual time moves
 //!   forward, and the timers that fall due run. A session's time never moves on its own, so a vector says
 //!   exactly how much passes, the same way it says which events happen.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One step that starts or drives a loaded session.
 #[derive(Debug, Clone, PartialEq, Eq)]

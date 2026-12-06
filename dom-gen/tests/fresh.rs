@@ -6,11 +6,12 @@
 //! never by editing it.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`, the runner's private snapshot when `TYPEWRIGHT_ROOT` is set; no expected value changed.
-//! - 2026-11-29T18:14:21Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Require the generated promise payload table.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection output and history.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): the area files, a file left behind below `src/rust/dom/`, and the `dom-*` features.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`, the runner's private snapshot when `TYPEWRIGHT_ROOT` is set; no expected value changed.
+//! - 2026-11-29T18:14:21Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Require the generated promise payload table.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): pin collection output and history.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate oxc as _;
 extern crate serde as _;

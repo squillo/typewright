@@ -5,7 +5,7 @@
 //! holds the run lock to the end of the verb, so no run can start under the check); read and strictly decode the
 //! receipt against the gate table (`receipt_read`); measure the tree (`measure_receipt_facts`); compare
 //! (`receipt_verify`, every difference at once); measure the roots AGAIN and refuse if any moved
-//! (`receipt_tree_moved`: a verdict about a tree that changed since it was measured is about nothing, SQUILLO_BOOK
+//! (`receipt_tree_moved`: a verdict about a tree that changed since it was measured is about nothing, the design book
 //! ch15 §320). A moved tree WITHHOLDS the verdict: only the tree-moved line is printed, exit 5.
 //!
 //! It runs no judge and edits no file: the only processes it starts are `rustc -vV` and `cargo -V`, inside the
@@ -15,10 +15,11 @@
 //! `verify_with` is the test seam: the second measurement is a parameter, so a test can make the tree "move".
 //!
 //! Revision History
-//! - 2026-11-06T19:47:18Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L6).
-//! - 2026-11-06T20:49:41Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): one test no row could be killed by before: a second measurement that fails ends the verb with that failure's own exit and words and no receipt line.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:47:18Z @AI(typewright-v1 P14 phase 5): NEW (lane L6).
+//! - 2026-11-06T20:49:41Z @AI(typewright-v1 P14 phase 5, lane L11-T): one test no row could be killed by before: a second measurement that fails ends the verb with that failure's own exit and words and no receipt line.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Said after a base mismatch: a base also covers the ambient environment, which no edit explains.
 const AMBIENT_HINT: &str = "a gate's base also covers the ambient CARGO* and RUST* environment variables (RUSTFLAGS and the like, by value): if no source changed, run the check under the same variables the receipt was written under";
@@ -385,7 +386,7 @@ mod tests {
   fn a_pending_journal_is_exit_6_and_nothing_is_read_or_measured() {
     // Test: with a journal entry pending and NO receipt file, the verb exits 6 (not 2: the receipt is never looked
     // for), names the pending file, and leaves no run lock and no target directory behind.
-    // Justification: a tree that may hold a mutation cannot be verified or pushed (SQUILLO_BOOK ch15 §119, §320),
+    // Justification: a tree that may hold a mutation cannot be verified or pushed (the design book ch15 §119, §320),
     // and the refusal must come first, before anything is read or measured.
     let (repository, settings) = scratch("pending");
     std::assert!(
@@ -451,7 +452,7 @@ mod tests {
     // line, with no receipt line; the same holds when an ordinary difference (an edited list) also exists, whose
     // line is then NOT printed.
     // Justification: a verdict about a tree that changed while it was measured is about a tree that no longer
-    // exists (SQUILLO_BOOK ch15 §320), so it is withheld, whether it would have been a pass or a refusal.
+    // exists (the design book ch15 §320), so it is withheld, whether it would have been a pass or a refusal.
     let (repository, settings, receipt) = written("moved", &[runner_gate()]);
     let moved = |settings: &crate::run_settings::RunSettings,
                  gates: &[crate::gate::Gate]|

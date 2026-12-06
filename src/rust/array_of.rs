@@ -1,10 +1,11 @@
 //! Typed operations shared by mutable and readonly arrays.
 //!
 //! Revision History
-//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
-//! - 2026-11-29T17:38:20Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Type the find predicate for holes and ascribe fresh widening combinator receivers.
-//! - 2026-12-01T18:09:06Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `includes`, `self.includes(item)` with the item of the array's own element type, written once for both markers, appended LAST; its tests, appended LAST.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-11-28T20:38:57Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): NEW.
+//! - 2026-11-29T17:38:20Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): Type the find predicate for holes and ascribe fresh widening combinator receivers.
+//! - 2026-12-01T18:09:06Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `includes`, `self.includes(item)` with the item of the array's own element type, written once for both markers, appended LAST; its tests, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {

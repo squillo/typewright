@@ -56,12 +56,13 @@
 //! `svelte-tag`), in an attribute always.
 //!
 //! Revision History
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
-//! - 2026-11-18T19:49:38Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): a first `<script module lang="ts">` is the module script, `(module ts PROGRAM)`, followed by exactly the layout newline (`module_script_of`, `is_text`); the instance script and the markup are read after it as before.
-//! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
-//! - 2026-11-19T03:01:13Z @AI(PRD-875-EXT TW-11, the M1 release gate on 26d5745): the double-escape control covers the module script too (O189, written for the instance script before the module branch was added above it, survived); one test changed, no expected value changed.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block's markers in the printer's form, among one element's children, read as `(if BRANCH+ [ELSE])` (`piece`, `tokens`, `siblings`, `sequence`, `if_block`, `branch`, `closes`); two tests; a marker outside that order reads as the Svelte-tag marker where it stands. `text_digest` is folded into `tokens`.
-//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): a component tag the splitter took out reads as `(component-tag NAME)` and `{@render call}` as `(render EXPR)` (`Token::Component`, `Token::Render`, appended last); one test.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:49:38Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Module script, declare var"): a first `<script module lang="ts">` is the module script, `(module ts PROGRAM)`, followed by exactly the layout newline (`module_script_of`, `is_text`); the instance script and the markup are read after it as before.
+//! - 2026-11-18T19:50:22Z @AI(typewright-v1 TW-11, Trusted Types): `ReadComponent::module`, the module script's text, for the erasure check.
+//! - 2026-11-19T03:01:13Z @AI(typewright-v1 TW-11, the M1 release gate on 26d5745): the double-escape control covers the module script too (O189, written for the instance script before the module branch was added above it, survived); one test changed, no expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): an `{#if}` block's markers in the printer's form, among one element's children, read as `(if BRANCH+ [ELSE])` (`piece`, `tokens`, `siblings`, `sequence`, `if_block`, `branch`, `closes`); two tests; a marker outside that order reads as the Svelte-tag marker where it stands. `text_digest` is folded into `tokens`.
+//! - 2026-11-20T03:16:00Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): a component tag the splitter took out reads as `(component-tag NAME)` and `{@render call}` as `(render EXPR)` (`Token::Component`, `Token::Render`, appended last); one test.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// What the reader found in one component.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -656,7 +657,7 @@ mod tests {
     // Test: `<script module lang="ts">` first reads as `(module ts PROGRAM)` (an ambient `declare var` here), then
     // the instance script and the markup as before; a module script not followed by exactly the layout newline is
     // refused; a module script in another form (no `lang`, the attributes swapped) is not read as one.
-    // Justification: the printer writes the Trusted Types declaration of a component in this element (Scott's
+    // Justification: the printer writes the Trusted Types declaration of a component in this element (the owner's
     // ruling "Module script, declare var", 2026-11-18), so the reader must read it, strictly, and nothing else
     // as it.
     std::assert_eq!(

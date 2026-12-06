@@ -1,4 +1,4 @@
-//! The Svelte component model and its one printer (PRD-875-EXT TW-11 L12).
+//! The Svelte component model and its one printer (typewright-v1 TW-11 L12).
 //!
 //! A component is an instance script (the SAME statements the TypeScript printer prints) and markup built
 //! from typed nodes. The floor it is built under:
@@ -10,7 +10,7 @@
 //!    URL-bearing attribute is its own variant and takes only a checked `UrlValue`.
 //! 4. The script's string and comment text is neutralised by the encoders the TypeScript printer uses.
 //!
-//! A component's instance script may import (`script_import`, on Scott's ruling "Typed imports field", 2026-11-19):
+//! A component's instance script may import (`script_import`, on the owner's ruling "Typed imports field", 2026-11-19):
 //! value imports print in both projections, type imports in the TypeScript one only.
 //!
 //! Markup may hold an `{#if}` block (`if_block`, `if_branch`), with `{:else if}` branches and an `{:else}`; a block
@@ -23,11 +23,12 @@
 //! elements whose content is not ordinary text (`script`, `style`, `svg`, `math` and the raw-text elements).
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model): `placement_refusal` declared.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): `script_import` declared, appended last.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `if_branch` and `if_block` declared, appended last.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `component_tag` and `render_tag` declared, appended last.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(typewright-v1 TW-11, the Svelte content model): `placement_refusal` declared.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports for a consumer's Layout-by-route, on the owner's ruling "Typed imports field"): `script_import` declared, appended last.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `if_branch` and `if_block` declared, appended last.
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): `component_tag` and `render_tag` declared, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod attribute;
 pub mod attribute_name;
@@ -43,13 +44,13 @@ pub mod tag_name;
 pub mod url_attribute;
 pub mod url_value;
 
-// PRD-875-EXT, Svelte imports (2026-11-19), appended last.
+// typewright-v1, Svelte imports (2026-11-19), appended last.
 pub mod script_import;
 
-// PRD-875-EXT, Svelte blocks (2026-11-19), appended last.
+// typewright-v1, Svelte blocks (2026-11-19), appended last.
 pub mod if_block;
 pub mod if_branch;
 
-// PRD-875-EXT, Svelte component and render tags (2026-11-20), appended last.
+// typewright-v1, Svelte component and render tags (2026-11-20), appended last.
 pub mod component_tag;
 pub mod render_tag;

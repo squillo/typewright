@@ -4,10 +4,11 @@
 //! case-insensitively. The set has one home here because three parties need the same four words: the typed
 //! sink node that prints the call, the host that validates it, and the recorded effect that must say which
 //! one was used (a write at `beforebegin` and one at `afterbegin` are different effects). A new position is
-//! a LAST-POSITION variant (SQUILLO_BOOK ch15 §172), though the standard is unlikely to add one.
+//! a LAST-POSITION variant (the design book ch15 §172), though the standard is unlikely to add one.
 //!
 //! Revision History
-//! - 2026-10-24T19:10:00Z @AI(PRD-875-EXT P1): NEW. Four positions; `ALL`, `js_name`, `from_js_name`.
+//! - 2026-10-24T19:10:00Z @AI(typewright-v1 P1): NEW. Four positions; `ALL`, `js_name`, `from_js_name`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Where `insertAdjacentHTML` inserts, relative to the element it is called on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

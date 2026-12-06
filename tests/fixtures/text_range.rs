@@ -5,9 +5,10 @@
 //! content model is `TextContent`), makes a text node of `<b>x</b>` and inserts it; the text must stay text.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): NEW.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
-//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Exercise a second insert after detaching the selection.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Type Range now" and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:20:03Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Exercise a second insert after detaching the selection.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program(
   detach: bool,

@@ -1,15 +1,16 @@
 //! `SvelteError`: why a Svelte component could not be built.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(typewright-v1 TW-11, the Svelte content model, on the owner's ruling "Refuse both, Svelte's
 //!   rules"): `ElementInTextOnlyElement` and `InvalidPlacement` appended, last; `ReservedAttributeName`'s message
 //!   names the URL-list attributes reserved by 8e7fc67.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `BlockInTextOnlyElement`,
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `BlockInTextOnlyElement`,
 //!   appended last.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `InvalidComponentName`,
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): `InvalidComponentName`,
 //!   `RenderOfNonCall`, `SpreadInRender` and `TagInTextOnlyElement`, appended last. The enum's doc says the render tag's two do not name
 //!   their candidate.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A refusal from the Svelte model's constructors. Every one names its candidate, but a render tag's two, whose
 /// candidate is an expression the message describes.

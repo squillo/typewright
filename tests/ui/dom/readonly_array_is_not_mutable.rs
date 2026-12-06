@@ -1,7 +1,7 @@
 //! Test: a readonly array does not pass where a mutable array of the same element is wanted.
 //! Justification: `navigator.languages` is `ReadonlyArray<string>` and `MutationObserverInit.attributeFilter` is
 //! `string[]`; TypeScript refuses the readonly array there, because the one who takes it may push to it. A
-//! `TsReadonlyArray<T>` extends nothing but itself (Scott's ruling "New TsReadonlyArray<T>"), so the setter refuses it.
+//! `TsReadonlyArray<T>` extends nothing but itself (the owner's ruling "New TsReadonlyArray<T>"), so the setter refuses it.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -23,4 +23,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-26T15:49:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): NEW.
+// - 2026-11-26T15:49:45Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): NEW.

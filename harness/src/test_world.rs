@@ -5,16 +5,17 @@
 //! element) are tested by calling it directly, with no script involved. Compiled for tests only.
 //!
 //! Revision History
-//! - 2026-10-24T21:40:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): `install_host` takes the fixture (it installs fetch).
-//! - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): `world_with(fixture)`, for natives that read the seeded host
+//! - 2026-10-24T21:40:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): `install_host` takes the fixture (it installs fetch).
+//! - 2026-10-24T23:55:00Z @AI(typewright-v1 P1): `world_with(fixture)`, for natives that read the seeded host
 //!   (`fetch_answer`); `world()` is `world_with` of an empty host.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): `world_at(href)`, `describe`, and for natives that return a
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): `world_at(href)`, `describe`, and for natives that return a
 //!   promise: `promise_state`, `rejection`, `fulfilled`; `registry_rows` reads the host's effect and refusal
 //!   lists as text; `row`, `world_serving(rows)` and `push_registry_row`; `enumerable_keys` and `descriptor`
 //!   (through the engine's own `Object` statics) for what a script can see of an object's properties.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): `enforcing_world()`, a world whose document enforces Trusted Types; `identity_rule`, `policy_with` and `trusted_html` make a policy and mint through it, as the printed prelude does.
-//! - 2026-11-20T14:03:28Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): moved here from `dom/`, since the DOM's tests and the host's both run in it; it is the page's world, built by `install_world` (it installed the DOM and the host itself).
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types): `enforcing_world()`, a world whose document enforces Trusted Types; `identity_rule`, `policy_with` and `trusted_html` make a policy and mint through it, as the printed prelude does.
+//! - 2026-11-20T14:03:28Z @AI(typewright-v1 TW-10 E4, the per-environment world): moved here from `dom/`, since the DOM's tests and the host's both run in it; it is the page's world, built by `install_world` (it installed the DOM and the host itself).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A context and the attached `div` its natives are called on.
 pub(crate) struct World {

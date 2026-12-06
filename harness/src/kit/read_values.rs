@@ -1,7 +1,8 @@
 //! `read_values`: run a session and return the JSON value of every read, in order.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The JSON value of each of `session`'s reads, in request order. A run the harness refuses fails with
 /// that refusal; a read that is `undefined` fails with the read's own path, so a test never indexes past a

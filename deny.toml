@@ -1,4 +1,4 @@
-# cargo-deny policy for the typewright crate (PRD-875-EXT). Run: `cargo deny --locked check`.
+# cargo-deny policy for the typewright crate (typewright-v1). Run: `cargo deny --locked check`.
 # The oracle (oracle/) is its own cargo root with its own, wider policy in oracle/deny.toml.
 #
 # The license allow-list is MEASURED from the dependency tree (`cargo deny list`), not guessed: it names

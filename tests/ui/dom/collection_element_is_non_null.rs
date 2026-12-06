@@ -2,7 +2,7 @@
 //! Justification: Every list annotation must satisfy its lib.dom bound.
 //!
 //! Revision History
-//! - 2026-11-29T19:24:18Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW.
+//! - 2026-11-29T19:24:18Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
 
 type Element = typewright::rust::nullable::Nullable<typewright::rust::element::Element>;
 type List = typewright::rust::dom::core::node_list_of::NodeListOf<Element>;

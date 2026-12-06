@@ -4,12 +4,13 @@
 //! `Unreadable`, with the reason: not a regular file (a symbolic link or a directory put where a record belongs), larger
 //! than a record can be, not UTF-8, not a valid record (`record_decode` is strict, and checks the checksum), or a
 //! valid record that names a DIFFERENT key (a file copied onto this key's name). Only a valid record for exactly the
-//! asked key is a `Hit`. The size limit is a control on an input that anything may have written (SQUILLO_BOOK ch15
+//! asked key is a `Hit`. The size limit is a control on an input that anything may have written (the design book ch15
 //! §235), so an over-size record is refused loudly, never read.
 //!
 //! Revision History
-//! - 2026-10-28T00:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T00:20:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The most bytes a record file may have. A real record is a few hundred bytes plus its test names.
 const LIMIT: u64 = 1024 * 1024;

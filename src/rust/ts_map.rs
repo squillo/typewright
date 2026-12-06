@@ -1,20 +1,21 @@
 //! `TsMap<T>`: TypeScript's `Map<string, T>`, a map from any string to a `T`, and what can be asked of it.
 //!
-//! This is the open-ended half of Scott's write contract ("All three"): a key that comes from outside, with no set
+//! This is the open-ended half of the owner's write contract ("All three"): a key that comes from outside, with no set
 //! known in advance, goes in a typed map, never a plain object. A map holds its entries apart from its prototype,
 //! so `set` is safe for every key, `__proto__` and `constructor` included, and `get` of an absent key is
-//! `undefined` without a guard of its own. A map is declared with `Block::map`, an annotated `const` (Scott's
+//! `undefined` without a guard of its own. A map is declared with `Block::map`, an annotated `const` (the owner's
 //! ruling "Annotated const", which covers records and maps): `new Map()` alone would be `Map<any, any>`.
 //!
 //! `get` is typed `T | undefined` (`OrUndefined<T>`) and so needs `Block::guard_defined` before use; `set`
 //! gives the map back, as TypeScript's does, and is run as a statement (`Block::run`). A map is not `NonNull`:
-//! nothing holds one in a `Nullable` or an `OrUndefined`, so the impl waits for a use and Scott's word, as
+//! nothing holds one in a `Nullable` or an `OrUndefined`, so the impl waits for a use and the owner's word, as
 //! `TsArray`'s did.
 //!
 //! Revision History
-//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): NEW.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Make it NonNull"): docs only: `TsArray` is `NonNull` now, so the reason a map is not is stated on its own.
+//! - 2026-11-19T02:26:37Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Annotated const" (the map card)): NEW.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Make it NonNull"): docs only: `TsArray` is `NonNull` now, so the reason a map is not is stated on its own.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Map<string, T>`.
 #[derive(Debug)]

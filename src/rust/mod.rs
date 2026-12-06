@@ -1,6 +1,6 @@
 //! The typed layer: build a script from typed values so an ill-typed one has no constructor.
 //!
-//! PRD-875-EXT TW-3 (the spike). A construction FACADE over the one body model (`ts_module`): it adds
+//! typewright-v1 TW-3 (the spike). A construction FACADE over the one body model (`ts_module`): it adds
 //! no node, no printer and no encoder. An expression is an `Ex<'s, T>` whose `T` is a sealed Rust
 //! marker for one TypeScript type; a declared name is a `Var<'s, T>`; a function body is a `Block`;
 //! a whole module is `Script::iife`. Rust refuses the type errors (adding a string to a number,
@@ -16,63 +16,64 @@
 //! sound-subset section.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "Also dynamic and ID refs"): Share checked labels with whole-control construction.
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. The spike: the click-listener subset.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the rest of the shipped hero's listeners: `ended` and
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "Also dynamic and ID refs"): Share checked labels with whole-control construction.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. The spike: the click-listener subset.
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): the rest of the shipped hero's listeners: `ended` and
 //!   `play` events, `HtmlElement`, `Unknown`, `AnyFunction` + `UntypedArg`, `GlobalThis`.
-//! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `transition_end` and `transition_cancel` declared, appended LAST: the two transition events.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `ts_array` and `or_undefined` declared, appended LAST: an array read by a run-time index, `T | undefined`.
-//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `ts_record` declared, appended LAST.
-//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `ts_map` declared, appended LAST.
-//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `slot` declared, appended LAST.
-//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` and `record_key` declared, appended LAST.
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): `serde_trace` declared behind the `serde-trace` feature, appended LAST: a Rust type's serde impl, traced, as declarations of the data model.
-//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `place`, `place_seal`, `has`, `dom` and the four place markers declared, appended LAST: a typed script's environment as a type.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `member_seal` declared, appended LAST: the seal of the generated member traits.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable` declared, appended LAST, with `dom-core`.
-//! - 2026-11-22T22:10:42Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `fn1` to `fn5` declared, appended LAST, with no feature, as `fn0` is.
-//! - 2026-11-22T22:25:22Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's ruling "Fn1 through Fn5 now"): `arrow` declared, appended LAST: the result of building one of their arrows.
-//! - 2026-11-23T06:51:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary` declared, appended LAST, with `dom-core`: a generated dictionary's value being built.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal_enum` declared, appended LAST, with `dom-core`: a DOM string-literal type's values.
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `dom_constant` declared, appended LAST, with `dom-core`: a DOM type's constant, read by name from its class or a value.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's ruling "Given or None"): `optional_arg` and `optional_parts` declared, appended LAST, with `dom-core`: what a generated member's optional parameter takes (`&value` or `None`), and, sealed, the parts it passes on.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Class handle"): `class_of` declared, appended LAST, with `dom-core`: the class of a DOM type as a value, whose statics its generated class reads offer.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `key_seal`, `event_map`, `event_name`, `event_in` and `listen_target` declared, appended LAST, with `dom-core`: the event keys, their maps, and the targets `Block::listen` takes.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `tag_map`, `tag_name`, `tag_in` and `tag_key` declared, appended LAST, with `dom-core`: the tag keys and their maps.
-//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New `TsReadonlyArray<T>`"): `ts_readonly_array`, appended last, with no feature, as `ts_array` has none.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): expose the value return and array element bounds.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): expose the scalar-or-array marker with generated members.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): expose async bodies and promise resolution types.
-//! - 2026-11-28T22:21:00Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): expose the checked input to a typed declaration.
-//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): expose the primitive pairs and boolean-or-dictionary markers with dom-core and the CSS numeric union with dom-css.
-//! - 2026-11-29T17:50:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Declare the record entry proof.
-//! - 2026-11-29T18:14:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): expose the union with the URL marker.
-//! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
-//! - 2026-11-29T21:30:41Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
-//! - 2026-11-29T21:45:17Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
-//! - 2026-12-01T20:06:51Z @AI(PRD-875-EXT tour gaps G5 and G6, on Scott's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): `timeout_id`, `set_timeout`, `clear_timeout` and `timer_cell` declared, appended LAST, in every build; the timer cell is named as the one mutable binding.
-//! - 2026-12-01T18:07:40Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
-//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
-//! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
-//! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
-//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
-//! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
-//! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Expose the typed interval operations.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `dynamic_import`, appended last: `Block::dynamic_import`, a promise of `unknown`.
-//! - 2026-12-05T02:26:09Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's typed builders, each appended last: `try_catch`, `if_else`, `ts_set`, `set_of`, `string_ops`, `math_random`, `radix`, `number_text`, `if_array`, `readonly_length`, `json_value`, `json_text`, `json_parse`, `json_stringify`, `json_field`, `json_decode`, `chrome_call`, `runtime_port`, `chrome_runtime`, `chrome_storage`, `chrome_permissions`, `chrome_scripting`; and `insert_before`, the content-model door for `insertBefore` (and "Typed content model (Recommended)").
-//! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the consumer's JSON gaps, each appended last: `api_permission`, `json_number`, `guard_json_number` (and G8 "Guard NaN and blank (Recommended)"), `json_literal`, `json_entry`, `json_object`, `json_object_of_keys`, `writes_as` and `data_record_build`.
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `made`, `insertable`, `insertable_elements`, `child_reference`, `build_element`, `admits_child` and `insert_node`, appended last: the node doors for built elements.
-//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `export_signature`, `module_export`, `module_contract`, `export_spec`, `namespace`, `narrow_namespace`, `async_try`, `export_calls` (`call3`) and `or_null`, appended last: a dynamically imported module checked against a consumer contract.
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `flow_tag`, `flow_tags`, `tagged`, `parent_model` and `guard_tag`, appended last: a found plain `HTMLElement` checked by its tag as a flow parent.
-//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_contract`, `hook_entry`, `hook_writes` and `export_hooks`, appended last: an opt-in, write-only hook object.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `class_replace`, appended last: replace-all over a closed character class.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `widen`, appended last: a zero-cost typed upcast.
-//! - 2026-12-05T21:59:19Z @AI(PRD-875-EXT 21-literal-guard, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `literal_decl`, `literal` and `guard_literal`, appended last: a consumer's literal set and the guard that narrows a string to one.
+//! - 2026-11-08T20:43:29Z @AI(typewright-v1 W6 landing): `transition_end` and `transition_cancel` declared, appended LAST: the two transition events.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `ts_array` and `or_undefined` declared, appended LAST: an array read by a run-time index, `T | undefined`.
+//! - 2026-11-19T00:03:26Z @AI(typewright-v1 TW-11, record read, on the owner's rulings "Own-property guard" and "Annotated const"): `ts_record` declared, appended LAST.
+//! - 2026-11-19T02:26:37Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Annotated const" (the map card)): `ts_map` declared, appended LAST.
+//! - 2026-11-19T02:34:36Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Write only; reads guarded"): `slot` declared, appended LAST.
+//! - 2026-11-19T03:11:47Z @AI(typewright-v1 TW-11, keyed record, on the owner's rulings "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` and `record_key` declared, appended LAST.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): `serde_trace` declared behind the `serde-trace` feature, appended LAST: a Rust type's serde impl, traced, as declarations of the data model.
+//! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): `place`, `place_seal`, `has`, `dom` and the four place markers declared, appended LAST: a typed script's environment as a type.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's ruling "Traits + prelude"): `member_seal` declared, appended LAST: the seal of the generated member traits.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable` declared, appended LAST, with `dom-core`.
+//! - 2026-11-22T22:10:42Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's ruling "Fn1 through Fn5 now"): `fn1` to `fn5` declared, appended LAST, with no feature, as `fn0` is.
+//! - 2026-11-22T22:25:22Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's ruling "Fn1 through Fn5 now"): `arrow` declared, appended LAST: the result of building one of their arrows.
+//! - 2026-11-23T06:51:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): `dictionary` declared, appended LAST, with `dom-core`: a generated dictionary's value being built.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Enum is the marker"): `literal_enum` declared, appended LAST, with `dom-core`: a DOM string-literal type's values.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's ruling "Read by name"): `dom_constant` declared, appended LAST, with `dom-core`: a DOM type's constant, read by name from its class or a value.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's ruling "Given or None"): `optional_arg` and `optional_parts` declared, appended LAST, with `dom-core`: what a generated member's optional parameter takes (`&value` or `None`), and, sealed, the parts it passes on.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's ruling "Class handle"): `class_of` declared, appended LAST, with `dom-core`: the class of a DOM type as a value, whose statics its generated class reads offer.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `key_seal`, `event_map`, `event_name`, `event_in` and `listen_target` declared, appended LAST, with `dom-core`: the event keys, their maps, and the targets `Block::listen` takes.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `tag_map`, `tag_name`, `tag_in` and `tag_key` declared, appended LAST, with `dom-core`: the tag keys and their maps.
+//! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New `TsReadonlyArray<T>`"): `ts_readonly_array`, appended last, with no feature, as `ts_array` has none.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T20:38:57Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): expose the value return and array element bounds.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:57Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): expose the scalar-or-array marker with generated members.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): expose async bodies and promise resolution types.
+//! - 2026-11-28T22:21:00Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): expose the checked input to a typed declaration.
+//! - 2026-11-29T03:00:49Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): expose the primitive pairs and boolean-or-dictionary markers with dom-core and the CSS numeric union with dom-css.
+//! - 2026-11-29T17:50:33Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Declare the record entry proof.
+//! - 2026-11-29T18:14:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): expose the union with the URL marker.
+//! - 2026-11-29T20:10:57Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): expose the union with the Algorithm dictionary.
+//! - 2026-11-29T21:30:41Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): expose the union with the URLPatternInit dictionary, with dom-core.
+//! - 2026-11-29T21:45:17Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): `ctor_args` and `constructed` declared, appended LAST, with `dom-core`: a constructor overload's checked arguments and the class a constructed value's `new` reads.
+//! - 2026-12-01T20:06:51Z @AI(typewright-v1 tour gaps G5 and G6, on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): `timeout_id`, `set_timeout`, `clear_timeout` and `timer_cell` declared, appended LAST, in every build; the timer cell is named as the one mutable binding.
+//! - 2026-12-01T18:07:40Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `plain_text` declared, appended LAST, with no feature: the types `Block::string_of` takes, a number and a boolean.
+//! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): `iterable`, `in_walk`, `walk_body` and `step` declared, and `walk`, `again`, `stop` and `when` added as private modules of impls, appended LAST, with no feature: the lists `Block::walk` visits, the walk body's block and its brand, the step its body and arms end in, and the four methods.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-03T20:31:42Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Expose the element content kinds and the typed range.
+//! - 2026-12-03T20:47:01Z @AI(typewright-v1 G8, on the owner's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
+//! - 2026-12-03T21:00:47Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
+//! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T21:03:33Z @AI(typewright-v1 G10, on the owner's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-03T21:35:39Z @AI(typewright-v1 accessible construction, on the owner's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Expose the typed interval operations.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `dynamic_import`, appended last: `Block::dynamic_import`, a promise of `unknown`.
+//! - 2026-12-05T02:26:09Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's typed builders, each appended last: `try_catch`, `if_else`, `ts_set`, `set_of`, `string_ops`, `math_random`, `radix`, `number_text`, `if_array`, `readonly_length`, `json_value`, `json_text`, `json_parse`, `json_stringify`, `json_field`, `json_decode`, `chrome_call`, `runtime_port`, `chrome_runtime`, `chrome_storage`, `chrome_permissions`, `chrome_scripting`; and `insert_before`, the content-model door for `insertBefore` (and "Typed content model (Recommended)").
+//! - 2026-12-05T03:35:33Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the consumer's JSON gaps, each appended last: `api_permission`, `json_number`, `guard_json_number` (and G8 "Guard NaN and blank (Recommended)"), `json_literal`, `json_entry`, `json_object`, `json_object_of_keys`, `writes_as` and `data_record_build`.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): `made`, `insertable`, `insertable_elements`, `child_reference`, `build_element`, `admits_child` and `insert_node`, appended last: the node doors for built elements.
+//! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `export_signature`, `module_export`, `module_contract`, `export_spec`, `namespace`, `narrow_namespace`, `async_try`, `export_calls` (`call3`) and `or_null`, appended last: a dynamically imported module checked against a consumer contract.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): `flow_tag`, `flow_tags`, `tagged`, `parent_model` and `guard_tag`, appended last: a found plain `HTMLElement` checked by its tag as a flow parent.
+//! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `hook_contract`, `hook_entry`, `hook_writes` and `export_hooks`, appended last: an opt-in, write-only hook object.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `class_replace`, appended last: replace-all over a closed character class.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `widen`, appended last: a zero-cost typed upcast.
+//! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `literal_decl`, `literal` and `guard_literal`, appended last: a consumer's literal set and the guard that narrows a string to one.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod any_function;
 pub mod block;
@@ -110,11 +111,11 @@ pub mod unknown;
 pub mod untyped_arg;
 pub mod var;
 
-// PRD-875-EXT W6 landing (2026-11-08): the two transition events, appended LAST.
+// typewright-v1 W6 landing (2026-11-08): the two transition events, appended LAST.
 pub mod transition_cancel;
 pub mod transition_end;
 
-// PRD-875-EXT TW-11 (2026-11-18): the typed index, appended LAST.
+// typewright-v1 TW-11 (2026-11-18): the typed index, appended LAST.
 pub mod keyed_record;
 pub mod or_undefined;
 pub mod record_key;
@@ -123,11 +124,11 @@ pub mod ts_array;
 pub mod ts_map;
 pub mod ts_record;
 
-// PRD-875-EXT, the Rust front end (2026-11-19), appended LAST, behind its feature.
+// typewright-v1, the Rust front end (2026-11-19), appended LAST, behind its feature.
 #[cfg(feature = "serde-trace")]
 pub mod serde_trace;
 
-// PRD-875-EXT TW-10 E3 (2026-11-20), the typed environment typestate, appended LAST.
+// typewright-v1 TW-10 E3 (2026-11-20), the typed environment typestate, appended LAST.
 pub mod dom;
 pub mod has;
 pub mod in_content_script;
@@ -137,15 +138,15 @@ pub mod in_worker;
 pub mod place;
 pub(crate) mod place_seal;
 
-// PRD-875-EXT TW-7 (c)-2 (2026-11-21), the seal of the generated member traits, appended LAST; every
+// typewright-v1 TW-7 (c)-2 (2026-11-21), the seal of the generated member traits, appended LAST; every
 // `dom-*` area turns on `dom-core`, so it is present exactly when a member trait is.
 #[cfg(feature = "dom-core")]
 pub(crate) mod member_seal;
-// PRD-875-EXT TW-7 (c)-3 (2026-11-22), the argument rule of the generated members, appended LAST; like the seal,
+// typewright-v1 TW-7 (c)-3 (2026-11-22), the argument rule of the generated members, appended LAST; like the seal,
 // it is present exactly when a member trait is.
 #[cfg(feature = "dom-core")]
 pub mod assignable;
-// PRD-875-EXT TW-7 (c) FnN (2026-11-22), the function markers of one to five parameters beside `fn0`, appended
+// typewright-v1 TW-7 (c) FnN (2026-11-22), the function markers of one to five parameters beside `fn0`, appended
 // LAST; like `fn0` they need no feature, since a script builds their arrows with or without the DOM areas.
 pub mod fn1;
 pub mod fn2;
@@ -154,30 +155,30 @@ pub mod fn4;
 pub mod fn5;
 // The result of building one of their arrows.
 pub mod arrow;
-// PRD-875-EXT TW-7 (c) dictionaries, piece 2 (2026-11-23), a generated dictionary's value being built, appended
+// typewright-v1 TW-7 (c) dictionaries, piece 2 (2026-11-23), a generated dictionary's value being built, appended
 // LAST; like `assignable`, it is present exactly when a generated dictionary is.
 #[cfg(feature = "dom-core")]
 pub mod dictionary;
-// PRD-875-EXT TW-7 (c) literal enums (2026-11-23), a DOM string-literal type's values, appended LAST; like
+// typewright-v1 TW-7 (c) literal enums (2026-11-23), a DOM string-literal type's values, appended LAST; like
 // `dictionary`, it is present exactly when a generated literal type is.
 #[cfg(feature = "dom-core")]
 pub mod literal_enum;
-// PRD-875-EXT TW-7 (c) constants (2026-11-24), a DOM type's constant read by name, appended LAST; like
+// typewright-v1 TW-7 (c) constants (2026-11-24), a DOM type's constant read by name, appended LAST; like
 // `dictionary`, it is present exactly when a generated marker that holds one is (the core's `Node` does).
 #[cfg(feature = "dom-core")]
 pub mod dom_constant;
-// PRD-875-EXT TW-7 (c) optional and rest arguments (2026-11-23), what a generated member's optional parameter takes
+// typewright-v1 TW-7 (c) optional and rest arguments (2026-11-23), what a generated member's optional parameter takes
 // and, sealed as `member_seal` is, the parts it passes on, appended LAST; like `assignable`, they are present exactly
 // when a member trait is.
 #[cfg(feature = "dom-core")]
 pub mod optional_arg;
 #[cfg(feature = "dom-core")]
 pub(crate) mod optional_parts;
-// PRD-875-EXT TW-7 (c) class reads (2026-11-23), the class of a DOM type as a value, appended LAST; like
+// typewright-v1 TW-7 (c) class reads (2026-11-23), the class of a DOM type as a value, appended LAST; like
 // `literal_enum`, it is present exactly when a generated class read is.
 #[cfg(feature = "dom-core")]
 pub mod class_of;
-// PRD-875-EXT TW-7 (c) EventIn/listen (2026-11-23), the seal of the keys and maps, the event key traits and the
+// typewright-v1 TW-7 (c) EventIn/listen (2026-11-23), the seal of the keys and maps, the event key traits and the
 // targets `Block::listen` takes, appended LAST; like `literal_enum`, present exactly when a generated map is.
 #[cfg(feature = "dom-core")]
 pub mod event_in;
@@ -189,7 +190,7 @@ pub mod event_name;
 pub(crate) mod key_seal;
 #[cfg(feature = "dom-core")]
 pub mod listen_target;
-// PRD-875-EXT TW-7 (c) TagKey (2026-11-23), the tag key traits, appended LAST, with `dom-core`.
+// typewright-v1 TW-7 (c) TagKey (2026-11-23), the tag key traits, appended LAST, with `dom-core`.
 #[cfg(feature = "dom-core")]
 pub mod tag_in;
 #[cfg(feature = "dom-core")]
@@ -198,7 +199,7 @@ pub mod tag_key;
 pub mod tag_map;
 #[cfg(feature = "dom-core")]
 pub mod tag_name;
-// PRD-875-EXT TW-7 arrays (2026-11-26), the readonly array, appended LAST; like `ts_array` it needs no feature, and a
+// typewright-v1 TW-7 arrays (2026-11-26), the readonly array, appended LAST; like `ts_array` it needs no feature, and a
 // generated member that takes or gives one names it with or without the DOM areas' own markers.
 pub mod ts_readonly_array;
 // The result types of arrows that must return a value.
@@ -283,11 +284,11 @@ mod clear_timeout;
 // The sealed timer cell, the one binding the typed layer reassigns, and its restart and cancel (tour gap G6).
 pub mod timer_cell;
 
-// The seal of the content models: a model this crate did not mint cannot be one an element marker names (Scott's
+// The seal of the content models: a model this crate did not mint cannot be one an element marker names (the owner's
 #[cfg(feature = "dom-core")]
 pub(crate) mod kind_seal;
 
-// `ModelKind`: one of the five content models an element marker's `ContentModel` names (Scott's ruling "Typed
+// `ModelKind`: one of the five content models an element marker's `ContentModel` names (the owner's ruling "Typed
 #[cfg(feature = "dom-core")]
 pub mod model_kind;
 

@@ -1,11 +1,12 @@
 //! `ScriptImport`: one import of a component's instance script.
 //!
-//! Scott, 2026-11-19, on a card, "Typed imports field": a component's imports are their own list, and only an import
+//! the owner, 2026-11-19, on a card, "Typed imports field": a component's imports are their own list, and only an import
 //! can be put in it. Both forms are the module model's (`ImportClause`, `ImportName`) and print through the one module
 //! printer, so a Svelte import is spelled exactly as a module's is.
 //!
 //! Revision History
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): NEW.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports for a consumer's Layout-by-route, on the owner's ruling "Typed imports field"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One import of an instance script.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

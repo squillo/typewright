@@ -8,9 +8,10 @@
 //! timers ran in visible.
 //!
 //! Revision History
-//! - 2026-10-24T05:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-10-25T08:20:00Z @AI(PRD-875-EXT P1): the firing limit is 1,000 (Scott's ruling): the ONE pinned assertion that changed is the number in `an_interval_over_a_long_span_hits_the_firing_limit` ("more than 10000" to "more than 1000"); and a new boundary test, `exactly_the_limit_of_callbacks_runs_and_one_more_fails`.
+//! - 2026-10-24T05:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-10-25T08:20:00Z @AI(typewright-v1 P1): the firing limit is 1,000 (the owner's ruling): the ONE pinned assertion that changed is the number in `an_interval_over_a_long_span_hits_the_firing_limit` ("more than 10000" to "more than 1000"); and a new boundary test, `exactly_the_limit_of_callbacks_runs_and_one_more_fails`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.

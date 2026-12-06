@@ -28,14 +28,14 @@
 # Before any mutant the judge is run once on the UNMUTATED tree and must pass (exit 4, "BASELINE RED", otherwise).
 #
 # Revision History
-# - 2026-10-24T23:55:00Z @AI(PRD-875-EXT P1): the baseline check (exit 4), found while planning a run on a second
+# - 2026-10-24T23:55:00Z @AI(typewright-v1 P1): the baseline check (exit 4), found while planning a run on a second
 #   machine: without it a broken copy reports every mutant killed.
-# - 2026-10-26T06:10:00Z @AI(PRD-875-EXT P14 phase 1): INVALID also requires that no `running N tests` line is in the
+# - 2026-10-26T06:10:00Z @AI(typewright-v1 P14 phase 1): INVALID also requires that no `running N tests` line is in the
 #   log (see the comment at the check). It can only turn a would-be INVALID into KILLED or SURVIVED, never change a
 #   verdict this tool already reported as KILLED, SURVIVED or EXPECTED, and every earlier run of the 17 gates
 #   reported 0 INVALID, so no earlier result changes.
-# - 2026-10-26T11:40:00Z @AI(PRD-875-EXT P14 phase 2): a KILLED line now ends `by: <the failing tests>` (libtest's own list), or says no test was named. Found when two mutants changed verdict between runs with no code change and the tool could not say which test had killed them; the output format changes by that suffix only, so a consumer matching `^KILLED` is unaffected.
-# - 2026-10-26T13:20:00Z @AI(PRD-875-EXT P14 phase 2): the `by:` list shows the first twelve failing tests and `(+N more)`, no longer a 110-character cut. libtest lists failures alphabetically, so the cut dropped exactly the names that sort last (and cut one in half): a mutant in `journal_write` showed `journal_remove::…` and hid its own module's tests, which is the very thing the list exists to show. Output format only; no verdict changes.
+# - 2026-10-26T11:40:00Z @AI(typewright-v1 P14 phase 2): a KILLED line now ends `by: <the failing tests>` (libtest's own list), or says no test was named. Found when two mutants changed verdict between runs with no code change and the tool could not say which test had killed them; the output format changes by that suffix only, so a consumer matching `^KILLED` is unaffected.
+# - 2026-10-26T13:20:00Z @AI(typewright-v1 P14 phase 2): the `by:` list shows the first twelve failing tests and `(+N more)`, no longer a 110-character cut. libtest lists failures alphabetically, so the cut dropped exactly the names that sort last (and cut one in half): a mutant in `journal_write` showed `journal_remove::…` and hid its own module's tests, which is the very thing the list exists to show. Output format only; no verdict changes.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1

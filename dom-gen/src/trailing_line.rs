@@ -6,13 +6,14 @@
 //! by hand, as `function_line` is.
 //!
 //! Revision History
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None" and "Stop at first unmapped"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None" and "Stop at first unmapped"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file holding `items`: the optional and rest arguments line when a member calls
 /// `call_trailing` or its doc names a parameter it does not take yet, else nothing.
 pub fn trailing_line(items: &str) -> &'static str {
   if items.contains("self.call_trailing(") || items.contains("; it does not take `") {
-    "//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings \"Given or None\", \"Stop at first unmapped\" and \"Exact rest slice\"): its members take optional and rest arguments, generated.\n"
+    "//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings \"Given or None\", \"Stop at first unmapped\" and \"Exact rest slice\"): its members take optional and rest arguments, generated.\n"
   } else {
     ""
   }

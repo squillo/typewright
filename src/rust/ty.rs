@@ -7,14 +7,15 @@
 //! `Unannotatable` refusal, which forces a LAST-POSITION addition to `TsType` instead of a silent
 //! omission. An annotation is always derived from here and never supplied by a caller, so it cannot
 //! lie. `widens` says whether a fresh object or array literal of the type would be inferred as a wider type in an
-//! unannotated `const`, which `Block::constant` then annotates (Scott's ruling "Annotate the const").
+//! unannotated `const`, which `Block::constant` then annotates (the owner's ruling "Annotate the const").
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widens`, appended LAST with a default of `false`.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): the doc's example of a type with no spelling is a `Promise` of one, not every `Promise` (doc only).
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-23T17:50:47Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): `widens`, appended LAST with a default of `false`.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Spell it"): the doc's example of a type with no spelling is a `Promise` of one, not every `Promise` (doc only).
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One TypeScript type, named in Rust.
 pub trait Ty: crate::rust::seal::Seal + 'static {

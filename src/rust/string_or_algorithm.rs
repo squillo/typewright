@@ -1,7 +1,8 @@
 //! The TypeScript union `string | Algorithm`.
 //!
 //! Revision History
-//! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T20:10:57Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A string (including a string-literal type) or a DOM Algorithm dictionary.
 #[derive(Debug)]

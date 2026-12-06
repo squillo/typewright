@@ -5,7 +5,8 @@
 //! runs equal-delay timers in. `None` when nothing falls due within the span.
 //!
 //! Revision History
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The index of the timer to run next among `keys` (each `(due, seq)`), if any is due by `target`.
 pub fn next_due(keys: &[(u64, u64)], target: u64) -> std::option::Option<usize> {

@@ -1,4 +1,4 @@
-//! Walking a page's list of buttons with `Block::walk` (tour gap G9, on Scott's rulings "Typed list recursion
+//! Walking a page's list of buttons with `Block::walk` (tour gap G9, on the owner's rulings "Typed list recursion
 //! (Recommended)" and "Arm ends the step (Recommended)").
 //!
 //! A typed program visits each button `document.getElementsByName('choice')` gives, a `NodeListOf<HTMLElement>`, as
@@ -30,8 +30,9 @@
 //! `HTMLElementEventMap` there, delivering a `PointerEvent`.
 //!
 //! Revision History
-//! - 2026-12-01T18:31:15Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
-//! - 2026-12-03T20:52:41Z @AI(PRD-875-EXT G9, on Scott's ruling "Later lane (Recommended)"): Pin the item types of the three concrete DOM lists.
+//! - 2026-12-01T18:31:15Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-03T20:52:41Z @AI(typewright-v1 G9, on the owner's ruling "Later lane (Recommended)"): Pin the item types of the three concrete DOM lists.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The TypeScript of the program: the listener's parameter and return are annotated.
 const TYPESCRIPT: &str = "(function () {\n  const buttons = document.getElementsByName('choice');\n  for (const button of buttons) {\n    if (button.hasAttribute('disabled')) {\n      continue;\n    }\n    button.addEventListener('click', (event: PointerEvent): void => {\n      button.ariaPressed = 'true';\n    }, false);\n    if (button.hasAttribute('data-last')) {\n      break;\n    }\n  }\n})();\n";

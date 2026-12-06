@@ -6,7 +6,8 @@
 //! prints its own line (`mutate receipt: ...`); this is the verb's.
 //!
 //! Revision History
-//! - 2026-11-06T19:42:55Z @AI(PRD-875-EXT P14 phase 5): NEW.
+//! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The summary line of `receipt`: its gate count and the total of its rows.
 pub fn render_receipt_summary(receipt: &crate::receipt::Receipt) -> std::string::String {

@@ -1,7 +1,8 @@
 //! A document click starts a two-tick interval. A second click restarts its delay.
 //!
 //! Revision History
-//! - 2026-12-04T03:26:42Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Build the same interval program for the compiler and Boa.
+//! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Build the same interval program for the compiler and Boa.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program() -> Result<
   typewright::domain::ts_module::module::TsModule,

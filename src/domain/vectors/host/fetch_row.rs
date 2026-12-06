@@ -13,7 +13,7 @@
 //! never a row and never a refusal.
 //!
 //! A row matches on its normalized method and that URL compared byte for byte; there is no
-//! pattern, prefix or wildcard, so a vector names every request it expects (PRD-875 plan HOST-A:
+//! pattern, prefix or wildcard, so a vector names every request it expects (typewright-v1 plan HOST-A:
 //! "method + URL → status + body"). `status` is in 200..=599, the range a `Response` can be built
 //! with, and a null-body status (204, 205, 304) carries an empty body, which every executor serves
 //! as no body. The fields are PRIVATE and read through `method`, `url`, `status` and `body`, so
@@ -23,16 +23,17 @@
 //! construction. A later field (a request body) follows the same pattern.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `method`, `url`, `status`, `body`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the URL contract (resolved and serialized,
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `method`, `url`, `status`, `body`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the URL contract (resolved and serialized,
 //!   every executor resolves first), the validated constructor `new` (absolute URL, 200..=599, no
 //!   body on a null-body status) and `#[non_exhaustive]`.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the fields are private, read through
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the fields are private, read through
 //!   `method()`, `url()`, `status()` and `body()` (public fields under `#[non_exhaustive]` let any
 //!   crate assign `row.status = 101` after `new`); `has_scheme` moved to its own leaf, shared with
 //!   `HostLocation::new`; the tests read through the accessors.
-//! - 2026-10-25T00:25:00Z @AI(PRD-875-EXT P1): a test that pins the null-body statuses as exactly 204, 205 and 304 and their neighbours (the mutation gate found 205 and 304 untested); no existing test changed.
-//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): a private last field `headers`, `with_headers` and `headers()`. `new` is unchanged and builds a row with no headers.
+//! - 2026-10-25T00:25:00Z @AI(typewright-v1 P1): a test that pins the null-body statuses as exactly 204, 205 and 304 and their neighbours (the mutation gate found 205 and 304 untested); no existing test changed.
+//! - 2026-11-15T14:50:00Z @AI(typewright-v1 D3): a private last field `headers`, `with_headers` and `headers()`. `new` is unchanged and builds a row with no headers.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The statuses whose response has no body (WHATWG Fetch "null body status") in 200..=599.
 const NULL_BODY_STATUSES: [u16; 3] = [204, 205, 304];

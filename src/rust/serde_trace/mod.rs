@@ -1,7 +1,7 @@
 //! The Rust front end of the data model: a Rust type's own serde impl, traced, as declarations of
 //! `domain::data_model` (behind the `serde-trace` feature).
 //!
-//! Scott, 2026-11-19, on a card, "Trace its serde impl": the front end reads what serde itself does, through
+//! the owner, 2026-11-19, on a card, "Trace its serde impl": the front end reads what serde itself does, through
 //! serde-reflection (MIT OR Apache-2.0), so a field's name, a rename and a variant's order come from the impl that
 //! writes the wire and cannot drift from it. The trace reads the type's `Deserialize`, so a traced type needs one.
 //!
@@ -32,12 +32,13 @@
 //! declared as always present. A type that omits fields on the wire is not described exactly.
 //!
 //! Revision History
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Expose the typed enum schema and its view.
-//! - 2026-12-05T03:35:33Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `field_writes`, appended last: a data record's fields written from typed values.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): NEW.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Expose the typed enum schema and its view.
+//! - 2026-12-05T03:35:33Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `field_writes`, appended last: a data record's fields written from typed values.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod data_trace;
 pub(crate) mod lower_container;

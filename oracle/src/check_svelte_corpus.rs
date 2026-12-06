@@ -10,7 +10,7 @@
 //!    module, with the strip's own `export {};` marker folded when the TypeScript writes no export), and a
 //!    component has a script in both projections or in neither;
 //! 3. a module script is in the TypeScript projection only, and erases to nothing (`check_pair` against the empty
-//!    JavaScript): it holds types alone (the Trusted Types declaration, on Scott's ruling "Module script, declare
+//!    JavaScript): it holds types alone (the Trusted Types declaration, on the owner's ruling "Module script, declare
 //!    var", 2026-11-18);
 //! 4. no script element's text, in either projection, holds a raw HTML script-data hazard or line separator
 //!    (`check_raw_text`): the reading and the digest see a script's cooked values, not how they were spelled. The
@@ -21,11 +21,12 @@
 //! projection.
 //!
 //! Revision History
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
-//! - 2026-11-18T19:50:22Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
-//! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the instance scripts are compared by `check_instance_script` (as Svelte reads them), not `check_pair`: a component whose only import is a type import erased to `export {};` against its correct empty JavaScript.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): check 4: each script element's text (the instance scripts and the module script) is scanned for a raw script-data hazard or line separator (`check_raw_text`), after the other checks; one test.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:50:22Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Module script, declare var"): check 3: a module script is in the TypeScript projection only and erases to nothing.
+//! - 2026-11-19T23:35:00Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): the instance scripts are compared by `check_instance_script` (as Svelte reads them), not `check_pair`: a component whose only import is a type import erased to `export {};` against its correct empty JavaScript.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): check 4: each script element's text (the instance scripts and the module script) is scanned for a raw script-data hazard or line separator (`check_raw_text`), after the other checks; one test.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The number of components checked, when every one agrees with its model.
 pub fn check_svelte_corpus(

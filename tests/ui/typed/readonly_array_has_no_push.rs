@@ -1,5 +1,5 @@
 //! Test: pushing to a readonly array does not compile.
-//! Justification: lib.dom gives some arrays as `ReadonlyArray<T>`, which a script reads but does not change (Scott's
+//! Justification: lib.dom gives some arrays as `ReadonlyArray<T>`, which a script reads but does not change (the owner's
 //! ruling "New TsReadonlyArray<T>"); `TsReadonlyArray` offers the index read and no `push`, as TypeScript has none on
 //! `readonly T[]`.
 
@@ -23,4 +23,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-26T14:24:50Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): NEW.
+// - 2026-11-26T14:24:50Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): NEW.

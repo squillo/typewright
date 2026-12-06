@@ -1,9 +1,10 @@
 //! Stable names for competing supplied tuples of one family.
 //!
 //! Revision History
-//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
-//! - 2026-11-29T21:36:41Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): the constructor ties of `MediaStream` (`stream`, `tracks`) and `ImageData` (`size`), appended LAST; their test, appended LAST.
-//! - 2026-11-30T01:25:18Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): the width-two constructor tie of `URLPattern` (`url` for a base URL, `options` for the options), reachable once its input maps, appended LAST; its test cases, appended LAST.
+//! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T21:36:41Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Stable type suffix each (Recommended)"): the constructor ties of `MediaStream` (`stream`, `tracks`) and `ImageData` (`size`), appended LAST; their test, appended LAST.
+//! - 2026-11-30T01:25:18Z @AI(typewright-v1 take-in of TW-7 string or URLPatternInit and overloads slice 2, on the owner's ruling "Stable type suffix each (Recommended)"): the width-two constructor tie of `URLPattern` (`url` for a base URL, `options` for the options), reachable once its input maps, appended LAST; its test cases, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The table is keyed by declaring owner, JS name and complete alias-expanded tuple before area gates.
 /// `CanvasFillRule` is the two-literal union. The WebGL size overload takes three numeric aliases.

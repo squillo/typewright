@@ -2,7 +2,7 @@
 //!
 //! A generated class marker's `new_1`, `new_3`, `new_1_stream`, … each take the arguments of one supplied width of
 //! that class's constructor, each an `Ex` `Assignable` to its parameter, and give one of these: the operands in
-//! declared order and every read of each (Scott's rulings "Checked args to Block::construct (Recommended)" and
+//! declared order and every read of each (the owner's rulings "Checked args to Block::construct (Recommended)" and
 //! "Supplied JS arguments (Recommended)"). Only `Block::construct` takes it, and it prints `new C(operands)` once.
 //! The fields are private and its constructor is crate-private, so only the generated code can make one: there is
 //! no public class string, no argument `Vec` and no "any constructor". `'s` and `R` are invariant, so arguments of
@@ -10,8 +10,9 @@
 //! compiled with `dom-core`, which every `dom-*` area turns on, because only the generated classes make one.
 //!
 //! Revision History
-//! - 2026-11-29T21:44:27Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
-//! - 2026-12-01T15:28:18Z @AI(PRD-875-EXT tour gap G4 take-in, finding Q6 of the ARIA lane): `new` is compiled only with an area whose generated classes call it (animation, canvas, css, media, net, webaudio), so `dom-core` alone, as the harness's test build has it, leaves no dead code.
+//! - 2026-11-29T21:44:27Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-12-01T15:28:18Z @AI(typewright-v1 tour gap G4 take-in, finding Q6 of the ARIA lane): `new` is compiled only with an area whose generated classes call it (animation, canvas, css, media, net, webaudio), so `dom-core` alone, as the harness's test build has it, leaves no dead code.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The arguments of one constructor overload whose result is an `R`.
 pub struct CtorArgs<'s, R: crate::rust::ty::Ty> {

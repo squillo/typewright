@@ -4,7 +4,7 @@
 //! per accepted supplied width, chosen as an overloaded method's calls are (`OverloadSelection::select`, under the
 //! JS name `new`): every declaration takes part in the naming and in the result check, two complete tuples of one
 //! width each get their reviewed label (`overload_label`) whether or not both map, a prefix stops at its first
-//! unmapped argument, and a deprecated, variadic, generic or seven-formal declaration is refused (Scott's rulings
+//! unmapped argument, and a deprecated, variadic, generic or seven-formal declaration is refused (the owner's rulings
 //! "Supplied JS arguments (Recommended)" and "Stable type suffix each (Recommended)").
 //!
 //! Two rules are the constructor's own. A family in which any declaration constructs an application of its class
@@ -15,7 +15,8 @@
 //! it.
 //!
 //! Revision History
-//! - 2026-11-29T21:35:26Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-11-29T21:35:26Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The constructor calls of the class `owner` of `dom`, given the file's `lines`, the marker `places` (as `map_type`
 /// takes them) and the classes `zero` admits at width zero: each call is named `new_` and its width (and label), its
@@ -194,7 +195,7 @@ mod tests {
     // Test: `MediaStream`'s three declarations give `new_1_stream` and `new_1_tracks`, and its `new()` (line 4) is
     // refused at width zero; with the class on the allowlist, `new_0` comes first.
     // Justification: two one-argument constructors need two names, and a constructor from nothing is generated
-    // only where the WebIDL-cited allowlist names the class (Scott's ruling on zero-argument `new()`).
+    // only where the WebIDL-cited allowlist names the class (the owner's ruling on zero-argument `new()`).
     let source = "interface MediaStream { }\ninterface MediaStreamTrack { }\ndeclare var MediaStream: {\n    new(): MediaStream;\n    new(stream: MediaStream): MediaStream;\n    new(tracks: MediaStreamTrack[]): MediaStream;\n};\n";
     let places = ["MediaStream", "MediaStreamTrack"];
     let refused = match select(source, "MediaStream", &places, &[]) {
@@ -223,7 +224,7 @@ mod tests {
     // Test: a declaration whose one parameter is optional gives `new_1`, and its width zero is refused unless the
     // allowlist names the class; another class on the allowlist does not admit it.
     // Justification: `new Probe()` is a constructor from nothing whether the declaration says `new()` or leaves
-    // every argument out (Scott's ruling on zero-argument `new()`).
+    // every argument out (the owner's ruling on zero-argument `new()`).
     let source = "interface Probe { }\ndeclare var Probe: {\n    new(input?: string): Probe;\n    new(a: number, b: number): Probe;\n};\n";
     for zero in [&[][..], &["Other"][..]] {
       let selection = match select(source, "Probe", &["Probe"], zero) {
@@ -284,7 +285,7 @@ mod tests {
     // Test: `ImageData`'s size declaration gives `new_2_size` and `new_3_size`, and its data declaration (line 5),
     // whose first argument does not map, is refused whole.
     // Justification: labels are decided from every declaration, so mapping the data branch later renames nothing
-    // (Scott's ruling "Stable type suffix each (Recommended)").
+    // (the owner's ruling "Stable type suffix each (Recommended)").
     let source = "interface ImageData { }\ninterface ImageDataSettings { colorSpace?: string; }\ndeclare var ImageData: {\n    new(sw: number, sh: number, settings?: ImageDataSettings): ImageData;\n    new(data: Missing, sw: number, sh?: number, settings?: ImageDataSettings): ImageData;\n};\n";
     let selection = match select(
       source,

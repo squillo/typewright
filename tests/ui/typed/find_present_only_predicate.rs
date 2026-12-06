@@ -1,7 +1,7 @@
 //! A find predicate must account for holes in the receiver.
 //!
 //! Revision History
-//! - 2026-11-29T17:44:26Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): NEW.
+//! - 2026-11-29T17:44:26Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): NEW.
 
 fn main() {
   // Test: try to pass a number-only predicate to find on each array marker.

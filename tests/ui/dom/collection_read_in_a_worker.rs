@@ -2,7 +2,7 @@
 //! Justification: The document receiver requires the DOM capability.
 //!
 //! Revision History
-//! - 2026-11-29T19:24:18Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW.
+//! - 2026-11-29T19:24:18Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
 
 fn main() {
   let _ = typewright::rust::script::Script::worker_iife(

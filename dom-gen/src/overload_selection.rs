@@ -1,7 +1,8 @@
 //! The supported supplied widths of a merged instance method.
 //!
 //! Revision History
-//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Each accepted prefix carries its source through the ordinary call descriptor. A refusal identifies
 /// the declaration and, where only part of it is suppressed, the supplied width.

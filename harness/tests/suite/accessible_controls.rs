@@ -1,7 +1,8 @@
 //! Observe accessible control construction and activation in Boa.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Observe accessible control construction and activation in Boa.
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Observe accessible control construction and activation in Boa.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The same native-button program used by the printer test.
 #[path = "../../../tests/fixtures/accessible_button.rs"]

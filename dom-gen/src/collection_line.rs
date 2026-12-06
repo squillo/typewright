@@ -1,7 +1,8 @@
 //! The history line for a member that first mapped through a collection.
 //!
 //! Revision History
-//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW.
+//! - 2026-11-29T19:22:28Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The generated history line when an exact collection path occurs, or when the module declares one.
 pub fn collection_line(text: &str, declares: bool) -> &'static str {
@@ -9,7 +10,7 @@ pub fn collection_line(text: &str, declares: bool) -> &'static str {
     || text.contains("crate::rust::dom::core::node_list_of::NodeListOf<")
     || text.contains("crate::rust::dom::core::html_collection_of::HtmlCollectionOf<")
   {
-    "//! - 2026-11-29T19:22:28Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling \"One tree, checked\"): its generic DOM collections, generated.\n"
+    "//! - 2026-11-29T19:22:28Z @AI(typewright-v1 TW-7 collections, on the owner's ruling \"One tree, checked\"): its generic DOM collections, generated.\n"
   } else {
     ""
   }

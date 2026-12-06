@@ -1,13 +1,14 @@
 //! `Block::walk`: visit each item of a list, `for (const item of list) { … }`.
 //!
 //! Revision History
-//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
 {
-  /// `for (const item of list) { body }`: visits each item of `list`, in order (Scott's ruling "Typed list recursion
+  /// `for (const item of list) { body }`: visits each item of `list`, in order (the owner's ruling "Typed list recursion
   /// (Recommended)"). The list's marker must be `Iterable`: an array, a readonly array, and with `dom-core` a
   /// `NodeListOf` or an `HTMLCollectionOf`; a string, iterable in JavaScript, is not offered. The body gets each item
   /// as a `Var` of the list's `Item` type, bound by a `const` with no annotation (TypeScript allows none there) and
@@ -202,7 +203,7 @@ mod tests {
     // Test: in a walk body, `when` whose arm ends in `again()` prints `if (test) { continue; }`, one whose arm declares
     // a constant and ends in `stop()` prints `if (test) { const last = letter; break; }`, with no `else`; an `if_` in
     // the same body prints a plain `if`; and the statements after them print in order.
-    // Justification: an arm ends the visit in its own tail (Scott's ruling "Arm ends the step (Recommended)"), and
+    // Justification: an arm ends the visit in its own tail (the owner's ruling "Arm ends the step (Recommended)"), and
     // inside an arm `again()` must skip the rest of the body, which only `continue;` does; `if_` does not leave the
     // block, so a walk body keeps it.
     let module = script(|b| {

@@ -12,15 +12,16 @@
 //!
 //! The scan is a line scan with the limits `data_reads` states (it cannot see a name built at run time).
 //! `--reverify` in phase 4 is the backstop for what a scan cannot see. It reads live sources, so it is not part of
-//! the `mutate` gate's judge (SQUILLO_BOOK ch15 §320). Two files are skipped because they contain the patterns as
+//! the `mutate` gate's judge (the design book ch15 §320). Two files are skipped because they contain the patterns as
 //! DATA: the scanner and this test. The `mutate` gate itself is skipped: this tool never runs it (the bash tool does,
-//! SQUILLO_BOOK ch15 §78), so its verdicts are never cached and its sources' reads (the fixture crate's test switch,
+//! the design book ch15 §78), so its verdicts are never cached and its sources' reads (the fixture crate's test switch,
 //! the runner's own environment scan) are not data inputs of anything cached.
 //!
 //! Revision History
-//! - 2026-10-28T00:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-10-28T01:15:00Z @AI(PRD-875-EXT P14 phase 3): an include is allowed when its path is one of the root's hashed files (the first run flagged the orchestrator's own recorded logs, which the key already covers).
-//! - 2026-10-28T15:55:00Z @AI(PRD-875-EXT P14 phase 4): skips the `mutate` gate (never run by this tool, so never cached) and drops the allowance that existed only for its fixture's switch.
+//! - 2026-10-28T00:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-10-28T01:15:00Z @AI(typewright-v1 P14 phase 3): an include is allowed when its path is one of the root's hashed files (the first run flagged the orchestrator's own recorded logs, which the key already covers).
+//! - 2026-10-28T15:55:00Z @AI(typewright-v1 P14 phase 4): skips the `mutate` gate (never run by this tool, so never cached) and drops the allowance that existed only for its fixture's switch.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

@@ -15,10 +15,11 @@
 //! modifiers (`private`, `readonly`, `abstract`) and type parameters.
 //!
 //! Revision History
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ClassDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the five accessors are at every vocabulary, for the generic printer and audit; `new` stays Page's.
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): append static blocks to the checked class in definition order.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): NEW.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `ClassDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): the five accessors are at every vocabulary, for the generic printer and audit; `new` stays Page's.
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): append static blocks to the checked class in definition order.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A checked class declaration.
 #[derive(Debug, Clone, PartialEq)]

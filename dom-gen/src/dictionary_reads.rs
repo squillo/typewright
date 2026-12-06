@@ -1,14 +1,15 @@
 //! `dictionary_reads`: the generated members of a dictionary, which are reads only.
 //!
 //! A dictionary is a value that the script built or that a member returned, so its members are read, never
-//! assigned (Scott's ruling "Read trait"). A required member reads as its type. An optional member may be absent, so
+//! assigned (the owner's ruling "Read trait"). A required member reads as its type. An optional member may be absent, so
 //! it reads as `OrUndefined` of its type; a nullable one is skipped, since `OrUndefined` holds a non-null type only.
-//! A member whose type does not map is skipped (Scott's ruling "Skip unmapped"), as is a deprecated one. Only its own
+//! A member whose type does not map is skipped (the owner's ruling "Skip unmapped"), as is a deprecated one. Only its own
 //! members are read here; an ancestor's reach it through `Extends`, as for every other owner.
 //!
 //! Revision History
-//! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): NEW.
-//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-11-23T00:41:38Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Read trait" and "Skip unmapped"): NEW.
+//! - 2026-11-26T14:54:44Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The reads of the dictionary `owner` of `dom`, in the file's order, given the file's `lines` and `places` (as
 /// `map_type` takes them).

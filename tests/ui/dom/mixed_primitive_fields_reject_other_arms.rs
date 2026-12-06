@@ -2,7 +2,7 @@
 //! Justification: sharing the string arm does not make the two other arms interchangeable.
 //!
 //! Revision History
-//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): NEW.
 
 // Test: both fields reject an unrelated primitive and a union with an extra arm.
 // Justification: a shared string alternative cannot justify a different complete union.

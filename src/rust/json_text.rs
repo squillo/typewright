@@ -4,8 +4,9 @@
 //! function, `undefined` or a DOM node never reaches `JSON.stringify`.
 //!
 //! Revision History
-//! - 2026-12-05T02:11:44Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
-//! - 2026-12-05T03:13:17Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `TsString`, `TsBoolean`, the finite `JsonNumber` and a list of `JsonText` are `JsonText`; a raw `TsNumber` is not.
+//! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
+//! - 2026-12-05T03:13:17Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `TsString`, `TsBoolean`, the finite `JsonNumber` and a list of `JsonText` are `JsonText`; a raw `TsNumber` is not.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A type whose values `JSON.stringify` turns into JSON text.
 pub trait JsonText: crate::rust::ty::Ty {}

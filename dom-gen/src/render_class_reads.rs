@@ -6,7 +6,8 @@
 //! its class's own.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The inherent impl of `Ex<'s, ClassOf<marker>>` for the class `lib`, declaring `members`, each with the areas its
 /// `cfg` line names; nothing when there are none.

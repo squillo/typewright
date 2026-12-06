@@ -11,9 +11,10 @@
 //! (`diagnostic::do_not_recommend`), so the refusal reads the same whichever DOM areas are on.
 //!
 //! Revision History
-//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): NEW.
-//! - 2026-12-03T20:34:40Z @AI(PRD-875-EXT G9, on Scott's ruling "Later lane (Recommended)"): Walk NodeList, DOMTokenList and FileList with their declared items.
-//! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 04, on Scott's ruling "Re-pin it (Recommended)"): Name each supported list in the walk diagnostic.
+//! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): NEW.
+//! - 2026-12-03T20:34:40Z @AI(typewright-v1 G9, on the owner's ruling "Later lane (Recommended)"): Walk NodeList, DOMTokenList and FileList with their declared items.
+//! - 2026-12-03T23:16:00Z @AI(typewright-v1 04, on the owner's ruling "Re-pin it (Recommended)"): Name each supported list in the walk diagnostic.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A list `Block::walk` visits: each item is an `Item`.
 #[diagnostic::on_unimplemented(

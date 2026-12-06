@@ -18,65 +18,66 @@
 //! proptest can shrink a failure to a minimal program.
 //!
 //! Revision History
-//! - 2026-10-24T00:10:00Z @AI(PRD-875-EXT P2): NEW.
-//! - 2026-11-01T15:18:19Z @AI(PRD-875-EXT P11 step A1): the generator draws conditional expressions (`Ex::Cond`) too, and the vacuity guard requires
+//! - 2026-10-24T00:10:00Z @AI(typewright-v1 P2): NEW.
+//! - 2026-11-01T15:18:19Z @AI(typewright-v1 P11 step A1): the generator draws conditional expressions (`Ex::Cond`) too, and the vacuity guard requires
 //!   `(cond ` in the digests; the 256 programs are a new population (one more kind of node to draw), still deterministic.
 //!   One more test hands the oracle the conditional shapes whose grouping matters, by hand (`cond`).
-//! - 2026-11-08T20:58:21Z @AI(PRD-875-EXT W6 landing lane E): one more test hands the oracle the W6 model nodes by hand, printed under `PrintStyle::HouseDouble` (`w6model`): a construct
+//! - 2026-11-08T20:58:21Z @AI(typewright-v1 W6 landing lane E): one more test hands the oracle the W6 model nodes by hand, printed under `PrintStyle::HouseDouble` (`w6model`): a construct
 //!   (every callee grouping), an array (empty, nested, assignment-level items) and `>` (against `+`, `===`, `&&` and itself). The generator's 256 programs are unchanged.
-//! - 2026-11-09T01:47:34Z @AI(PRD-875-EXT W6 verify L7): a SECOND, wide generator family (`Wx`, `Ws`, `wide_ex`, `wide_program`, `build_wide`) draws the W6 forms on purpose: `new` (its callee a name, a
+//! - 2026-11-09T01:47:34Z @AI(typewright-v1 W6 verify L7): a SECOND, wide generator family (`Wx`, `Ws`, `wide_ex`, `wide_program`, `build_wide`) draws the W6 forms on purpose: `new` (its callee a name, a
 //!   member, a call, a `new` or an array), an array, and `>` against every operator, a shape and a negative literal. Three tests are appended LAST: `wide_programs_are_emitted_to_the_corpus_for_the_oracle` (pairs `w6g000`
 //!   ... `w6g255`, `HouseClassic`), `the_wide_generator_reaches_construct_array_and_greater_than_where_grouping_is_decided` and, behind `syntax`, `every_wide_javascript_parses_under_the_engines_own_parser`. Nothing above changed: the
 //!   first family's `Ex`, `ex`, `build_ex`, `OPS` and its 256 programs (`p000` ... `p255`) are the same bytes, so its corpus pairs and digests are the same.
-//! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): ONE test appended LAST hands the oracle `-`, `*`, `/` and `%` by hand
+//! - 2026-11-12T01:06:23Z @AI(typewright-v1 /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): ONE test appended LAST hands the oracle `-`, `*`, `/` and `%` by hand
 //!   (`arith`, `HouseClassic`): each left-associative at its level, against `+`, `===`, `>` and a negative literal, and the calculator's own `(a - a % b) / b`. `WIDE_OPS`, `OPS`, both
 //!   generator families and their 512 pinned programs are untouched, so no existing corpus pair or digest moves.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_declarations_are_emitted_for_the_oracle`: byte pins and the corpus pairs `function` and `function_module`.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async_and_await_are_emitted_for_the_oracle`: byte pins and the corpus pairs `async` and `async_module`.
-//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_json_value_is_emitted_for_the_oracle`: the byte pin and the corpus pair `json`.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the template literal test for this file (TW-11 L3).
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
-//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
-//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
-//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
-//! - 2026-11-19T04:02:31Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
-//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): `literal_types_are_emitted_for_the_oracle`: a closed refusal set and a tagged result, emitted to the corpus (`literal_types`).
-//! - 2026-11-19T13:58:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): `the_data_model_is_emitted_for_the_oracle`: every row of the one mapping, pinned byte for byte and emitted to the corpus (`data_model`).
-//! - 2026-11-19T15:33:03Z @AI(PRD-875-EXT, the data model's struct variants, for the Rust front end on Scott's ruling "Trace its serde impl"): `a_struct_variant_is_emitted_for_the_oracle`: pinned byte for byte and emitted to the corpus (`data_model_struct_variant`).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
-//! - 2026-11-28T20:40:46Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `value_arrows_are_emitted_for_the_oracle`, appended last: the value arrows' pinned bytes, and the pair written to the corpus.
-//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin match exits and write the default-feature oracle specimen.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` corpus pair `switch` is deleted; the `match` pair is the switch statement the oracle verifies.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check collection annotations against the corpus.
-//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin inference-only returns and destructured names in audit text.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a test, appended last: a classic script awaiting two dynamic imports inside a `try`, pinned in both projections and by its digest, and written to the corpus.
-//! - 2026-12-05T03:16:37Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's JSON writes (`examples::extension_storage`), pinned TS and JS and written to the typed corpus as `typed_extension_storage`; the test, appended last.
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): the popup's site rows (`examples::extension_popup::site_rows`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows`; the test, appended last.
-//! - 2026-12-05T09:37:26Z @AI(PRD-875-EXT 16-module-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's module calls (`examples::extension_popup::module_calls`), pinned TS and JS and written to the typed corpus as `typed_extension_module_calls`; the test, appended last.
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section` (`examples::extension_popup::site_rows_in_section`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows_section`; the test, appended last.
-//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's test hooks (`examples::extension_popup::hook_exports`), pinned TS and JS and written to the typed corpus as `typed_extension_hook_exports`; the test, appended last.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's site key, toggle listener and verb dispatch (`examples::extension_popup::{site_key, toggle_listener, verb_dispatch}`), pinned TS and JS and written to the typed corpus; the verb dispatch's audit projection holds the literal union; three tests, appended last.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): `comments_are_emitted_for_the_oracle`: byte pins of every comment shape and the corpus pairs `comment` and `comment_module`.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): `comparisons_are_emitted_for_the_oracle`: byte pins and the corpus pair `compare`, with the two shapes TypeScript would misread.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `function_declarations_are_emitted_for_the_oracle`: byte pins and the corpus pairs `function` and `function_module`.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `async_and_await_are_emitted_for_the_oracle`: byte pins and the corpus pairs `async` and `async_module`.
+//! - 2026-11-15T04:55:00Z @AI(typewright-v1 TW-11 S1, L13): `a_json_value_is_emitted_for_the_oracle`: the byte pin and the corpus pair `json`.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `default_exports_and_the_import_forms_are_emitted_for_the_oracle`: byte pins and the corpus pairs `default_module` and `default_name_module`.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): the template literal test for this file (TW-11 L3).
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): the `??` test for this file.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): `optional_chains_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional`.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): `negation_power_and_in_are_emitted_for_the_oracle`: byte pins and the corpus pair `power`.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): `a_switch_is_emitted_for_the_oracle`: byte pins and the corpus pair `switch`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): `any_function_and_object_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `fntypes`.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): `assertions_are_emitted_for_the_oracle`: byte pins and the corpus pair `assert`.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `classes_are_emitted_for_the_oracle`: byte pins and the corpus pair `class`.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `node_list_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `nodelist`.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): `an_exported_class_is_emitted_for_the_oracle`: byte pins and the corpus pair `class_module`.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): `optional_calls_are_emitted_for_the_oracle`: byte pins and the corpus pair `optional_call`.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): `spreads_are_emitted_for_the_oracle`: byte pins and the corpus pair `spread`.
+//! - 2026-11-18T12:55:00Z @AI(typewright-v1 TW-11 L10, on the owner's ruling (2026-11-18, "One neutral word")): the corpus word list expects `(ty name ` in place of `(ty dom `.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): `named_and_generic_types_are_emitted_for_the_oracle`: byte pins and the corpus pair `named`.
+//! - 2026-11-18T13:22:00Z @AI(typewright-v1 TW-11 L9, type imports): `type_imports_are_emitted_for_the_oracle`: byte pins and the corpus pairs `import_type` and `import_type_run`.
+//! - 2026-11-18T13:32:00Z @AI(typewright-v1 TW-11 L8, destructuring): `destructurings_are_emitted_for_the_oracle`: byte pins and the corpus pair `destructuring`.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `Reference::Name` holds a `Name`, so its three constructions here convert their `JsIdent` with `.into()`; `a_unicode_name_prints_its_text_where_it_is_declared_and_read` pins the bytes and writes the `unicode_names` pair.
+//! - 2026-11-19T04:02:31Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `type_declarations_are_emitted_for_the_oracle`: an exported interface and type alias, pinned in both projections and emitted to the corpus (`type_declarations`, `type_declarations_only`).
+//! - 2026-11-19T04:44:06Z @AI(typewright-v1, literal types, for the a consumer lane's ports): `literal_types_are_emitted_for_the_oracle`: a closed refusal set and a tagged result, emitted to the corpus (`literal_types`).
+//! - 2026-11-19T13:58:00Z @AI(typewright-v1, the data model, on the owner's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): `the_data_model_is_emitted_for_the_oracle`: every row of the one mapping, pinned byte for byte and emitted to the corpus (`data_model`).
+//! - 2026-11-19T15:33:03Z @AI(typewright-v1, the data model's struct variants, for the Rust front end on the owner's ruling "Trace its serde impl"): `a_struct_variant_is_emitted_for_the_oracle`: pinned byte for byte and emitted to the corpus (`data_model_struct_variant`).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/printer_roundtrip.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:40:46Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): `value_arrows_are_emitted_for_the_oracle`, appended last: the value arrows' pinned bytes, and the pair written to the corpus.
+//! - 2026-11-28T20:41:39Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): pin match exits and write the default-feature oracle specimen.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` corpus pair `switch` is deleted; the `match` pair is the switch statement the oracle verifies.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): check collection annotations against the corpus.
+//! - 2026-11-29T19:27:46Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin inference-only returns and destructured names in audit text.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a test, appended last: a classic script awaiting two dynamic imports inside a `try`, pinned in both projections and by its digest, and written to the corpus.
+//! - 2026-12-05T03:16:37Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the extension page's JSON writes (`examples::extension_storage`), pinned TS and JS and written to the typed corpus as `typed_extension_storage`; the test, appended last.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): the popup's site rows (`examples::extension_popup::site_rows`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows`; the test, appended last.
+//! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's module calls (`examples::extension_popup::module_calls`), pinned TS and JS and written to the typed corpus as `typed_extension_module_calls`; the test, appended last.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section` (`examples::extension_popup::site_rows_in_section`), pinned TS and JS and written to the typed corpus as `typed_extension_site_rows_section`; the test, appended last.
+//! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's test hooks (`examples::extension_popup::hook_exports`), pinned TS and JS and written to the typed corpus as `typed_extension_hook_exports`; the test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's site key, toggle listener and verb dispatch (`examples::extension_popup::{site_key, toggle_listener, verb_dispatch}`), pinned TS and JS and written to the typed corpus; the verb dispatch's audit projection holds the literal union; three tests, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -1129,7 +1130,7 @@ fn construct_array_and_greater_than_are_emitted_under_double_quote_for_the_oracl
 // The 256 programs above are a PINNED population (`p000` ... `p255`: the corpus and the oracle are keyed on
 // them), so nothing above is widened. A new entry in `ex`, a seventh operator in `build_ex`'s table or a new
 // `Ex` variant would change the modulus of every draw and so re-draw all of them. The wide family is a
-// SECOND family (LAST-POSITION additive, SQUILLO_BOOK ch15 section 172): its own spec types (`Wx`, `Ws`), its
+// SECOND family (LAST-POSITION additive, the design book ch15 section 172): its own spec types (`Wx`, `Ws`), its
 // own strategies and builders, and its own corpus names (`w6g000` ...). It calls everything above that fits
 // and edits none of it: `leaf` and `build_ex` for the leaves, `ty`, `list`, `maybe`, `mapped`, `one_of`,
 // `index`, `binding`, `property`, `read`, `Namer`, `runner`, `fail`. `build_st` and `build_item` cannot be
@@ -3308,7 +3309,7 @@ fn type_declarations_are_emitted_for_the_oracle() -> Result<(), Failure> {
   // Test: a module exporting an interface (a function-typed member, an optional member, a generic member), a type
   // alias and a constant annotated with the alias; and a module exporting only an empty interface and a type alias.
   // Each prints the pinned bytes and is written to the corpus, as `type_declarations` and `type_declarations_only`.
-  // Justification: Scott's rulings "Both" (interface and type alias) and "Next, after keyed record". oxc reads both
+  // Justification: the owner's rulings "Both" (interface and type alias) and "Next, after keyed record". oxc reads both
   // declarations back, so a printer that dropped a member, an `export` or a `?` gives a tree the digest tells apart;
   // oxc's own strip drops both, and ends a file left with no import or export with `export {};`, which the erasure
   // check compares with the printer's JavaScript.
@@ -3397,7 +3398,7 @@ fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
   // Test: a module exporting a closed refusal set (a union of string literal types), a result as a tagged union
   // (object types tagged `ok: true` and `ok: false`) and a string literal type holding a quote and `</script>`
   // prints the pinned TypeScript, erases to `export {};` and is written to the corpus as `literal_types`.
-  // Justification: the Nimble lane's ports return `Result<Outcome, Refusal>` with a closed refusal enum, which
+  // Justification: the a consumer lane's ports return `Result<Outcome, Refusal>` with a closed refusal enum, which
   // TypeScript spells this way. oxc reads each literal back, so a printer that dropped a tag, wrote `true` as
   // `boolean` or wrote the hazardous text raw gives a tree the digest tells apart.
   let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
@@ -3471,7 +3472,7 @@ fn literal_types_are_emitted_for_the_oracle() -> Result<(), Failure> {
 fn the_data_model_is_emitted_for_the_oracle() -> Result<(), Failure> {
   // Test: a record using every type of the data model, an enum of unit and newtype variants and an alias map to the
   // pinned TypeScript, which erases to `export {};` and is written to the corpus as `data_model`.
-  // Justification: the data model is the one place Rust and N Lang declarations become TypeScript (Scott's ruling
+  // Justification: the data model is the one place Rust and N Lang declarations become TypeScript (the owner's ruling
   // "One Rust-semantic core"); the pin is the mapping table read row by row, and oxc reads it back, so a row that
   // spelled a type wrongly, dropped `| null` or re-cased `Ok` gives a tree the digest tells apart.
   type DataType = typewright::domain::data_model::data_type::DataType;

@@ -1,8 +1,9 @@
 //! `describe_error`: a Boa error as one line of text for a refusal.
 //!
 //! Revision History
-//! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `to_opaque` is `into_opaque` (consuming, fallible).
+//! - 2026-10-23T15:00:30Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: `to_opaque` is `into_opaque` (consuming, fallible).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The error's kind and message when Boa raised it itself, else the thrown value's string form.
 pub fn describe_error(

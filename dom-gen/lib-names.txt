@@ -1,4 +1,4 @@
-# The order of the generated `LibClass` and `LibType` variants (TW-7 step (b), Scott's ruling "Two tables").
+# The order of the generated `LibClass` and `LibType` variants (TW-7 step (b), the owner's ruling "Two tables").
 # Append-only: dom-gen appends a name lib.dom.d.ts newly declares, and refuses one it no longer declares.
 AacEncoderConfig
 AddEventListenerOptions

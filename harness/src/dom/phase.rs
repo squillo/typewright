@@ -1,7 +1,8 @@
 //! `Phase`: which part of a dispatch is running, and which listeners it runs.
 //!
 //! Revision History
-//! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:41:48Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A dispatch phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -26,7 +26,7 @@
 //! `attr-expr` named `on` and its event, holding the reference. Names are spelled here, not taken from the model's
 //! own `printed_name`, so a printer that misspelled one differs.
 //!
-//! TRUSTED TYPES (Scott's rulings "Module script, declare var" and "One wrapper per component", 2026-11-18): a
+//! TRUSTED TYPES (the owner's rulings "Module script, declare var" and "One wrapper per component", 2026-11-18): a
 //! component whose script or markup writes a sink has the wrapper's `const` first in its script (a script holding
 //! it alone when the component has no statements), and in the TypeScript reading the module script declaring
 //! `trustedTypes` before it; both are the program digest's hand-spelled forms (`digest.rs`).
@@ -35,12 +35,13 @@
 //! `corpus::directory` names (the suite's `main.rs` declares this file once, beside `corpus`, whose digest walker it reads).
 //!
 //! Revision History
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
-//! - 2026-11-18T19:54:06Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): a component that writes a sink, in its script or its markup, digests with the wrapper first in its script and, typed, the module script declaring `trustedTypes`.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): a component's imports, first in its script before the wrapper and the statements, each as the program digest spells a module's import; a type import in the TypeScript reading only. A component with an import has a script in both readings. SCRIPT's grammar gains IMPORT.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): an `{#if}` block digests as `(if BRANCH+ [ELSE])`; NODE's grammar gains it.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): a component tag digests as `(component-tag NAME)` and a render tag as `(render EXPR)`; NODE's grammar gains both.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest walker is named by its one path in the one suite, `crate::corpus::digest` (it was `crate::digest` while `printer_digest` was a binary of its own that loaded `digest.rs` a second time); no digest changes.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T19:54:06Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Module script, declare var" and "One wrapper per component"): a component that writes a sink, in its script or its markup, digests with the wrapper first in its script and, typed, the module script declaring `trustedTypes`.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): a component's imports, first in its script before the wrapper and the statements, each as the program digest spells a module's import; a type import in the TypeScript reading only. A component with an import has a script in both readings. SCRIPT's grammar gains IMPORT.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): an `{#if}` block digests as `(if BRANCH+ [ELSE])`; NODE's grammar gains it.
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): a component tag digests as `(component-tag NAME)` and a render tag as `(render EXPR)`; NODE's grammar gains both.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the digest walker is named by its one path in the one suite, `crate::corpus::digest` (it was `crate::digest` while `printer_digest` was a binary of its own that loaded `digest.rs` a second time); no digest changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The digest of `component` as the TypeScript projection reads (`typed`) or the JavaScript one reads (`!typed`).
 pub fn digest(

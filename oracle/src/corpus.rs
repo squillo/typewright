@@ -7,16 +7,17 @@
 //! gate that passes on nothing is no gate, so "nothing here" is an error, not a pass.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): a `.digest` file is part of a pair and is REQUIRED beside every
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-23T22:45:00Z @AI(typewright-v1 P2): a `.digest` file is part of a pair and is REQUIRED beside every
 //!   one (a pair with no model digest verifies nothing about the tree, so it is refused, never skipped);
 //!   `check_digest` runs after `check_pair`.
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
-//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): after the digest check, each projection's printed text is scanned for a raw script-data hazard or line separator (`check_raw_text`).
-//! - 2026-11-29T19:25:08Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): recognize audit siblings and verify their erasure and type-slot digest.
-//! - 2026-11-29T21:51:26Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): a pair may carry a `.layer` marker naming the layer it was built through, the input a type verdict selects by; it is read as the `.environment` marker is: a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E): a pair may carry a `.shipped` marker listing reserved names; such a pair is refused when either projection names one (`reserved_names`). A marker with no pair, or listing nothing, is refused.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): the listing also takes the printed Svelte components (`<name>.ts.svelte`, `<name>.js.svelte`) and their model digests (`<name>.svelte-digest`), which `check_svelte_corpus` checks; `list` and `Listing` are crate-visible for it. `check_corpus` reads pairs only, as before.
+//! - 2026-11-20T15:55:39Z @AI(typewright-v1 TW-10 E6, on the owner's rulings "Marker file" and "New audited writer"): a pair may carry a `.environment` marker naming the environment it runs in, for a type checker to choose its library; a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): after the digest check, each projection's printed text is scanned for a raw script-data hazard or line separator (`check_raw_text`).
+//! - 2026-11-29T19:25:08Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): recognize audit siblings and verify their erasure and type-slot digest.
+//! - 2026-11-29T21:51:26Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): a pair may carry a `.layer` marker naming the layer it was built through, the input a type verdict selects by; it is read as the `.environment` marker is: a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {

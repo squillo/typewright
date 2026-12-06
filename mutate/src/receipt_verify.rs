@@ -11,8 +11,9 @@
 //! produce for this tree. Which problem exits how is the problem's own (`ReceiptProblem::exit`).
 //!
 //! Revision History
-//! - 2026-11-06T19:48:02Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
-//! - 2026-11-06T20:10:20Z @AI(PRD-875-EXT P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
+//! - 2026-11-06T19:48:02Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
+//! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Every problem in `receipt` against `facts`, in the documented order; empty when they agree.
 pub fn receipt_verify(

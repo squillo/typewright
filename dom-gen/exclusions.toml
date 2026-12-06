@@ -1,4 +1,4 @@
-# exclusions.toml: the lib.dom members dom-gen never generates, each with its reason (PRD-875-EXT TW-7, plan §9
+# exclusions.toml: the lib.dom members dom-gen never generates, each with its reason (typewright-v1 TW-7, plan §9
 # rulings 4 "All as recommended" and 7 "Exclude them too").
 #
 # `deprecated` is the reason for one rule: no member whose JSDoc carries `@deprecated` is generated.
@@ -19,7 +19,7 @@ deprecated = "deprecated in the file: a script built today should not start usin
 # Each reason here starts `an HTML sink`, and these entries' members are exactly the core's `HTML_SINK_NAMES`
 # (src/domain/ts_module/html_sink_names.rs), the names `MemberName::new` refuses: dom-gen's tests/agreement.rs fails
 # otherwise, so an HTML sink is added here and there together. Unlike any other `write` entry, an HTML sink's member
-# name is generated for no owner at all, read, written or called (`html_sink_members`; Scott's ruling "Exclude in
+# name is generated for no owner at all, read, written or called (`html_sink_members`; the owner's ruling "Exclude in
 # dom-gen"), since `MemberName::new` refuses the name itself.
 
 [[write]]
@@ -338,7 +338,7 @@ owner = "Element"
 member = "toggleAttribute"
 reason = "an attribute writer: an `on*`, `src` or `href` attribute runs or loads script"
 
-# Script and navigation sinks a later mechanism would open (TW-7 (c) optional and rest arguments, Scott's ruling
+# Script and navigation sinks a later mechanism would open (TW-7 (c) optional and rest arguments, the owner's ruling
 # "Exclude and pre-list"): each waits today only on a union, so each is listed before that mechanism lands.
 
 [[call]]
@@ -387,7 +387,7 @@ owner = "Response"
 member = "redirect"
 reason = "its redirect response can supply the destination of an intercepted navigation or script request"
 
-# Node writers where the parent's content model is not typed (Scott's rulings "Typed content model (Recommended)" and
+# Node writers where the parent's content model is not typed (the owner's rulings "Typed content model (Recommended)" and
 # "Type Range now"): each inserts a node, or writes text, into a parent no type says admits it, so a script element
 # can be that parent, or the node's subtree can hold a script that runs once connected (a clone of a template's
 # content holds scripts that have not run). Text is written through `set_text_content` and inserted through

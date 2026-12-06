@@ -1,8 +1,9 @@
 //! A script source whose URL is fixed by a Rust associated constant.
 //!
 //! Revision History
-//! - 2026-11-28T21:07:03Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Associated constant for a script source.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): the optional `INTEGRITY` digest, appended last, defaulting to `None`.
+//! - 2026-11-28T21:07:03Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Associated constant for a script source.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): the optional `INTEGRITY` digest, appended last, defaulting to `None`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Implement this on a consumer type to authorize one script source. The loader accepts
 /// absolute HTTPS URLs with an ASCII DNS host, optional port and an unescaped path.

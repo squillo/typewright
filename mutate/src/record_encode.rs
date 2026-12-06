@@ -22,7 +22,8 @@
 //! label or a name (the format is line-based). A refused record is simply not cached.
 //!
 //! Revision History
-//! - 2026-10-28T00:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first line of every record; the version is part of it.
 pub const HEADER: &str = "typewright-mutate ledger record v1";

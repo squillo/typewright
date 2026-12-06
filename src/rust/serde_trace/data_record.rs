@@ -1,9 +1,10 @@
 //! A serde record and its typed field view.
 //!
 //! Revision History
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
-//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Visit each declared field when tracing a decoder.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:41:58Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+//! - 2026-12-03T23:18:12Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Visit each declared field when tracing a decoder.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes the struct, its view and its `Record` implementation; see the module documentation.
 #[macro_export]

@@ -1,7 +1,8 @@
 //! `GateResult`: how one gate of a run ended, for the run's closing summary.
 //!
 //! Revision History
-//! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One gate's outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]

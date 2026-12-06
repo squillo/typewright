@@ -1,7 +1,8 @@
 //! Proof that a generated operand cannot select a competing parameter.
 //!
 //! Revision History
-//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Distinct primitive domains are disjoint. For two classes, every declared subtype of the admitted
 /// Web Audio class must lack the competing class's required discriminator. Unknown heritage or

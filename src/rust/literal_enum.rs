@@ -1,19 +1,20 @@
 //! `LiteralEnum`: a DOM string-literal type whose values are the variants of its Rust enum.
 //!
 //! lib.dom.d.ts declares 239 types as unions of string literals (`type AudioSampleFormat = "f32" | "f32-planar" |
-//! ...`). Each is generated as one Rust enum that is both its marker and its closed set of values (Scott's ruling
+//! ...`). Each is generated as one Rust enum that is both its marker and its closed set of values (the owner's ruling
 //! "Enum is the marker"): `AudioSampleFormat::F32` is a value, and `Block::literal` makes it an
 //! `Ex<'s, AudioSampleFormat>` printed `'f32'`. The marker extends `TsString`, so a literal passes where a string is
 //! wanted, and nothing makes a plain string pass where the literal type is wanted. A literal type `widens`, so a
-//! `const` holding an array or object literal of one is annotated (Scott's ruling "Annotate the const"). `Ty` is sealed, so only the
+//! `const` holding an array or object literal of one is annotated (the owner's ruling "Annotate the const"). `Ty` is sealed, so only the
 //! generated enums are literal types. It is compiled with `dom-core`, which every `dom-*` area turns on, because only
 //! the generated enums implement it.
 //!
 //! Revision History
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
-//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the stand-in widens, as every generated literal type does, and a test that a `const` holding an array of literals is annotated while one holding a literal or a read is not.
-//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): literal matches can visit every variant.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-11-23T17:50:47Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): the stand-in widens, as every generated literal type does, and a test that a `const` holding an array of literals is annotated while one holding a literal or a read is not.
+//! - 2026-11-28T20:38:53Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): literal matches can visit every variant.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A string-literal type whose values are `Self`'s variants.
 pub trait LiteralEnum: crate::rust::non_null::NonNull + Copy {
@@ -90,7 +91,7 @@ mod tests {
     // spells `string`, so `string[]`); `again` holds a read of `both` and `one` holds a single literal, and neither is
     // annotated.
     // Justification: TypeScript infers `string[]` for an unannotated array of literals, which a parameter of the
-    // literal type's array refuses, so the `const` must say its type (Scott's ruling "Annotate the const"); a read
+    // literal type's array refuses, so the `const` must say its type (the owner's ruling "Annotate the const"); a read
     // keeps the type it was declared with and a `const` keeps a single literal's type, so nothing else changes.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,

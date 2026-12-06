@@ -1,8 +1,9 @@
 //! `MutantContext`: where and how one mutant is run.
 //!
 //! Revision History
-//! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
+//! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Everything `run_mutant` needs besides the row.
 #[derive(Debug, Clone, Copy)]

@@ -1,7 +1,8 @@
 //! Verify field reads and helper types against each local interface.
 //!
 //! Revision History
-//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Verify field reads and helper types against each local interface.
+//! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Verify field reads and helper types against each local interface.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Compare every local record decoder's output keys, own reads and called helper return types
 /// with its interface. Annotation-only interfaces have no decoder.

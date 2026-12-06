@@ -5,7 +5,8 @@
 //! of a count (the record decoder, the argument parser) agrees on what a number is.
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW, extracted from `record_decode` (which now calls it) so the argument parser shares the one definition.
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW, extracted from `record_decode` (which now calls it) so the argument parser shares the one definition.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `text` as a number, if it is one or more ASCII digits and fits in a `u64`.
 pub fn ascii_number(text: &str) -> std::option::Option<u64> {

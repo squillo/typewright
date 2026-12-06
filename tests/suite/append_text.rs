@@ -1,7 +1,8 @@
 //! Append a fresh text node to a text-bearing element.
 //!
 //! Revision History
-//! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-03T21:03:33Z @AI(typewright-v1 G10, on the owner's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #[test]
 fn a_paragraph_appends_markup_as_one_text_node() -> Result<(), Box<dyn std::error::Error>> {

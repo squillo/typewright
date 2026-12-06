@@ -2,12 +2,13 @@
 //!
 //! Two reasons, both decidable from the record alone: it cannot be believed (`Unreadable`: it will only ever cost a
 //! re-run and clutter), or it is at least `older_than_days` whole days old. Old is not wrong, but a claim nobody has
-//! re-derived for a month is worth less than a fresh one (SQUILLO_BOOK ch15 §401), and the receipt (phase 5), not the
+//! re-derived for a month is worth less than a fresh one (the design book ch15 §401), and the receipt (phase 5), not the
 //! ledger, is the evidence. A record dated in the future (a clock that was wrong) is not old. Pure: the clock is an
 //! argument.
 //!
 //! Revision History
-//! - 2026-10-28T10:10:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T10:10:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Seconds in a day.
 const DAY: u64 = 86_400;

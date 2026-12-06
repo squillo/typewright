@@ -6,11 +6,12 @@
 //! later; whatever remains when the session ends fails it.
 //!
 //! Revision History
-//! - 2026-10-23T15:02:17Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: the hook receives the typed promise object
+//! - 2026-10-23T15:02:17Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: the hook receives the typed promise object
 //!   (`JsObject<Promise>`). The move to 0.22 is also the REAL fix for a false positive: 0.21.1 marked a
 //!   promise handled only when a handler attached after the rejection, so a handler attached while the
 //!   promise was pending (`p.then(f).catch(g)`) was reported here as unhandled; 0.22 follows the spec.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Unhandled promise rejections, oldest first.
 #[derive(Debug, Default)]

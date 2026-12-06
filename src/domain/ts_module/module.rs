@@ -1,6 +1,6 @@
 //! `TsModule`: the typed program a seam builds and `compile_native` projects to a `ScriptArtifact`.
 //!
-//! The program IS this value (plan D4; Scott's R-Q). It carries how the script is loaded
+//! The program IS this value (plan D4; the owner's R-Q). It carries how the script is loaded
 //! (`ScriptKind`), the print style, and its body in order. A module has two forms. The house
 //! IIFE, built by `TsModule::iife`, is printed `(function () {` … `})();` in both projections and
 //! for both kinds: a `return` in the body is valid (it is a SyntaxError at the top level of a
@@ -13,17 +13,18 @@
 //! their own constructors, so `iife` and `module` keep their meaning.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `TsModule { kind, style, body }` with `iife` and accessors.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): the ES module form: `TsModule::module` and `items`
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): the ES module form: `TsModule::module` and `items`
 //!   (a LAST-POSITION field; `iife` leaves it `None`, so no existing program changes).
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `from_typed_layer`, a crate-private field appended LAST that only `Script` sets, and its read-only accessor, appended LAST.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `TsModule` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): the accessors are at every vocabulary, for the generic printer; `house_iife` (crate-private) builds the IIFE form at any vocabulary, and `iife`, its Page door, calls it.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-30T18:29:45Z @AI(typewright-v1 the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)"): `from_typed_layer`, a crate-private field appended LAST that only `Script` sets, and its read-only accessor, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A typed program: its kind, its print style and its statements.
 #[derive(Debug, Clone, PartialEq)]

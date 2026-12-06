@@ -1,5 +1,5 @@
 //! `String()`, `Number()`, `Date.now()` and `includes` run in Boa: the typed program of
-//! `tests/suite/typed_conversions.rs` in the root crate (tour gap G8, on Scott's ruling "Build all three
+//! `tests/suite/typed_conversions.rs` in the root crate (tour gap G8, on the owner's ruling "Build all three
 //! (Recommended)").
 //!
 //! The program is built here through the typed layer (the suite's `dom-core` dev-dependency) and pinned to the same
@@ -11,8 +11,9 @@
 //! compares by SameValueZero, and the stamp is the harness's own clock start (`clock_stamp(0)`).
 //!
 //! Revision History
-//! - 2026-12-01T18:23:24Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-01T18:23:24Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Module = typewright::domain::ts_module::module::TsModule;

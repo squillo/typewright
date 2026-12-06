@@ -28,26 +28,27 @@
 //! check (R6) and real browsers (R7) are other rungs. oxc is a second implementation of the language, not
 //! the language's specification, and it is pre-1.0, so it is pinned exactly.
 //!
-//! PRD-875-EXT TW-5 (`PRDs/PRD-875-EXT-TYPEWRIGHT-...`).
+//! typewright-v1 TW-5 (`PRDs/typewright-v1-TYPEWRIGHT-...`).
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-23T14:20:00Z @AI(PRD-875-EXT TW-1): the doc names the generator by its real name,
-//!   `typewright` (it still said `squillo_tsgen, becoming typewright` after the rename).
-//! - 2026-10-24T22:25:00Z @AI(PRD-875-EXT P1): html5ever (with its rcdom tree builder) joins oxc as the
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-23T14:20:00Z @AI(typewright-v1 TW-1): the doc names the generator by its real name,
+//!   `typewright` (it still said `the predecessor generator, becoming typewright` after the rename).
+//! - 2026-10-24T22:25:00Z @AI(typewright-v1 P1): html5ever (with its rcdom tree builder) joins oxc as the
 //!   second dependency, for `check_html_corpus`: nothing the generator accepted as trusted HTML parses with a
 //!   foreign-content script. `foreign_script` and `hex_lines` are its two leaves.
-//! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): the doc lists the third check, `check_digest` (the R3 lowering
+//! - 2026-11-15T00:04:00Z @AI(typewright-v1 audit): the doc lists the third check, `check_digest` (the R3 lowering
 //!   check, in the crate since P2), and no longer says R3 is another rung; `#![forbid(unsafe_code)]`, as the
 //!   generator and the harness already carry.
-//! - 2026-11-15T01:40:00Z @AI(PRD-875-EXT TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `split_markup`, `markup_expression`, `read_component` and `check_svelte_corpus`, the reading of a printed Svelte component (html5ever for the markup, oxc for the script and each expression; NOT Svelte's parser).
-//! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `check_instance_script`, appended last: a component's instance scripts compared as Svelte reads them (the strip's own `export {};` marker folded when the TypeScript writes no export).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `check_raw_text`, appended last: the fourth check, a scan of each printed text for a raw script-data hazard or line separator; the doc lists it.
-//! - 2026-11-29T19:36:41Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): name the structural digest modes.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
-//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Check generated record decoders independently.
+//! - 2026-11-15T01:40:00Z @AI(typewright-v1 TW-11 S1): `comment_text`, the read-back of a printed comment for the digest.
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E): `reserved_names`, the scan that refuses a shipped pair naming a test-host capability.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): `split_markup`, `markup_expression`, `read_component` and `check_svelte_corpus`, the reading of a printed Svelte component (html5ever for the markup, oxc for the script and each expression; NOT Svelte's parser).
+//! - 2026-11-19T23:35:00Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): `check_instance_script`, appended last: a component's instance scripts compared as Svelte reads them (the strip's own `export {};` marker folded when the TypeScript writes no export).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): `check_raw_text`, appended last: the fourth check, a scan of each printed text for a raw script-data hazard or line separator; the doc lists it.
+//! - 2026-11-29T19:36:41Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): name the structural digest modes.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
+//! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Check generated record decoders independently.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #![forbid(unsafe_code)]
 
@@ -74,10 +75,10 @@ pub mod reserved_names;
 pub mod source_kind;
 pub mod split_markup;
 
-// PRD-875-EXT, Svelte imports (2026-11-19), appended last.
+// typewright-v1, Svelte imports (2026-11-19), appended last.
 pub mod check_instance_script;
 
-// PRD-875-EXT, the security landing (<STAMP-DATE>), appended last.
+// typewright-v1, the security landing (<STAMP-DATE>), appended last.
 pub mod check_raw_text;
 
 // Type slots included in a structural digest.

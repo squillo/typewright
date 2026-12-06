@@ -4,7 +4,7 @@
 //!
 //! Built only by `TypeName::new`, which takes a checked `JsIdent` and refuses a name some other variant already
 //! spells, with `PrintError::ReservedTypeName`. That keeps one spelling per type, so two different values never
-//! print the same text (SQUILLO_BOOK ch15 §151):
+//! print the same text (the design book ch15 §151):
 //!
 //! - a predefined type keyword (`any`, `bigint`, `boolean`, `never`, `number`, `object`, `string`, `symbol`,
 //!   `unknown`), which TypeScript reads as the keyword type, not a reference; `void`, `null`, `this` and
@@ -14,7 +14,7 @@
 //! - a DOM interface's spelling (`DomInterface::ALL`), which is `TsType::Dom`'s;
 //! - every other type name of lib.dom.d.ts (`lib_class::LibClass::ALL`, `lib_type::LibType::ALL` and
 //!   `lib_generic::LibGeneric::ALL`), which is `TsType::Dom(DomInterface::Lib(..))`'s or `TsType::Lib`'s, or (for a
-//!   name that needs a type argument) a later generic variant's (Scott's ruling "Refuse every lib name": a script's
+//!   name that needs a type argument) a later generic variant's (the owner's ruling "Refuse every lib name": a script's
 //!   own `interface Text {}` would silently merge with the DOM's);
 //! - `Promise`, `Record`, `NodeListOf`, `Array` and `ReadonlyArray`, the generics the model spells with their own
 //!   variants (`Array` as `T[]`, `ReadonlyArray` as `readonly T[]`).
@@ -22,10 +22,11 @@
 //! The name is ASCII, as every `JsIdent` is.
 //!
 //! Revision History
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types, on the owner's ruling (2026-11-18, "One neutral
 //!   word")): NEW.
-//! - 2026-11-21T01:16:04Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `new` also refuses every name of the three generated lib tables (`LibClass::ALL`, `LibType::ALL`, `LibGeneric::ALL`); the one pinned expected value Scott's ruling permits changes: `HTMLDivElement` moves from the accepted test to a refused one.
-//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Reserve and re-pin"): `ReadonlyArray`, appended last to `RESERVED`, which `TsType::ReadonlyArrayOf` spells as `readonly T[]`; the one pinned expected value the ruling permits changes: `ReadonlyArray` moves from the accepted test to the refused one.
+//! - 2026-11-21T01:16:04Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): `new` also refuses every name of the three generated lib tables (`LibClass::ALL`, `LibType::ALL`, `LibGeneric::ALL`); the one pinned expected value the owner's ruling permits changes: `HTMLDivElement` moves from the accepted test to a refused one.
+//! - 2026-11-26T13:31:07Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Reserve and re-pin"): `ReadonlyArray`, appended last to `RESERVED`, which `TsType::ReadonlyArrayOf` spells as `readonly T[]`; the one pinned expected value the ruling permits changes: `ReadonlyArray` moves from the accepted test to the refused one.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The words a type name may not be, other than DOM spellings: the predefined type keywords and the type
 /// operators `JsIdent` accepts, and the generics the model spells with their own variants.
@@ -107,8 +108,8 @@ mod tests {
     // Test: `Point`, `Map`, `Elements` and `promise` are built and keep their text.
     // Justification: only the reserved spellings are refused; a name of the language's own library (not lib.dom's),
     // a longer name that starts with a reserved one, and a reserved word in another case are all ordinary names.
-    // (`HTMLDivElement` was accepted here until Scott's ruling "Refuse every lib name", and `ReadonlyArray` until
-    // Scott's ruling "Reserve and re-pin"; both are refused below.)
+    // (`HTMLDivElement` was accepted here until the owner's ruling "Refuse every lib name", and `ReadonlyArray` until
+    // the owner's ruling "Reserve and re-pin"; both are refused below.)
     for text in ["Point", "Map", "Elements", "promise"] {
       let built = super::TypeName::new(ident(text));
       std::assert_eq!(
@@ -177,7 +178,7 @@ mod tests {
     // `RequestInit` and `BufferSource` (in `LibType`), and the generics `HTMLCollectionOf` and
     // `ReadableStreamReadResult` (in `LibGeneric`), are refused with `ReservedTypeName`, and so is every name of the
     // three generated tables.
-    // Justification: Scott's ruling "Refuse every lib name": one spelling per type, so a lib name prints only from its
+    // Justification: the owner's ruling "Refuse every lib name": one spelling per type, so a lib name prints only from its
     // own variant, and a script's own declaration of one can never merge with the DOM's.
     for text in [
       "HTMLDivElement",

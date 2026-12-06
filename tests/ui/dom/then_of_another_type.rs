@@ -1,7 +1,7 @@
 //! Test: a `Promise<Animation>`'s `then` does not take a handler of `TsString`.
 //! Justification: `then` hands its handler the promise's own value, so the handler's parameter is that value's type
 //! and nothing else; `animation.finished.then((done: string): void => {})` is refused by TypeScript, and `then`'s
-//! exact `Fn1<T, TsVoid>` refuses it here (Scott's ruling "Exact `then`").
+//! exact `Fn1<T, TsVoid>` refuses it here (the owner's ruling "Exact `then`").
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -23,4 +23,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Exact `then`"): NEW.
+// - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Exact `then`"): NEW.

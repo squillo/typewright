@@ -1,10 +1,10 @@
 //! The host state a session seeds and returns: pure domain data every executor realizes.
 //!
-//! PRD-875 plan W0-A (CORRECTED 2026-10-15, hexagonal: dependencies point inward). `HostEnv`,
+//! typewright-v1 plan W0-A (CORRECTED 2026-10-15, hexagonal: dependencies point inward). `HostEnv`,
 //! `FetchScript`, `CookieJar`, `StorageSeed`, `EffectLog` and `HostEffect` are defined HERE, in the
 //! core, so the Boa harness (`typewright_boa::host`, HOST-A and HOST-B) only BINDS them into
 //! Boa, and the real-browser executors (QA-BROWSER: Chrome over CDP, WebKit) realize the same types
-//! without depending on the Boa crate (SQUILLO_BOOK ch15 §527 "The shape"). The rules every
+//! without depending on the Boa crate (the design book ch15 §527 "The shape"). The rules every
 //! executor shares are pure functions here, so no executor carries its own: which fetch row answers
 //! a request (`FetchScript::answer`, over the resolved URL `FetchRow` defines), how a request's
 //! method is normalized (`FetchMethod::from_request`), what a storage key or a cookie name holds
@@ -25,26 +25,27 @@
 //! fields private, so a value their constructor checked cannot be changed afterwards.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Fixture, environment, storage, cookies, location,
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. Fixture, environment, storage, cookies, location,
 //!   fetch script and the effect log, declared and filled as data.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the shared rules listed; the widening types
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the shared rules listed; the widening types
 //!   are `#[non_exhaustive]` behind constructors.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `has_scheme`, `last_by_key` and
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): `has_scheme`, `last_by_key` and
 //!   `settled_by_key` declared (shared by `FetchRow`/`HostLocation` and by `StorageSeed`/
 //!   `CookieJar`); the shared-rules list names the cookie jar's `get`/`settled` and the URL check.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): the shared-rules list names
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): the shared-rules list names
 //!   `HostEnv::settled` (the one comparable form of a whole env) and `Cookie::new` (the replayable
 //!   cookie check); `Cookie` keeps its fields private too.
-//! - 2026-10-24T02:30:00Z @AI(PRD-875-EXT P1): `navigation_api` declared LAST (the closed set of ways a
+//! - 2026-10-24T02:30:00Z @AI(typewright-v1 P1): `navigation_api` declared LAST (the closed set of ways a
 //!   script asks the page to navigate), for `HostEffect::Navigation`.
-//! - 2026-10-24T19:10:00Z @AI(PRD-875-EXT P1): `adjacent_position` declared LAST (the four places
+//! - 2026-10-24T19:10:00Z @AI(typewright-v1 P1): `adjacent_position` declared LAST (the four places
 //!   `insertAdjacentHTML` can insert), for the typed sink node, the host and `HostEffect::HtmlSinkWrite`.
-//! - 2026-11-08T22:37:34Z @AI(PRD-875-EXT A2, lane C): `publish_global` declared LAST (the one spelling
+//! - 2026-11-08T22:37:34Z @AI(typewright-v1 A2, lane C): `publish_global` declared LAST (the one spelling
 //!   of the global a script calls to publish a value to the host), for the harness installer, the test
 //!   helper and the oracle scan.
-//! - 2026-11-12T17:27:30Z @AI(PRD-875-EXT TW-1 rung 6, Scott: "Yes, one full landing", 2026-11-12): the prose names the Boa harness's module by its own name, `typewright_boa::host` (it said `squillo_tsgen_boa::host`, which is being removed); no code line changed.
-//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): `header_name` and `response_headers` declared, appended last.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_host` declared (whether the document has Trusted Types and enforces them), appended last.
+//! - 2026-11-12T17:27:30Z @AI(typewright-v1 TW-1 rung 6, the owner: "Yes, one full landing", 2026-11-12): the prose names the Boa harness's module by its own name, `typewright_boa::host` (it said `the predecessor Boa harness::host`, which is being removed); no code line changed.
+//! - 2026-11-15T14:50:00Z @AI(typewright-v1 D3): `header_name` and `response_headers` declared, appended last.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types): `trusted_types_host` declared (whether the document has Trusted Types and enforces them), appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod cookie;
 pub mod cookie_jar;
@@ -63,16 +64,16 @@ pub mod settled_by_key;
 pub mod storage_entry;
 pub mod storage_seed;
 
-// PRD-875-EXT P1 (2026-10-24): the navigation effect's API set, appended LAST.
+// typewright-v1 P1 (2026-10-24): the navigation effect's API set, appended LAST.
 pub mod adjacent_position;
 pub mod navigation_api;
 
-// PRD-875-EXT A2 (2026-11-08): the spelling of the `publish` host capability, appended LAST.
+// typewright-v1 A2 (2026-11-08): the spelling of the `publish` host capability, appended LAST.
 pub mod publish_global;
 
-// PRD-875-EXT D3 (2026-11-15): a scripted response's headers, appended LAST.
+// typewright-v1 D3 (2026-11-15): a scripted response's headers, appended LAST.
 pub mod header_name;
 pub mod response_headers;
 
-// PRD-875-EXT TW-11 (2026-11-18): the Trusted Types host, appended LAST.
+// typewright-v1 TW-11 (2026-11-18): the Trusted Types host, appended LAST.
 pub mod trusted_types_host;

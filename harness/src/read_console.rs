@@ -1,7 +1,8 @@
 //! `read_console`: the log `install_console` filled, as the core's `ConsoleLine`s in call order.
 //!
 //! Revision History
-//! - 2026-10-23T15:02:17Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:02:17Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The lines written so far, in call order.
 pub fn read_console(

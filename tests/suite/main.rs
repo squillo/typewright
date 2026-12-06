@@ -19,23 +19,24 @@
 //! the tests do not).
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Exercise construction of both finished controls.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
-//! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Register the consumer contract tests.
-//! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): declare `corpus_typed`, the writer that labels a typed-layer pair (the doc names it beside the other corpus modules).
-//! - 2026-12-01T01:48:28Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): declare `typed_aria`, appended LAST with `dom-core`: ARIA state written through the generated `ARIAMixin` properties (the doc names its gate beside the other DOM modules).
-//! - 2026-12-01T18:14:01Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): declare `typed_conversions`, appended LAST with `dom-core`: `String()`, `Number()`, `Date.now()` and `includes` in one typed program (the doc names its gate beside the other DOM modules).
-//! - 2026-12-01T18:31:26Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): declare `typed_walk`, appended LAST with `dom-ui-events`: a page's named buttons walked with `Block::walk` (the doc names its gate beside the other DOM modules).
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-03T20:41:53Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Pin number guards and array refusals.
-//! - 2026-12-03T21:00:47Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
-//! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
-//! - 2026-12-03T21:33:31Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
-//! - 2026-12-03T21:11:21Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
-//! - 2026-12-03T21:03:33Z @AI(PRD-875-EXT G10, on Scott's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
-//! - 2026-12-03T21:35:39Z @AI(PRD-875-EXT accessible construction, on Scott's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
-//! - 2026-12-03T23:16:00Z @AI(PRD-875-EXT 10, on Scott's ruling "Move to the consumer (Recommended)"): Drop the consumer-owned guard link.
-//! - 2026-12-04T03:26:42Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Exercise construction of both finished controls.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): NEW. The eighteen test files moved here from `tests/*.rs`, one module each.
+//! - 2026-11-28T21:09:51Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Register the consumer contract tests.
+//! - 2026-11-29T21:43:48Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): declare `corpus_typed`, the writer that labels a typed-layer pair (the doc names it beside the other corpus modules).
+//! - 2026-12-01T01:48:28Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): declare `typed_aria`, appended LAST with `dom-core`: ARIA state written through the generated `ARIAMixin` properties (the doc names its gate beside the other DOM modules).
+//! - 2026-12-01T18:14:01Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): declare `typed_conversions`, appended LAST with `dom-core`: `String()`, `Number()`, `Date.now()` and `includes` in one typed program (the doc names its gate beside the other DOM modules).
+//! - 2026-12-01T18:31:26Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): declare `typed_walk`, appended LAST with `dom-ui-events`: a page's named buttons walked with `Block::walk` (the doc names its gate beside the other DOM modules).
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-03T20:41:53Z @AI(typewright-v1 G8, on the owner's ruling "Guard NaN and blank (Recommended)"): Pin number guards and array refusals.
+//! - 2026-12-03T21:00:47Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Keep the JSON value unknown across the promise boundary.
+//! - 2026-12-03T21:13:35Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
+//! - 2026-12-03T21:33:31Z @AI(typewright-v1 G7, on the owner's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
+//! - 2026-12-03T21:11:21Z @AI(typewright-v1 G10, on the owner's ruling "Right after the model (Recommended)"): Construct a list item containing text before insertion.
+//! - 2026-12-03T21:03:33Z @AI(typewright-v1 G10, on the owner's ruling "Right after the model (Recommended)"): Append only text admitted by the receiver.
+//! - 2026-12-03T21:35:39Z @AI(typewright-v1 accessible construction, on the owner's ruling "Right after the model (Recommended)"): Require a nonblank label when constructing a native button.
+//! - 2026-12-03T23:16:00Z @AI(typewright-v1 10, on the owner's ruling "Move to the consumer (Recommended)"): Drop the consumer-owned guard link.
+//! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.

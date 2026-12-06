@@ -1,6 +1,6 @@
 //! `CookieJar`: the document's cookies, as a session seeds them and as a run leaves them.
 //!
-//! Ordered (PRD-875 plan D11). A session's seed is applied in list order, as `document.cookie`
+//! Ordered (typewright-v1 plan D11). A session's seed is applied in list order, as `document.cookie`
 //! assignments, so a repeated name holds the LAST value written: a cookie store keeps one cookie
 //! per name, domain and path and replaces the old one (RFC 6265 §5.3 step 11), and the host ignores
 //! the attributes a script writes but deletion and `Path` scoping (`Cookie`; HOST-A rules those two
@@ -25,21 +25,22 @@
 //! run two ways.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `cookies`, `empty`.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `get` (last write wins) and
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `cookies`, `empty`.
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): `get` (last write wins) and
 //!   `settled` (one cookie per name, the last value, ascending name order), mirroring
 //!   `StorageSeed` through the shared `last_by_key` and `settled_by_key`; the `//!` no longer
 //!   compares jars "in the order they were set".
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): the claim that every executor sees
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): the claim that every executor sees
 //!   the same value now names what makes it true (`Cookie::new` refuses an unreplayable cookie; an
 //!   http(s) document, since HTML makes any other cookie-averse); executors report
 //!   `HostEnv::settled()` and expected hosts are compared through it; `get` and `settled` read a
 //!   cookie through its accessors, and the test helper builds through `Cookie::new`. No
 //!   expectation changed.
-//! - 2026-10-15T09:50:00Z @AI(PRD-875 W0-A review fix, round 3 minor sweep): docs only. The host
+//! - 2026-10-15T09:50:00Z @AI(typewright-v1 W0-A review fix, round 3 minor sweep): docs only. The host
 //!   ignores the attributes a script writes but deletion and `Path` scoping, which HOST-A rules
 //!   (routed) so that a name stays one cookie, matching `Cookie`'s qualified claim. No code or
 //!   test changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The document's cookies: in write order as a seed, in `settled` order as a reported jar.
 #[derive(Debug, Clone, PartialEq, Eq)]

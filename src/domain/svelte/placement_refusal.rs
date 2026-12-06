@@ -2,7 +2,7 @@
 //!
 //! A nesting the HTML parser repairs (it closes an element early, or moves one elsewhere) prints markup whose
 //! tree is not the model's: `<p><div></div></p>` is read as a `p`, a `div` and a second, empty `p`. Svelte's
-//! compiler refuses those nestings as `node_invalid_placement`, and on Scott's ruling "Refuse both, Svelte's rules"
+//! compiler refuses those nestings as `node_invalid_placement`, and on the owner's ruling "Refuse both, Svelte's rules"
 //! (2026-11-18) the model refuses what Svelte refuses. This file transcribes Svelte's tables and its two checks,
 //! `is_tag_valid_with_parent` and `is_tag_valid_with_ancestor` (`packages/svelte/src/html-tree-validation.js`):
 //!
@@ -23,8 +23,9 @@
 //! or an expression directly inside a table part, which a browser moves out of the table.
 //!
 //! Revision History
-//! - 2026-11-18T18:03:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
+//! - 2026-11-18T18:03:00Z @AI(typewright-v1 TW-11, the Svelte content model, on the owner's ruling "Refuse both, Svelte's
 //!   rules"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why the element `child` may not stand where it does, or `None`. `ancestors` are the elements above it, its
 /// parent first and the element being checked last: one entry asks the parent rule, more ask the descendant rule

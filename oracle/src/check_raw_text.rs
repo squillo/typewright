@@ -24,7 +24,8 @@
 //! own, and its markup is not script data.
 //!
 //! Revision History
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Ok` when `text`, printed as `language`, holds no raw hazard; otherwise the first one, by its byte offset.
 pub fn check_raw_text(

@@ -3,7 +3,8 @@
 //! It captures the index of its part in `LocationPart::ALL` and spells that part from the current URL.
 //!
 //! Revision History
-//! - 2026-10-24T03:30:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T03:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The getter for the part at `index` of `LocationPart::ALL`.
 pub fn part_getter(index: usize) -> boa_engine::NativeFunction {

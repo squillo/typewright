@@ -3,10 +3,11 @@
 //! The file is `target_environment` and not `environment` so the module does not repeat its parent's name.
 //!
 //! There is NO `Default`: a library that picked an environment would be choosing for its caller
-//! (SQUILLO_BOOK ch15 §427). The consumer's composition root names one.
+//! (the design book ch15 §427). The consumer's composition root names one.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-10 E1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Where a script runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -52,7 +53,7 @@ mod tests {
   #[test]
   fn there_are_four_environments_each_named_once() {
     // Test: `ALL` holds the four in declaration order and their names differ.
-    // Justification: Scott's ruling D1 minted exactly these four; a fifth is a LAST-POSITION addition.
+    // Justification: the owner's ruling D1 minted exactly these four; a fifth is a LAST-POSITION addition.
     std::assert_eq!(
       super::Environment::ALL.map(super::Environment::name),
       ["page", "content-script", "service-worker", "worker"]

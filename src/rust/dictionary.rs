@@ -2,15 +2,16 @@
 //!
 //! A generated dictionary's `new` takes its required members and gives one of these. Each optional member, its
 //! ancestors' too, has a generated setter that sets it and gives the dictionary back, and `build` gives the
-//! `Ex<'s, D>`: an object literal of the members set (Scott's ruling "Plan's builder"). The literal lists them in
+//! `Ex<'s, D>`: an object literal of the members set (the owner's ruling "Plan's builder"). The literal lists them in
 //! `D`'s declaration order, ancestors' first, whatever order they were set in. A member set again keeps its place and
 //! takes the new value, with the new value's reads only. The members and their places come from the generated code,
 //! so only it can start or extend one. It is compiled with `dom-core`, which every `dom-*` area turns on, because
 //! only the generated dictionaries build one.
 //!
 //! Revision History
-//! - 2026-11-23T06:51:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): NEW.
-//! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): carry the generated lib type on the checked object.
+//! - 2026-11-23T06:51:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): NEW.
+//! - 2026-11-29T17:34:37Z @AI(typewright-v1 FD, on the owner's ruling "as D at construction (Recommended)"): carry the generated lib type on the checked object.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A value of the dictionary `D` being built: the members set so far, by their place in `D`'s declaration order.
 pub struct Dictionary<'s, D: crate::rust::ty::Ty> {

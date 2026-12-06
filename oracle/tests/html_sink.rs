@@ -8,7 +8,8 @@
 //! input must not read as a pass.
 //!
 //! Revision History
-//! - 2026-10-24T22:30:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T22:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps `unused_crate_dependencies`
 // quiet for this test target.

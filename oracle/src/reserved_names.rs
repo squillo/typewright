@@ -17,7 +17,8 @@
 //! The names are DATA, read from the corpus: the oracle restates no spelling of the generator's.
 //!
 //! Revision History
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E; Scott 2026-11-15 "Build it"): NEW.
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E; the owner 2026-11-15 "Build it"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first of `reserved` that `source` names, with the byte offset of the naming, or `None`.
 pub fn find_reserved(

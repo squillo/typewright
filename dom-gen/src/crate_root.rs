@@ -6,13 +6,14 @@
 //! `generated_files` reads through the checkout too) starts from this one path. It is the directory `TYPEWRIGHT_ROOT`
 //! names when that is set, and otherwise the checkout this root sits in, the directory above it.
 //!
-//! The mutation runner sets it (Scott's ruling "dom-gen to lane A", 2026-11-27): it judges the `dom-gen` gate in lane
+//! The mutation runner sets it (the owner's ruling "dom-gen to lane A", 2026-11-27): it judges the `dom-gen` gate in lane
 //! A, beside lane-B mutants that edit the crate's `src/` in place, so it gives the judge a private snapshot of exactly
 //! the paths these tests read (`DOM_GEN_ROOT` in `mutate/src/dom_gen_root.rs`), taken from the unmutated tree, as the oracle
 //! is given a snapshot of its corpus. By hand (`cargo test`, `cargo run`) it is unset and nothing changes.
 //!
 //! Revision History
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): NEW. The eight places that spelled the checkout above this root by hand (`main.rs`, the tests of `format_rust` and `area_files`, `tests/fresh.rs` and `tests/agreement.rs`) call this instead.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): NEW. The eight places that spelled the checkout above this root by hand (`main.rs`, the tests of `format_rust` and `area_files`, `tests/fresh.rs` and `tests/agreement.rs`) call this instead.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The root `given` names, or the checkout above this root when none is given.
 fn root_from(given: std::option::Option<std::ffi::OsString>) -> std::path::PathBuf {

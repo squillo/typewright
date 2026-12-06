@@ -5,13 +5,14 @@
 //! `sink_member_line` is.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): NEW.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed content model (Recommended)" and "Type Range now"): NEW.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file whose owner `lost` a node writer, else nothing.
 pub fn node_writer_line(lost: bool) -> &'static str {
   if lost {
-    "//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings \"Typed content model (Recommended)\" and \"Type Range now\"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.\n"
+    "//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings \"Typed content model (Recommended)\" and \"Type Range now\"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.\n"
   } else {
     ""
   }

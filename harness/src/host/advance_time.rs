@@ -12,7 +12,8 @@
 //! fail it too: an interval over a long span is otherwise an unbounded loop in virtual time.
 //!
 //! Revision History
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Advances `clock` by `millis`, running the timers that fall due; failures are reported at `stage`.
 pub fn advance_time(

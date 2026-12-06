@@ -8,7 +8,7 @@
 //! orchestrator is started by `cargo run` than when it is started directly, and a different key on every machine
 //! (`CARGO_HOME`, `RUSTUP_HOME` are paths). `RUSTUP_*` is excluded as a whole: which toolchain is selected is
 //! already in the key through `toolchain_identity`, asked under the same environment. `CARGO_BUILD_JOBS` is
-//! excluded too (Scott's ruling, 2026-10-28): it sets how many build jobs run, not what is built or tested, and the
+//! excluded too (the owner's ruling, 2026-10-28): it sets how many build jobs run, not what is built or tested, and the
 //! M1 driver exports it (3, to protect the training job there), so keeping it would give every kill measured on the
 //! M1 a key this machine never produces and the fetch-only ledger flow (ruling D1) would serve nothing here.
 //! `RUST_RECURSION_COUNT` is excluded for the same reason: rustup's `cargo` proxy sets it in the environment of
@@ -19,9 +19,10 @@
 //! Pure: it takes the variables as a list, so it is tested without touching the process environment.
 //!
 //! Revision History
-//! - 2026-10-27T23:50:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-10-28T19:00:00Z @AI(PRD-875-EXT P14 phase 4): `CARGO_BUILD_JOBS` is no longer part of the key (Scott's card, "Leave it out of the key"); the pinned expectation of the kept-variables test loses it, with his permission, and the dropped-names test gains it.
-//! - 2026-10-29T07:30:00Z @AI(PRD-875-EXT P14 phase 4): `RUST_RECURSION_COUNT` is no longer part of the key (a launch-method difference found by the M1 differential); no expectation changed, the dropped-names test gains the names `cargo run` gives its child.
+//! - 2026-10-27T23:50:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-10-28T19:00:00Z @AI(typewright-v1 P14 phase 4): `CARGO_BUILD_JOBS` is no longer part of the key (the owner's card, "Leave it out of the key"); the pinned expectation of the kept-variables test loses it, with his permission, and the dropped-names test gains it.
+//! - 2026-10-29T07:30:00Z @AI(typewright-v1 P14 phase 4): `RUST_RECURSION_COUNT` is no longer part of the key (a launch-method difference found by the M1 differential); no expectation changed, the dropped-names test gains the names `cargo run` gives its child.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Names that say where or who, not what.
 const IGNORED_NAMES: [&str; 9] = [

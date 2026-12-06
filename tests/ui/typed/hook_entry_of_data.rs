@@ -1,7 +1,7 @@
 //! A hook entry takes a function of its own marker, never data.
 //!
 //! Revision History
-//! - 2026-12-05T14:59:41Z @AI(PRD-875-EXT 18-hook-contract, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
+//! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(

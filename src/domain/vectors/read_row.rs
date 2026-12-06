@@ -5,7 +5,8 @@
 //! every later value by one.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `path`, `value`.
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `path`, `value`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One read: the path asked for and the value found there.
 #[derive(Debug, Clone, PartialEq, Eq)]

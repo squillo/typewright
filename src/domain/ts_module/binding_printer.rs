@@ -5,12 +5,13 @@
 //! prints one way wherever it is declared. The annotation is `annotation_printer`'s erasable slot.
 //!
 //! Revision History
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_binding` moved here from `printer.rs`, code unchanged.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is written by `ScriptWriter::name` (a `Name`, ASCII or Unicode).
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_binding` writes a binding in any vocabulary; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): select the audit binding slot at the shared printer.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): the name is written by `ScriptWriter::name` (a `Name`, ASCII or Unicode).
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_binding` writes a binding in any vocabulary; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): select the audit binding slot at the shared printer.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes a binding: its name, then its annotation in the TypeScript projection.
 pub(crate) fn print_binding<V: crate::domain::ts_module::vocabulary::Vocabulary>(

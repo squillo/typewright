@@ -1,7 +1,7 @@
 //! A worker's script cannot construct a DOM class.
 //!
 //! Revision History
-//! - 2026-11-29T22:01:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-11-29T22:01:46Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
 
 // Test: construct an `OfflineAudioContext` in a worker's script.
 // Justification: `new` reads the class, a DOM value, and no worker DOM capability is added, so

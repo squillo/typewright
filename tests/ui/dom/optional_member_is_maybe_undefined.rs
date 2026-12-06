@@ -26,4 +26,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-23T01:07:24Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's ruling "Read trait"): NEW.
+// - 2026-11-23T01:07:24Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's ruling "Read trait"): NEW.

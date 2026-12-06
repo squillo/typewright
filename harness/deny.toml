@@ -1,4 +1,4 @@
-# cargo-deny policy for typewright-boa (PRD-875-EXT P1). Run from harness/: `cargo deny --locked check`.
+# cargo-deny policy for typewright-boa (typewright-v1 P1). Run from harness/: `cargo deny --locked check`.
 # The license allow-list is MEASURED from this tree (`cargo deny list`), not guessed: it names exactly the
 # licenses the tree carries. `r-efi` is `MIT OR Apache-2.0 OR LGPL-2.1-or-later` and cargo-deny evaluates the
 # SPDX expression, so it passes on a permissive option; an LGPL-ONLY dependency must still fail, so LGPL is

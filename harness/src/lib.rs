@@ -2,7 +2,7 @@
 //!
 //! Runs a core `ScriptSession` in a fresh Boa `Context` and returns the core's `SessionOutcome`. A Rust
 //! `RoundTripVector` is accepted only when [`run_session::run_session`] returns what Rust expected
-//! (SQUILLO_BOOK ch15 §527 "The law"). One context per session, never shared: a Boa `Context` is neither
+//! (the design book ch15 §527 "The law"). One context per session, never shared: a Boa `Context` is neither
 //! `Send` nor `Sync`, so there is no lock here (§10).
 //!
 //! Every refusal is typed: a script that throws, a loop or recursion past the limits, and a value JSON
@@ -17,12 +17,13 @@
 //! DEV-ONLY: it links a JavaScript engine, so nothing that ships may depend on it (§527).
 //!
 //! Revision History
-//! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW. Classic scripts, kickoffs, strict reads, console, limits.
-//! - 2026-10-23T19:30:00Z @AI(PRD-875-EXT P1): ES modules: `eval_module`, `parse_module` and
+//! - 2026-10-23T15:00:30Z @AI(typewright-v1 P1): NEW. Classic scripts, kickoffs, strict reads, console, limits.
+//! - 2026-10-23T19:30:00Z @AI(typewright-v1 P1): ES modules: `eval_module`, `parse_module` and
 //!   `stub_loader` (the loader every context now carries).
-//! - 2026-11-15T07:50:00Z @AI(PRD-875-EXT TW-12): `kit`, the public test kit, declared.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4): `bind` (the binding toolkit, out of `dom/`), `test_world` (out of `dom/`), `install_world`, `outside_profile`, `run_in_world` and `run_environment_session` declared; the prose names the second door.
-//! - 2026-12-03T23:22:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Mark the serde dependency of the differential tests.
+//! - 2026-11-15T07:50:00Z @AI(typewright-v1 TW-12): `kit`, the public test kit, declared.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4): `bind` (the binding toolkit, out of `dom/`), `test_world` (out of `dom/`), `install_world`, `outside_profile`, `run_in_world` and `run_environment_session` declared; the prose names the second door.
+//! - 2026-12-03T23:22:48Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Mark the serde dependency of the differential tests.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #![forbid(unsafe_code)]
 

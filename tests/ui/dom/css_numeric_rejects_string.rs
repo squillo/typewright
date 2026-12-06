@@ -1,7 +1,7 @@
 //! A string duration cannot supply a CSS numeric value.
 //!
 //! Revision History
-//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T03:08:18Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): NEW.
 
 // Test: a string, a mixed primitive union, and a CSS value outside the numeric hierarchy fail.
 // Justification: the number arm admits neither an arbitrary string nor an arbitrary CSS object.

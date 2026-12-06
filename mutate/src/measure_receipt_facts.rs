@@ -19,13 +19,14 @@
 //! second measurement through `receipt_tree_moved`.
 //!
 //! Revision History
-//! - 2026-11-06T19:49:36Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
-//! - 2026-11-06T20:49:58Z @AI(PRD-875-EXT P14 phase 5, lane L11-U): test that a toolchain that cannot be read is a Measure problem naming the toolchain.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): a gate that reads `TYPEWRIGHT_ROOT` is measured on the receipt's own snapshot of `DOM_GEN_ROOT`'s paths (its content hash equals the runner's), each gate gets only the variables it declares, and a failed snapshot is a `Measure` problem naming the gate that reads it; a test, appended LAST.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
-//! - 2026-12-01T04:14:25Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's ruling "Add the path and entry (Recommended)"): the dom-gen data's spelled-out paths gain the scanner excerpt, appended LAST (fourteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
-//! - 2026-12-01T15:49:38Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen data's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:49:36Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
+//! - 2026-11-06T20:49:58Z @AI(typewright-v1 P14 phase 5, lane L11-U): test that a toolchain that cannot be read is a Measure problem naming the toolchain.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): a gate that reads `TYPEWRIGHT_ROOT` is measured on the receipt's own snapshot of `DOM_GEN_ROOT`'s paths (its content hash equals the runner's), each gate gets only the variables it declares, and a failed snapshot is a `Measure` problem naming the gate that reads it; a test, appended LAST.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T04:14:25Z @AI(typewright-v1 SPD-1 step R10, on the owner's ruling "Add the path and entry (Recommended)"): the dom-gen data's spelled-out paths gain the scanner excerpt, appended LAST (fourteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
+//! - 2026-12-01T15:49:38Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen data's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";

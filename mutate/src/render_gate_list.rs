@@ -4,8 +4,9 @@
 //! a judge with none). A test compares it with the shipped tool's own output, so the two cannot drift while both exist.
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test's pinned `digest` line is that gate's new judge, `--test suite` and its three skips (PIN CHANGE, by permission).
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test's pinned `digest` line is that gate's new judge, `--test suite` and its three skips (PIN CHANGE, by permission).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn line(name: &str, list: &str, root: &str, lane: &str, judge: &str) -> std::string::String {
   std::format!("{name:<11} {list:<26} {root:<8} {lane:<4} {judge}\n")

@@ -1,9 +1,10 @@
 //! `SvelteComponent`: an instance script and markup.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): `imports`, appended last.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `SvelteComponent` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports for a consumer's Layout-by-route, on the owner's ruling "Typed imports field"): `imports`, appended last.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `SvelteComponent` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One component. Every part is a model value: the script is its imports and the statements the TypeScript printer
 /// prints, and the markup is typed nodes.

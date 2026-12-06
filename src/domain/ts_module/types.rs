@@ -1,6 +1,6 @@
 //! `TsType`, the ONE TypeScript type-syntax printer's model: types for script locals only.
 //!
-//! TypeScript-only (it stays out of the language-neutral `expr`/`stmt`, Scott's F3). Types for
+//! TypeScript-only (it stays out of the language-neutral `expr`/`stmt`, the owner's F3). Types for
 //! script locals only: Snapp wire-record types are the nlang_x engine's and N Lang's, imported and
 //! never printed here (plan D1, M1B; UCE-JOINT question 7: the engine's TypeScript target prints
 //! type SYNTAX through this one printer).
@@ -20,28 +20,29 @@
 //! variants (ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `TsType::{Element, HtmlElement, HtmlVideoElement, Event, MouseEvent, Void, Null, Union}`
 //!   with `union` and `or_null`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the five DOM variants fold into
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): the five DOM variants fold into
 //!   `Dom(DomInterface)`, so the type and the `instanceof` class read print from one table (never
 //!   shipped, so no LAST-POSITION break). W0-A's F3 sentence is restored verbatim; the type-assertion
 //!   slot is gone with `Expr::TypeAssertion`.
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `String`, `Number` and `Boolean`
 //!   appended LAST — the three primitive annotations the second generated seam's parameters take
 //!   (M1B's listed members, three of them).
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
-//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `StringLiteral` and `BooleanLiteral`, appended last.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
-//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (Scott's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
-//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): choose the canonical checked collection tree.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-17T19:40:00Z @AI(typewright-v1 TW-11 L10): `Undefined`, `Unknown`, `ArrayOf`, `PromiseOf` and `RecordOf`, appended last, with `array`, `promise` and `record`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): `Any`, `FunctionOf` and `ObjectOf`, appended last, with `function` and `object`.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `NodeListOf`, appended last, with `node_list`; the module paragraph no longer says there is no type-assertion node (`Expr::As` is one).
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types, on the owner's ruling (2026-11-18, "One neutral word")): `Named` and `Generic`, appended last; the CLOSED paragraph names the checked `TypeName` in place of "nothing is open-ended".
+//! - 2026-11-19T04:42:12Z @AI(typewright-v1, literal types, for the a consumer lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); the owner's word "work this together" via the a consumer lane): `StringLiteral` and `BooleanLiteral`, appended last.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `TsType` gains the vocabulary parameter `V` (default `Page`); `Dom` holds `V::Interface` and `NodeListOf` holds `V::NodeInterface`, and every carried model type is at `V`.
+//! - 2026-11-21T01:11:43Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): `Lib(V::LibType)`, appended last: a lib.dom type name with no global class (the owner's ruling "Two tables"), spelled by the vocabulary's `lib_type_text`.
+//! - 2026-11-26T13:31:07Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "New `TsReadonlyArray<T>`" and "Reserve and re-pin"): `ReadonlyArrayOf`, appended last: `readonly T[]`, the type of an array the program reads but does not change; its builder `readonly_array` and a test, appended last.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): choose the canonical checked collection tree.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -101,7 +102,7 @@ pub enum TsType<
   BooleanLiteral(bool),
   /// A lib.dom type name with no global class (`ParentNode`, `RequestInit`, `BufferSource`, …), spelled by the
   /// vocabulary's `lib_type_text` (`Page`'s is the generated `lib_type::LibType`). A type only: a name with a class is
-  /// `Dom(DomInterface::Lib(..))`, so no name has two trees (Scott's ruling "Two tables").
+  /// `Dom(DomInterface::Lib(..))`, so no name has two trees (the owner's ruling "Two tables").
   Lib(V::LibType),
   /// `readonly T[]`: an array the program reads but does not change (lib.dom's `ReadonlyArray<T>`). An element that
   /// is a union, a function or itself a readonly array prints in parentheses, `readonly (A | B)[]`. Appended last.
@@ -211,7 +212,7 @@ mod tests {
   #[test]
   fn readonly_array_boxes_its_element_and_is_not_the_mutable_array() {
     // Test: `readonly_array(string)` is `ReadonlyArrayOf(string)`, and it differs from `array(string)`.
-    // Justification: a readonly array is another type than the mutable one (Scott's ruling "New TsReadonlyArray<T>");
+    // Justification: a readonly array is another type than the mutable one (the owner's ruling "New TsReadonlyArray<T>");
     // a builder that gave `ArrayOf` would print `string[]`, which lets a program push to it.
     let readonly = super::TsType::readonly_array(super::TsType::String);
     std::assert_eq!(

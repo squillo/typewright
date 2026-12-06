@@ -6,8 +6,9 @@
 //! structural), and anything else is `false`, which can only refuse, never pass, a narrowing.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T00:41:59Z @AI(PRD-875-EXT TW-7 step (a), mutation review): a test that an argument on the wanted side stops the walk and that both sides are compared order-free (kills DG167 and DG170).
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T00:41:59Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that an argument on the wanted side stops the walk and that both sides are compared order-free (kills DG167 and DG170).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn subtype(
   declarations: &crate::declarations::Declarations,

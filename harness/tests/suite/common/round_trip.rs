@@ -33,9 +33,10 @@
 //! `example_pages`.
 //!
 //! Revision History
-//! - 2026-11-05T14:31:00Z @AI(PRD-875-EXT D0): NEW. `vector`, `accept`, `printed`.
-//! - 2026-11-05T14:35:00Z @AI(PRD-875-EXT D0): `session_of` added (the orchestrator granted a fourth public fn).
-//! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). `found`, `missing`, `expecting`, `click_at`, `advance`, `clock_stamp`, `source_of`, `storage_entry`, `storage_seed`, `cookie_jar` and `local_storage_env` added from the private copies of `examples_tour` and `end_to_end`; `session_of` reads its paths through the one `read_path` and loads its module through `source_of`; no existing signature or behaviour changed.
+//! - 2026-11-05T14:31:00Z @AI(typewright-v1 D0): NEW. `vector`, `accept`, `printed`.
+//! - 2026-11-05T14:35:00Z @AI(typewright-v1 D0): `session_of` added (the orchestrator granted a fourth public fn).
+//! - 2026-11-05T15:40:31Z @AI(typewright-v1 D0): de-duplication (wave 5). `found`, `missing`, `expecting`, `click_at`, `advance`, `clock_stamp`, `source_of`, `storage_entry`, `storage_seed`, `cookie_jar` and `local_storage_env` added from the private copies of `examples_tour` and `end_to_end`; `session_of` reads its paths through the one `read_path` and loads its module through `source_of`; no existing signature or behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 

@@ -3,7 +3,7 @@
 //! One variant per cause and no catch-all, because a cause with no name cannot be told apart from another one. Each
 //! variant owns its exit code (`exit`, the way `GateExit::code` lives beside its enum) by one rule: exit 2 when the
 //! receipt or an input cannot be read or used as itself; exit 1 when it parses and says something different from the
-//! tree or from the gate table; exit 5 and exit 6 when the tree could not be measured at all (SQUILLO_BOOK ch15
+//! tree or from the gate table; exit 5 and exit 6 when the tree could not be measured at all (the design book ch15
 //! §78), which is never a pass and never folded into 1; and `Measure` takes the exit of the error inside it (3 for a
 //! failed restore, 2 for anything else). Messages name the cause and the gate, field or path they are about, and a
 //! name that came from the receipt file is printed with `{:?}`, so a control character in it is escaped and never
@@ -11,9 +11,10 @@
 //! more than four `String`s: `clippy::result_large_err` (128 bytes) fails `verify.sh` for a bigger one.
 //!
 //! Revision History
-//! - 2026-11-06T19:42:55Z @AI(PRD-875-EXT P14 phase 5): NEW.
-//! - 2026-11-06T20:10:20Z @AI(PRD-875-EXT P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
-//! - 2026-11-06T20:43:29Z @AI(PRD-875-EXT P14 phase 5, orchestrator): a test of `NAME_CUT` and `cut` themselves (they were pinned only through one caller); found when the mutation rows were written.
+//! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
+//! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
+//! - 2026-11-06T20:43:29Z @AI(typewright-v1 P14 phase 5, orchestrator): a test of `NAME_CUT` and `cut` themselves (they were pinned only through one caller); found when the mutation rows were written.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A reason a receipt cannot be read, trusted, built or written.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -139,7 +140,7 @@ pub enum ReceiptProblem {
   },
   /// A gate is judged by the wrong judge: only the orchestrator's own gate is bash-judged.
   #[error(
-    "gate `{gate}` must be judged by {expected}: the receipt says otherwise (SQUILLO_BOOK ch15 §78)"
+    "gate `{gate}` must be judged by {expected}: the receipt says otherwise (the design book ch15 §78)"
   )]
   WrongJudge {
     /// The gate.
@@ -333,7 +334,7 @@ pub enum ReceiptProblem {
     /// How many could not be applied.
     not_applied: usize,
   },
-  /// The receipt could not be written (appended LAST: SQUILLO_BOOK ch15 §172).
+  /// The receipt could not be written (appended LAST: the design book ch15 §172).
   #[error("cannot write the receipt {path}: {reason}")]
   WriteFailed {
     /// The path.

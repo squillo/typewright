@@ -3,14 +3,15 @@
 //! It runs the capability audit (`environment::audit`) over the finished module for the environment its consumer
 //! names, and only on a pass compiles it through `compile_native`, the one builder of `ScriptArtifact`s. A refusal
 //! is the audit's own, typed (`EnvironmentRefusal`), and is answered before any text is printed. The crossing port
-//! is the consumer's choice, as the environment is (SQUILLO_BOOK ch15 §427): neither has a default here.
+//! is the consumer's choice, as the environment is (the design book ch15 §427): neither has a default here.
 //!
 //! `compile_native` stays the door for a module that names no environment, so nothing that compiles today changes.
 //!
 //! Revision History
-//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_for_environment` takes a module in any vocabulary, `V` inferred from the module; no answer changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-20T05:11:40Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `compile_for_environment` takes a module in any vocabulary, `V` inferred from the module; no answer changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Compiles `module` for `environment`: the audit first, then the artifact `compile_native` builds. `port`
 /// answers which host call hands code between environments.

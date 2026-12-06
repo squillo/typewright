@@ -13,11 +13,12 @@
 //! bootstrap run, 2026-11-01).
 //!
 //! Revision History
-//! - 2026-10-28T14:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-02T00:08:20Z @AI(PRD-875-EXT P14 phase 4, found by the A1 bootstrap run): `--output` and `--ledger` are made absolute before
-//! - 2026-11-02T17:32:26Z @AI(PRD-875-EXT P11 step A1 closure, found by the M1 bash `mutate` gate): ADDED `the_process_environment_reaches_the_settings_whatever_this_machine_sets`; RSS03 (the environment is lost) survived on the M1, where the process sets no `CARGO*`/`RUST*` variable, because the existing check compares the settings with `ambient_from_process()`, equal to an empty list there. The new test gives a child process `RUSTFLAGS` and asserts it arrives. No existing line changed.
+//! - 2026-10-28T14:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-02T00:08:20Z @AI(typewright-v1 P14 phase 4, found by the A1 bootstrap run): `--output` and `--ledger` are made absolute before
+//! - 2026-11-02T17:32:26Z @AI(typewright-v1 P11 step A1 closure, found by the M1 bash `mutate` gate): ADDED `the_process_environment_reaches_the_settings_whatever_this_machine_sets`; RSS03 (the environment is lost) survived on the M1, where the process sets no `CARGO*`/`RUST*` variable, because the existing check compares the settings with `ambient_from_process()`, equal to an empty list there. The new test gives a child process `RUSTFLAGS` and asserts it arrives. No existing line changed.
 //!   the settings are derived; a relative `--output` reached the oracle judge (cwd `oracle/`) as a relative corpus path.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The settings for `options`; `needs_instrument` is true for a command that keys verdicts.
 pub fn resolve_settings(

@@ -8,12 +8,13 @@
 //! tree as it stands).
 //!
 //! It reads the LIVE source files, so it must never be a judge for a gate that edits them: while a mutation gate
-//! runs, a file it edits holds a mutated copy, and this test would measure that (SQUILLO_BOOK ch15 §320, a torn
+//! runs, a file it edits holds a mutated copy, and this test would measure that (the design book ch15 §320, a torn
 //! measurement). The `mutate` gate's judge is therefore `--lib` only; `verify.sh` runs this with everything else
 //! on a still tree. It FAILS, never skips, when `awk` cannot run: a check that found no input must not pass.
 //!
 //! Revision History
-//! - 2026-10-26T05:20:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+//! - 2026-10-26T05:20:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The library's dependency is used by the library; the house marker keeps `unused_crate_dependencies` quiet for
 // this test target.

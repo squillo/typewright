@@ -1,14 +1,15 @@
 //! `HitRate`: how many of a gate's mutants the ledger answered, as the line every run prints.
 //!
-//! SQUILLO_BOOK ch15 §235: "a cache with no measured hit rate is an unverified performance claim. Ship the
+//! the design book ch15 §235: "a cache with no measured hit rate is an unverified performance claim. Ship the
 //! instrument with the cache or ship neither." This is the instrument. Every run says how many kills were
 //! SERVED (not run), how many were run, what share that is, and how many records were present and untrustworthy.
 //! It is rendering only, which is why it is the one module the instrument's identity leaves out
 //! (`INSTRUMENT_EXCLUDED`).
 //!
 //! Revision History
-//! - 2026-10-28T00:25:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-10-28T15:10:00Z @AI(PRD-875-EXT P14 phase 4): `HitRate::of` (counts from a `Partition`) is gone: the core emits the three counts in a `GateEvent::Ledger` and this renders them, so nothing in the core refers to this module.
+//! - 2026-10-28T00:25:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): `HitRate::of` (counts from a `Partition`) is gone: the core emits the three counts in a `GateEvent::Ledger` and this renders them, so nothing in the core refers to this module.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The counts behind the line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

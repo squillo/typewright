@@ -2,10 +2,11 @@
 //! three cases are the three variants and a `try` with neither cannot be built.
 //!
 //! Revision History
-//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): NEW.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `CatchClause` and `TryRest` gain the vocabulary parameter `V` (default `Page`); the statements they carry are at `V`.
-//! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, as `Catch` does, where it held a `Page` clause in every vocabulary; the accessors are generic over `V`, and the test's clause and its finally-only rest are annotated at the default.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
+//! - 2026-11-17T19:00:00Z @AI(typewright-v1 TW-11 L7): NEW.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `CatchClause` and `TryRest` gain the vocabulary parameter `V` (default `Page`); the statements they carry are at `V`.
+//! - 2026-11-20T18:07:51Z @AI(typewright-v1 TW-10 E8, on the owner's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, as `Catch` does, where it held a `Page` clause in every vocabulary; the accessors are generic over `V`, and the test's clause and its finally-only rest are annotated at the default.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): store the checked lexical binding in the control statement.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The `catch` clause of a `try`: its optional parameter and its body.
 #[derive(Debug, Clone, PartialEq)]

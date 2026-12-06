@@ -1,4 +1,4 @@
-//! ARIA state written through the generated `ARIAMixin` properties (tour gap G4, on Scott's ruling "Generated ARIA
+//! ARIA state written through the generated `ARIAMixin` properties (tour gap G4, on the owner's ruling "Generated ARIA
 //! properties (Recommended)").
 //!
 //! A typed program writes a toggle's ARIA state as lib.dom.d.ts types it: `ariaPressed` and `ariaExpanded` are
@@ -28,7 +28,8 @@
 //! (`tests/suite/main.rs` gates it), because the ARIA members are generated.
 //!
 //! Revision History
-//! - 2026-12-01T01:48:00Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-01T01:48:00Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const toggle = document.querySelector('button');\n  if (toggle === null) {\n    return;\n  }\n  toggle.ariaPressed = 'true';\n  toggle.ariaExpanded = 'false';\n  const pressed = toggle.ariaPressed;\n  if (pressed === 'true') {\n    toggle.ariaPressed = null;\n  }\n})();\n";

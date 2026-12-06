@@ -1,4 +1,4 @@
-//! A page's buttons walked with `Block::walk` (tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and
+//! A page's buttons walked with `Block::walk` (tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and
 //! "Arm ends the step (Recommended)").
 //!
 //! The typed program of `tests/suite/typed_walk.rs` in the root crate, built here through the typed layer (the suite's
@@ -11,7 +11,8 @@
 //! run.
 //!
 //! Revision History
-//! - 2026-12-01T18:44:44Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-01T18:44:44Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Stmt = crate::common::Stmt;

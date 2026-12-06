@@ -1,7 +1,8 @@
 //! `lower_container`: one traced struct or enum as a declaration of the data model.
 //!
 //! Revision History
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The container serde names `name`, as a `DataDecl`: a struct with named fields is a record, a newtype struct an
 /// alias of what it wraps (serde_json writes only the wrapped value), an enum the union of its variants in
@@ -95,7 +96,7 @@ mod tests {
   fn an_enum_keeps_its_variants_in_index_order() {
     // Test: variants keyed 1 then 0 in the registry lower as 0 then 1.
     // Justification: serde-reflection keys a variant by its index, and the union must keep declaration order
-    // (Nimble's request), whatever order the variants were traced in.
+    // (a consumer's request), whatever order the variants were traced in.
     let mut variants = std::collections::BTreeMap::new();
     variants.insert(
       1,

@@ -1,7 +1,7 @@
 //! Test: `insert_node_at_end` does not put a built span into a `style` element, a `RawText` parent.
 //!
 //! Revision History
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(

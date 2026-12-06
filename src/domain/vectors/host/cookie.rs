@@ -3,7 +3,7 @@
 //! Only the name and value: a script reading `document.cookie` sees nothing else, and the host
 //! ignores attributes a script writes (`path`, `expires`, `SameSite`), except deletion
 //! (`Max-Age` <= 0, a past `Expires`) and `Path` scoping, which HOST-A rules (routed),
-//! round-tripping the value (PRD-875 plan HOST-A, "cookie attributes ignored, values
+//! round-tripping the value (typewright-v1 plan HOST-A, "cookie attributes ignored, values
 //! round-tripped").
 //!
 //! A browser executor (Chrome, WebKit) seeds a cookie with the attribute-less assignment
@@ -31,18 +31,19 @@
 //! entry: HOST-A reports it as a typed refusal in the outcome (plan D9), never a silent drop.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `name`, `value`.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): the fields are private behind
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `name`, `value`.
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): the fields are private behind
 //!   `name()` and `value()`, and the validated `new` refuses an unreplayable cookie with the
 //!   LAST-POSITION `VectorError::UnreplayableCookie`, so `CookieJar`'s claim that every executor
 //!   sees the same value holds by construction (the rules and their RFC 6265 and draft-22 steps
 //!   are listed above).
-//! - 2026-10-15T09:50:00Z @AI(PRD-875 W0-A review fix, round 3 minor sweep): docs only. "ignores
+//! - 2026-10-15T09:50:00Z @AI(typewright-v1 W0-A review fix, round 3 minor sweep): docs only. "ignores
 //!   attributes" now excepts deletion (`Max-Age` <= 0, a past `Expires`) and `Path` scoping, which
 //!   HOST-A rules (routed with the census's two writes: the realizer's `concierge_seed.rs:312`
 //!   delete and `wizard_resume.rs:287-290` `Path=/enterprise` write). The control-character rule
 //!   names the Unicode `Cc` range: draft-22 §5.6 step 1's set is ASCII, so refusing tab and the
 //!   C1 range as well is only stricter. No code or test changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The most bytes a cookie's name and value may hold together: a longer cookie is ignored
 /// (draft-ietf-httpbis-rfc6265bis-22 §5.6 step 5).

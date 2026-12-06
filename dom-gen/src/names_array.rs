@@ -5,8 +5,9 @@
 //! mechanism mapped.
 //!
 //! Revision History
-//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether `text` names `crate::rust::ts_array::TsArray<..>` or `crate::rust::ts_readonly_array::TsReadonlyArray<..>`.
 pub fn names_array(text: &str) -> bool {
@@ -30,7 +31,7 @@ mod tests {
       "crate::rust::ex::Ex<'s, crate::rust::ts_readonly_array::TsReadonlyArray<crate::rust::element::Element>>"
     ));
     for text in [
-      "on Scott's ruling \"Plain Ex, like TsArray\"): its index read",
+      "on the owner's ruling \"Plain Ex, like TsArray\"): its index read",
       "`TsReadonlyArray<T>`",
       "crate::rust::other::TsArray<crate::rust::ts_string::TsString>",
       "",

@@ -3,14 +3,15 @@
 //! The gates edit source files in place, so two runs would judge one mutant against the other's edit. The shipped
 //! tool guarded this with `pgrep -f scripts/mutate.sh`, a pattern over every process on the machine, which another
 //! program's command line can satisfy by accident (the hazard phase 2 already removed from its own tests). This is a
-//! lock FILE (SQUILLO_BOOK ch15 §10: a concurrency policy decided in one place): created with `create_new`, holding
+//! lock FILE (the design book ch15 §10: a concurrency policy decided in one place): created with `create_new`, holding
 //! the owner's pid. A lock whose owner is gone (`process_alive`) is replaced; one held by a live process, or one
 //! whose content cannot be read as a pid (it may be mid-creation by another run), REFUSES. It is removed when the
 //! guard is dropped, and only if it still holds our pid.
 //!
 //! Revision History
-//! - 2026-10-28T11:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T11:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A held lock. Dropping it releases it.
 #[derive(Debug)]

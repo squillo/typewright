@@ -5,8 +5,9 @@
 //! paragraph's text is markup-like (`<b>x</b>`), which the write must keep as text.
 //!
 //! Revision History
-//! - 2026-12-01T01:55:17Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): NEW.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-01T01:55:17Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed text door (Recommended)"): NEW.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,

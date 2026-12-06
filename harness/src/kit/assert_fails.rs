@@ -1,7 +1,8 @@
 //! `assert_fails`: "this run is refused at this stage, saying this", in one call.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Passes when `session`'s run ends in `HarnessError::ScriptFailed` whose stage is exactly `stage`
 /// (as the harness names it; `"artifact"` and `"jobs"` are two of its stages) and whose message contains

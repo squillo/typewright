@@ -3,15 +3,16 @@
 //! The only way to use one is to narrow it (`Block::if_unknown_function`), exactly as TypeScript
 //! demands. It is deliberately NOT `any`: `Reflect.get` is `any` in the DOM library, and the typed layer
 //! models it as `unknown`, which is stricter and prints the same text. Not `NonNull` (`unknown` includes
-//! `null`), so a `Nullable<Unknown>` has no spelling. `ts_type` is `TsType::Unknown` (Scott's ruling, 2026-11-18),
+//! `null`), so a `Nullable<Unknown>` has no spelling. `ts_type` is `TsType::Unknown` (the owner's ruling, 2026-11-18),
 //! so a parameter of it is annotated `unknown`, which TypeScript checks and which still forces the narrowing.
 //!
 //! Revision History
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): NEW.
-//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
-//! - 2026-11-18T02:45:00Z @AI(PRD-875-EXT TW-11 L10 follow-up): the module paragraph no longer says there is no `TsType::Unknown`; docs only, behaviour unchanged.
-//! - 2026-11-18T12:51:00Z @AI(PRD-875-EXT TW-11 L10, Scott's ruling 2026-11-18 "Yes, spell it unknown"): `ts_type` is `Some(TsType::Unknown)`; the test's expected value, name and justification follow (the model can now spell the type).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): NEW.
+//! - 2026-10-23T14:25:04Z @AI(typewright-v1 production readiness): the same annotation-contract test.
+//! - 2026-11-18T02:45:00Z @AI(typewright-v1 TW-11 L10 follow-up): the module paragraph no longer says there is no `TsType::Unknown`; docs only, behaviour unchanged.
+//! - 2026-11-18T12:51:00Z @AI(typewright-v1 TW-11 L10, the owner's ruling 2026-11-18 "Yes, spell it unknown"): `ts_type` is `Some(TsType::Unknown)`; the test's expected value, name and justification follow (the model can now spell the type).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// TypeScript's `unknown`.
 #[derive(Debug)]
@@ -29,7 +30,7 @@ impl crate::rust::ty::Ty for Unknown {
 mod tests {
   #[test]
   fn the_marker_is_spelled_unknown() {
-    // Test: the marker reports `TsType::Unknown` (Scott's ruling, 2026-11-18, changed this expected value from
+    // Test: the marker reports `TsType::Unknown` (the owner's ruling, 2026-11-18, changed this expected value from
     // `None`).
     // Justification: an annotation is always derived, never guessed. The model can spell `unknown` since TW-11
     // L10, so a parameter of this marker is annotated with exactly that type; `any` here would let a value be

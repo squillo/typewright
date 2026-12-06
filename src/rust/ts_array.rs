@@ -3,32 +3,33 @@
 //! An array is built with `Block::array`, from at least one element of type `T`. An empty literal is not offered:
 //! the typed layer never annotates a `const`, and TypeScript infers nothing useful for `const a = [];`.
 //!
-//! An element is read by a run-time index, `a[i]` with `i` a `number`, which is how Scott's ruling "Typed index +
+//! An element is read by a run-time index, `a[i]` with `i` a `number`, which is how the owner's ruling "Typed index +
 //! Trusted Types" puts a run-time key in the typed layer. The read's type is `T | undefined` (`OrUndefined<T>`):
 //! the index may be past the end, negative or fractional, so the value may be absent, which is what TypeScript
 //! says under `noUncheckedIndexedAccess`. Using the element needs `Block::guard_defined` first. Writing through an
-//! index is not offered here; Scott ruled that an array write goes only to a checked slot (`Block::if_slot`), and
+//! index is not offered here; the owner ruled that an array write goes only to a checked slot (`Block::if_slot`), and
 //! that an array grows by `push` only.
 //!
 //! The index reads an element only when `T` is never null (`NonNull`), so `T | null | undefined` has no spelling
 //! and a guard always gives back a plain `T`.
 //!
-//! An array is `NonNull` (Scott's ruling "Make it NonNull"), so lib.dom's `T[] | null` is `Nullable<TsArray<T>>`, an
+//! An array is `NonNull` (the owner's ruling "Make it NonNull"), so lib.dom's `T[] | null` is `Nullable<TsArray<T>>`, an
 //! absent one is `OrUndefined<TsArray<T>>`, and an array of arrays can be indexed.
 //!
 //! A `TsArray<T>` extends `TsReadonlyArray<T>` (`ts_readonly_array`), so it passes where a readonly array of exactly
-//! `T` is wanted. Its element is exact (Scott's ruling "Exact element only"): a `TsArray<HTMLElement>` does not pass
+//! `T` is wanted. Its element is exact (the owner's ruling "Exact element only"): a `TsArray<HTMLElement>` does not pass
 //! where `Element[]` is wanted, as TypeScript's covariant `T[]` would let it, since a `push` through the wider type
 //! would put a non-`HTMLElement` in it.
 //!
 //! Revision History
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): NEW.
-//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `push`, the one way an array grows; a write to an element goes through a checked slot (`slot`).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): an array widens when its element does.
-//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `NonNull`, and `Extends<TsReadonlyArray<T>>`, appended last; the doc that waited for the first now says what both give; a test, appended last.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-27T23:15:12Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: the code span `Extends<TsReadonlyArray<T>>` is whole again; the line before split it in two, which rustdoc read as an unclosed HTML tag.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index, on the owner's ruling "Typed index + Trusted Types"): NEW.
+//! - 2026-11-19T02:34:36Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Write only; reads guarded"): `push`, the one way an array grows; a write to an element goes through a checked slot (`slot`).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-23T17:50:47Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): an array widens when its element does.
+//! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `NonNull`, and `Extends<TsReadonlyArray<T>>`, appended last; the doc that waited for the first now says what both give; a test, appended last.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:15:12Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: the code span `Extends<TsReadonlyArray<T>>` is whole again; the line before split it in two, which rustdoc read as an unclosed HTML tag.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -107,7 +108,7 @@ mod tests {
   fn a_nullable_or_absent_array_spells_its_union() {
     // Test: `Nullable<TsArray<string>>` spells `string[] | null` and `OrUndefined<TsArray<string>>` spells
     // `string[] | undefined`.
-    // Justification: an array is `NonNull` (Scott's ruling "Make it NonNull"), so lib.dom's `T[] | null` members
+    // Justification: an array is `NonNull` (the owner's ruling "Make it NonNull"), so lib.dom's `T[] | null` members
     // have a type; the spelling is what their annotations print.
     let strings = crate::domain::ts_module::types::TsType::array(
       crate::domain::ts_module::types::TsType::String,

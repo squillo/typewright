@@ -5,7 +5,8 @@
 //! needs none of the validation `RegexError` names, and both projections print it as it is.
 //!
 //! Revision History
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the node, filled: a body from a `CharClass` and the global flag.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the node, filled: a body from a `CharClass` and the global flag.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `/body/flags`.
 #[derive(Debug, Clone, PartialEq, Eq)]

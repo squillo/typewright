@@ -4,7 +4,8 @@
 //! value stores the JSON text a script would (`JSON.stringify`), and reads it back the same way.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `key`, `value`.
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `key`, `value`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One stored key and its value.
 #[derive(Debug, Clone, PartialEq, Eq)]

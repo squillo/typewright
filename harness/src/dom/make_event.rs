@@ -6,8 +6,9 @@
 //! fail with a `TypeError` until a seam needs it (the host is scoped by a census of what the seams use).
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Deliver the key value and repeat flag on a cancelable keyboard event.
-//! - 2026-10-23T15:41:48Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Deliver the key value and repeat flag on a cancelable keyboard event.
+//! - 2026-10-23T15:41:48Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A new event object of `event`, aimed at `target`.
 pub fn make_event(

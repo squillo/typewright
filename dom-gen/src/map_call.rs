@@ -9,10 +9,11 @@
 //! same shapes.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW: the call mapping `owner_members` held, its
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): NEW: the call mapping `owner_members` held, its
 //!   trailing parameters included, moved here whole (no rule changes), so the class reads and the globals share it.
-//! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): it returns a `MappedCall`, the same tuple named, so its signature is one clippy's `type_complexity` accepts.
-//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-11-25T18:23:38Z @AI(typewright-v1 TW-7 (c) class reads): it returns a `MappedCall`, the same tuple named, so its signature is one clippy's `type_complexity` accepts.
+//! - 2026-11-29T03:10:57Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `signature` as a generated call's required parameters (each Rust name with its type), its return and its
 /// trailing parameters (`Trailing`), given `places` (as `map_type` takes them).

@@ -13,10 +13,11 @@
 //! (an arrow, a binary or conditional expression, an `await`) is grouped: `class A extends (b || c) {`.
 //!
 //! Revision History
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_class` writes a class in any vocabulary; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print static initialization blocks using the ordinary projected block printer.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): NEW.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_class` writes a class in any vocabulary; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print static initialization blocks using the ordinary projected block printer.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `declared` at the writer's position; it does not end the line.
 pub(crate) fn print_class<V: crate::domain::ts_module::vocabulary::Vocabulary>(

@@ -1,12 +1,13 @@
 //! `run_vector`: accept a round-trip vector only when its outcome is EXACTLY what Rust expected.
 //!
-//! This is SQUILLO_BOOK ch15 §527 "The law" as a function: a script is accepted only when Rust-declared
+//! This is the design book ch15 §527 "The law" as a function: a script is accepted only when Rust-declared
 //! vectors executed through the one harness return what Rust expected. The comparison is whole-value
 //! equality on the core's `SessionOutcome` (reads, host, effects, imports, console, refusals), so an
 //! unexpected console line or refusal fails the vector as surely as a wrong value.
 //!
 //! Revision History
-//! - 2026-10-23T15:45:05Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:45:05Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Ok` when running `vector.session` returns exactly `vector.expected`.
 pub fn run_vector(

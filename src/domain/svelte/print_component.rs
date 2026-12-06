@@ -9,7 +9,7 @@
 //! reaches markup. The print style is `SingleQuote` (single-quoted strings), which cannot collide with the
 //! double quotes of an attribute.
 //!
-//! TRUSTED TYPES (Scott's rulings "Always", "Module script, declare var" and "One wrapper per component",
+//! TRUSTED TYPES (the owner's rulings "Always", "Module script, declare var" and "One wrapper per component",
 //! 2026-11-18). A component that writes an HTML sink, in its script or in a markup expression, has ONE wrapper:
 //! the instance script begins with the prelude (`trusted_types_prelude`), and every sink write, the markup's
 //! included, calls it by name (Svelte compiles the markup in the instance script's scope). A component with no
@@ -19,7 +19,7 @@
 //! where a `declare` is allowed (in the instance script it is not, and Svelte refuses `declare global`). The
 //! JavaScript projection prints no module script. A component that writes no sink prints as it did before.
 //!
-//! IMPORTS (Scott's ruling "Typed imports field", 2026-11-19) print first in the instance script, one per line, by
+//! IMPORTS (the owner's ruling "Typed imports field", 2026-11-19) print first in the instance script, one per line, by
 //! the one module printer, before the Trusted Types wrapper and the statements. A type import prints in the
 //! TypeScript projection only. Whether a component has an instance script does not depend on the projection, so a
 //! component whose only imports are type imports prints an empty `<script>` in JavaScript: the two projections have
@@ -33,16 +33,17 @@
 //! markup expression is (2026-11-20).
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
-//! - 2026-11-18T19:51:14Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
-//! - 2026-11-18T23:10:03Z @AI(PRD-875-EXT TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports for Nimble's Layout-by-route, on Scott's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): write TypeScript script tags in audit mode.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Per-script, closure-held"): the instance script prints through `trusted_types_printer`.
+//! - 2026-11-18T19:51:14Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Module script, declare var" and "One wrapper per component"): the markup is printed first with the wrapper in scope, counting its sink writes; the instance script carries the prelude when it or the markup writes a sink (alone, when the component has no statements); the TypeScript declaration moves to a module script before it.
+//! - 2026-11-18T23:10:03Z @AI(typewright-v1 TW-11, Trusted Types): one test, that a component writing no sink prints no module script (mutant X353 survived the M1 run without it).
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports for a consumer's Layout-by-route, on the owner's ruling "Typed imports field"): the component's imports print first in the instance script through `module_item_printer::print_items`; a component with an import has a script in both projections.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `print_node` prints an `{#if}` block, its `{:else if}` branches and its `{:else}`.
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): `print_node` prints a component tag as `<Name />` and a render tag as `{@render call}`.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): write TypeScript script tags in audit mode.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `component` as the text of a `.svelte` file, with its script in `projection`.
 pub fn print_component(
@@ -258,7 +259,7 @@ mod tests {
     // instance script and the markup, with no `<script module` block, in the TypeScript projection and in the
     // JavaScript one.
     // Justification: the module script exists only to declare `trustedTypes` for a component that has the wrapper
-    // (Scott's ruling "Module script, declare var"). A component that writes no sink prints as it did before
+    // (the owner's ruling "Module script, declare var"). A component that writes no sink prints as it did before
     // Trusted Types; a declaration there would be a stray ambient in every typed Svelte file.
     let name = match crate::domain::js_literal::js_ident::JsIdent::new("count") {
       std::result::Result::Ok(name) => name,

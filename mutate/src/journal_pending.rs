@@ -6,10 +6,11 @@
 //! was complete (the edit had not started) and is ignored.
 //!
 //! Revision History
-//! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): the ordering and the reading of each entry moved to `journal_entries_for` (the listing order is the filesystem's, so the sort could not be tested from here).
-//! - 2026-10-26T13:35:00Z @AI(PRD-875-EXT P14 phase 2): the empty-recorded-path test moved to `journal_entries_for`, where the check lives (found by the killer audit: mutant `JP02` in `journal_entries_for` was killed only by this test, so its own module's tests did not judge it).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-26T08:30:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-26T12:10:00Z @AI(typewright-v1 P14 phase 2): the ordering and the reading of each entry moved to `journal_entries_for` (the listing order is the filesystem's, so the sort could not be tested from here).
+//! - 2026-10-26T13:35:00Z @AI(typewright-v1 P14 phase 2): the empty-recorded-path test moved to `journal_entries_for`, where the check lives (found by the killer audit: mutant `JP02` in `journal_entries_for` was killed only by this test, so its own module's tests did not judge it).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The pending entries in `directory`, ordered by id; none if the directory does not exist.
 pub fn journal_pending(

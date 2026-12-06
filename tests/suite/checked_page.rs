@@ -1,9 +1,10 @@
 //! Check the shape of a decoded page.
 //!
 //! Revision History
-//! - 2026-12-03T21:33:31Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
-//! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
-//! - 2026-12-03T23:19:53Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Exercise typed branch scopes and nested enum traces.
+//! - 2026-12-03T21:33:31Z @AI(typewright-v1 G7, on the owner's ruling "data_record! macro (Recommended)"): Check names, field views and declarations without a network request.
+//! - 2026-12-03T21:41:58Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+//! - 2026-12-03T23:19:53Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Exercise typed branch scopes and nested enum traces.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 typewright::data_record! {
   #[derive(serde::Deserialize,serde::Serialize)]

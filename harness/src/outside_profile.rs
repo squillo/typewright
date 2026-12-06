@@ -15,7 +15,8 @@
 //! the harness runs the model's scripts, not hostile ones.
 //!
 //! Revision History
-//! - 2026-11-20T14:44:33Z @AI(PRD-875-EXT TW-10 E4, the typed run-time refusal): NEW, with its tests.
+//! - 2026-11-20T14:44:33Z @AI(typewright-v1 TW-10 E4, the typed run-time refusal): NEW, with its tests.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `failure` as `OutsideProfile` when it is the `ReferenceError` a name outside `environment`'s profile throws;
 /// otherwise `failure` unchanged.

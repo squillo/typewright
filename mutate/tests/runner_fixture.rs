@@ -13,9 +13,10 @@
 //! restores files, so a mutant that breaks the restore must not be able to corrupt the next baseline.
 //!
 //! Revision History
-//! - 2026-10-28T12:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-10-28T15:20:00Z @AI(PRD-875-EXT P14 phase 4): the gate reports `GateEvent`s; the helpers render them with `render_event` and every assertion on the text is unchanged.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `GATE` has no first stage; one test, appended last, of a gate with one.
+//! - 2026-10-28T12:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-10-28T15:20:00Z @AI(typewright-v1 P14 phase 4): the gate reports `GateEvent`s; the helpers render them with `render_event` and every assertion on the text is unchanged.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `GATE` has no first stage; one test, appended last, of a gate with one.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -337,7 +338,7 @@ fn a_tree_that_changes_while_the_gate_runs_stops_it_and_records_nothing_more() -
   // Test: with rows K1 then K2, an edit to the fixture's `Cargo.toml` made right after K1's line is printed (as a
   // sister's edit would be) is caught after K2 runs: the gate ends `TreeChanged`, prints a TREE CHANGED line naming
   // `fixture`, prints no line for K2, and the ledger holds K1's record only (it was written before the change).
-  // Justification: SQUILLO_BOOK ch15 §320: a verdict measured across a write is torn. K2's kill, if recorded, would
+  // Justification: the design book ch15 §320: a verdict measured across a write is torn. K2's kill, if recorded, would
   // be a claim about a tree that was never the one in the key.
   let (repository, settings) = setup(
     "torn",

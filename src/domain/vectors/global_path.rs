@@ -8,7 +8,8 @@
 //! as property names, and a vector that needs one is a LAST-POSITION widening with its own type.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `root`, `members`, `segments`, `Display`.
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `root`, `members`, `segments`, `Display`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A path from the global object: `root`, then each member in order.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

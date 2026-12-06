@@ -1,7 +1,7 @@
 //! `ledger_put`: writes one record, atomically, with no lock.
 //!
 //! The write is a temporary file in the record's own directory followed by ONE `rename` onto the final name. The
-//! rename is the single commit point (SQUILLO_BOOK ch15 §10: work lock-free, coordinate once at the commit): a
+//! rename is the single commit point (the design book ch15 §10: work lock-free, coordinate once at the commit): a
 //! reader sees the whole record or none of it, so there is no torn record to handle and nothing to lock. Two
 //! writers of the SAME key write identical content, and one rename wins harmlessly; writers of different keys never
 //! touch the same file. The temporary name carries the key, the process id, the time and a counter, so no two
@@ -13,8 +13,9 @@
 //! A record that `record_encode` refuses is not written, and nothing is created for it (the refusal comes first).
 //!
 //! Revision History
-//! - 2026-10-28T00:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T00:20:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Distinguishes two temporary files made by one process in the same nanosecond.
 static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);

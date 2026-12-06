@@ -1,12 +1,13 @@
-//! `content_model_impl`: a concrete element marker's `ContentModel` impl, naming its content model (Scott's ruling
+//! `content_model_impl`: a concrete element marker's `ContentModel` impl, naming its content model (the owner's ruling
 //! "Typed content model (Recommended)").
 //!
 //! The impl has one item, `type Model`; the crate's writers are bound on it. It needs no gate: the trait and the
 //! five models are compiled with `dom-core`, which every area turns on, and the marker's own file is gated on its area.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW; it replaces the text
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW; it replaces the text
 //!   door's earlier `plain_text_impl`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The `ContentModel` impl of the marker at `path`, whose model is `model`.
 pub fn content_model_impl(

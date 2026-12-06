@@ -6,9 +6,10 @@
 //! live range to its parent. In that case the insertion is skipped and the enclosing block continues.
 //!
 //! Revision History
-//! - 2026-12-01T21:05:47Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): NEW.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
-//! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Snapshot the original container and check its identity immediately before every insert.
+//! - 2026-12-01T21:05:47Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Type Range now" and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Snapshot the original container and check its identity immediately before every insert.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A `Range` over the contents of an element whose content model is `C`.
 pub struct TypedRange<'s, C> {

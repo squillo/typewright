@@ -1,14 +1,15 @@
 //! `buildable_dictionaries`: the dictionaries a script can build, so the ones that get a marker.
 //!
-//! A dictionary is buildable when every required member's type maps (Scott's ruling "Skip unmapped": a required
+//! A dictionary is buildable when every required member's type maps (the owner's ruling "Skip unmapped": a required
 //! member that does not map means no builder, so members taking that dictionary wait). A required member may be
 //! another dictionary, so the set is the least fixed point: it starts empty, and a dictionary joins once every
 //! required member maps with the set so far counted as markers. Required members that form a cycle never join,
 //! since no finite value has them. An optional member never decides; it only goes without a setter and a read.
 //!
 //! Revision History
-//! - 2026-11-23T00:39:17Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW.
-//! - 2026-11-26T14:33:08Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-11-23T00:39:17Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW.
+//! - 2026-11-26T14:33:08Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The buildable dictionaries of `dom`, given `places` (the markers, as for `map_type`), in name order.
 pub fn buildable_dictionaries(

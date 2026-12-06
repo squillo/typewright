@@ -1,13 +1,13 @@
-//! `Vocabulary`: the host vocabulary the one body model is written in (PRD-875-EXT TW-10 E8).
+//! `Vocabulary`: the host vocabulary the one body model is written in (typewright-v1 TW-10 E8).
 //!
 //! The body model (`Expr`, `TsType`, `Stmt` and every type that carries them) is generic over a vocabulary.
-//! The vocabulary is a PARAMETER of the one model, never a second model (SQUILLO_BOOK ch15 §527). It names the
+//! The vocabulary is a PARAMETER of the one model, never a second model (the design book ch15 §527). It names the
 //! types that stand in the model's host-specific positions: the interface that an `instanceof` class read and a
 //! named host type spell (`Expr::DomClass`, `TsType::Dom`), the node interface a `NodeListOf<T>` holds
 //! (`TsType::NodeListOf`), and the write through an HTML-parsing sink (`Stmt::HtmlSink`).
 //!
 //! Every model type defaults its parameter to `Page`, the browser page's vocabulary (`page`). So `Expr` written
-//! alone is `Expr<Page>`, and every existing constructor and consumer is the Page model, unchanged (Scott's
+//! alone is `Expr<Page>`, and every existing constructor and consumer is the Page model, unchanged (the owner's
 //! ruling "Generic now, Page in core", 2026-11-18). A vocabulary with no DOM sets those positions to an uninhabited
 //! type, so a DOM read or an HTML sink write cannot be built in it.
 //!
@@ -24,13 +24,14 @@
 //! hexser cannot register a generic type, so only a model type's Page instantiation is registered (`hex_arch`).
 //!
 //! Revision History
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): NEW, with its test.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
-//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `interface_in_worker` and `lib_type_in_worker`, appended last: whether a worker's script may name the interface or the type, which the capability audit reads where there is no DOM; `Bare` answers each with no arm.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): add the generic DOM name and spelling.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): NEW, with its test.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): the four functions the printer and the audit read a host position through, appended last (`interface_text`, `node_interface_text`, `sink_expr`, `sink_target`); `Bare` answers each with no arm; one test prints a `Bare` module through `compile_native`.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T01:11:43Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): `LibType` and `lib_type_text`, appended last: the type-only lib names `TsType::Lib` holds; `Bare`'s is uninhabited.
+//! - 2026-11-25T23:18:07Z @AI(typewright-v1 TW-7 step (e), on the owner's ruling "Admit in_worker names"): `interface_in_worker` and `lib_type_in_worker`, appended last: whether a worker's script may name the interface or the type, which the capability audit reads where there is no DOM; `Bare` answers each with no arm.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): add the generic DOM name and spelling.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The types a host vocabulary puts in the body model's host-specific positions.
 pub trait Vocabulary: std::fmt::Debug + Clone + Copy + PartialEq + Eq + std::hash::Hash {
@@ -173,7 +174,7 @@ mod tests {
     // TypeScript only, and the artifact keeps the module's kind.
     // Justification: the printer is generic over the vocabulary (TW-10 E8 stage 2), so a vocabulary that is not
     // `Page` prints through the core's one printer and its two projections, with no second printer; that is what
-    // lets a vocabulary defined outside the core be printed by it (Scott's ruling "Generic now, Page in core").
+    // lets a vocabulary defined outside the core be printed by it (the owner's ruling "Generic now, Page in core").
     type Expr = crate::domain::ts_module::expr::Expr<Bare>;
     type Stmt = crate::domain::ts_module::stmt::Stmt<Bare>;
     let ident = |text: &str| {

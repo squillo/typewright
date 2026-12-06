@@ -1,17 +1,18 @@
 //! `DomEvent`: a DOM event a kickoff dispatches at a node, as typed data.
 //!
 //! Closed over the events the generated seams listen for; a new event is a LAST-POSITION variant
-//! (SQUILLO_BOOK ch15 §172), added when a seam needs it (the host's coverage is scoped by a census of
+//! (the design book ch15 §172), added when a seam needs it (the host's coverage is scoped by a census of
 //! what the seams touch, §527). A vector never builds an event by script: it names one of these, and the
 //! executor makes the event object, so every executor dispatches the same event.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Dispatch a keyboard key and its repeat flag.
-//! - 2026-10-23T15:41:02Z @AI(PRD-875-EXT P1): NEW. `Click`, `Ended`, `Play`.
-//! - 2026-10-23T16:00:53Z @AI(PRD-875-EXT P1): variants named `MouseClick`, `MediaEnded`, `MediaPlay`, NOT `Click`, `Ended`, `Play`: those names are the typed layer's marker structs, and a shared name makes rustc print the markers with long paths, which reorders and changes the sealed-implementor sample in the `forge_a_type` compile-fail diagnostic (measured). Distinct names keep that pinned diagnostic stable.
-//! - 2026-11-06T02:51:05Z @AI(PRD-875-EXT D0): data contracts. `type_name` returns each event's `EventKey::NAME` (`Click`, `Ended`, `Play`) instead of re-spelling the three names; the test that pins the spellings is unchanged.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `FormChange`, appended last: a form control's bubbling, non-cancelable `change`, for the toggle's vector.
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Dispatch a keyboard key and its repeat flag.
+//! - 2026-10-23T15:41:02Z @AI(typewright-v1 P1): NEW. `Click`, `Ended`, `Play`.
+//! - 2026-10-23T16:00:53Z @AI(typewright-v1 P1): variants named `MouseClick`, `MediaEnded`, `MediaPlay`, NOT `Click`, `Ended`, `Play`: those names are the typed layer's marker structs, and a shared name makes rustc print the markers with long paths, which reorders and changes the sealed-implementor sample in the `forge_a_type` compile-fail diagnostic (measured). Distinct names keep that pinned diagnostic stable.
+//! - 2026-11-06T02:51:05Z @AI(typewright-v1 D0): data contracts. `type_name` returns each event's `EventKey::NAME` (`Click`, `Ended`, `Play`) instead of re-spelling the three names; the test that pins the spellings is unchanged.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `FormChange`, appended last: a form control's bubbling, non-cancelable `change`, for the toggle's vector.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An event to dispatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

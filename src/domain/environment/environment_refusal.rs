@@ -4,10 +4,11 @@
 //! the environment, and the capability that environment lacks, in plain words.
 //!
 //! Revision History
-//! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
-//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): `HostType`'s doc says a name lib.webworker.d.ts declares too is not refused (doc only; no message or expected value changes).
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): `NodeGlobal` and `NodeModule`, appended last, and their message test.
+//! - 2026-11-20T04:37:25Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW.
+//! - 2026-11-25T23:18:07Z @AI(typewright-v1 TW-7 step (e), on the owner's ruling "Admit in_worker names"): `HostType`'s doc says a name lib.webworker.d.ts declares too is not refused (doc only; no message or expected value changes).
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-29T00:44:33Z @AI(typewright-v1 TW-10 E2, on the owner's ruling "Refuse in every env (Recommended)"): `NodeGlobal` and `NodeModule`, appended last, and their message test.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A refusal from the environment audit.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -37,7 +38,7 @@ pub enum EnvironmentRefusal {
     name: std::string::String,
   },
   /// The program names a DOM interface (a check, a type, a node list) where there is no DOM, one lib.webworker.d.ts
-  /// does not declare too (Scott's ruling "Admit in_worker names").
+  /// does not declare too (the owner's ruling "Admit in_worker names").
   #[error(
     "the DOM interface {interface:?} is refused in a {environment}: a {environment} has no DOM"
   )]
@@ -74,7 +75,7 @@ pub enum EnvironmentRefusal {
     name: std::string::String,
   },
   /// The program reads a free name only Node.js defines (`node_surface::NodeSurface`) and does not declare it.
-  /// Appended last (TW-10 E2, Scott's ruling "Refuse in every env (Recommended)").
+  /// Appended last (TW-10 E2, the owner's ruling "Refuse in every env (Recommended)").
   #[error(
     "the Node.js global {name:?} is refused in a {environment}: typewright prints browser scripts, and a {environment} has no Node.js globals"
   )]

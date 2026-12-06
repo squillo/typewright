@@ -1,5 +1,5 @@
 //! ARIA state through the DOM host: the `string | null` properties of lib.dom's `ARIAMixin`, reflected as their
-//! content attributes (tour gap G4, on Scott's ruling "Generated ARIA properties (Recommended)").
+//! content attributes (tour gap G4, on the owner's ruling "Generated ARIA properties (Recommended)").
 //!
 //! The rule is ARIA's: `ariaPressed` reflects `aria-pressed`, `ariaColIndexText` reflects `aria-colindextext`, `role`
 //! reflects `role`; the getter gives the attribute's value or `null` when it is absent, a string sets the attribute
@@ -14,7 +14,8 @@
 //! JavaScript. Expected values are declared from the rule, never copied from a run.
 //!
 //! Revision History
-//! - 2026-12-01T01:50:51Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-01T01:50:51Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;

@@ -1,15 +1,16 @@
 //! `map_function`: a lib function signature as the `FnN` marker the typed layer has for it, or nothing yet.
 //!
 //! A signature maps when it has no type parameters and at most five parameters, each required, not a rest parameter
-//! and of a type that maps, and when it returns `void` or `any` (Scott's rulings "Fn1 through Fn5 now" and "Void
+//! and of a type that maps, and when it returns `void` or `any` (the owner's rulings "Fn1 through Fn5 now" and "Void
 //! returns only"). Two narrowings make it a typed arrow's type, and both are sound, since such an arrow neither
 //! returns a value nor reads `this`: `any` is narrowed to `void`, and a `this:` type is dropped. Its marker is `Fn0`
 //! to `Fn5` by its parameter count, over the parameters' markers in order and then `TsVoid`, and it needs every area
 //! they need.
 //!
 //! Revision History
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
-//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-11-26T14:54:44Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Swap to Missing[]"): the test uses `Missing[]` where it used `string[]` as a type that does not map, since arrays map now; no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `signature` as an `FnN` marker, given `places` (as for `map_type`), or `None` when it does not map yet.
 pub fn map_function(

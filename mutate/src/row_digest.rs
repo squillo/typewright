@@ -8,7 +8,8 @@
 //! key, so renaming a mutant makes a receipt stale and costs one `write`, no mutant run.
 //!
 //! Revision History
-//! - 2026-11-06T19:42:55Z @AI(PRD-875-EXT P14 phase 5): NEW.
+//! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The digest of `rows`, each `(label, key, verdict)`, in the order given. No rows digest to `Key::of(b"")`.
 pub fn row_digest(

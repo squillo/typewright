@@ -5,13 +5,14 @@
 //! is a boolean, so a truthiness test (`name ? a : b` on a string) has no constructor either.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `or` and `and`.
-//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for and/or operators and nested grouping (and had none).
-//! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, record read, on Scott's word "Yes, spell all three"): `ts_type` is `Some(TsType::Boolean)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): the test helper names its block's place, `InPage` (test only).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-30T18:23:01Z @AI(PRD-875-EXT tour gap G2, on Scott's ruling "`Ex<TsBoolean>::choose` (Recommended)"): `choose`, the value conditional `test ? consequent : alternate`, appended LAST; its tests, appended LAST.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `or` and `and`.
+//! - 2026-10-23T14:25:04Z @AI(typewright-v1 production readiness): tests for and/or operators and nested grouping (and had none).
+//! - 2026-11-19T01:07:53Z @AI(typewright-v1 TW-11, record read, on the owner's word "Yes, spell all three"): `ts_type` is `Some(TsType::Boolean)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): the test helper names its block's place, `InPage` (test only).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-30T18:23:01Z @AI(typewright-v1 tour gap G2, on the owner's ruling "`Ex<TsBoolean>::choose` (Recommended)"): `choose`, the value conditional `test ? consequent : alternate`, appended LAST; its tests, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]

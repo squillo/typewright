@@ -17,8 +17,9 @@
 //! test's own output (a compile-fail test prints rustc diagnostics), and calling that INVALID would hide a kill.
 //!
 //! Revision History
-//! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T06:20:00Z @AI(PRD-875-EXT P14 phase 1): a test that a FAILED summary naming no test is a crash (gate finding CJ06).
+//! - 2026-10-26T05:05:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T06:20:00Z @AI(typewright-v1 P14 phase 1): a test that a FAILED summary naming no test is a crash (gate finding CJ06).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Classifies one judge run. `exit_code` is `None` when the process was ended by a signal; `timed_out` is true
 /// when the caller stopped it for running too long.

@@ -5,7 +5,8 @@
 //! runs; a nullable reference passes that check when it is `null`. Sealed through `Ty`.
 //!
 //! Revision History
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A node to insert before, or a nullable one.
 pub trait ChildReference: crate::rust::ty::Ty {

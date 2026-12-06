@@ -7,7 +7,8 @@
 //! kept exactly, so a change that can matter still changes the identity.
 //!
 //! Revision History
-//! - 2026-10-27T23:55:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-27T23:55:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `text` without its `//!` lines and without `pub mod NAME;` for each NAME in `excluded`.
 pub fn normalized_lib(text: &str, excluded: &[&str]) -> std::string::String {

@@ -3,13 +3,14 @@
 //! `Block::class_of::<C>()` gives one, printed as the class's name (`AbortSignal`), in a place that has the DOM. A
 //! generated `impl Ex<'s, ClassOf<C>>` in `C`'s own file offers the statics of `C`'s constructor object, so
 //! `b.class_of::<AbortSignal>()?.timeout(&ms)?` prints `AbortSignal.timeout(ms)`. Reading a class holds its name, as
-//! every class read does (Scott's ruling "Reserve read class names"): the script cannot declare `AbortSignal` after
+//! every class read does (the owner's ruling "Reserve read class names"): the script cannot declare `AbortSignal` after
 //! it, and a read while the script's own `AbortSignal` is visible is refused. A `const` may hold a class, and its
 //! `Var` reads the same statics. `ClassOf` has no spelling (the model has no `typeof C`), so it is never annotated,
 //! and it is not `NonNull`: no member takes a class, and nothing narrows to one.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle", "DOM for now" and "Reserve read class names"): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's rulings "Class handle", "DOM for now" and "Reserve read class names"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The class of `C`.
 #[derive(Debug)]

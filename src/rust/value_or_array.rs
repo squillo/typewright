@@ -1,7 +1,8 @@
 //! A value of `T | T[]`. A mutable array keeps its exact element type.
 //!
 //! Revision History
-//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): NEW.
+//! - 2026-11-28T22:15:57Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The DOM accepts either one non-null value or a mutable array of that type.
 #[derive(Debug)]

@@ -1,9 +1,10 @@
 //! The checked decoder of a byte list.
 //!
 //! Revision History
-//! - 2026-12-03T21:13:35Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
-//! - 2026-12-03T21:41:02Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Exercise externally tagged payloads through the printer and Boa.
-//! - 2026-12-03T23:22:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Compare checked records and TypeError failures with serde_json.
+//! - 2026-12-03T21:13:35Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Compare list decoders with serde_json.
+//! - 2026-12-03T21:41:02Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Exercise externally tagged payloads through the printer and Boa.
+//! - 2026-12-03T23:22:48Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Compare checked records and TypeError failures with serde_json.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #[test]
 fn json_byte_lists_agree_with_serde_with_the_numeric_spelling_exceptions()

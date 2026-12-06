@@ -3,10 +3,11 @@
 //! The core (`run_gate`, `run_row`) emits these and never builds a line of text: a shell module (`render_event`)
 //! turns each into the lines the drivers read. That keeps presentation out of the code that decides what is served,
 //! run and recorded, so the instrument's identity (`instrument_identity`) can leave the presentation modules out
-//! without any chance that one of them shapes a verdict (Scott's ruling D3, as the scan `parity_instrument` enforces).
+//! without any chance that one of them shapes a verdict (the owner's ruling D3, as the scan `parity_instrument` enforces).
 //!
 //! Revision History
-//! - 2026-10-28T15:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T15:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One thing a gate reports.
 #[derive(Debug, Clone, PartialEq, Eq)]

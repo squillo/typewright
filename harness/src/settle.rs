@@ -8,12 +8,13 @@
 //! second time as an unhandled rejection.
 //!
 //! Revision History
-//! - 2026-10-23T20:05:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsPromise::catch` returns a `JsResult`; the
+//! - 2026-10-23T20:05:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: `JsPromise::catch` returns a `JsResult`; the
 //!   note about 0.21.1's handled flag is dropped (the harness now runs 0.22, which follows the spec).
-//! - 2026-10-23T21:05:00Z @AI(PRD-875-EXT P1): unit tests for all three states. The pending state cannot be
+//! - 2026-10-23T21:05:00Z @AI(typewright-v1 P1): unit tests for all three states. The pending state cannot be
 //!   reached by a generated program (the model has no `await`), so the module-session tests never exercised
 //!   it and mutant L10 survived them; a promise built directly with `JsPromise::new_pending` reaches it.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Ok` when `promise` fulfilled; otherwise the failure naming `stage`.
 pub fn settle(

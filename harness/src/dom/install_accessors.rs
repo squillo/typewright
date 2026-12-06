@@ -7,10 +7,11 @@
 //! prototype, as in a browser, so an element carries no copy of any of them.
 //!
 //! Revision History
-//! - 2026-10-24T16:55:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T21:10:00Z @AI(PRD-875-EXT P1): `innerHTML` and `outerHTML`, the HTML sinks.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
-//! - 2026-12-01T01:49:43Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): one accessor per `string | null` property of `ARIAMixin` (`ARIA_REFLECTED`), installed LAST.
+//! - 2026-10-24T16:55:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T21:10:00Z @AI(typewright-v1 P1): `innerHTML` and `outerHTML`, the HTML sinks.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-01T01:49:43Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): one accessor per `string | null` property of `ARIAMixin` (`ARIA_REFLECTED`), installed LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Installs the element accessors.
 pub fn install_accessors(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {

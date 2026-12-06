@@ -1,7 +1,7 @@
 //! `HostEnv`: the browser state a session starts from and a run leaves behind.
 //!
 //! Both storage areas, the cookie jar and the location. The executor copies it in before the
-//! scripts load and returns it, as the run left it, in `SessionOutcome::host` (PRD-875 plan HOST-A),
+//! scripts load and returns it, as the run left it, in `SessionOutcome::host` (typewright-v1 plan HOST-A),
 //! so a vector asserts what a script stored by comparing two values, never by reading script text.
 //!
 //! The env a run leaves is REPORTED as `settled()`: each storage area and the cookie jar in its own
@@ -12,18 +12,19 @@
 //! per-area settle of its own.
 //!
 //! Build it through `empty` and set the fields a vector needs: the struct is `#[non_exhaustive]`, so
-//! a field HOST-A or HOST-B appends LAST-POSITION (SQUILLO_BOOK ch15 §172) changes `empty` and
+//! a field HOST-A or HOST-B appends LAST-POSITION (the design book ch15 §172) changes `empty` and
 //! `settled`, never every vector or executor.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Four fields; LAST-POSITION thereafter (ch15 §172).
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `empty(location)` and `#[non_exhaustive]`, so
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. Four fields; LAST-POSITION thereafter (ch15 §172).
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `empty(location)` and `#[non_exhaustive]`, so
 //!   a widening has one construction site.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the test builds its location through
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the test builds its location through
 //!   the validated `HostLocation::new` (the field is private now); no expectation changed.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): `settled`, the one comparable form
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): `settled`, the one comparable form
 //!   of a whole env (every area and the jar settled, the location unchanged), which executors
 //!   report and expected hosts are compared through; one test.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The browser state one run sees and changes.
 #[derive(Debug, Clone, PartialEq, Eq)]

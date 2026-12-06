@@ -8,9 +8,10 @@
 //! through as `Print`.
 //!
 //! Revision History
-//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
-//! - 2026-11-19T15:30:47Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): `DuplicateVariantField`, appended last, returned for a struct variant (`DataVariant::Struct`).
-//! - 2026-12-03T21:09:14Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
+//! - 2026-11-19T13:51:00Z @AI(typewright-v1, the data model, on the owner's rulings "One Rust-semantic core", "Types now, code later" and "{ Ok: T } | { Err: E }"): NEW.
+//! - 2026-11-19T15:30:47Z @AI(typewright-v1, the data model, for the Rust front end on the owner's ruling "Trace its serde impl"): `DuplicateVariantField`, appended last, returned for a struct variant (`DataVariant::Struct`).
+//! - 2026-12-03T21:09:14Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why a declaration of the data model was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]

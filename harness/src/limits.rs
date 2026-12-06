@@ -5,11 +5,12 @@
 //! enough that a runaway fails in well under a second.
 //!
 //! Revision History
-//! - 2026-10-23T15:00:30Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): `TIMER_FIRING_LIMIT`, the bound on one `AdvanceTime`.
-//! - 2026-10-25T08:20:00Z @AI(PRD-875-EXT P1): `TIMER_FIRING_LIMIT` 10,000 to 1,000 (Scott's ruling, on a card).
+//! - 2026-10-23T15:00:30Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): `TIMER_FIRING_LIMIT`, the bound on one `AdvanceTime`.
+//! - 2026-10-25T08:20:00Z @AI(typewright-v1 P1): `TIMER_FIRING_LIMIT` 10,000 to 1,000 (the owner's ruling, on a card).
 //!   The preamble's "a runaway fails in well under a second" was a claim nobody had measured; for this limit it
 //!   was false (a runaway that creates timers ran for over two hours), and is now true of 1,000.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The most iterations any one loop may run before Boa raises its runtime-limit error.
 pub const LOOP_ITERATION_LIMIT: u64 = 1_000_000;
@@ -26,7 +27,7 @@ pub const CLOCK_START_MILLIS: u64 = 1_767_225_600_000;
 
 /// The most timer callbacks one `AdvanceTime` may run before the session fails. An interval with a short
 /// period over a long span is otherwise an unbounded loop in virtual time; the limit turns it into an error
-/// that names itself. 1,000, the value the plan named (PRD-875 plan D8), re-pinned from 10,000 after a
+/// that names itself. 1,000, the value the plan named (typewright-v1 plan D8), re-pinned from 10,000 after a
 /// measurement: every firing rereads and rewrites the whole timer table, so a runaway whose callback also
 /// creates a timer (the mutation gate's `M25`) costs the SQUARE of this number, and at 10,000 it ran for
 /// over two hours without finishing. The largest span any legitimate vector advances fires about a hundred.

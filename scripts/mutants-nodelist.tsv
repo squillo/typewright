@@ -20,7 +20,7 @@ L16-the-node-list-prototype-is-never-filled	harness/src/dom/install_dom.rs	  cra
 L17-a-node-list-is-a-node	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("Node")),	1	-
 L18-a-node-list-is-an-event-target	harness/src/dom/interfaces.rs	  ("NodeList", std::option::Option::None),	  ("NodeList", std::option::Option::Some("EventTarget")),	1	-
 L19-length-is-configurable	harness/src/dom/make_node_list.rs	      .configurable(false),	      .configurable(true),	2	-
-# --- tour gap G9, on Scott's ruling "Typed list recursion (Recommended)": `document.getElementsByName` gives a live `NodeList`, a proxy whose index, `length` and `in` answer from the document now, whose other reads are `NodeList.prototype`'s, and whose own keys, descriptors, definitions and deletions are refused.
+# --- tour gap G9, on the owner's ruling "Typed list recursion (Recommended)": `document.getElementsByName` gives a live `NodeList`, a proxy whose index, `length` and `in` answer from the document now, whose other reads are `NodeList.prototype`'s, and whose own keys, descriptors, definitions and deletions are refused.
 WLK24-get-elements-by-name-takes-any-receiver	harness/src/dom/get_elements_by_name.rs	if receiver != document {	if receiver == document {	1	-
 WLK25-get-elements-by-name-needs-no-argument	harness/src/dom/get_elements_by_name.rs	    1,	    0,	1	-
 WLK26-get-elements-by-name-lists-the-empty-name	harness/src/dom/get_elements_by_name.rs	make_live_node_list(&name, context)	make_live_node_list("", context)	1	-

@@ -7,7 +7,8 @@
 //! links, `path_files`, but a source file reached through a linked directory is a limit this does not cover).
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW. Plan section 8: "paths from the list are checked to stay under the repository root".
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW. Plan section 8: "paths from the list are checked to stay under the repository root".
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `relative` below `repository`, if every component of it is a plain name.
 pub fn list_file_path(

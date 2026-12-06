@@ -82,7 +82,7 @@ Boa harness runs. `src/examples/mod.rs` lists them all. The practical ones, by t
 | `autosave` | One save after the last change, not one per change, on virtual time. | typed |
 | `load_more` | The next page loads on demand, a failure is visible, and a retry asks for the same page. | typed |
 
-Only `unmute` is typed among the eight original entry points. The six model-layer programs other than `settings` are retired, on Scott's ruling "Approve, retire old later (Recommended)". Their typed replacements are the examples now. They live in the same example modules, their names start with `typed_`, and each builds through `typewright::rust`. Each needs the DOM features it uses, and `typed_load_more` also needs `serde-trace`. `settings` is the one model-layer program left. The six typed programs pass every behaviour vector the originals ran, in Boa. Their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
+Only `unmute` is typed among the eight original entry points. The six model-layer programs other than `settings` are retired, on the owner's ruling "Approve, retire old later (Recommended)". Their typed replacements are the examples now. They live in the same example modules, their names start with `typed_`, and each builds through `typewright::rust`. Each needs the DOM features it uses, and `typed_load_more` also needs `serde-trace`. `settings` is the one model-layer program left. The six typed programs pass every behaviour vector the originals ran, in Boa. Their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
 
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
 `tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
@@ -239,7 +239,7 @@ functions there (`run`, `set`, `cell` and `replace`) are the migration points, t
 where the removal described above lands. Since the six model-layer tour programs were retired, `settings` is
 the only example that calls one of them.
 
-The typed layer writes one reassignment, and only one: the sealed timer cell (Scott's ruling "Sealed timer cell
+The typed layer writes one reassignment, and only one: the sealed timer cell (the owner's ruling "Sealed timer cell
 (Recommended)"). A debounce clears the timeout the last call scheduled and schedules another, so the id has to
 outlive the call that made it, and no `const` can hold it. `Block::timer_cell` declares `let timer: number = 0;`,
 and the cell's only operations are restart, `clearTimeout(timer); timer = setTimeout(...);`, and cancel,

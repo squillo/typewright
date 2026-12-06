@@ -18,8 +18,9 @@
 //! because JavaScript has one number type and `serde_json` distinguishes `1` from `1.0`.
 //!
 //! Revision History
-//! - 2026-10-23T15:01:24Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-02T03:08:17Z @AI(PRD-875-EXT P11 step A1 closure, found by the Rust runner's bootstrap run): `MAX_DEPTH`; a value nested deeper is refused as "nested deeper than 64 levels". The Rust runner judged H06 (the cycle check removed) CRASHED, not killed: the walk recursed until the stack overflowed and the process aborted, so no test could fail by name.
+//! - 2026-10-23T15:01:24Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-02T03:08:17Z @AI(typewright-v1 P11 step A1 closure, found by the Rust runner's bootstrap run): `MAX_DEPTH`; a value nested deeper is refused as "nested deeper than 64 levels". The Rust runner judged H06 (the cycle check removed) CRASHED, not killed: the walk recursed until the stack overflowed and the process aborted, so no test could fail by name.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The largest integer a double holds exactly.
 const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_992.0;

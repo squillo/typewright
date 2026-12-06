@@ -1,5 +1,5 @@
 //! `staged_judge`: one judge run of a mutant in at most two stages: the gate's FIRST STAGE, then the full judge only
-//! when the first stage did not name a failing test (Scott's ruling "Two-stage judge", 2026-11-27; audit SPD-3).
+//! when the first stage did not name a failing test (the owner's ruling "Two-stage judge", 2026-11-27; audit SPD-3).
 //!
 //! WHY. cargo builds and links every target a judge selects before it runs any test, so a row the library's own tests
 //! kill still pays for every integration binary (and, on a host that checks each new executable, for each check). In
@@ -31,7 +31,8 @@
 //! `--test` pairs.
 //!
 //! Revision History
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): NEW.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs the judge through `run`, which is given each command line after `cargo`: `first` when it is not empty, then
 /// `flags` unless that run named a failing test. Returns the run whose log is the verdict. A run that cannot be started

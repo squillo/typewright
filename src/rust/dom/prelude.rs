@@ -5,18 +5,18 @@
 //! its trait's area. This repository's own code calls each member by its full path and never imports this module.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude" and "Generated pub use file"): NEW, generated.
-//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) FnN, fixed forward with the dictionaries): the traits of the owners whose first members take or return functions, re-exported in 7757e7d, generated.
-//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's ruling "Read trait"): the dictionaries' read traits, generated.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
-//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the traits of the owners whose first members take or give arrays, and of the dictionaries arrays made buildable, and the paths of the dictionaries they moved, generated.
-//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): the new union member traits, re-exported.
-//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the new mixed primitive member traits, re-exported.
-//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): the member traits introduced by named union arms, re-exported.
-//! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): the collection member traits, re-exported.
-//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): the new hash dictionary traits, re-exported.
-//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-23T00:44:05Z @AI(typewright-v1 TW-7 (c) FnN, fixed forward with the dictionaries): the traits of the owners whose first members take or return functions, re-exported in 7757e7d, generated.
+//! - 2026-11-23T00:44:05Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's ruling "Read trait"): the dictionaries' read traits, generated.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): the traits of the owners whose first members take optional or rest arguments, or read by index, generated.
+//! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the traits of the owners whose first members take or give arrays, and of the dictionaries arrays made buildable, and the paths of the dictionaries they moved, generated.
+//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): the new union member traits, re-exported.
+//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): the new mixed primitive member traits, re-exported.
+//! - 2026-11-29T03:08:18Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): the member traits introduced by named union arms, re-exported.
+//! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): the collection member traits, re-exported.
+//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): the new hash dictionary traits, re-exported.
+//! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 
 #[cfg(feature = "dom-animation")]
 pub use crate::rust::dom::animation::AnimationMembers;

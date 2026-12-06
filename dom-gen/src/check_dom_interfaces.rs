@@ -10,9 +10,10 @@
 //!   constructor object of the same name, which is how the generated `LibClass::in_worker` answers too.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `worker`, lib.webworker's model, a parameter appended last: a variant's `in_worker` (when `DomInterface` has the fn) is whether that file declares its constructor object; the fixture's literals gain `in_worker`, and a test, appended last, checks it.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through check dom interfaces.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(typewright-v1 TW-7 step (e), on the owner's rulings "Admit in_worker names" and "Re-pin both"): `worker`, lib.webworker's model, a parameter appended last: a variant's `in_worker` (when `DomInterface` has the fn) is whether that file declares its constructor object; the fixture's literals gain `in_worker`, and a test, appended last, checks it.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through check dom interfaces.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The findings for every `DomInterface` variant of `surface` against `declarations` (lib.dom's model) and
 /// `worker` (lib.webworker's).
@@ -171,7 +172,7 @@ mod tests {
     // Test: with a worker file declaring `Event`'s constructor object and not `Element`'s, `Event` answering true
     // and `Element` answering false agree, `Element` answering true disagrees, and a variant with no `in_worker`
     // answer has no such fact.
-    // Justification: Scott's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by
+    // Justification: the owner's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by
     // this answer; one the check did not hold to lib.webworker.d.ts could let a page-only class into a worker.
     let parsed = |text: &str| match crate::parse_declarations::parse_declarations(text) {
       std::result::Result::Ok(declarations) => declarations,

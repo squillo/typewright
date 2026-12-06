@@ -5,9 +5,9 @@
 //! `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW, generated.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): the globals its interface declares, as `Block` methods, generated.
 
 /// The generated members of `EventTarget`, for every value whose type extends it. Call one by its full path
 /// (`EventTargetMembers::member(&value)`), or bring the trait into scope with the prelude.

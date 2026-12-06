@@ -1,7 +1,7 @@
 //! `TsReadonlyArray<T>`: TypeScript's `readonly T[]` (lib.dom's `ReadonlyArray<T>`), an array the program reads but
 //! does not change.
 //!
-//! Scott's ruling "New `TsReadonlyArray<T>`": lib.dom gives and takes readonly arrays (`ariaControlsElements`,
+//! the owner's ruling "New `TsReadonlyArray<T>`": lib.dom gives and takes readonly arrays (`ariaControlsElements`,
 //! `navigator.languages`, a `Cache`'s `keys()`), and a readonly array is its own type, printed `readonly T[]`. It has
 //! the index read and nothing that writes: no `push`, no checked slot, and no builder. A value of it comes from a DOM
 //! read; a `TsArray<T>` extends it (`ts_array`), so a mutable array of exactly `T` passes where a readonly one is
@@ -14,8 +14,9 @@
 //! It never widens: no literal of it can be built, so `Block::constant` never annotates one.
 //!
 //! Revision History
-//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `readonly T[]`.
 #[derive(Debug)]

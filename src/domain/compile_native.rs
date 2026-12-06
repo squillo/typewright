@@ -1,7 +1,7 @@
 //! `compile_native(&TsModule) -> ScriptArtifact`: the one builder of `ScriptArtifact`s.
 //!
 //! The JavaScript is the type-erased projection of the typed TypeScript program, compiled by the Rust
-//! compiler in-process with no Node in any build (Scott's R-Q, scoped by F4; PRD-875 plan D4). The
+//! compiler in-process with no Node in any build (the owner's R-Q, scoped by F4; typewright-v1 plan D4). The
 //! model admits erasable syntax only, so the compile is the one printer run three times over the same value:
 //! for shipped TypeScript, runnable JavaScript and audit TypeScript with spellable derived types.
 //! The shipped TypeScript and JavaScript differ exactly by the erasable slots (a binding's annotation, an
@@ -18,24 +18,25 @@
 //! artifact; it is counted `ScriptSource::Legacy`.
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the "constructor stays public" parenthetical is
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the "constructor stays public" parenthetical is
 //!   gone; `compile_native` is the one builder of artifacts.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `compile_native` prints both projections through the one printer and builds the
 //!   artifact; the `allow(dead_code)` on `ScriptArtifact::new` is deleted in the same change, as this
 //!   placeholder required. Tests: the erasure invariant and its byte pins, determinism, the kind
 //!   carried, and the D5 hazards in both projections. M1B's remaining work: goldens under
 //!   `tests/golden/projection/` once W0-C's golden comparator exists.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the whole-script fixture
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): the whole-script fixture
 //!   (`FIXTURE_TS`/`FIXTURE_JS`) and its erasure test MOVED to M1B's planned home,
 //!   `tests/erasure_projection.rs`, rebuilt without the deleted type assertion (an `instanceof`
 //!   narrowing instead). The unit tests here use one small typed module. Code unchanged.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `compile_native` compiles a module in any vocabulary, `V` inferred from the module, so every caller compiles unchanged; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): print the QA text from the same module.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `compile_native` compiles a module in any vocabulary, `V` inferred from the module, so every caller compiles unchanged; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): print the QA text from the same module.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Compiles `module` to its artifact: its kind and three projections printed from the same typed value.
 ///

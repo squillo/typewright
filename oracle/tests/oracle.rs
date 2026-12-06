@@ -1,6 +1,6 @@
 //! The oracle's own proof: every check can FAIL, and the corpus gate runs on the generator's real output.
 //!
-//! A gate that cannot fail is not a gate (PRD-875-EXT TW-5), so each check has a control: a one-byte
+//! A gate that cannot fail is not a gate (typewright-v1 TW-5), so each check has a control: a one-byte
 //! tamper of a good pair that the check must refuse, with the refusal's KIND asserted, not just "some
 //! error". The premise control strips a program full of modern syntax and requires every construct to
 //! survive: that is what proves oxc's default options lower nothing, which the erasure comparison
@@ -10,19 +10,20 @@
 //! `TYPEWRIGHT_CORPUS` (the generator's tests write it) and FAILS when the variable is missing: a
 //! skipped gate would read as a pass.
 //!
-//! PRD-875-EXT TW-5.
+//! typewright-v1 TW-5.
 //!
 //! Revision History
-//! - 2026-10-23T08:40:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-23T23:05:00Z @AI(PRD-875-EXT P2): a corpus pair now carries a `.digest` file (the generator's
+//! - 2026-10-23T08:40:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-23T23:05:00Z @AI(typewright-v1 P2): a corpus pair now carries a `.digest` file (the generator's
 //!   digest of its model), so the two fixtures that build a corpus by hand write one for `GOOD_*`; their
 //!   assertions are unchanged. New: the digest check's own controls (a missing, stray or malformed digest
 //!   is refused; the oracle's digest of each node kind equals the hand-derived grammar; a one-token tamper
 //!   of each kind still parses but digests differently).
-//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): one test, appended last: a raw U+2028 in either projection of a pair is refused by the corpus walk's raw-text scan, naming the pair and the projection.
-//! - 2026-11-29T19:28:12Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin audit parse, erasure, annotation-only comparison and inventory.
-//! - 2026-12-03T23:21:48Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Exercise field and decoder disagreement on a two-field interface.
+//! - 2026-11-18T12:55:00Z @AI(typewright-v1 TW-11 L10, on the owner's ruling (2026-11-18, "One neutral word")): `GOOD_DIGEST` re-pinned from `(ty dom Event)` to `(ty name Event)`; nothing else changed.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): one test, appended last: a raw U+2028 in either projection of a pair is refused by the corpus walk's raw-text scan, naming the pair and the projection.
+//! - 2026-11-29T19:28:12Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin audit parse, erasure, annotation-only comparison and inventory.
+//! - 2026-12-03T23:21:48Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Exercise field and decoder disagreement on a two-field interface.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.

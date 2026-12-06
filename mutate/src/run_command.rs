@@ -11,9 +11,10 @@
 //! Unix only (process groups). The orchestrator is a dev tool for the machines this repository is developed on.
 //!
 //! Revision History
-//! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-26T10:10:00Z @AI(PRD-875-EXT P14 phase 2): the first test also requires a trivial command to return promptly, which proves the pipe is closed rather than the drain limit expiring.
-//! - 2026-10-26T12:30:00Z @AI(PRD-875-EXT P14 phase 2): returns the group leader's pid; the group test checks that group and no longer searches every process by name (a global pattern a busy machine could satisfy by accident, which under a mutation gate reads as a kill).
+//! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-26T10:10:00Z @AI(typewright-v1 P14 phase 2): the first test also requires a trivial command to return promptly, which proves the pipe is closed rather than the drain limit expiring.
+//! - 2026-10-26T12:30:00Z @AI(typewright-v1 P14 phase 2): returns the group leader's pid; the group test checks that group and no longer searches every process by name (a global pattern a busy machine could satisfy by accident, which under a mutation gate reads as a kill).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// How often the wait loop looks at the child.
 const POLL: std::time::Duration = std::time::Duration::from_millis(25);

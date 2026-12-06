@@ -5,7 +5,8 @@
 //! list under THIS base. It is a claim a later check recomputes from the tree, never a recording of a run.
 //!
 //! Revision History
-//! - 2026-11-06T19:42:55Z @AI(PRD-875-EXT P14 phase 5): NEW.
+//! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The receipt's file name, at the repository root. The ONE home of the name: the code and the push script's
 /// allow-list read it from here.

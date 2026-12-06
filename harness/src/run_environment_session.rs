@@ -8,7 +8,8 @@
 //! (`compile_for_environment`) and when it runs here.
 //!
 //! Revision History
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape and the typed run-time refusal): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the sibling session shape and the typed run-time refusal): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `session` in its environment's world to an outcome, or says why it cannot.
 ///

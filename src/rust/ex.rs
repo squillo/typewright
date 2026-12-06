@@ -7,14 +7,15 @@
 //! closure is higher-ranked over it), so a handle from one script cannot be used in another.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. Equality, member read and method call; the
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. Equality, member read and method call; the
 //!   per-interface members live beside each interface marker.
-//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): tests for strict_eq/strict_ne and Debug (strict_eq had none).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `Ex` implements `MemberSeal`, the seal of the generated member traits.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None" and "Stop at first unmapped"): `call_trailing`, appended LAST with `dom-core`: a call's trailing arguments, `undefined` for one left out before a later one given, nothing for those left out at the end; its test, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): `read_index`, appended LAST with `dom-core`: `self[index]` typed `OrUndefined<P>`; its test, appended LAST.
+//! - 2026-10-23T14:25:04Z @AI(typewright-v1 production readiness): tests for strict_eq/strict_ne and Debug (strict_eq had none).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's ruling "Traits + prelude"): `Ex` implements `MemberSeal`, the seal of the generated member traits.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None" and "Stop at first unmapped"): `call_trailing`, appended LAST with `dom-core`: a call's trailing arguments, `undefined` for one left out before a later one given, nothing for those left out at the end; its test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): `read_index`, appended LAST with `dom-core`: `self[index]` typed `OrUndefined<P>`; its test, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::rust::ty::Ty> {

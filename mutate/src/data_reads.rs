@@ -1,6 +1,6 @@
 //! `data_reads`: finds where a source file reads data that is not source.
 //!
-//! A line scan, honest about what it is (SQUILLO_BOOK ch15 §107: a shape walker is not runtime coverage). It finds
+//! A line scan, honest about what it is (the design book ch15 §107: a shape walker is not runtime coverage). It finds
 //! reads of environment variables by `env::var` and `env::var_os` with a string literal (and flags `env::vars`,
 //! `env::vars_os` and a name that is not a literal as reads that no declaration can match), and the three include
 //! macros. It skips lines that are whole-line `//` comments. It does NOT see a variable name built at run time, a
@@ -9,7 +9,8 @@
 //! declaration or an allowance, never a missed read.
 //!
 //! Revision History
-//! - 2026-10-28T00:30:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:30:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn reads_in_line(line: &str) -> std::vec::Vec<crate::data_read::DataRead> {
   let mut found = std::vec::Vec::new();

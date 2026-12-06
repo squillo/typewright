@@ -2,7 +2,7 @@
 //!
 //! The model has no parenthesis node: the printer adds parentheses exactly where the grammar needs
 //! them to read the tree back, decided from this order alone, so one value has one printed form
-//! (SQUILLO_BOOK ch15 §151, injective) and a caller never formats grouping. The levels follow
+//! (the design book ch15 §151, injective) and a caller never formats grouping. The levels follow
 //! ECMA-262's expression grammar, weakest first; `derive(PartialOrd, Ord)` orders them by
 //! declaration. This is the TypeScript/JavaScript printer's table (crate-private); the Python printer
 //! (W5-HERMES) owns its own.
@@ -13,43 +13,44 @@
 //! or looser, because TypeScript parses `as` at relational precedence (`a === x as T` is `a === (x as T)`).
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. Eight levels, `Precedence::of` (projection-aware for a type assertion) and `of_binary`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the type-assertion arm and
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): the type-assertion arm and
 //!   `of`'s `projection` parameter are gone with `Expr::TypeAssertion`, and so is the false claim that
 //!   TypeScript binds `as` like an assignment. `Expr::DomClass` binds as a primary.
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Additive` inserted between
 //!   `Relational` and `Unary` (the grammar's place for `+`; this enum is crate-private and ordered
 //!   by declaration, so the insertion is the correctness, not a break), `of_binary(Add)`, and
 //!   `Expr::Object` as a primary.
-//! - 2026-11-01T15:14:57Z @AI(PRD-875-EXT P11 step A1): `Conditional` inserted between `Assignment` and `LogicalOr` (the grammar's place for
+//! - 2026-11-01T15:14:57Z @AI(typewright-v1 P11 step A1): `Conditional` inserted between `Assignment` and `LogicalOr` (the grammar's place for
 //!   `a ? b : c`: tighter than an assignment or an arrow, looser than every binary operator; the enum is
 //!   crate-private and ordered by declaration, so the insertion is the correctness, as `Additive`'s was), and
 //!   `Precedence::of` for `Expr::Conditional`. No existing assertion changed.
-//! - 2026-11-08T20:51:44Z @AI(PRD-875-EXT W6 landing lane E): `of_binary(GreaterThan)` is `Relational` (with `instanceof`); `Precedence::of` ranks `Expr::Construct` at `Call`
+//! - 2026-11-08T20:51:44Z @AI(typewright-v1 W6 landing lane E): `of_binary(GreaterThan)` is `Relational` (with `instanceof`); `Precedence::of` ranks `Expr::Construct` at `Call`
 //!   (`new Foo()` is a member expression in the grammar, as a call and a member access are) and `Expr::Array` at `Primary`. No level added or moved; no existing assertion changed.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `Multiplicative`
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): `Multiplicative`
 //!   inserted between `Additive` and `Unary` (the grammar's place for `*`, `/` and `%`; the enum is crate-private and ordered by
 //!   declaration, so the insertion is the correctness, as `Additive`'s and `Conditional`'s were); `of_binary(Subtract)` is
 //!   `Additive` and `of_binary(Multiply | Divide | Remainder)` is `Multiplicative`; one new test. No existing assertion changed.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `of_binary` ranks the three comparisons `Relational`; `Precedence::of` ranks a `<` expression `Primary`, because it prints its own parentheses.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` ranks `Assignment`, like an arrow; `Expr::Await` ranks `Unary`, like `typeof`.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template` ranks `Primary`.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the `Exponentiation` level between `Multiplicative` and `Unary`; `In` is `Relational`.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As` is `Primary`: it prints inside its own parentheses.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This` is `Primary`; the module paragraph that said there is no `as` node now says how `Expr::As` binds.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall` is `Call`, as the optional link is.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` is a primary.
-//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Expr::Crossing` binds as its value does.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `Precedence::of` takes an expression in any vocabulary; no level changes.
-//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` binds as an arrow does (`Assignment`), its arm appended last.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): rank the async value arrow as an assignment.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` is `Primary`: it prints inside its own parentheses.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` is Primary.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): `of_binary` ranks the three comparisons `Relational`; `Precedence::of` ranks a `<` expression `Primary`, because it prints its own parentheses.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `Expr::AsyncArrow` ranks `Assignment`, like an arrow; `Expr::Await` ranks `Unary`, like `typeof`.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): `Expr::Template` ranks `Primary`.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): `of_binary(Coalesce)` is `LogicalOr`; the printer adds the grouping the grammar demands beside `&&` and `||`.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): a computed member (`Reference::Index`) binds as a member, at `Call`.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): the `Exponentiation` level between `Multiplicative` and `Unary`; `In` is `Relational`.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): `Expr::As` is `Primary`: it prints inside its own parentheses.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `Expr::This` is `Primary`; the module paragraph that said there is no `as` node now says how `Expr::As` binds.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): `Expr::OptionalCall` is `Call`, as the optional link is.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `undefined` is a primary.
+//! - 2026-11-20T04:25:56Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Expr::Crossing` binds as its value does.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `Precedence::of` takes an expression in any vocabulary; no level changes.
+//! - 2026-11-28T17:33:07Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): `Expr::ValueArrow` binds as an arrow does (`Assignment`), its arm appended last.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): rank the async value arrow as an assignment.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` is `Primary`: it prints inside its own parentheses.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` is Primary.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -1,11 +1,12 @@
 //! `GateInputs`: everything a gate's verdicts depend on, gathered as data so the key is a pure function of it.
 //!
-//! A verdict is about one build configuration (SQUILLO_BOOK ch15 §329), so the key must cover every input of the
+//! A verdict is about one build configuration (the design book ch15 §329), so the key must cover every input of the
 //! judge and nothing narrower. Each field is one kind of input, and `gate_base` hashes all of them.
 //!
 //! Revision History
-//! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
+//! - 2026-10-27T23:20:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `first`, the judge's first stage, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The inputs of one gate's judge, already measured.
 #[derive(Debug, Clone, Copy)]

@@ -11,9 +11,10 @@
 //! reads each under the other's name. Both reads are still typed, and the decoder still checks both.
 //!
 //! Revision History
-//! - 2026-12-01T19:13:32Z @AI(PRD-875-EXT tour gap G7 design spike, on Scott's ruling "Decoder from data model (Recommended)"): NEW.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T23:18:12Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Trace the field schemas of a record.
+//! - 2026-12-01T19:13:32Z @AI(typewright-v1 tour gap G7 design spike, on the owner's ruling "Decoder from data model (Recommended)"): NEW.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T23:18:12Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Trace the field schemas of a record.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A Rust struct read as data.
 pub trait Record: serde::de::DeserializeOwned + 'static {

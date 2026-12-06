@@ -1,6 +1,6 @@
 //! `check`: the parse-only check. Does `source` parse as a classic script or as an ES module?
 //!
-//! SQUILLO_BOOK ch15 §527 names it `syntax::check(source, ScriptKind) -> SyntaxVerdict`; in this crate
+//! the design book ch15 §527 names it `syntax::check(source, ScriptKind) -> SyntaxVerdict`; in this crate
 //! it is `syntax::check::check` (one item per file, and no `use` to re-export it). It parses with
 //! `boa_parser` and STOPS: there is no `Context`, no engine, nothing executes, so a consumer that only
 //! needs to know whether a script parses never links an engine.
@@ -16,9 +16,10 @@
 //! annotations is `Invalid` here, because it is not JavaScript (the type verdict is R6's job).
 //!
 //! Revision History
-//! - 2026-10-23T20:50:00Z @AI(PRD-875-EXT P4): NEW, replacing the W0-A placeholder. The three dependency
+//! - 2026-10-23T20:50:00Z @AI(typewright-v1 P4): NEW, replacing the W0-A placeholder. The three dependency
 //!   markers the placeholder held are deleted: this file is the change that first names each crate.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Parses `source` under the grammar `kind` selects and says whether it parsed.
 pub fn check(

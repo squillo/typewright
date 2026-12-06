@@ -2,7 +2,7 @@
 //!
 //! A request matching no row never reaches a network: the executor records it as
 //! `Refusal::UnscriptedFetch` (or `UnknownFetchMethod`) and the vector's expected outcome must name
-//! it (PRD-875 plan HOST-A, D9). `answer` is the matching rule every executor uses: the FIRST row
+//! it (typewright-v1 plan HOST-A, D9). `answer` is the matching rule every executor uses: the FIRST row
 //! whose method equals the request's normalized method (`FetchMethod::from_request`) and whose URL
 //! equals the request's URL byte for byte. The URL `answer` is given is the RESOLVED, serialized
 //! request URL (`FetchRow`'s URL contract): every executor resolves the script's argument against
@@ -10,11 +10,12 @@
 //! and a raw relative argument never matches anything.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `rows`, `empty`, `answer`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `answer` takes the resolved URL (the
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `rows`, `empty`, `answer`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `answer` takes the resolved URL (the
 //!   `FetchRow` contract); the tests build rows through `FetchRow::new` and pin the relative case.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `answer` and the tests read a row
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): `answer` and the tests read a row
 //!   through `FetchRow`'s accessors (its fields are private now); the rule is unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The scripted answers, in order.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -6,8 +6,9 @@
 //! cannot be read counts as pending: if the tool cannot tell, it must not say "clean".
 //!
 //! Revision History
-//! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether anything is pending in the journal at `journal`, and the lines to print.
 pub fn pending_command(
@@ -73,7 +74,7 @@ mod tests {
   fn a_pending_entry_is_exit_6_naming_the_file_and_the_remedy_and_a_corrupt_journal_is_too() {
     // Test: an entry written and never removed gives exit 6 and a PENDING line naming the target file and `recover`;
     // a journal with a `.target` but no `.orig` also gives exit 6 (it cannot be read, so it is not "clean").
-    // Justification: this is the refusal Scott's "journal" ruling asks `verify.sh` to make.
+    // Justification: this is the refusal the owner's "journal" ruling asks `verify.sh` to make.
     let dir = journal("pending");
     let id =
       crate::journal_write::journal_write(&dir, std::path::Path::new("/some/file.rs"), b"original")

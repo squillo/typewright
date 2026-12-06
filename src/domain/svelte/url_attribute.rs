@@ -2,15 +2,16 @@
 //!
 //! Each holds one URL, so its value is a checked `UrlValue`, and `AttributeName` refuses each name, so none can be
 //! written as a plain text or computed attribute instead. The first four are the floor's set; the other seven
-//! joined on Scott's ruling "Type single, refuse lists" (2026-11-18). An attribute whose value is a LIST of URLs
+//! joined on the owner's ruling "Type single, refuse lists" (2026-11-18). An attribute whose value is a LIST of URLs
 //! (`ping`, `srcset`, `archive`) is not here: no URL-list type exists yet, so `AttributeName` refuses those names
 //! outright.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T16:46:00Z @AI(PRD-875-EXT TW-11, Svelte URL attributes, on Scott's ruling "Type single, refuse
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T16:46:00Z @AI(typewright-v1 TW-11, Svelte URL attributes, on the owner's ruling "Type single, refuse
 //!   lists"): `Data`, `Poster`, `Cite`, `Background`, `Longdesc`, `Manifest` and `Codebase` appended, last; `all`
-//!   holds eleven; the unit test pins the eleven names, on Scott's word "Yes, pin the 11".
+//!   holds eleven; the unit test pins the eleven names, on the owner's word "Yes, pin the 11".
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A URL-bearing attribute. Its value is always a checked `UrlValue`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

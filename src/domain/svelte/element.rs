@@ -9,17 +9,18 @@
 //! ancestor of everything below them, so every pair is checked once, when the upper one is built.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T18:05:00Z @AI(PRD-875-EXT TW-11, the Svelte content model, on Scott's ruling "Refuse both, Svelte's
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T18:05:00Z @AI(typewright-v1 TW-11, the Svelte content model, on the owner's ruling "Refuse both, Svelte's
 //!   rules"): `new` refuses an element inside `textarea` or `title` (`ElementInTextOnlyElement`) and an element
 //!   where the parser would repair the nesting (`InvalidPlacement`).
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `textarea` and `title` refuse
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `textarea` and `title` refuse
 //!   an `{#if}` block (`BlockInTextOnlyElement`); the placement walk reads through a block's branches as if the block
 //!   were not there, since the server render prints the branch's markup in place.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `textarea` and `title`
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): `textarea` and `title`
 //!   refuse a component tag and a render tag (`TagInTextOnlyElement`); the placement walk does not read through either.
 //!   One test: `a_text_only_element_refuses_a_component_or_render_tag_that_any_other_element_holds`.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Element` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `Element` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One element.
 #[derive(Debug, Clone, PartialEq)]

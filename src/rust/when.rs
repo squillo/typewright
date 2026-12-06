@@ -1,10 +1,11 @@
 //! `WalkBody::when`: an `if` in a walk body whose arm ends the visit.
 //!
 //! Revision History
-//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, 'w, At: crate::rust::place::Place> crate::rust::walk_body::WalkBody<'s, 'b, 'w, At> {
-  /// `if (test) { arm }`, where the arm ends in its own tail (Scott's ruling "Arm ends the step (Recommended)"):
+  /// `if (test) { arm }`, where the arm ends in its own tail (the owner's ruling "Arm ends the step (Recommended)"):
   /// `stop()` prints `if (test) { …; break; }` and `again()` prints `if (test) { …; continue; }`. So each path through
   /// the body ends in exactly one tail, like the arms of a recursive match, and no statement can follow a `break;` or a
   /// `continue;`: the tail is the value the arm returns. The arm is a walk body of the same walk, built in a new scope,

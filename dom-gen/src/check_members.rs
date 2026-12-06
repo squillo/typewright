@@ -16,8 +16,9 @@
 //!   fails.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T00:43:54Z @AI(PRD-875-EXT TW-7 step (a), mutation review): a test that a constant, a reordered union and each arity bound are read as the file declares them (kills DG320, DG325, DG351-354).
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T00:43:54Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a constant, a reordered union and each arity bound are read as the file declares them (kills DG320, DG325, DG351-354).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn same(
   hand: std::option::Option<&crate::lib_type::LibType>,

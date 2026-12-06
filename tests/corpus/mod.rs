@@ -12,20 +12,21 @@
 //! Declared once, by the one test suite (`tests/suite/main.rs`), and named from each module as `crate::corpus`;
 //! cargo does not build this directory as a test target of its own.
 //!
-//! PRD-875-EXT TW-5. GENERIC ONLY (SQUILLO_BOOK ch15 §478): nothing here names a product or surface.
+//! typewright-v1 TW-5. GENERIC ONLY (the design book ch15 §478): nothing here names a product or surface.
 //!
 //! Revision History
-//! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T21:50:00Z @AI(PRD-875-EXT P2): `emit` takes the MODEL (it compiles the artifact itself) and
+//! - 2026-10-23T08:20:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T21:50:00Z @AI(typewright-v1 P2): `emit` takes the MODEL (it compiles the artifact itself) and
 //!   also writes the `.digest` file; `digest` is the model-side structural digest. The five call sites
 //!   pass the module they already built; the bytes written to `.ts` and `.js` are unchanged.
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
-//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): emit the audit sibling under the same stem.
-//! - 2026-11-29T21:41:07Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emit` refuses a module that holds a constant the typed layer declared (its audit projection differs from its TypeScript), so a typed-layer fixture cannot be written without the label; the pair itself is written by `write_pair`, which `emit` and `corpus_typed::emit_typed` share and which also removes a `.layer` label an earlier run left.
-//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `emit` refuses a module the typed layer built, before the audit check, which still refuses its statements copied into a model module.
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E): `emit` writes a `.shipped` marker beside every pair, holding `PUBLISH_GLOBAL`: the one spelling, passed to the oracle as data.
+//! - 2026-11-20T15:55:39Z @AI(typewright-v1 TW-10 E6): `emit` removes an earlier `.environment` marker of the same name, so a pair written with no environment never keeps a label (`environment.rs` writes the label).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): emit the audit sibling under the same stem.
+//! - 2026-11-29T21:41:07Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): `emit` refuses a module that holds a constant the typed layer declared (its audit projection differs from its TypeScript), so a typed-layer fixture cannot be written without the label; the pair itself is written by `write_pair`, which `emit` and `corpus_typed::emit_typed` share and which also removes a `.layer` label an earlier run left.
+//! - 2026-11-30T18:29:45Z @AI(typewright-v1 the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)"): `emit` refuses a module the typed layer built, before the audit check, which still refuses its statements copied into a model module.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod digest;
 

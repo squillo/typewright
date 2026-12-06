@@ -6,7 +6,8 @@
 //! compiled with `dom-core`, which every `dom-*` area turns on, because only the generated members call it.
 //!
 //! Revision History
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's ruling "Given or None"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's ruling "Given or None"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Implemented only by `&Ex` (a value given) and `Option<&Ex>` (a value given, or one left out).
 pub trait OptionalParts<'s> {

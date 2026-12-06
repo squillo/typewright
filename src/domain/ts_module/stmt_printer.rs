@@ -19,7 +19,7 @@
 //! prints as the expression it is (a test pins three).
 //!
 //! Revision History
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_stmt` and its private helpers moved here from `printer.rs` with their tests (`print_block`
 //!   calls it, so it is crate-visible and needs its own leaf). The directive guard no longer looks
 //!   through a type assertion (the node is gone); the statement-head reasoning above is new, and a
@@ -27,37 +27,38 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): an expression statement led by
 //!   an object literal is parenthesized like the bare-string directive (a `{` at a statement head is
 //!   a block); one test pins it.
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): `print_declaration` is crate-visible, because an
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): `print_declaration` is crate-visible, because an
 //!   `export const` / `export let` is the same declaration behind `export ` (`module_item_printer`).
-//! - 2026-10-24T00:40:00Z @AI(PRD-875-EXT P2): the object-literal guard looks at the statement's FIRST
+//! - 2026-10-24T00:40:00Z @AI(typewright-v1 P2): the object-literal guard looks at the statement's FIRST
 //!   TOKEN, not at whether the expression is an object: an expression statement whose printed text begins
 //!   with `{` is wrapped whole (`({}.b);`). The ONS-6 guard parenthesized only `Expr::Object` itself, so
 //!   `{}.b;` printed as a block and `{} + 1;` as a block then a unary plus (a different program). Found by
 //!   the generated-program check; the whole-object output is byte-identical (`({ ok: true });`).
-//! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` prints as the expression statement of
+//! - 2026-10-24T19:55:00Z @AI(typewright-v1 P1): `Stmt::HtmlSink` prints as the expression statement of
 //!   `HtmlSinkWrite::as_untyped_expr`, so a typed sink write is byte-identical to the untyped form.
-//! - 2026-11-01T15:16:20Z @AI(PRD-875-EXT P11 step A1): the statement-head paragraph now lists `?` among what can follow a leading name (a
+//! - 2026-11-01T15:16:20Z @AI(typewright-v1 P11 step A1): the statement-head paragraph now lists `?` among what can follow a leading name (a
 //!   conditional), and one test pins three such statements; no existing test or expectation changed.
-//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `Stmt::Comment` arm, printed by `comment_printer`.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
-//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern` print `keyword pattern[: Type] = init;` through `pattern_printer` and the one annotation slot.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `Stmt::HtmlSink` prints `HtmlSinkWrite::as_printed_expr`, its markup through the script's Trusted Types wrapper; where no wrapper is declared at the script's top (a fragment, a markup expression) the write is a block that declares its own. The sink byte pins are re-pinned on Scott's card text ("This crate's sink pins are re-pinned in that commit").
-//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Stmt::CrossingFunction` prints as `Stmt::Function` does; the directive check reads a statement's expression through `Expr::bare`, so a marked string is grouped as a bare one is.
-//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing function printing as its declaration and a marked string grouped as a bare one.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes a statement in any vocabulary; `Stmt::HtmlSink` prints `Vocabulary::sink_expr` with its markup through `html_sink::wrapped_markup`, and where no wrapper is in scope, a block the wrapper leads (`block_printer::print_led_block`); a `try`'s rest is read by variant, its `catch` by `print_catch`, because `TryRest::CatchFinally` holds a `Page` clause in every vocabulary; no printed byte changes.
-//! - 2026-11-20T18:07:51Z @AI(PRD-875-EXT TW-10 E8, on Scott's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, so a `try`'s rest is read through `TryRest::catch` and `TryRest::finally` again and `print_catch` is folded back into the `Try` arm; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with Scott's permission); no printed byte changes.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): print match arms through the switch layout.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm and its byte-pin test are deleted. `print_switch` now prints only `Match`; a new last test pins a match with no fallback, with only a fallback and with neither, the shapes the deleted test pinned.
-//! - 2026-12-03T21:20:23Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-11-01T18:28:33Z @AI(typewright-v1 P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): the `Stmt::Comment` arm, printed by `comment_printer`.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): the `Stmt::Function` arm, printed by `function_decl_printer`.
+//! - 2026-11-17T19:00:00Z @AI(typewright-v1 TW-11 L7): the arms for `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, with byte pins.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): the `Switch` arm, `print_switch`, and its byte pins.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): the statement-head paragraph says an `as` assertion is parenthesized (it no longer says there is no `as` node).
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): the `Stmt::Class` arm, printed by `class_printer`.
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): `ConstPattern` and `LetPattern` print `keyword pattern[: Type] = init;` through `pattern_printer` and the one annotation slot.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Per-script, closure-held"): `Stmt::HtmlSink` prints `HtmlSinkWrite::as_printed_expr`, its markup through the script's Trusted Types wrapper; where no wrapper is declared at the script's top (a fragment, a markup expression) the write is a block that declares its own. The sink byte pins are re-pinned on the owner's card text ("This crate's sink pins are re-pinned in that commit").
+//! - 2026-11-20T04:25:56Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Stmt::CrossingFunction` prints as `Stmt::Function` does; the directive check reads a statement's expression through `Expr::bare`, so a marked string is grouped as a bare one is.
+//! - 2026-11-20T05:11:40Z @AI(typewright-v1 TW-10 E2): one test, a crossing function printing as its declaration and a marked string grouped as a bare one.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): every printer here takes a statement in any vocabulary; `Stmt::HtmlSink` prints `Vocabulary::sink_expr` with its markup through `html_sink::wrapped_markup`, and where no wrapper is in scope, a block the wrapper leads (`block_printer::print_led_block`); a `try`'s rest is read by variant, its `catch` by `print_catch`, because `TryRest::CatchFinally` holds a `Page` clause in every vocabulary; no printed byte changes.
+//! - 2026-11-20T18:07:51Z @AI(typewright-v1 TW-10 E8, on the owner's ruling "Fix it now"): `TryRest::CatchFinally` holds a `CatchClause<V>`, so a `try`'s rest is read through `TryRest::catch` and `TryRest::finally` again and `print_catch` is folded back into the `Try` arm; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): test only: `each_html_sink_write_prints_as_the_ordinary_assignment_or_call` loses its `document.write` row with the deleted variant (edited with the owner's permission); no printed byte changes.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): print match arms through the switch layout.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` arm and its byte-pin test are deleted. `print_switch` now prints only `Match`; a new last test pins a match with no fallback, with only a fallback and with neither, the shapes the deleted test pinned.
+//! - 2026-12-03T21:20:23Z @AI(typewright-v1 G7, on the owner's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes one statement, without its line break (the enclosing block writes that).
 pub(crate) fn print_stmt<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -803,7 +804,7 @@ mod tests {
   fn each_html_sink_write_prints_as_the_ordinary_assignment_or_call() {
     // Test: the three sink writes print `box.innerHTML = typewright$html('...');`,
     // `box.outerHTML = typewright$html('...');` and `box.insertAdjacentHTML('afterbegin', typewright$html('...'));`,
-    // identically in TypeScript and JavaScript (re-pinned for Trusted Types on Scott's card text, 2026-11-18: the
+    // identically in TypeScript and JavaScript (re-pinned for Trusted Types on the owner's card text, 2026-11-18: the
     // markup goes through the script's wrapper).
     // Justification: the sink node exists to be typed, not to look different: every reader of the printed
     // program (the oracle, the digest, Boa) must see an ordinary program, and the erasure invariant (the
@@ -1042,7 +1043,7 @@ mod tests {
   fn a_crossing_function_prints_as_its_declaration_and_a_marked_string_is_still_grouped() {
     // Test: a crossing function with a typed parameter prints byte for byte as the same `Stmt::Function`, in
     // both projections; a marked string statement prints `('use strict');` as the bare one does.
-    // Justification: the marks are for the capability audit only (Scott's rulings "Typed crossing marker" and
+    // Justification: the marks are for the capability audit only (the owner's rulings "Typed crossing marker" and
     // "Stmt marker too"); a directive check that saw the mark would print `'use strict';`, a directive that
     // changes how the whole function body runs.
     let declared = crate::domain::ts_module::function_decl::FunctionDecl::new(

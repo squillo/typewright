@@ -1,12 +1,13 @@
 //! `measure_roots`: the hash of each cargo root a gate compiles, now.
 //!
 //! The tree is measured before a gate's first mutant and again after EVERY restore (`changed_roots`): a measurement
-//! has a window, and anything that changed inside it is not what was measured (SQUILLO_BOOK ch15 §320). Each root is
+//! has a window, and anything that changed inside it is not what was measured (the design book ch15 §320). Each root is
 //! its package layout (`tree_files`), so the hash covers exactly what the judge builds. Names keep their order.
 //!
 //! Revision History
-//! - 2026-10-28T11:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T11:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The (name, hash) of each of `names`, cargo roots relative to `repository`.
 pub fn measure_roots(

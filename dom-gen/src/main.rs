@@ -8,9 +8,10 @@
 //! `dom-*` features are the ones it prints.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): makes each file's directory, names a file left behind below `src/rust/dom/`, and prints the `dom-*` features.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`; by hand, with `TYPEWRIGHT_ROOT` unset, it is the one above this root as before. No test runs this bin, so the mutation runner's snapshot is never written into.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): makes each file's directory, names a file left behind below `src/rust/dom/`, and prints the `dom-*` features.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the checkout is `crate_root::crate_root()`; by hand, with `TYPEWRIGHT_ROOT` unset, it is the one above this root as before. No test runs this bin, so the mutation runner's snapshot is never written into.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate oxc as _;
 extern crate serde as _;

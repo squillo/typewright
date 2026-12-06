@@ -6,8 +6,9 @@
 //! printer leaves it out of the JavaScript.
 //!
 //! Revision History
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): NEW leaf.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_interface` writes an interface in any vocabulary; no printed byte changes.
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): NEW leaf.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_interface` writes an interface in any vocabulary; no printed byte changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `interface name { … }`, without a line break after the closing brace.
 pub(crate) fn print_interface<V: crate::domain::ts_module::vocabulary::Vocabulary>(

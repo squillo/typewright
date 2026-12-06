@@ -1,7 +1,8 @@
 //! `ExclusionTable`: `dom-gen/exclusions.toml`, the members dom-gen never generates.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The exclusions: one rule, and three lists of single declarations.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]

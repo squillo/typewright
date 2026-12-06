@@ -11,23 +11,24 @@
 //! unchanged. The match is exhaustive over `IdentError`, so a new LAST-POSITION refusal there must
 //! be classified here before the crate compiles.
 //!
-//! Language-neutral (Scott's F3): the Python printer (W5-HERMES) refuses its own keywords as
+//! Language-neutral (the owner's F3): the Python printer (W5-HERMES) refuses its own keywords as
 //! attribute names; nothing here is TypeScript-only.
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. `MemberName::new`, `as_str`, `Display`.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): `new` refuses the three HTML sink names (`HtmlSinkName`), so a
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-24T19:45:00Z @AI(typewright-v1 P1): `new` refuses the three HTML sink names (`HtmlSinkName`), so a
 //!   sink is written only through `HtmlSinkWrite`; `sink` is the crate-private bypass that node prints through,
 //!   and `shaped` is the shape check without the refusal (an object literal's key defines, it does not access).
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `shaped`'s match names the four new `IdentError` variants (carried through; `JsIdent::new` never returns them).
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `shaped`'s match names `KeyIsAName` (carried through; `JsIdent::new` never returns it).
-//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` is a binding refusal, so a member `.typewright$html` is accepted.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a member name the printer writes itself; a debug build asserts it passes `new`.
-//! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `new` refuses every name of `html_sink_names::HTML_SINK_NAMES`, still as `HtmlSinkName`: the five `HtmlSinkApi::member_names` gave (now deleted) and `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand`; a test, appended last, pins the six.
-//! - 2026-11-29T17:33:35Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Carry the Unicode scanner refusal through the exhaustive match.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): `shaped`'s match names the four new `IdentError` variants (carried through; `JsIdent::new` never returns them).
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): `shaped`'s match names `KeyIsAName` (carried through; `JsIdent::new` never returns it).
+//! - 2026-11-18T19:20:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Reserve the name"): `GeneratorName` is a binding refusal, so a member `.typewright$html` is accepted.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types): `fixed`, crate-private, for a member name the printer writes itself; a debug build asserts it passes `new`.
+//! - 2026-11-18T20:17:37Z @AI(typewright-v1 TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): `new` refuses every name of `html_sink_names::HTML_SINK_NAMES`, still as `HtmlSinkName`: the five `HtmlSinkApi::member_names` gave (now deleted) and `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand`; a test, appended last, pins the six.
+//! - 2026-11-29T17:33:35Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): Carry the Unicode scanner refusal through the exhaustive match.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A name that may follow `.` in a member access: `JsIdent`'s shape, reserved words allowed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

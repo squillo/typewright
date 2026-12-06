@@ -4,8 +4,9 @@
 //! leaves an orphan `.orig` that recovery ignores, never an entry that points at a file already restored.
 //!
 //! Revision History
-//! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-26T08:30:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Removes the entry `id` from `directory`.
 pub fn journal_remove(

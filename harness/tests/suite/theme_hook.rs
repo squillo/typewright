@@ -8,12 +8,13 @@
 //! options)` with a fixed page passed through `options.transformPageChunk({ html, done })` when the hook gives
 //! options. Nothing here is hand-written JavaScript: every module is printed from the model.
 //!
-//! Asked by the Nimble lane for the keeper's cell (OS 257445), on Scott's ruling Q145, so that no Boa context is
-//! built outside this harness (SQUILLO_BOOK §526).
+//! Asked by the a consumer lane for the keeper's cell (OS 257445), on the owner's ruling Q145, so that no Boa context is
+//! built outside this harness (the design book §526).
 //!
 //! Revision History
-//! - 2026-11-20T01:15:46Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): NEW.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-20T01:15:46Z @AI(typewright-v1, the closed theme read, on the owner's ruling Q145 "TypeWright prints fix now"): NEW.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 
@@ -193,7 +194,7 @@ fn a_hostile_or_unknown_theme_leaves_the_attribute_untouched_from_either_source(
   // Test: run in Boa, the generated hook resolves the page unchanged for a query theme holding a double quote, a
   // cookie theme holding one, `DARK`, `dark ` (the decoded `dark%20`), and an unknown query theme beside a valid
   // cookie (the query is chosen first, so the cookie does not apply).
-  // Justification: the closed read (Scott's ruling Q145; the Nimble runtime chapter §9.2 and §9.4, "hostile and
+  // Justification: the closed read (the owner's ruling Q145; the a consumer runtime chapter §9.2 and §9.4, "hostile and
   // unknown values declined from BOTH sources"): the shipped hook wrote any value into `data-theme="…"`, so a quote
   // in a crafted link or cookie broke out of the attribute. These are the keeper's four refusals (OS 257445) and the
   // precedence the keeper kept: a crafted link cannot steer which source is read.

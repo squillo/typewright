@@ -2,7 +2,7 @@
 //!
 //! The orchestrator's identity (`instrument_identity`) is a hash of its source, because a cached kill is only as good
 //! as the code that decided it. Hashing ALL of it would discard every cached kill whenever a flag, a message or a
-//! command was added, including a bootstrap that cost hours. Scott's ruling D3 (2026-10-27): hash all of `src/`
+//! command was added, including a bootstrap that cost hours. the owner's ruling D3 (2026-10-27): hash all of `src/`
 //! EXCEPT an explicit list of modules that cannot affect a verdict, with a test that proves the list is safe.
 //!
 //! WHAT "CANNOT AFFECT A VERDICT" MEANS HERE. A cached fact is "this edit, on this tree, under this judge, is killed
@@ -24,9 +24,10 @@
 //! settings; a unit test pins that wiring instead.
 //!
 //! Revision History
-//! - 2026-10-27T23:55:00Z @AI(PRD-875-EXT P14 phase 3): NEW (one module, `hit_rate`).
-//! - 2026-10-28T15:40:00Z @AI(PRD-875-EXT P14 phase 4): the shell, 47 modules, computed as everything unreachable from the three entry points; the guard now computes reachability instead of searching for references.
-//! - 2026-11-06T20:01:08Z @AI(PRD-875-EXT P14 phase 5): +26 modules (the mutation receipt, see lib.rs PHASE 5): none is reachable from `run_gate`, `instrument_for` or `ambient_from_process`, which the guard proves; the identity moves once by this edit.
+//! - 2026-10-27T23:55:00Z @AI(typewright-v1 P14 phase 3): NEW (one module, `hit_rate`).
+//! - 2026-10-28T15:40:00Z @AI(typewright-v1 P14 phase 4): the shell, 47 modules, computed as everything unreachable from the three entry points; the guard now computes reachability instead of searching for references.
+//! - 2026-11-06T20:01:08Z @AI(typewright-v1 P14 phase 5): +26 modules (the mutation receipt, see lib.rs PHASE 5): none is reachable from `run_gate`, `instrument_for` or `ambient_from_process`, which the guard proves; the identity moves once by this edit.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Module names (file stems under `src/`) that are not part of the instrument's identity.
 pub const INSTRUMENT_EXCLUDED: [&str; 73] = [

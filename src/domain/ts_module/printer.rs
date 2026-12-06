@@ -1,7 +1,7 @@
 //! THE ONE PRINTER: a `TsModule` in, the script text of one projection out.
 //!
 //! One printer over a typed writer (`script_writer::ScriptWriter`), two projections (TypeScript,
-//! JavaScript); deterministic, total and injective over the declaration set (SQUILLO_BOOK ch15 §151,
+//! JavaScript); deterministic, total and injective over the declaration set (the design book ch15 §151,
 //! §120; plan D11). Its parts, one item per file: this file (`print_module`, the house IIFE),
 //! `block_printer` (blocks), `stmt_printer` (statements), `binding_printer` (declared names),
 //! `expr_printer` (expressions), `type_printer` (types), `annotation_printer` (the erasable
@@ -22,22 +22,23 @@
 //! with no wrapper (`module_item_printer`); either way the output ends with one newline.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `print_module` (the house IIFE), `print_block`, `print_binding`, and the statements
 //!   (`const`, `let`, expression, `if`/`else`, `return`, block).
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): one item per file:
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): one item per file:
 //!   `print_block`, `print_binding` and the statements (with their tests) moved to `block_printer`,
 //!   `binding_printer` and `stmt_printer`; this file keeps `print_module`. The layout paragraph is
 //!   corrected: an `if` ends with `}` like a block, and a `return`'s value starts on the `return` line
 //!   (the old text said it sat on its own line, the ASI hazard the code avoids).
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): `print_module` dispatches on the module's form: the
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): `print_module` dispatches on the module's form: the
 //!   house IIFE (now `iife_printer::print_iife`, bytes unchanged) or the ES module's items
 //!   (`module_item_printer::print_items`). The layout paragraph names both.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_module` prints a module in any vocabulary; the wrapper leads the IIFE's body (`print_iife`'s `lead`) instead of being copied into a Page body; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Per-script, closure-held"): `print_module` prints through `trusted_types_printer`: a script holding a sink write begins with the ambient declaration (TypeScript) and, first in its IIFE, the wrapper; a script with none is unchanged.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_module` prints a module in any vocabulary; the wrapper leads the IIFE's body (`print_iife`'s `lead`) instead of being copied into a Page body; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Prints `module` in `projection`: for the house IIFE form the IIFE around its body, then one
 /// newline; for the ES module form its items, one per line.

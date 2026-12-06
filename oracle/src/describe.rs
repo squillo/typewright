@@ -4,7 +4,8 @@
 //! `OxcDiagnostic`s, and `Debug` is the formatting oxc's own examples use for them.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The diagnostics as text, one per line.
 pub fn describe<'a, I, D>(diagnostics: I) -> std::string::String

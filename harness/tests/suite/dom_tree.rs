@@ -5,11 +5,12 @@
 //! behaviour is the oracle, so a test that pins something a browser does differently would be wrong.
 //!
 //! Revision History
-//! - 2026-10-23T00:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T20:55:00Z @AI(PRD-875-EXT P1): `a_selector_outside_the_grammar_throws_a_syntax_error_naming_the_construct`
-//!   queries `a > b` instead of `.cls` (a class selector is implemented now, Scott's card); the asserted
+//! - 2026-10-23T00:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T20:55:00Z @AI(typewright-v1 P1): `a_selector_outside_the_grammar_throws_a_syntax_error_naming_the_construct`
+//!   queries `a > b` instead of `.cls` (a class selector is implemented now, the owner's card); the asserted
 //!   message ("unsupported selector") is unchanged.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -623,7 +624,7 @@ fn a_selector_outside_the_grammar_throws_a_syntax_error_naming_the_construct()
   // Test: `document.querySelector('a > b')` fails the session with "unsupported selector".
   // Justification: a selector the host cannot match must be loud; matching nothing would turn a missing
   // feature into a quiet wrong answer. (The example was `.cls` until `.class` selectors were implemented, on
-  // Scott's word 2026-10-24; the child combinator is still outside the grammar. The assertion is unchanged.)
+  // the owner's word 2026-10-24; the child combinator is still outside the grammar. The assertion is unchanged.)
   let body = std::vec![crate::common::run(crate::common::call(
     crate::common::name("document")?,
     "querySelector",

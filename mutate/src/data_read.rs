@@ -6,8 +6,9 @@
 //! finds them in source text so a test can compare.
 //!
 //! Revision History
-//! - 2026-10-28T00:30:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-10-28T01:15:00Z @AI(PRD-875-EXT P14 phase 3): `Include` carries the path it names (found by `parity_reads`: the orchestrator's own tests include recorded logs from `tests/logs`, which are INSIDE the hashed files and so already covered; only an include that leaves them is an undeclared input).
+//! - 2026-10-28T00:30:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-10-28T01:15:00Z @AI(typewright-v1 P14 phase 3): `Include` carries the path it names (found by `parity_reads`: the orchestrator's own tests include recorded logs from `tests/logs`, which are INSIDE the hashed files and so already covered; only an include that leaves them is an undeclared input).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A data read found in source text.
 #[derive(Debug, Clone, PartialEq, Eq)]

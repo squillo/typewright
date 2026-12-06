@@ -1,8 +1,9 @@
 //! The Rust type of a consumer-declared global determines its ambient annotation.
 //!
 //! Revision History
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Typed value and unary function contracts.
-//! - 2026-11-29T17:31:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Derive nullary, binary and ternary host signatures from their markers.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Typed value and unary function contracts.
+//! - 2026-11-29T17:31:17Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): Derive nullary, binary and ternary host signatures from their markers.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A host contract. Only constructors that derive the TypeScript annotation can mint a typed handle.
 #[derive(Debug)]

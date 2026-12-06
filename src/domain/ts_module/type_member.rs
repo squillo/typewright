@@ -4,8 +4,9 @@
 //! never needs quotes. A computed, `readonly` or method member is not in the model.
 //!
 //! Revision History
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): NEW.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `TypeMember` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): NEW.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `TypeMember` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One property of an object type (`TsType::ObjectOf`).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

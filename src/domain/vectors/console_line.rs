@@ -5,7 +5,8 @@
 //! (W0-C, HOST-A), so two executors are compared on what they captured, never on a formatter here.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `level`, `text`.
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `level`, `text`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One captured console line.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,7 +1,8 @@
 //! The sorted browser and worker value names the existing type ledger does not reserve.
 //!
 //! Revision History
-//! - 2026-11-28T21:20:00Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Collect the unoccupied-by-type-ledger platform values and test each declaration kind.
+//! - 2026-11-28T21:20:00Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Collect the unoccupied-by-type-ledger platform values and test each declaration kind.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The extra names reserved by a consumer global declaration, one per line.
 pub(crate) fn web_global_names(

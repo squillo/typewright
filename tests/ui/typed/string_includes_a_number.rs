@@ -16,4 +16,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-12-01T18:15:06Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
+// - 2026-12-01T18:15:06Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.

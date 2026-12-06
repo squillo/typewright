@@ -3,15 +3,16 @@
 //! No name means every gate this tool runs. A name that is not a gate is an ERROR naming the valid ones: the shipped
 //! tool filtered its table by the names and, with a typo, selected nothing, ran nothing and printed
 //! `ALL MUTATION GATES OK`. The `mutate` gate (the orchestrator's own code) is NOT run by the orchestrator: an
-//! instrument must not share the failure domain of its subject (SQUILLO_BOOK ch15 §78), so the bash tool stays its
-//! judge until Scott retires it. It is left out of a bare run and REFUSED if named.
+//! instrument must not share the failure domain of its subject (the design book ch15 §78), so the bash tool stays its
+//! judge until the owner retires it. It is left out of a bare run and REFUSED if named.
 //!
 //! The result keeps the table's order, whatever order the names came in: gates run in the table's order, as they do
 //! in the shipped tool.
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the bare-run test expects 18 of the 19 gates, `dom-gen` (appended to the table) last.
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-20T20:37:27Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the bare-run test expects 18 of the 19 gates, `dom-gen` (appended to the table) last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The gate this tool never runs.
 pub const BASH_ONLY_GATE: &str = "mutate";
@@ -32,7 +33,7 @@ pub fn select_gates(
   }
   if only.iter().any(|name| name == BASH_ONLY_GATE) {
     return std::result::Result::Err(std::format!(
-      "the `{BASH_ONLY_GATE}` gate judges this tool's own code, so it is run by the bash tool (`scripts/mutate-all.sh --only {BASH_ONLY_GATE}`), not by this one (SQUILLO_BOOK ch15 §78)"
+      "the `{BASH_ONLY_GATE}` gate judges this tool's own code, so it is run by the bash tool (`scripts/mutate-all.sh --only {BASH_ONLY_GATE}`), not by this one (the design book ch15 §78)"
     ));
   }
   std::result::Result::Ok(

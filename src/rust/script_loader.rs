@@ -1,9 +1,10 @@
 //! Builds the private script element and the per-script Trusted Types policy from model nodes.
 //!
 //! Revision History
-//! - 2026-11-28T21:07:03Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. HTTPS validation and a closure-held allowlisted policy.
-//! - 2026-11-28T22:44:08Z @AI(PRD-875-EXT CRIT-1 take-in, on Scott's ruling "we NEVER hardcord a vendor into typewright"): the policy's rules object holds its one entry as `ObjectProperty::Named`, the object literal's entry type since L8.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `load` takes the optional digest (a parameter appended last) and sets `integrity` and `crossOrigin` before `src`; `valid_integrity`, appended last, and its boundary test.
+//! - 2026-11-28T21:07:03Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. HTTPS validation and a closure-held allowlisted policy.
+//! - 2026-11-28T22:44:08Z @AI(typewright-v1 CRIT-1 take-in, on the owner's ruling "we NEVER hardcord a vendor into typewright"): the policy's rules object holds its one entry as `ObjectProperty::Named`, the object literal's entry type since L8.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): `load` takes the optional digest (a parameter appended last) and sets `integrity` and `crossOrigin` before `src`; `valid_integrity`, appended last, and its boundary test.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The model nodes and the admission rule of the constant script loader.
 pub(crate) struct ScriptLoader;

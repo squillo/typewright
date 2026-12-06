@@ -8,10 +8,11 @@
 //! here is hand-written JavaScript. Order is read back through the `log` string the listeners append to.
 //!
 //! Revision History
-//! - 2026-10-24T15:30:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-11-08T22:39:21Z @AI(PRD-875-EXT A2, lane C): `window_cannot_be_replaced_but_self_can` assigns `globalThis.window` and `globalThis.self` itself (`common::put`) instead of through `set_global`, which now publishes and so throws on a write the engine refuses; the assertions and the expected value are unchanged (Scott, 2026-11-01 22:48 ET, per-edit permission).
-//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-10-24T15:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-08T22:39:21Z @AI(typewright-v1 A2, lane C): `window_cannot_be_replaced_but_self_can` assigns `globalThis.window` and `globalThis.self` itself (`common::put`) instead of through `set_global`, which now publishes and so throws on a write the engine refuses; the assertions and the expected value are unchanged (the owner, 2026-11-01 22:48 ET, per-edit permission).
+//! - 2026-11-09T15:47:49Z @AI(typewright-v1 /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.

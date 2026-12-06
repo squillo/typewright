@@ -2,7 +2,7 @@
 //! (tour gap G6).
 //!
 //! A debounce schedules a timeout and, on the next call, clears it and schedules another, so the id must outlive the
-//! call that made it, and no `const` can hold it. Scott's ruling "Sealed timer cell (Recommended)" makes that the one
+//! call that made it, and no `const` can hold it. the owner's ruling "Sealed timer cell (Recommended)" makes that the one
 //! exception to "bindings are `const`": `Block::timer_cell` declares `let timer: number = 0;`, and the cell's ONLY
 //! operations are restart, `clearTimeout(timer); timer = setTimeout((): void => { ... }, delay);` (`Block::restart`),
 //! and cancel, `clearTimeout(timer);` (`Block::cancel`). The `let` is annotated from `TimeoutId`, lib's `number`, and
@@ -21,9 +21,10 @@
 //! names what it reads.
 //!
 //! Revision History
-//! - 2026-12-01T19:09:45Z @AI(PRD-875-EXT tour gap G6, on Scott's ruling "Sealed timer cell (Recommended)"): NEW.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Index each sealed cell by its handle type.
+//! - 2026-12-01T19:09:45Z @AI(typewright-v1 tour gap G6, on the owner's ruling "Sealed timer cell (Recommended)"): NEW.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Index each sealed cell by its handle type.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A timer cell, `let name: number = 0;`, holding the id of the timeout it last scheduled. Only `Block::restart` and
 /// `Block::cancel` use it.
@@ -85,7 +86,7 @@ mod tests {
     // `clearTimeout(timer);`, `timer = setTimeout((): void => { ... }, 300);` and `clearTimeout(timer);`; the
     // JavaScript erases `: number` and `: void`; the audit projection is the TypeScript with the callback's `const`
     // typed.
-    // Justification: Scott's ruling "Sealed timer cell (Recommended)" fixes these bytes: the cell is lib's `number`,
+    // Justification: the owner's ruling "Sealed timer cell (Recommended)" fixes these bytes: the cell is lib's `number`,
     // starts at `0`, and the restart clears the pending timeout before it keeps the new id.
     let module = page(|b| {
       let timer = b.timer_cell("timer")?;

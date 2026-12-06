@@ -4,16 +4,17 @@
 //! strip failure, and BOTH texts for a mismatch.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-23T22:45:00Z @AI(PRD-875-EXT P2): `DigestMismatch` and `DigestFormat`, for the digest check.
-//! - 2026-10-24T22:15:00Z @AI(PRD-875-EXT P1): LAST-POSITION `HtmlSinkForeignScript`, for the typed HTML
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-23T22:45:00Z @AI(typewright-v1 P2): `DigestMismatch` and `DigestFormat`, for the digest check.
+//! - 2026-10-24T22:15:00Z @AI(typewright-v1 P1): LAST-POSITION `HtmlSinkForeignScript`, for the typed HTML
 //!   sink check.
-//! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): `HtmlSinkForeignScript` gains a LAST field `context` (the receiver the
+//! - 2026-10-25T01:30:00Z @AI(typewright-v1 P1): `HtmlSinkForeignScript` gains a LAST field `context` (the receiver the
 //!   script was found in); it was added in this slice and never pushed. Its message text only gains words.
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): `ReservedName` and `ScanSawNothing`, appended last.
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `Component`, appended last: a printed component the Svelte reader cannot read (`split_markup`, `read_component`), or a component corpus file that is missing or misnamed.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT, the security landing, on Scott's ruling "One reductive landing first"): `RawHazard`, appended last: a printed script's text holding a raw script-data hazard or line separator (`check_raw_text`).
-//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Report the affected decoder and field.
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E): `ReservedName` and `ScanSawNothing`, appended last.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): `Component`, appended last: a printed component the Svelte reader cannot read (`split_markup`, `read_component`), or a component corpus file that is missing or misnamed.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): `RawHazard`, appended last: a printed script's text holding a raw script-data hazard or line separator (`check_raw_text`).
+//! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Report the affected decoder and field.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A refusal from the oracle.
 #[derive(Debug, thiserror::Error)]

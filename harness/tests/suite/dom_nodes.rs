@@ -10,8 +10,9 @@
 //! hand-written JavaScript. The model has no loops, so the clear-loop is pinned as ONE iteration of its body.
 //!
 //! Revision History
-//! - 2026-10-24T22:30:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-25T02:10:00Z @AI(PRD-875-EXT P1): a fragment inserted BEFORE a child (the tree gate found `N13` survived: only the append case was tested).
+//! - 2026-10-24T22:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-25T02:10:00Z @AI(typewright-v1 P1): a fragment inserted BEFORE a child (the tree gate found `N13` survived: only the append case was tested).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;

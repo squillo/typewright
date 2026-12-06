@@ -1,4 +1,4 @@
-//! The DOM host: a minimal DOM bound into Boa with its safe APIs (SQUILLO_BOOK ch15 §527).
+//! The DOM host: a minimal DOM bound into Boa with its safe APIs (the design book ch15 §527).
 //!
 //! Elements are ordinary Boa objects with real prototype chains (so `instanceof` is genuine); their
 //! state is in non-enumerable own properties (`crate::bind::hidden`); every method is a plain native function acting
@@ -6,21 +6,22 @@
 //! grammar of `crate::selector`; anything else is refused.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Bind default cancellation on keyboard events.
-//! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T15:40:00Z @AI(PRD-875-EXT P1): `install_window` declared.
-//! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the attribute surface declared: `classList` (`DOMTokenList`),
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Bind default cancellation on keyboard events.
+//! - 2026-10-23T15:38:18Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T15:40:00Z @AI(typewright-v1 P1): `install_window` declared.
+//! - 2026-10-24T17:10:00Z @AI(typewright-v1 P1): the attribute surface declared: `classList` (`DOMTokenList`),
 //!   `className` and `id` (reflected attributes), `removeAttribute`, `hasAttribute`, `getElementById`.
-//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): `element_matches` declared (`Element.matches`).
-//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): the TREE declared: text nodes and fragments (`make_text`, `make_fragment`, `create_text_node`, `create_document_fragment`), the one validated insert (`insert_node`, `link_node`, `unlink_node`, `write_children`, `sibling_of`, `node_kind`), `insertBefore`, `removeChild`, `cloneNode`, and the `Node` / `Text` accessors (`parentNode`, `firstChild`, `lastChild`, `nextSibling`, `previousSibling`, `nodeType`, `nodeName`, `textContent`, `data`).
-//! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `NodeList` declared: `make_node_list`, `node_list_item`, `install_node_list`, `query_selector_all`.
-//! - 2026-10-24T21:15:00Z @AI(PRD-875-EXT P1): the HTML sinks declared: `inner_html_set` and `inner_html_get`,
+//! - 2026-10-24T20:30:00Z @AI(typewright-v1 P1): `element_matches` declared (`Element.matches`).
+//! - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): the TREE declared: text nodes and fragments (`make_text`, `make_fragment`, `create_text_node`, `create_document_fragment`), the one validated insert (`insert_node`, `link_node`, `unlink_node`, `write_children`, `sibling_of`, `node_kind`), `insertBefore`, `removeChild`, `cloneNode`, and the `Node` / `Text` accessors (`parentNode`, `firstChild`, `lastChild`, `nextSibling`, `previousSibling`, `nodeType`, `nodeName`, `textContent`, `data`).
+//! - 2026-10-24T21:30:00Z @AI(typewright-v1 P1): `NodeList` declared: `make_node_list`, `node_list_item`, `install_node_list`, `query_selector_all`.
+//! - 2026-10-24T21:15:00Z @AI(typewright-v1 P1): the HTML sinks declared: `inner_html_set` and `inner_html_get`,
 //!   `outer_html_refuse`, `insert_adjacent_html`.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
-//! - 2026-12-01T01:49:48Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): the ARIA reflection declared, appended LAST: `aria_reflected` (the `string | null` properties of `ARIAMixin`), `aria_attribute` (the attribute each reflects), `aria_getter` and `aria_setter`.
-//! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` and its live `NodeList` declared, appended LAST: `live_list_items` (what the list holds now), `live_list_get`, `live_list_has` and `live_list_refuse` (its proxy's traps), `make_live_node_list` and `get_elements_by_name`.
-//! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): the host's `Range` declared, appended LAST: `make_range`, `range_receiver`, `create_range`, `select_node_contents` and `range_insert_node`.
-//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Wire live start tracking into the DOM host.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): `arg_string`, `define_accessor`, `define_method`, `hidden`, `illegal_constructor`, `install_interface` and `this_object` moved to `crate::bind`, and `test_world` to the crate root; the rest cites them there.
+//! - 2026-12-01T01:49:48Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): the ARIA reflection declared, appended LAST: `aria_reflected` (the `string | null` properties of `ARIAMixin`), `aria_attribute` (the attribute each reflects), `aria_getter` and `aria_setter`.
+//! - 2026-12-01T18:44:11Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): `getElementsByName` and its live `NodeList` declared, appended LAST: `live_list_items` (what the list holds now), `live_list_get`, `live_list_has` and `live_list_refuse` (its proxy's traps), `make_live_node_list` and `get_elements_by_name`.
+//! - 2026-12-01T20:39:22Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Type Range now"): the host's `Range` declared, appended LAST: `make_range`, `range_receiver`, `create_range`, `select_node_contents` and `range_insert_node`.
+//! - 2026-12-03T23:20:03Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Wire live start tracking into the DOM host.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod add_event_listener;
 pub mod append_child;
@@ -136,7 +137,7 @@ pub mod live_list_refuse;
 pub mod make_live_node_list;
 // `document.getElementsByName(name)`: a live `NodeList`.
 pub mod get_elements_by_name;
-// PRD-875-EXT tour gap G3 (2026-12-01), the host's `Range`, appended LAST: a new range, starting at offset 0 of a node.
+// typewright-v1 tour gap G3 (2026-12-01), the host's `Range`, appended LAST: a new range, starting at offset 0 of a node.
 pub mod make_range;
 // The receiver check of the `Range` methods.
 pub mod range_receiver;

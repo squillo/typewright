@@ -9,8 +9,9 @@
 //! tree cannot be edited under it; dropping it releases it. Either refusal is `Pending`, alone, with the lines to print.
 //!
 //! Revision History
-//! - 2026-11-06T19:49:55Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L4).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:49:55Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The run lock if no mutation is pending and no run is live, or the `Pending` problem saying why not.
 pub fn receipt_gate_clear(

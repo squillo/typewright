@@ -11,7 +11,8 @@
 //! Found on 2026-11-19 by the first component whose only import was a type import (`svelte_type_import`).
 //!
 //! Revision History
-//! - 2026-11-19T23:35:00Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): NEW.
+//! - 2026-11-19T23:35:00Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The marker oxc's strip ends a module with when it removed every import and export.
 const MODULE_MARKER: &str = "export {};\n";

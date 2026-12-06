@@ -1,12 +1,13 @@
 //! `receipt_tree_moved`: whether the cargo roots measured at the start of a check are still the roots at its end.
 //!
-//! A check has a WINDOW, not a timestamp (SQUILLO_BOOK ch15 §320, §119): a verdict read off a tree that moved while
+//! A check has a WINDOW, not a timestamp (the design book ch15 §320, §119): a verdict read off a tree that moved while
 //! it was being measured is about a tree that no longer exists. This wraps `changed_roots` (the one comparison the
 //! runner already uses) over the (name, key) pairs `measure_receipt_facts` returns, and says so as the typed
 //! problem that exits 5. A root present in only one of the two lists counts as moved, as in `changed_roots`.
 //!
 //! Revision History
-//! - 2026-11-06T19:46:25Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
+//! - 2026-11-06T19:46:25Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `TreeMoved` naming the roots whose hash differs between `before` and `after`, or nothing if none does.
 pub fn receipt_tree_moved(

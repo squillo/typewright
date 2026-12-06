@@ -1,7 +1,7 @@
 //! `audit`: whether a finished program can run in the environment it is built for (TW-10 E2).
 //!
 //! The audit walks a `TsModule` in source order and answers with the FIRST `EnvironmentRefusal`, or `Ok`. It
-//! judges by ROOT AND CHAIN (Scott's ruling "Root and chain", 2026-11-20):
+//! judges by ROOT AND CHAIN (the owner's ruling "Root and chain", 2026-11-20):
 //!
 //! - a FREE name, one the program does not bind, whose spelling the capability table (`capability_members`)
 //!   files under a capability the environment lacks, is refused (`Global`): `document` in a service worker;
@@ -19,7 +19,7 @@
 //! - where the environment has no DOM, a DOM interface (`Expr::DomClass`, `TsType::Dom`, `TsType::NodeListOf`, `TsType::DomOf`,
 //!   `TsType::Lib`) is refused (`HostType`), and so is an HTML sink write (`HtmlSink`). An interface or a lib type
 //!   that lib.webworker.d.ts declares too (`Response`, `Request`, `Blob`, `Event`) is read, as a worker has it
-//!   (Scott's ruling "Admit in_worker names"; `Vocabulary::interface_in_worker` and `lib_type_in_worker`). That
+//!   (the owner's ruling "Admit in_worker names"; `Vocabulary::interface_in_worker` and `lib_type_in_worker`). That
 //!   is lib.webworker's truth for every worker, as `tsc` checks a worker against it: `XMLHttpRequest` is read in a
 //!   service worker too. A `NodeListOf` is always refused there: lib.webworker declares no `NodeListOf`.
 //!
@@ -37,7 +37,7 @@
 //! not the audit's concern), so `const document = 1; document` reads the program's own `document`. Imports and a
 //! module's exported declarations bind at module scope.
 //!
-//! CROSSINGS (Scott's rulings "Typed crossing marker" and "Stmt marker too"): `Expr::Crossing` and
+//! CROSSINGS (the owner's rulings "Typed crossing marker" and "Stmt marker too"): `Expr::Crossing` and
 //! `Stmt::CrossingFunction` mark code that runs in another environment, such as the function an extension's
 //! service worker hands to `executeScript`. A crossing is allowed only where the crossing port names a host call
 //! that hands code from the current environment to the marked one (`Crossing` otherwise), and what it marks is
@@ -50,28 +50,29 @@
 //! returns or the program's own value holds (`open(url)`, `frame.contentWindow`), and what a value is at run time.
 //!
 //! Revision History
-//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-21T01:12:27Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
-//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's ruling "Admit in_worker names"): where there is no DOM, a DOM interface or a lib type that lib.webworker.d.ts declares too (`Vocabulary::interface_in_worker`, `lib_type_in_worker`) is read, not refused; a `NodeListOf` still is; `host_type` takes the answer as a parameter, appended last. A test, appended last.
-//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New `TsReadonlyArray<T>`"): `TsType::ReadonlyArrayOf` is judged by its element, as `ArrayOf` is; a test, appended last.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `self` (GlobalScope) and `window` (Dom) are names the capability table holds, so each roots a chain as `globalThis` does: `self.document` is refused in a worker, `window` too, and `window.chrome.scripting` in a content script. No code here changes; the module doc says so, and a test, appended last.
-//! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `frames`, `parent` and `opener` (Dom) are names the capability table holds, so each roots a chain where there is a DOM and is refused as a `Global` where there is none, as `window` is: `parent.document` and `typeof opener` are refused in a worker, and `opener.chrome.scripting` in a content script. No code here changes; the module doc says so and names what is still not judged, and a test, appended last.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
-//! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): audit all object operands and each class static block in its own scope.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
-//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
-//! - 2026-11-29T17:31:42Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): audit collection heads in worker programs.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: a closed-class literal reads nothing.
+//! - 2026-11-20T05:03:01Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): NEW, with its tests.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `audit` and its walk take a module in any vocabulary, `V` inferred from the module; an interface is named by `Vocabulary::interface_text` and `node_interface_text`, and a sink's target is `Vocabulary::sink_target`'s; no answer changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T01:12:27Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` name is judged by `host_type`, as a `TsType::Dom` one is: refused where the environment has no DOM, read where it has one.
+//! - 2026-11-25T23:18:07Z @AI(typewright-v1 TW-7 step (e), on the owner's ruling "Admit in_worker names"): where there is no DOM, a DOM interface or a lib type that lib.webworker.d.ts declares too (`Vocabulary::interface_in_worker`, `lib_type_in_worker`) is read, not refused; a `NodeListOf` still is; `host_type` takes the answer as a parameter, appended last. A test, appended last.
+//! - 2026-11-26T13:31:07Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New `TsReadonlyArray<T>`"): `TsType::ReadonlyArrayOf` is judged by its element, as `ArrayOf` is; a test, appended last.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-8, on the owner's ruling "One reductive landing first"): `self` (GlobalScope) and `window` (Dom) are names the capability table holds, so each roots a chain as `globalThis` does: `self.document` is refused in a worker, `window` too, and `window.chrome.scripting` in a content script. No code here changes; the module doc says so, and a test, appended last.
+//! - 2026-11-27T21:59:08Z @AI(typewright-v1 security landing SEC-8, on the owner's ruling "Add all three"): `frames`, `parent` and `opener` (Dom) are names the capability table holds, so each roots a chain where there is a DOM and is refused as a `Global` where there is none, as `window` is: `parent.document` and `typeof opener` are refused in a worker, and `opener.chrome.scripting` in a content script. No code here changes; the module doc says so and names what is still not judged, and a test, appended last.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T17:33:07Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): `Expr::ValueArrow` is read as the arrow `{ return value; }` it means (its arm appended last); a test, appended last.
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): audit the subject, tests and separately scoped arm bodies in order.
+//! - 2026-11-28T21:04:25Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): audit all object operands and each class static block in its own scope.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` arms of the declaration walk and the statement audit are deleted; a `Match` arm is audited as one scoped block per case.
+//! - 2026-11-29T00:44:33Z @AI(typewright-v1 TW-10 E2, on the owner's ruling "Refuse in every env (Recommended)"): a free Node.js global the program does not declare (`NodeGlobal`) and an import or type import of a Node.js built-in module (`NodeModule`) are refused in every environment; two tests appended last.
+//! - 2026-11-29T17:31:42Z @AI(typewright-v1 environment audit, on the owner's ruling "Refuse in every env (Recommended)"): check printed ambient types and respect module IIFE and constructor scopes.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): audit collection heads in worker programs.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: a closed-class literal reads nothing.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -1117,7 +1118,7 @@ mod tests {
     // read in a page and a content script; `chrome` is refused in a page and a worker and read in a content
     // script and a service worker; a name the table does not hold is read anywhere.
     // Justification: the free name is the first thing the browser resolves, so it is what the audit judges
-    // first (Scott's ruling "Root and chain"); each of the four profiles is visited so a profile that lent a
+    // first (the owner's ruling "Root and chain"); each of the four profiles is visited so a profile that lent a
     // capability it lacks is caught.
     let body = || member(free("document"), "body");
     std::assert_eq!(
@@ -1465,7 +1466,7 @@ mod tests {
     // parameters are bound in its body; a name the worker binds is free in its body; from a page it is refused
     // as a crossing.
     // Justification: ext_core declares `function overlay() {...}` and hands `overlay` to `executeScript`, so
-    // the declaration is the crossing (Scott's ruling "Stmt marker too").
+    // the declaration is the crossing (the owner's ruling "Stmt marker too").
     let worker = Environment::ServiceWorker;
     let page = Environment::Page;
     let crossing = |params: &[&str], body: std::vec::Vec<Stmt>| Stmt::CrossingFunction {
@@ -1554,7 +1555,7 @@ mod tests {
     // `instanceof Event` and a binding typed `Response | null` (hand interfaces it declares) and a binding typed
     // `RequestInit` (a `Lib` type it declares) are read; beside them `instanceof HTMLDivElement`, a binding typed
     // `ParentNode`, and a `NodeListOf<Element>` are still refused, naming each.
-    // Justification: Scott's ruling "Admit in_worker names": a worker has the names lib.webworker.d.ts declares and
+    // Justification: the owner's ruling "Admit in_worker names": a worker has the names lib.webworker.d.ts declares and
     // no other DOM name, so the audit reads exactly those; an arm that ignored the answer would refuse a worker's own
     // `Response`, and one that admitted every name would let a page-only class into a worker's script.
     let class = |class| {
@@ -1666,7 +1667,7 @@ mod tests {
     // script and read in a service worker; `window.chrome` is refused as a member in a page, and
     // `window.chrome.scripting` in a content script; after `const self = 1`, `self.document` is the program's own.
     // Justification: `self` names the global object in every environment and `window` only where there is a DOM,
-    // so each roots a chain as `globalThis` does (Scott's rulings "Root and chain" and "One reductive landing
+    // so each roots a chain as `globalThis` does (the owner's rulings "Root and chain" and "One reductive landing
     // first"); unrooted, `self.document` passed in a service worker and `window.chrome.scripting` in a content
     // script, and a table that filed `self` with the DOM would refuse a worker's own `self.fetch()`.
     let through_self = |spelled: &str| member(free("self"), spelled);
@@ -1727,7 +1728,7 @@ mod tests {
     // `parent.document` and `opener.document` are read; `parent.chrome` and `frames[0].chrome` are refused as a
     // member in a page, and `opener.chrome.scripting` in a content script.
     // Justification: each of the three names a window, which only a place with a DOM has (lib.webworker.d.ts
-    // declares none of them), so each roots a chain as `window` does (Scott's rulings "Root and chain" and "Add all
+    // declares none of them), so each roots a chain as `window` does (the owner's rulings "Root and chain" and "Add all
     // three"); unrooted, `parent.document` passed in a worker and `opener.chrome.scripting` in a content script.
     let content = Environment::ContentScript;
     let first_frame = || {

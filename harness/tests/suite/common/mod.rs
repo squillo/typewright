@@ -5,20 +5,21 @@
 //! debt, not a place for new scripts.
 //!
 //! Revision History
-//! - 2026-10-23T15:05:33Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T15:20:00Z @AI(PRD-875-EXT P1): the event-test helpers (`log_label`, `listen`, `node`, `attach`,
+//! - 2026-10-23T15:05:33Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T15:20:00Z @AI(typewright-v1 P1): the event-test helpers (`log_label`, `listen`, `node`, `attach`,
 //!   `listener_of`, `dispatch`) moved here from `dom_events.rs`, bodies unchanged, so the window tests share
 //!   them and no second copy exists.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): now a module of the one `suite` test binary (`tests/suite/main.rs`); the helpers are unchanged.
-//! - 2026-10-24T22:20:00Z @AI(PRD-875-EXT P1): `element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true` (from `dom_selectors`), `put` and `refusal` (from `dom_attributes` and `dom_selectors`, which each had a copy) live here, bodies unchanged.
-//! - 2026-10-24T20:45:00Z @AI(PRD-875-EXT P1): `caught` moved here from `dom_attributes.rs` (the selector tests share it), body unchanged.
-//! - 2026-11-05T14:33:00Z @AI(PRD-875-EXT D0): the submodules `example_pages` (the eight examples' test pages) and `round_trip` (the shared `vector`, `accept`, `printed`) are declared; no existing helper changed.
-//! - 2026-11-05T15:06:07Z @AI(PRD-875-EXT D0): R-e. `name`, `dot`, `call`, `bind`, `run`, `same` and `put` delegate to the one kit `typewright::examples::l0` (`id`, `dot`, `call`, `bind` with no annotation, `run`, `eq`, `set`), so no second copy of those builders exists. Signatures and behaviour unchanged; no test body or expected value changed.
-//! - 2026-11-08T22:38:41Z @AI(PRD-875-EXT A2, lane C): `set_global` now publishes through the host's `publish` capability (`publish('x', value);`, name checked at build time) instead of assigning `globalThis.x`; signature unchanged. NEW `publish_call`. The docs of `set_global`, `log_label`, `node`, `element`, `keep` and `is` say so.
-//! - 2026-11-09T01:52:51Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
-//! - 2026-11-15T07:55:00Z @AI(PRD-875-EXT TW-12): `session`, `values`, `failure_of`, `set_global`, `publish_call`, `caught` and `refusal` forward to the public kit (`typewright_boa::kit`), which is now the one home of that logic; their signatures and every call site are unchanged.
-//! - 2026-11-15T08:40:00Z @AI(PRD-875-EXT TW-12): eleven more helpers forward to the kit (`call_method`, `instance_of`, `listener_of`, `node`, `attach`, `nest`, `on_page`, `element`, `dispatch`, `log_label`, `listen`); signatures and call sites unchanged.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): now a module of the one `suite` test binary (`tests/suite/main.rs`); the helpers are unchanged.
+//! - 2026-10-24T22:20:00Z @AI(typewright-v1 P1): `element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true` (from `dom_selectors`), `put` and `refusal` (from `dom_attributes` and `dom_selectors`, which each had a copy) live here, bodies unchanged.
+//! - 2026-10-24T20:45:00Z @AI(typewright-v1 P1): `caught` moved here from `dom_attributes.rs` (the selector tests share it), body unchanged.
+//! - 2026-11-05T14:33:00Z @AI(typewright-v1 D0): the submodules `example_pages` (the eight examples' test pages) and `round_trip` (the shared `vector`, `accept`, `printed`) are declared; no existing helper changed.
+//! - 2026-11-05T15:06:07Z @AI(typewright-v1 D0): R-e. `name`, `dot`, `call`, `bind`, `run`, `same` and `put` delegate to the one kit `typewright::examples::l0` (`id`, `dot`, `call`, `bind` with no annotation, `run`, `eq`, `set`), so no second copy of those builders exists. Signatures and behaviour unchanged; no test body or expected value changed.
+//! - 2026-11-08T22:38:41Z @AI(typewright-v1 A2, lane C): `set_global` now publishes through the host's `publish` capability (`publish('x', value);`, name checked at build time) instead of assigning `globalThis.x`; signature unchanged. NEW `publish_call`. The docs of `set_global`, `log_label`, `node`, `element`, `keep` and `is` say so.
+//! - 2026-11-09T01:52:51Z @AI(typewright-v1 A2 verify M2, applied by the orchestrator): the `publish_call` doc no longer says the oracle's emitted-tree scan already shares the spelling (step E, an owned deferral, is not built).
+//! - 2026-11-15T07:55:00Z @AI(typewright-v1 TW-12): `session`, `values`, `failure_of`, `set_global`, `publish_call`, `caught` and `refusal` forward to the public kit (`typewright_boa::kit`), which is now the one home of that logic; their signatures and every call site are unchanged.
+//! - 2026-11-15T08:40:00Z @AI(typewright-v1 TW-12): eleven more helpers forward to the kit (`call_method`, `instance_of`, `listener_of`, `node`, `attach`, `nest`, `on_page`, `element`, `dispatch`, `log_label`, `listen`); signatures and call sites unchanged.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // This module is compiled separately into every test target, and each target uses only some of the helpers:
 // an unused one is expected here, so this is the one place `dead_code` is allowed.

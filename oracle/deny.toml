@@ -1,4 +1,4 @@
-# cargo-deny policy for typewright-oracle (PRD-875-EXT TW-5). Run from oracle/: `cargo deny --locked check`.
+# cargo-deny policy for typewright-oracle (typewright-v1 TW-5). Run from oracle/: `cargo deny --locked check`.
 # Wider than the root crate's, because oxc's tree carries more licenses; the list is MEASURED from this
 # tree (`cargo deny list`) and names nothing it does not carry.
 #

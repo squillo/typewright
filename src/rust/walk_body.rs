@@ -11,7 +11,8 @@
 //! block, which offers neither tail nor `when`: its body ends in no tail, so it cannot end the visit.
 //!
 //! Revision History
-//! - 2026-12-01T18:26:27Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The block of a walk body, branded with its walk `'w`.
 pub struct WalkBody<'s, 'b, 'w, At: crate::rust::place::Place> {

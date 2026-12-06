@@ -27,40 +27,41 @@
 //! print before it was pinned, not blessed from the output.
 //!
 //! Revision History
-//! - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
-//! - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
-//! - 2026-11-22T02:01:21Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
-//! - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
-//! - 2026-11-23T00:12:16Z @AI(PRD-875-EXT TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
-//! - 2026-11-23T00:58:46Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Extends edges"): the returned dictionary's test, appended LAST.
-//! - 2026-11-23T07:01:26Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): the builder's two tests, appended LAST, writing `member_builder` and `member_builder_order` to the oracle's corpus.
-//! - 2026-11-23T14:37:56Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): the literal types' test, appended LAST, writing `member_literal` to the oracle's corpus.
-//! - 2026-11-23T17:59:38Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
-//! - 2026-11-24T16:08:33Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Exact rest slice" and "Plain Ex, like TsArray"): the optional, rest and index tests, appended LAST, writing `member_optional`, `member_rest` and `member_index` to the oracle's corpus.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): the promise, class read and global tests, appended LAST, writing `member_promise`, `member_promise_call`, `member_class_reads`, `member_globals` and (labelled `worker`) `member_globals_worker` to the oracle's corpus.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the listen test, appended LAST, writing `member_listen` to the oracle's corpus.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
-//! - 2026-11-26T15:47:32Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
-//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
-//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
-//! - 2026-11-29T17:34:38Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
-//! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin URL parsing and the beacon destination in the corpus.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): pin collection method calls and scope checks.
-//! - 2026-11-29T20:12:32Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): pin the four hash dictionaries and the page certificate call.
-//! - 2026-11-29T20:13:25Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): pin calls through both branches and their exact result types.
-//! - 2026-11-29T21:43:31Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): pin `URLPattern.test` with both input arms and a base in the corpus, appended LAST.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every member pair is built through the typed layer and written by `corpus_typed::emit_typed` (the worker pair passes it to the audited writer), so each carries the `.layer` label. No expected value changes.
-//! - 2026-11-29T21:57:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): the constructors' test, appended LAST, writing `member_constructors` to the oracle's corpus.
-//! - 2026-11-30T01:20:47Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Typed-layer stems (Recommended)"): the two new corpus pins, `member_url_pattern_input` and `member_constructors`, are written through `corpus_typed::emit_typed`, as every typed-layer pin is.
-//! - 2026-11-30T01:30:12Z @AI(PRD-875-EXT take-in of TW-7 string or URLPatternInit and overloads slice 2, on Scott's ruling "Stable type suffix each (Recommended)"): pin the four `URLPattern` constructors its mapped input opened, both width-two ties by their labels; the test, appended LAST.
-//! - 2026-12-01T01:56:23Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): the typed text door's program (`tests/fixtures/plain_text.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_door`; the fixture module and the test, appended LAST.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): the typed range's program (`tests/fixtures/text_range.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_range`; the fixture module and the test, appended LAST.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
-//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Pin the guard and emit the two-insert program.
-//! - 2026-12-05T02:28:42Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s program (`tests/fixtures/insert_before.rs`), pinned byte for byte and written to the oracle's corpus as `typed_insert_before`; the fixture module and the test, appended LAST.
+//! - 2026-11-21T22:51:49Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T01:03:12Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): the argument rule's test, appended LAST.
+//! - 2026-11-22T02:01:21Z @AI(typewright-v1 TW-7 (c)-4, the hand markers' generated ancestors): the hand `Element`'s test, appended LAST.
+//! - 2026-11-22T22:30:59Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): the function members' tests, appended LAST, each writing its program to the oracle's corpus (`mod corpus`, with `dom-all`).
+//! - 2026-11-23T00:12:16Z @AI(typewright-v1 TW-7 (c)-2..(c)-4, the plan's "oracle pins for each"): the four earlier member tests also write their programs to the oracle's corpus (`member_traits`, `member_shared`, `member_assignable`, `member_hand`), as the FnN tests do; no expected text changes.
+//! - 2026-11-23T00:58:46Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Read trait" and "Extends edges"): the returned dictionary's test, appended LAST.
+//! - 2026-11-23T07:01:26Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): the builder's two tests, appended LAST, writing `member_builder` and `member_builder_order` to the oracle's corpus.
+//! - 2026-11-23T14:37:56Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): the literal types' test, appended LAST, writing `member_literal` to the oracle's corpus.
+//! - 2026-11-23T17:59:38Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): the annotated `const`s' test, appended LAST, writing `member_literal_const` to the oracle's corpus.
+//! - 2026-11-24T16:08:33Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): the constants' test, appended LAST, writing `member_constants` to the oracle's corpus.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's rulings "Given or None", "Exact rest slice" and "Plain Ex, like TsArray"): the optional, rest and index tests, appended LAST, writing `member_optional`, `member_rest` and `member_index` to the oracle's corpus.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, class reads and gated globals): the promise, class read and global tests, appended LAST, writing `member_promise`, `member_promise_call`, `member_class_reads`, `member_globals` and (labelled `worker`) `member_globals_worker` to the oracle's corpus.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): the listen test, appended LAST, writing `member_listen` to the oracle's corpus.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag keys' test, appended LAST, writing `member_tags` to the oracle's corpus.
+//! - 2026-11-26T15:47:32Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "New TsReadonlyArray<T>", "Exact element only" and "Refuse for now"): the array members' test, appended LAST, writing `member_arrays` to the oracle's corpus.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/dom_members.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
+//! - 2026-11-28T22:15:57Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): pin both ICE server URL arguments and their shared annotation in the oracle corpus.
+//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): pin the primitive, dictionary and CSS union calls and their annotations.
+//! - 2026-11-29T17:34:38Z @AI(typewright-v1 FD, on the owner's ruling "as D at construction (Recommended)"): re-pin dictionary expressions with their lib type at construction.
+//! - 2026-11-29T18:17:35Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): pin URL parsing and the beacon destination in the corpus.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): pin collection method calls and scope checks.
+//! - 2026-11-29T20:12:32Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): pin the four hash dictionaries and the page certificate call.
+//! - 2026-11-29T20:13:25Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): pin calls through both branches and their exact result types.
+//! - 2026-11-29T21:43:31Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): pin `URLPattern.test` with both input arms and a base in the corpus, appended LAST.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): every member pair is built through the typed layer and written by `corpus_typed::emit_typed` (the worker pair passes it to the audited writer), so each carries the `.layer` label. No expected value changes.
+//! - 2026-11-29T21:57:46Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): the constructors' test, appended LAST, writing `member_constructors` to the oracle's corpus.
+//! - 2026-11-30T01:20:47Z @AI(typewright-v1 take-in of TW-7 string or URLPatternInit and overloads slice 2, on the owner's ruling "Typed-layer stems (Recommended)"): the two new corpus pins, `member_url_pattern_input` and `member_constructors`, are written through `corpus_typed::emit_typed`, as every typed-layer pin is.
+//! - 2026-11-30T01:30:12Z @AI(typewright-v1 take-in of TW-7 string or URLPatternInit and overloads slice 2, on the owner's ruling "Stable type suffix each (Recommended)"): pin the four `URLPattern` constructors its mapped input opened, both width-two ties by their labels; the test, appended LAST.
+//! - 2026-12-01T01:56:23Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed text door (Recommended)"): the typed text door's program (`tests/fixtures/plain_text.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_door`; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Type Range now" and "Typed content model (Recommended)"): the typed range's program (`tests/fixtures/text_range.rs`), pinned byte for byte with its audit projection and written to the oracle's corpus as `typed_text_range`; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-03T23:20:03Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Pin the guard and emit the two-insert program.
+//! - 2026-12-05T02:28:42Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s program (`tests/fixtures/insert_before.rs`), pinned byte for byte and written to the oracle's corpus as `typed_insert_before`; the fixture module and the test, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -724,7 +725,7 @@ fn a_const_holding_a_literal_in_an_object_or_array_is_annotated()
   // `Open`; each `const` is annotated with its type, and `attachShadow` takes `init`.
   // Justification: TypeScript infers `string[]` and `{ mode: string }` for the unannotated literals, and
   // `attachShadow` refuses the second, though Rust typed it `ShadowRootInit`; the annotation, derived from the
-  // marker, keeps the literal types (Scott's ruling "Annotate the const").
+  // marker, keeps the literal types (the owner's ruling "Annotate the const").
   let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -1102,9 +1103,9 @@ fn a_promise_member_is_read_and_its_then_takes_a_handler_of_its_value()
   // Test: on a click target narrowed to the generated `Animation`, `AnimationMembers::finished` reads `finished`, a
   // `Promise<Animation>`. Its `then` takes a `void_arrow1` over `Animation` whose body reads the value's `id`, and
   // `catch` handles the `Promise<void>` that `then` gives; the chain prints as one statement.
-  // Justification: `finished` is `Promise<Animation>` in lib.dom.d.ts and maps to `Promise<Animation>` (Scott's
+  // Justification: `finished` is `Promise<Animation>` in lib.dom.d.ts and maps to `Promise<Animation>` (the owner's
   // ruling "Spell it"). `then` hands its handler that value, so the handler is exactly `Fn1<Animation, TsVoid>`
-  // (Scott's ruling "Exact `then`"), and its result is the promise the swallow handler is offered on.
+  // (the owner's ruling "Exact `then`"), and its result is the promise the swallow handler is offered on.
   let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -1296,7 +1297,7 @@ fn a_workers_script_reaches_the_globals_every_place_has_and_the_audit_admits_the
   // Test: a `Script::worker_iife` reads `isSecureContext` and calls `queueMicrotask` with an arrow that calls `atob`,
   // all DOM-free members of `WindowOrWorkerGlobalScope`. The module passes the capability audit for a page, a
   // content script, a service worker and a worker, and is written with its `worker` label.
-  // Justification: these globals ask no `Has<Dom>` (Scott's ruling "DOM unless shared"), so a worker's block, which
+  // Justification: these globals ask no `Has<Dom>` (the owner's ruling "DOM unless shared"), so a worker's block, which
   // lacks it, compiles them. That is sound only if every place really has them: the audit admits them in all four,
   // and the labelled pair lets the oracle check them against `lib.webworker`.
   let module = typewright::rust::script::Script::worker_iife(
@@ -1555,8 +1556,8 @@ fn an_array_member_is_read_by_index_and_takes_an_array_of_exactly_its_element()
   // annotated `readonly ServiceWorkerRegistration[]`, which reads its value at `0`.
   // Justification: lib.dom.d.ts gives `string[]`, `ReadonlyArray<T>` and `ReadonlyArray<T> | null` members and
   // takes them back. A mutable array of exactly the element passes where a readonly one is wanted, as TypeScript
-  // allows (Scott's ruling "Exact element only"), and a handler of a readonly array is annotated with its own type
-  // (Scott's ruling "New TsReadonlyArray<T>"), so the program type-checks as lib.dom.d.ts declares it.
+  // allows (the owner's ruling "Exact element only"), and a handler of a readonly array is annotated with its own type
+  // (the owner's ruling "New TsReadonlyArray<T>"), so the program type-checks as lib.dom.d.ts declares it.
   let module = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,

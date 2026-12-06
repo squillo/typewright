@@ -4,9 +4,10 @@
 //! `DomInterface` cannot go unchecked: the check must learn it first.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker` is read, as `has_class` is; the test's example of an unknown fn is `in_shared_worker`, re-pinned by "Re-pin both", and a test, appended last, reads `in_worker`.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through read dom interface fn.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(typewright-v1 TW-7 step (e), on the owner's rulings "Admit in_worker names" and "Re-pin both"): `in_worker` is read, as `has_class` is; the test's example of an unknown fn is `in_shared_worker`, re-pinned by "Re-pin both", and a test, appended last, reads `in_worker`.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through read dom interface fn.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn text(literal: &syn::Lit) -> std::option::Option<std::string::String> {
   match literal {
@@ -136,7 +137,7 @@ mod tests {
   fn in_worker_fills_its_table_only_when_present_and_must_be_flags() {
     // Test: `in_worker` fills its own table (absent until the fn is read), and an `in_worker` of strings is refused
     // by name.
-    // Justification: Scott's ruling "Admit in_worker names" has the audit read `DomInterface::in_worker`, so its
+    // Justification: the owner's ruling "Admit in_worker names" has the audit read `DomInterface::in_worker`, so its
     // hand answers must reach the check against lib.webworker.d.ts; one read into another table would go unchecked.
     match read(&["const fn in_worker(self) -> bool { match self { D::A => true, D::B => false } }"])
     {

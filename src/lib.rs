@@ -1,9 +1,9 @@
 //! The pure core of the one script generator: typed values in, deterministic script text out.
 //!
-//! PRD-875 W0-A charter. Every script a Squillo surface ships is meant to be built here as a typed
+//! typewright-v1 W0-A charter. Every script a the consumer surface ships is meant to be built here as a typed
 //! value, printed by one deterministic printer through one encoder, and accepted only when
 //! Rust-declared vectors run through the one Boa harness (`typewright-boa`) return what Rust
-//! expected. SQUILLO_BOOK ch15 §527 is this crate's canon home; ch15 §526 is the law it serves.
+//! expected. the design book ch15 §527 is this crate's canon home; ch15 §526 is the law it serves.
 //!
 //! ## What lives here (filled at the charter)
 //!
@@ -25,7 +25,7 @@
 //!   `TsModule` (the house IIFE), `Projection`, `PrintStyle::SingleQuote`, and THE ONE PRINTER
 //!   over a crate-private typed writer that owns plan D5's token-boundary rule.
 //! - [`domain::compile_native::compile_native`]: the one builder of a `ScriptArtifact`, the one
-//!   printer run in both projections over the same typed value (Scott's R-Q: no Node in any build).
+//!   printer run in both projections over the same typed value (the owner's R-Q: no Node in any build).
 //! - [`domain::ts_module::html_sink`]: `TrustedHtml` and `HtmlSinkWrite`, the typed HTML sink: the
 //!   three DOM APIs it covers (`innerHTML`, `outerHTML`, `insertAdjacentHTML`) are written through it
 //!   (plan D10); `document.write` has no sink write, and `MemberName` refuses every name of
@@ -50,7 +50,7 @@
 //!
 //! ## Snapp Boundary — none yet
 //!
-//! This crate is the pure core of the one script generator (SQUILLO_BOOK ch15 §527). It owns no
+//! This crate is the pure core of the one script generator (the design book ch15 §527). It owns no
 //! port. The one planned port, `ScriptExecutorPort` (`S-SCRIPT-EXECUTOR-1`, reserved), is minted
 //! open in the change that adds its second adapter. A `ScriptArtifact` is the payload realizer/1
 //! `EmitTimeBytes` carries under `S-PRD687-REALIZER-PROTOCOL-1`; the digest is realizer/1's, not
@@ -59,7 +59,7 @@
 //! ## What is DELIBERATELY not here
 //!
 //! - No port, no seal, no adapter, no bin, no file writer, no digest, no clock, no I/O and no lock
-//!   primitive (PRD-875 plan D1, D3, D7; ch15 §10). Writing generated files and running external
+//!   primitive (typewright-v1 plan D1, D3, D7; ch15 §10). Writing generated files and running external
 //!   tools belong to the nlang_x Unified Codegen Engine (`DirectorySink`, `TargetToolchain`).
 //! - No serde derive and no wire codec: `serde_json::Value` appears only as data (a call argument,
 //!   a value read back), never as a format this crate owns.
@@ -70,9 +70,9 @@
 //! - No consumer domain (ch15 §478): this crate names no product, site or surface.
 //! - Boa is never a default dependency; the default features are wasm32-clean.
 //!
-//! ## Extraction-ready (PRD-875 plan §8.2 F2)
+//! ## Extraction-ready (typewright-v1 plan §8.2 F2)
 //!
-//! Born in squillo_os with zero path dependencies on any squillo_os crate, so the one dated move to
+//! Born in the consumer OS with zero path dependencies on any the consumer OS crate, so the one dated move to
 //! the neutral repository (plan T2) changes pins, not code.
 //!
 //! ## Layers (ch15 §348, the "remove the port" test)
@@ -84,38 +84,39 @@
 //!
 //! ## Canon
 //!
-//! - SQUILLO_BOOK ch15 §527 (this generator), §526 (the law), §187 (escaping for a medium that
+//! - the design book ch15 §527 (this generator), §526 (the law), §187 (escaping for a medium that
 //!   compiles is the generator's, never its caller's), §151 and §120 (the printer is a byte-pinned
 //!   projection contract), §172 (every enum and struct here evolves LAST-POSITION), §128 (no port
 //!   without a second adapter), §31 (the boundary paragraph above). §355:84-94 is the kernel-free
 //!   leaf class the executor port does NOT claim (§527, corrected 2026-10-15): when QA-BROWSER mints
 //!   it, the port states its own basis in its `//!`.
-//! - The body model is language-neutral (Scott's F3): `ts_module`'s statements and expressions carry
+//! - The body model is language-neutral (the owner's F3): `ts_module`'s statements and expressions carry
 //!   no TypeScript-only syntax, so the Python printer (`py_module`) prints the same nodes.
 //! - N_BOOK `2. Fundamentals/4. Functions.md:1589, :1624` (pure functions) and
 //!   `3. Reference/17. Macros/5. Code Generation.md:535-537` (deterministic output).
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW crate. Crate root: module declarations only.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `dev_dependency_links` declared (the two
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW crate. Crate root: module declarations only.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `dev_dependency_links` declared (the two
 //!   test-only links); the D11 claim restated for `json_member_order`; four error areas; the
 //!   artifact's constructor is crate-private.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   docs only: the "partly filled" section names the typed model, the one printer and
 //!   `compile_native`; the "pre-declared and empty" list keeps only the still-empty leaves.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): docs only: `DomInterface` joins
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): docs only: `DomInterface` joins
 //!   the body model, and `ident` is listed as a still-empty leaf again (`Binding` has its own leaf).
 //!   The F3 statement below now matches the code: the model has no type-assertion node.
-//! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): `examples` declared: worked typed-layer specimens shared by the byte pins and the Boa harness.
-//! - 2026-11-05T14:49:19Z @AI(PRD-875-EXT D0): docs only: the charter paragraph names the harness `typewright-boa`.
-//! - 2026-11-05T15:36:59Z @AI(PRD-875-EXT D0): docs only. The "pre-declared and empty" list is now measured: `html_sink` (399 lines, 20 items) and `domain::syntax` (the parse-only check) are filled and move to the "partly filled" list with `domain::typed` and `examples`, which it never named; `dev_dependency_links` holds three test-only links, so no count is written.
-//! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The typed-layer sentence names the `transitionend` and
+//! - 2026-10-23T15:44:22Z @AI(typewright-v1 P1): `examples` declared: worked typed-layer specimens shared by the byte pins and the Boa harness.
+//! - 2026-11-05T14:49:19Z @AI(typewright-v1 D0): docs only: the charter paragraph names the harness `typewright-boa`.
+//! - 2026-11-05T15:36:59Z @AI(typewright-v1 D0): docs only. The "pre-declared and empty" list is now measured: `html_sink` (399 lines, 20 items) and `domain::syntax` (the parse-only check) are filled and move to the "partly filled" list with `domain::typed` and `examples`, which it never named; `dev_dependency_links` holds three test-only links, so no count is written.
+//! - 2026-11-08T21:58:36Z @AI(typewright-v1 W6 landing): docs only. The typed-layer sentence names the `transitionend` and
 //!   `transitioncancel` event keys the W6 landing added.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `adapters`, appended last.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): the `html_sink` line names the one table of HTML-sink names `MemberName` refuses.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: the typed HTML sink covers three DOM APIs; `document.write`'s sink write is deleted.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T05:03:01Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `adapters`, appended last.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): the `html_sink` line names the one table of HTML-sink names `MemberName` refuses.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): doc only: the typed HTML sink covers three DOM APIs; `document.write`'s sink write is deleted.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #![forbid(unsafe_code)]
 
@@ -125,7 +126,7 @@ pub mod error;
 pub mod examples;
 pub mod hex_arch;
 pub mod ports;
-// PRD-875-EXT (2026-11-19, Scott's rulings "Move and re-pin" and "Move now, first"), appended last: the typed layer.
+// typewright-v1 (2026-11-19, the owner's rulings "Move and re-pin" and "Move now, first"), appended last: the typed layer.
 pub mod rust;
-// PRD-875-EXT TW-10 E2 (2026-11-20, Scott's ruling "Port + two adapters"), appended last: the vendor adapters.
+// typewright-v1 TW-10 E2 (2026-11-20, the owner's ruling "Port + two adapters"), appended last: the vendor adapters.
 pub mod adapters;

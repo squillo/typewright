@@ -1,7 +1,8 @@
 //! Host contracts in scope during a module audit.
 //!
 //! Revision History
-//! - 2026-11-28T21:17:32Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Resolve declared names at each execution site.
+//! - 2026-11-28T21:17:32Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Resolve declared names at each execution site.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The module's host contracts travel with the walk, including into a crossing's fresh lexical scope.
 pub(super) struct AuditContext<'a, P: ?Sized> {

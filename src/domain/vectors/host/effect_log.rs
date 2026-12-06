@@ -2,10 +2,11 @@
 //!
 //! The host's `effect_log` binding (HOST-B) only appends to this value; a vector asserts what was
 //! written by comparing logs, which is how an HTML sink write is tested without parsing it
-//! (PRD-875 plan D10, §10).
+//! (typewright-v1 plan D10, §10).
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `effects`, `empty`.
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `effects`, `empty`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The recorded effects, in order.
 #[derive(Debug, Clone, PartialEq, Eq)]

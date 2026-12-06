@@ -2,7 +2,7 @@
 //!
 //! `env` is copied into the run and returned, changed or not, in `SessionOutcome::host`; `fetch` is
 //! read-only input. HOST-B appends the fixture DOM it seeds from typed data as a LAST-POSITION field
-//! (SQUILLO_BOOK ch15 §172), defined here in the core like every other host type.
+//! (the design book ch15 §172), defined here in the core like every other host type.
 //!
 //! Build it through `new` or `empty`: the struct is `#[non_exhaustive]`, so HOST-B's field changes
 //! these two constructors (its default is an empty DOM), never every vector W0-C and W1-* write.
@@ -11,12 +11,13 @@
 //! constructors give `Absent`, the host every vector had before it; `with_trusted_types` picks the other.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `env`, `fetch`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `new`, `empty` and `#[non_exhaustive]`, so the
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `env`, `fetch`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `new`, `empty` and `#[non_exhaustive]`, so the
 //!   announced widening has one construction site.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the test builds its location through
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the test builds its location through
 //!   the validated `HostLocation::new` (the field is private now); no expectation changed.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): `trusted_types`, appended LAST, `Absent` from both constructors; `with_trusted_types`.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): `trusted_types`, appended LAST, `Absent` from both constructors; `with_trusted_types`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Everything about the host a session declares up front.
 #[derive(Debug, Clone, PartialEq, Eq)]

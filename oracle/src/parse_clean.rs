@@ -1,12 +1,13 @@
 //! `parse_clean`: does a source text parse, and pass oxc's early-error checks, with no error?
 //!
-//! The parse-back half of the ladder's R3 (PRD-875-EXT §4): it proves the printed text is a program
+//! The parse-back half of the ladder's R3 (typewright-v1 §4): it proves the printed text is a program
 //! the language accepts. It does NOT yet lower the parse back to the generator's model and compare
 //! (that equality is still owed), so a program that parses but means something else passes here.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-12-03T23:20:37Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Check decoder agreement on parsed TypeScript.
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Check decoder agreement on parsed TypeScript.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Ok` when `source` parses under `language` and `kind` and oxc's semantic pass (with its syntax-error
 /// checks on: redeclarations, duplicate labels, and the other early errors) reports no error.

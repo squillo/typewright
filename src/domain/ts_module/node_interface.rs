@@ -6,7 +6,8 @@
 //! exhaustive match, so a DOM interface added later is classified before the crate compiles.
 //!
 //! Revision History
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): NEW.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A DOM interface that is a `Node`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

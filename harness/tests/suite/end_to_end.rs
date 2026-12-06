@@ -25,7 +25,7 @@
 //! that), and nothing about accessibility. A green run proves a declared meaning on declared inputs, in
 //! Boa, and nothing about a browser.
 //!
-//! Honest layers. The PRD-875 claims "well typed by construction" and "zero `tsc` diagnostics" cover the
+//! Honest layers. The typewright-v1 claims "well typed by construction" and "zero `tsc` diagnostics" cover the
 //! TYPED layer only. `click_handler` and the program of the name-declared-twice pair are typed-layer
 //! programs, and so are `typed_theme_toggle` and `typed_autosave`, which replaced the retired L0 originals in
 //! S2 and S5. Every other program here is an L0 program (the body model, built with the shared kit): it is
@@ -41,13 +41,14 @@
 //! negative control.
 //!
 //! Revision History
-//! - 2026-11-05T14:55:25Z @AI(PRD-875-EXT D0): NEW. Scenarios S1, S2, S3 and S5.
-//! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): the private `||` builder is the kit's `or`; no model operator is named in this file any more.
-//! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). The private `row`, `entry`, `advance`, `click`, `generated`, `burst`, `autosave_vector` and `theme_vector` are gone: the one `common::round_trip` (`found`, `storage_entry`, `advance`, `click_at`, `source_of`, `expecting`, `clock_stamp`) and `common::example_pages` (`autosave_burst`, `clicks_then_probe`, `autosave_vector`, `theme_vector`) serve this file and `examples_tour`; each reload chain builds its program once and passes it to the shared vector builders. No assertion, expected value, vector label, test name, kickoff or order of kickoffs changed.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-21T22:35:06Z @AI(PRD-875-EXT, the release gate's format step): the one `guard_instance_of` line the typed layer's move left unformatted is in rustfmt's form, so `cargo fmt --check` passes in `harness/` (layout only; no assertion, expected value or test changes).
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): S2's shared page and S5's reload chains build `typed_theme_toggle` and `typed_autosave` in place of the retired L0 originals; no page, kickoff, vector label or expected value changes.
+//! - 2026-11-05T14:55:25Z @AI(typewright-v1 D0): NEW. Scenarios S1, S2, S3 and S5.
+//! - 2026-11-05T15:06:34Z @AI(typewright-v1 D0): the private `||` builder is the kit's `or`; no model operator is named in this file any more.
+//! - 2026-11-05T15:40:31Z @AI(typewright-v1 D0): de-duplication (wave 5). The private `row`, `entry`, `advance`, `click`, `generated`, `burst`, `autosave_vector` and `theme_vector` are gone: the one `common::round_trip` (`found`, `storage_entry`, `advance`, `click_at`, `source_of`, `expecting`, `clock_stamp`) and `common::example_pages` (`autosave_burst`, `clicks_then_probe`, `autosave_vector`, `theme_vector`) serve this file and `examples_tour`; each reload chain builds its program once and passes it to the shared vector builders. No assertion, expected value, vector label, test name, kickoff or order of kickoffs changed.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-21T22:35:06Z @AI(typewright-v1, the release gate's format step): the one `guard_instance_of` line the typed layer's move left unformatted is in rustfmt's form, so `cargo fmt --check` passes in `harness/` (layout only; no assertion, expected value or test changes).
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): S2's shared page and S5's reload chains build `typed_theme_toggle` and `typed_autosave` in place of the retired L0 originals; no page, kickoff, vector label or expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Any test failure: a model refusal, a harness refusal, or a message of this module.
 type Failure = crate::common::Failure;

@@ -1,7 +1,7 @@
 //! The erasure projection end to end: two generic whole scripts, built as typed models through the
 //! PUBLIC API and compiled natively, pinned in both projections.
 //!
-//! PRD-875 M1B's planned home for the projection pins (plan M1B "Files": `tests/erasure_projection.rs`).
+//! typewright-v1 M1B's planned home for the projection pins (plan M1B "Files": `tests/erasure_projection.rs`).
 //! Two generic fixtures: a `panel` script (a typed `let`, a name assignment, `&&`) and a `media`
 //! script (two capture-phase listeners, nested `if`/`else`, member assignments, a method chain,
 //! `||`). For each, this module pins the TypeScript and the JavaScript byte for byte, proves the
@@ -10,7 +10,7 @@
 //! type text and no HTML script-data hazard reaches the JavaScript. Every builder returns `Result`
 //! and uses `?`: an invalid name is a refusal at build time.
 //!
-//! GENERIC FIXTURES ONLY (plan M1A "no product nouns"; SQUILLO_BOOK ch15 §478): this crate moves
+//! GENERIC FIXTURES ONLY (plan M1A "no product nouns"; the design book ch15 §478): this crate moves
 //! unchanged to the neutral repository at plan T2 (F2), so nothing here names a product, site or
 //! surface. A seam that ships a script built with this generator pins its OWN bytes in its own test,
 //! next to the selectors it owns.
@@ -22,23 +22,24 @@
 //! completeness walker once M1A's remaining nodes land.
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW as `tests/compile_native_consumer.rs`: the first seam's script, its two pinned projections,
 //!   erasure, determinism and hazard checks.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): MOVED here (M1B's planned home)
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): MOVED here (M1B's planned home)
 //!   and made generic: the seam's selectors and nouns are replaced by `OPEN`, `CLOSE`, `MEDIA`,
 //!   `MEDIA_WRAP` and `media`; the seam's own byte pin belongs to the seam's test. The type assertion
 //!   is gone from the model, so the lookup narrows with `!(media instanceof HTMLVideoElement)` (a
 //!   run-time check TypeScript also narrows on). The `panel` fixture and its pins MOVED here from
 //!   `src/domain/compile_native.rs`, narrowed the same way. `instanceof` reads its class through
 //!   `Expr::dom_class`.
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a `type Fixture` alias for the fixture tuple (clippy::type_complexity); no test or pin changed.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/erasure_projection.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): the `trybuild` marker for the new dev-dependency.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T14:19:01Z @AI(typewright-v1 production readiness): a `type Fixture` alias for the fixture tuple (clippy::type_complexity); no test or pin changed.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/erasure_projection.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A model value, or the identifier refusal that stopped it being built.
 type Built<T> = std::result::Result<T, typewright::error::ident_error::IdentError>;
@@ -555,7 +556,7 @@ fn fixtures() -> [Fixture; 2] {
 fn each_fixture_prints_its_pinned_typescript_and_javascript() -> Built<()> {
   // Test: each typed fixture compiles to exactly its pinned TypeScript and JavaScript, as a classic
   // script.
-  // Justification: the printer is a byte-pinned projection contract (SQUILLO_BOOK ch15 §151), so any
+  // Justification: the printer is a byte-pinned projection contract (the design book ch15 §151), so any
   // drift must fail here first.
   for (label, build, ts, js, _) in fixtures() {
     let artifact = typewright::domain::compile_native::compile_native(&build(true)?);

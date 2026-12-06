@@ -1,7 +1,7 @@
 //! Test: `content_range` is not offered over the contents of an `HTMLTableElement`.
 //!
 //! Revision History
-//! - 2026-12-03T21:54:32Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
+//! - 2026-12-03T21:54:32Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -26,4 +26,4 @@ fn main() {
 // The table is found by its tag key and guarded non-null, so the range's bound is the only one that fails.
 
 // Revision History
-// - 2026-12-01T20:29:32Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): NEW.
+// - 2026-12-01T20:29:32Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Type Range now"): NEW.

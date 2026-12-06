@@ -7,7 +7,8 @@
 //! keeps every name.
 //!
 //! Revision History
-//! - 2026-12-01T01:48:46Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-01T01:48:46Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The attribute `property` reflects.
 pub fn aria_attribute(property: &str) -> std::string::String {

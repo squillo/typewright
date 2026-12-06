@@ -4,9 +4,10 @@
 //! `nextSibling` and `previousSibling` are in a browser: that is the whole reason the host has text nodes.
 //!
 //! Revision History
-//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T22:40:00Z @AI(PRD-875-EXT P1): the "before the start" case is `usize::try_from` failing, not a separate comparison (the old `if wanted < 0` was dead: `-1 as usize` is out of range and `get` answers `None` anyway, so no test could tell the branch apart from its absence: found by review while writing the tree mutants, as an equivalent mutant).
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T22:40:00Z @AI(typewright-v1 P1): the "before the start" case is `usize::try_from` failing, not a separate comparison (the old `if wanted < 0` was dead: `-1 as usize` is out of range and `get` answers `None` anyway, so no test could tell the branch apart from its absence: found by review while writing the tree mutants, as an equivalent mutant).
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The sibling `delta` away from `node`, or `None`.
 pub fn sibling_of(

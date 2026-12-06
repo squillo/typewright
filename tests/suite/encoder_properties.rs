@@ -1,4 +1,4 @@
-//! The one encoder's property suite and fixed vectors (PRD-875 W0-A; plan D5; SQUILLO_BOOK ch15
+//! The one encoder's property suite and fixed vectors (typewright-v1 W0-A; plan D5; the design book ch15
 //! §527 "The one encoder").
 //!
 //! Properties, over generated text biased toward every escape the encoder makes (the three HTML
@@ -18,18 +18,19 @@
 //! failure persistence off, so a gate run never writes a regression file and never varies.
 //!
 //! Revision History
-//! - 2026-10-15T02:50:00Z @AI(PRD-875 W0-A): NEW. Four properties, the fixed-vector table, 1 MiB.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the serde_json property draws from a
+//! - 2026-10-15T02:50:00Z @AI(typewright-v1 W0-A): NEW. Four properties, the fixed-vector table, 1 MiB.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the serde_json property draws from a
 //!   hazard-free fragment soup and FILTERS hazardous cases instead of passing them (most of the full
 //!   soup's cases carried a hazard, so most of them passed without testing anything).
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): the `trybuild` marker for the new dev-dependency.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T14:19:01Z @AI(PRD-875-EXT production readiness): a blank doc line ends the property list before the paragraph (clippy::doc_lazy_continuation); no test or pin changed.
-//! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): the comment encoder's two properties (nothing raw; the
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): the `trybuild` marker for the new dev-dependency.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T14:19:01Z @AI(typewright-v1 production readiness): a blank doc line ends the property list before the paragraph (clippy::doc_lazy_continuation); no test or pin changed.
+//! - 2026-11-15T00:30:00Z @AI(typewright-v1 TW-11 S1): the comment encoder's two properties (nothing raw; the
 //!   body decodes back to its input) and a 1 MiB input, with a decoder and a raw-text check written here.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/encoder_properties.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/encoder_properties.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Cases per property. Fixed, so every gate run is the same run.
 const CASES: u32 = 512;

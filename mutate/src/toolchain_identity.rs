@@ -6,7 +6,8 @@
 //! `read_toolchain` is the half that asks the tools.
 //!
 //! Revision History
-//! - 2026-10-27T23:50:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-27T23:50:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The identity text for the given tool outputs, operating system and architecture.
 pub fn toolchain_identity(

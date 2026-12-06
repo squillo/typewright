@@ -1,6 +1,6 @@
 //! `StorageSeed`: the contents of one Web Storage area, as a session seeds it and as a run leaves it.
 //!
-//! An ordered list rather than a map (PRD-875 plan D11: no map iteration whose order reaches an
+//! An ordered list rather than a map (typewright-v1 plan D11: no map iteration whose order reaches an
 //! output; `domain::vectors::json_member_order` is the one sorted walk of a `serde_json::Map`). A
 //! session's seed is applied in list order, as `setItem` calls, so a repeated key holds the LAST
 //! value written (Web Storage's own rule). `get` is that rule for an area: every executor, whether
@@ -16,18 +16,19 @@
 //! comparable.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `entries`, `empty`, `get`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `get` is LAST-wins (the order `setItem`
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `entries`, `empty`, `get`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `get` is LAST-wins (the order `setItem`
 //!   applies a seed in), and `settled` is the one comparable form of an area (one entry per key, the
 //!   last value, ascending key order).
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the D11 clause restated (no map
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the D11 clause restated (no map
 //!   iteration whose order reaches an output; it had said "no map iteration in `domain/`", which
 //!   `json_member_order` made false). `get` and `settled` delegate to the shared `last_by_key` and
 //!   `settled_by_key`, which `CookieJar` uses too (one home for the rule); behavior and tests
 //!   unchanged.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): executors report
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): executors report
 //!   `HostEnv::settled()`, which settles each area through `settled`, and a vector's expected host
 //!   is compared through that same function. Docs only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One storage area's entries, in order.
 #[derive(Debug, Clone, PartialEq, Eq)]

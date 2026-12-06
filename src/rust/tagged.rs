@@ -7,7 +7,8 @@
 //! members. Made only by `guard_tag`.
 //!
 //! Revision History
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An `HTMLElement` checked to be of the tag `K`.
 pub struct Tagged<K>(std::marker::PhantomData<fn() -> K>);

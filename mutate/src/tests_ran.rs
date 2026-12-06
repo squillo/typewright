@@ -5,9 +5,10 @@
 //! target before running any), so error-looking text in such a log came from a test's own output.
 //!
 //! Revision History
-//! - 2026-10-26T05:00:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T06:20:00Z @AI(PRD-875-EXT P14 phase 1): two more negative cases (`running2 tests`, `running attest`); the
+//! - 2026-10-26T05:00:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T06:20:00Z @AI(typewright-v1 P14 phase 1): two more negative cases (`running2 tests`, `running attest`); the
 //!   gate found a missing space after `running` and a bare `test` suffix could each pass unseen.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether `log` has a `running N test(s)` line.
 pub fn tests_ran(log: &str) -> bool {

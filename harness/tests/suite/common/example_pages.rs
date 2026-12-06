@@ -29,10 +29,11 @@
 //! and host seeds they use are in `round_trip`.
 //!
 //! Revision History
-//! - 2026-11-05T14:32:39Z @AI(PRD-875-EXT D0): NEW. One page function per example, and `probe_kickoff`.
-//! - 2026-11-05T14:36:00Z @AI(PRD-875-EXT D0): the `probe` collision is stated in the doc comment of each of the four pages that publish it.
-//! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). `clicks_then_probe`, `autosave_burst`, `autosave_vector` and `theme_vector` added from the private copies of `examples_tour` and `end_to_end`; the page functions are unchanged.
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the intro names the typed tour programs these pages now feed; comments only, no page changes.
+//! - 2026-11-05T14:32:39Z @AI(typewright-v1 D0): NEW. One page function per example, and `probe_kickoff`.
+//! - 2026-11-05T14:36:00Z @AI(typewright-v1 D0): the `probe` collision is stated in the doc comment of each of the four pages that publish it.
+//! - 2026-11-05T15:40:31Z @AI(typewright-v1 D0): de-duplication (wave 5). `clicks_then_probe`, `autosave_burst`, `autosave_vector` and `theme_vector` added from the private copies of `examples_tour` and `end_to_end`; the page functions are unchanged.
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the intro names the typed tour programs these pages now feed; comments only, no page changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 

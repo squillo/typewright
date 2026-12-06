@@ -1,7 +1,7 @@
 //! A match over a DOM literal union must handle every variant.
 //!
 //! Revision History
-//! - 2026-11-28T20:40:00Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): NEW.
+//! - 2026-11-28T20:40:00Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): NEW.
 
 fn main() {
   // Test: the arm builder handles Closed and omits Open.

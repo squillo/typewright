@@ -1,8 +1,9 @@
 //! Numeric conversion and the inference of nullable arrays.
 //!
 //! Revision History
-//! - 2026-12-03T20:41:53Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Pin number guards and array refusals.
-//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-03T20:41:53Z @AI(typewright-v1 G8, on the owner's ruling "Guard NaN and blank (Recommended)"): Pin number guards and array refusals.
+//! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #[test]
 fn guarded_numbers_keep_zero_and_refuse_blank_or_nan() -> Result<(), Box<dyn std::error::Error>> {

@@ -20,10 +20,11 @@
 //! The parser is pure (no engine): the matcher is in `selector_matches`.
 //!
 //! Revision History
-//! - 2026-10-23T15:32:06Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T20:00:00Z @AI(PRD-875-EXT P1): `.class` and `#id` (Scott's card: the census found `.` + a
+//! - 2026-10-23T15:32:06Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T20:00:00Z @AI(typewright-v1 P1): `.class` and `#id` (the owner's card: the census found `.` + a
 //!   constant 6 times and `input, textarea` 4 times; `#id` was added at his word although no seam uses it),
 //!   `Compound::classes` (LAST-POSITION), and `SelectorList` / `parse_list` for comma lists.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One test on an attribute.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -387,7 +388,7 @@ mod tests {
   fn every_unimplemented_construct_is_refused_with_its_position() {
     // Test: child and sibling combinators, a comma in a SINGLE selector, a pseudo-class, a substring
     // operator, an escape, an unterminated string, a missing bracket, and the empty string are each
-    // refused; none is matched loosely. (`.class` and `#id` left this list on Scott's word, 2026-10-24;
+    // refused; none is matched loosely. (`.class` and `#id` left this list on the owner's word, 2026-10-24;
     // they are pinned as accepted below.)
     // Justification: a selector that silently matched nothing would turn a missing feature into a
     // wrong answer. The refusal names WHERE, so a vector author can find it.

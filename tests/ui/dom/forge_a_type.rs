@@ -13,5 +13,5 @@ impl typewright::rust::ty::Ty for Lie {
 fn main() {}
 
 // Revision History
-// - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-// - 2026-11-23T15:48:22Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Re-pin it" and "Move it to ui/dom"): moved from `tests/ui/typed/` to `tests/ui/dom/`, since with `dom-media` on the generated variants named `Ended` make rustc print the hand `Ended` by its full path, so the sample of `Seal` implementors in its pin differs by leg; the program is unchanged.
+// - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+// - 2026-11-23T15:48:22Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Re-pin it" and "Move it to ui/dom"): moved from `tests/ui/typed/` to `tests/ui/dom/`, since with `dom-media` on the generated variants named `Ended` make rustc print the hand `Ended` by its full path, so the sample of `Seal` implementors in its pin differs by leg; the program is unchanged.

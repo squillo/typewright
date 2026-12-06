@@ -4,7 +4,7 @@
 //! interface name or the list separator from a closed table, a checked `JsIdent` or `MemberName`, a
 //! string value (written through the one encoder), a number, a space, a newline, an indent level. No
 //! caller text reaches the output verbatim: every byte is a closed table's spelling, a checked name,
-//! encoder output or a number's digits (SQUILLO_BOOK ch15 §527: no node prints caller text
+//! encoder output or a number's digits (the design book ch15 §527: no node prints caller text
 //! verbatim).
 //!
 //! THE TOKEN-BOUNDARY RULE (plan D5, CORRECTED 2026-10-15). Before each piece the writer looks at
@@ -22,23 +22,24 @@
 //! Crate-private: only the printer writes, so the one printer stays the one printer.
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW as `writer.rs`. `ScriptWriter` with typed pieces, indentation, and the token-boundary rule.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): RENAMED to `script_writer.rs`, a
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): RENAMED to `script_writer.rs`, a
 //!   file named for its item. Code unchanged; the docs name the DOM interface table as a `fixed`
 //!   source (the type printer's inline names moved there).
-//! - 2026-10-24T00:40:00Z @AI(PRD-875-EXT P2): `mark`, `begins_with_since` and `parenthesize_since`: a
+//! - 2026-10-24T00:40:00Z @AI(typewright-v1 P2): `mark`, `begins_with_since` and `parenthesize_since`: a
 //!   statement printer can ask whether what it just wrote begins with a given character and, if that is a
 //!   hazard, wrap it. Found by the generated-program check (`tests/printer_roundtrip.rs`): a statement
 //!   LED by an object literal but not equal to one (`{}.b;`) printed as a block.
-//! - 2026-11-01T18:28:22Z @AI(PRD-875-EXT P11 step A1, step 10): `spaced(token)`, a token with one space on each side, for the ten
+//! - 2026-11-01T18:28:22Z @AI(typewright-v1 P11 step A1, step 10): `spaced(token)`, a token with one space on each side, for the ten
 //!   printer sites that open-coded `space, token, space`; `space` already never doubles or leads a line, so no byte moves.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
-//! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script, closure-held"): `declare_wrapper`, `wrapper_in_scope`, `note_sink` and `sinks_printed`, the state the Trusted Types prelude needs; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T22:27:14Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): separate adjacent Unicode identifier characters at token boundaries.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): `comment_line`, the only way caller text reaches a comment: through the one comment encoder.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): the four template writers (`template_start`, `template_hole`, `template_resume`, `template_end`) and one boundary rule: a word character before a backtick is spaced, so a template is never tagged.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `name`, which writes a `js_literal::name::Name` (a binding's or a read's) as its text.
+//! - 2026-11-18T19:40:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Per-script, closure-held"): `declare_wrapper`, `wrapper_in_scope`, `note_sink` and `sinks_printed`, the state the Trusted Types prelude needs; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T22:27:14Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): separate adjacent Unicode identifier characters at token boundaries.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The printer's output buffer and position.
 #[derive(Debug)]

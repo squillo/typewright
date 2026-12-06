@@ -1,7 +1,7 @@
 //! A binary foreign call needs both arguments.
 //!
 //! Revision History
-//! - 2026-11-29T17:30:35Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): NEW. Pin the rejected call.
+//! - 2026-11-29T17:30:35Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): NEW. Pin the rejected call.
 
 type N = typewright::rust::ts_number::TsNumber;
 type F = typewright::rust::fn2::Fn2<N, N, N>;

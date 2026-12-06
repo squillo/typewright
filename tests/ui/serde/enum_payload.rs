@@ -1,7 +1,7 @@
 //! Refuse a variant payload read at the wrong type.
 //!
 //! Revision History
-//! - 2026-12-03T23:22:58Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Refuse a variant payload read at the wrong type.
+//! - 2026-12-03T23:22:58Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Refuse a variant payload read at the wrong type.
 
 typewright::data_enum! {
   #[derive(serde::Deserialize)]

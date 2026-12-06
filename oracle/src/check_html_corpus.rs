@@ -4,18 +4,19 @@
 //! its `TrustedHtml::constant` took) and `refused.hex` (every one it refused). The property checked is
 //! ONE-WAY, and it is the only one claimed: nothing accepted parses, as the children of an HTML `div`, of an
 //! SVG `svg` element OR of a MathML `math` element (`ParseContext::ALL`), with a `script` element outside the
-//! HTML namespace. The generator cannot see the receiver (Scott's ruling D1), so the claim is checked against
+//! HTML namespace. The generator cannot see the receiver (the owner's ruling D1), so the claim is checked against
 //! every receiver there is. The generator's check is an over-approximation, so refused markup may well be safe;
 //! the report counts how much FOR AN HTML RECEIVER (the realistic `innerHTML` target), so the over-refusal is
 //! measured and not just asserted in a comment. Both files are REQUIRED and must be non-empty (fail-closed).
 //!
 //! Revision History
-//! - 2026-10-24T22:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T21:00:00Z @AI(PRD-875-EXT P1): the report test uses lists of DIFFERENT lengths (2 accepted, 3 refused): mutant O53 (refused read from the accepted list) survived on the M1 because both were 2.
-//! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): Scott's ruling D1: every accepted constant is parsed in EVERY
+//! - 2026-10-24T22:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T21:00:00Z @AI(typewright-v1 P1): the report test uses lists of DIFFERENT lengths (2 accepted, 3 refused): mutant O53 (refused read from the accepted list) survived on the M1 because both were 2.
+//! - 2026-10-25T01:30:00Z @AI(typewright-v1 P1): the owner's ruling D1: every accepted constant is parsed in EVERY
 //!   context in `ParseContext::ALL`, not only as the children of a `div`; the failure names the context. The
 //!   over-refusal count stays the `Html` one. No test's expectation changed; one test was added.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// What the check looked at.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -129,7 +130,7 @@ mod tests {
   fn an_accepted_bare_script_is_a_failure_naming_the_foreign_receiver_it_fails_in() {
     // Test: an accepted list holding the bare `<script>` fails, and the message names the `Svg` context, the
     // svg namespace and the markup; the same list passes when the script is only ever parsed as a `div`'s.
-    // Justification: this is the exact hole Scott's ruling D1 closes (`svgElement.innerHTML = '<script>'`):
+    // Justification: this is the exact hole the owner's ruling D1 closes (`svgElement.innerHTML = '<script>'`):
     // the markup holds no `<svg`, so a check that parsed only as a `div` could not see it. The second half
     // runs the `Html` context alone to prove the first half fails BECAUSE of the other contexts.
     let directory = corpus("bare", &["<b>x</b>", "<script>"], &["<math><script>"]);

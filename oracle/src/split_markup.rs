@@ -28,8 +28,9 @@
 //! - more expressions than there are placeholders (6400).
 //!
 //! Revision History
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
-//! - 2026-11-20T03:16:00Z @AI(PRD-875-EXT, Svelte component tags for Nimble's Layout-by-route): a component tag, `<Name />`, is taken out whole as a placeholder marked `component` (`component_end`); any other form is refused. The placeholder's character is found by `placeholder`, for both. Two tests.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-20T03:16:00Z @AI(typewright-v1, Svelte component tags for a consumer's Layout-by-route): a component tag, `<Name />`, is taken out whole as a placeholder marked `component` (`component_end`); any other form is refused. The placeholder's character is found by `placeholder`, for both. Two tests.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first placeholder character.
 const FIRST: u32 = 0xE000;

@@ -1,7 +1,7 @@
 //! A run-time URL cannot supply the script source constant.
 //!
 //! Revision History
-//! - 2026-11-28T21:08:42Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Compile-fail pin for a run-time source.
+//! - 2026-11-28T21:08:42Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Compile-fail pin for a run-time source.
 
 
 fn main() {

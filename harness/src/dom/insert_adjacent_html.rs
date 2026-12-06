@@ -13,12 +13,13 @@
 //! comes after the two arguments are converted and before the position is checked.
 //!
 //! Revision History
-//! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-25T11:20:00Z @AI(PRD-875-EXT P1): the second argument is converted directly; its own "needed 2"
+//! - 2026-10-24T21:05:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-25T11:20:00Z @AI(typewright-v1 P1): the second argument is converted directly; its own "needed 2"
 //!   check was dead (the first call refuses fewer than two), which made mutant `H10` equivalent. No behaviour
 //!   changed.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the markup goes through `trusted_markup` before the position is checked, so an enforcing document records a minted text and refuses a string; two tests for it.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): the markup goes through `trusted_markup` before the position is checked, so an enforcing document records a minted text and refuses a string; two tests for it.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `insertAdjacentHTML`.
 pub fn insert_adjacent_html(

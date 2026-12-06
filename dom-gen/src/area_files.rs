@@ -17,7 +17,7 @@
 //! those mechanisms left it: the marker with its earlier items (`MemberCode::earlier`), without the members of the
 //! optional and rest arguments, index reads and Promise spelling mechanisms. The constants line and those two
 //! mechanisms' own lines, `trailing_line` and `index_line`, are derived from its text as they left it: the marker with
-//! its items without the members that name a promise (`MemberCode::before_promise`), its constants with them (Scott's
+//! its items without the members that name a promise (`MemberCode::before_promise`), its constants with them (the owner's
 //! rulings "Earlier lines on earlier text" and "Out of every earlier line").
 //!
 //! A generated class's statics (its class reads) and the globals an interface declares (`class_and_global_items`)
@@ -51,7 +51,7 @@
 //! the `array_line` when its text names an array marker or the path of a dictionary or literal type arrays made
 //! buildable or moved, when it is a literal type arrays moved (whose text names no path, not even its own), when a
 //! dictionary's marker widens only since arrays, or when an area module's modules are not the ones it declared before
-//! arrays (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+//! arrays (the arrays extension of the owner's rulings "Earlier lines on earlier text" and "Out of every earlier line").
 //!
 //! The `URLPatternInit` dictionary, and any dictionary that extends it, extends `StringOrUrlPatternInit`. That edge
 //! is in its file only, after every view an earlier line is derived from, and a file or area module that names the
@@ -62,37 +62,38 @@
 //! it: no element marker is its area's eponym.
 //!
 //! Revision History
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): each marker file, area module and hand members file carries the `assignable_line` of its items.
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): each marker file and area module also carries the `function_line` of its items.
-//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): every buildable dictionary is placed (`dictionary_areas`) and gets a marker file with its own doc; the area dependencies and the member files see them; a marker file and an area module that name a dictionary marker carry the `dictionary_line`.
-//! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): `member_files` no longer takes `rust_names` (each path ends in its marker's Rust name), so it is not passed.
-//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): a dictionary file's history is its NEW line and the builder line, which every dictionary file gets. It no longer takes the `assignable_line` and `function_line` of its text: those mechanisms came before dictionary files existed. That fixes forward f6b83fc, which gave `AudioDecoderInit` and `VideoDecoderInit` the FnN line for their callback reads.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (Scott's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, Scott's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): a marker file ends with its constants (`MemberCode::constants`) and carries the `constant_line`.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped", "Plain Ex, like TsArray" and "Earlier lines on earlier text"): a marker file and an area module carry the `trailing_line` and the `index_line` of their items, and derive their (c)-2, (c)-3, FnN, dictionaries and literal enums lines from their earlier text; a test, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): a marker file holds its class reads and globals (`class_and_global_items`) after its member code and constants, and the earlier lines and the constants, optional and rest arguments and index reads lines are derived without them; a marker file and an area module carry the `promise_line`, `class_read_line` and `global_line` of their whole text, and a dictionary file the `promise_line`.
-//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): a marker file's constants, optional-and-rest and index lines, and an area module's optional-and-rest and index lines, are derived from the text before promises (`MemberCode::before_promise`), which the eponym carries too; the earlier lines read `earlier`, which no longer holds a member that names a promise; so the class reads and globals stay out of those lines as the doc says.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): takes the three tables as one `Tables` (the key ledger is the third, past clippy's seven arguments otherwise); places the event maps after the dependencies, renders their files, `events.rs` and each keyed target's `ListenTarget` impl, with their revision lines; its three tests pass an empty ledger, and no expected value changes.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): places the tag maps of the lookup order with the event maps, and renders their files and `tags.rs`; a test of an area module whose eponym has a keyed member, appended LAST.
-//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable are NEW with them; the placement before arrays is kept, so a move arrays made counts for the arrays line and not the literal enums line; every line but the arrays line reads a file as the mechanisms before arrays left it, and an area module's earlier lines the dictionaries and literal types it declared before them; each file carries the `array_line`; the existing tests' files name no array and no expected value changed; the arrays test, appended LAST.
-//! - 2026-11-27T12:04:41Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Apply rule 5"): a literal type the arrays mechanism moved to another area carries the `array_line` through `render_literal_enum_doc`'s `later`, given its own path, since its text names none; the arrays test's source gains `Kind`, a literal type only the dictionary arrays made buildable refers to, which moves from the core to `html` and carries the line.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a map's doc takes the `refused_tag_line` as `render_map_doc`'s `later`, so the HTML and SVG tag maps, which lost their `script` impls, say so; no test's source declares `script`, so no expected value changes.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
-//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): emit every literal variant in declaration order.
-//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): record the owners and dictionaries changed by scalar-or-array unions.
-//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): generate dictionary-arm subtype evidence and date the new union members.
-//! - 2026-11-29T17:42:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Emit the additional identity resolutions from the placed DOM value markers.
-//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): generate the URL union edge and date its members.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): generate the collection modules and preserve earlier history views.
-//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): emit the union edge for Algorithm and its dictionary descendants and date the affected files.
-//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): date the generated owners that offer finite overloads.
-//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): emit the union edge for URLPatternInit and its dictionary descendants, in the file only, and date the files that name the union; its test, appended LAST.
-//! - 2026-11-29T21:39:16Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): a generated class's checked constructor arguments close its file's full text, out of every earlier view, and the file (or its area module, for an eponym) carries the `constructor_line`.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): a concrete element marker (`element_models`) ends its file's full text with its `ContentModel` impl, after its constructors and out of every earlier view, and the file carries the `content_model_line`, last; this replaces the text door's earlier `PlainTextElement` impl.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): each marker's member code, the hand markers' member modules in the core area, and the prelude; and its first test, that a hand members module at a generated marker's path is refused.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): each marker file, area module and hand members file carries the `assignable_line` of its items.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): each marker file and area module also carries the `function_line` of its items.
+//! - 2026-11-23T00:44:05Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): every buildable dictionary is placed (`dictionary_areas`) and gets a marker file with its own doc; the area dependencies and the member files see them; a marker file and an area module that name a dictionary marker carry the `dictionary_line`.
+//! - 2026-11-23T06:38:40Z @AI(typewright-v1 TW-7 (c) dictionaries): `member_files` no longer takes `rust_names` (each path ends in its marker's Rust name), so it is not passed.
+//! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): a dictionary file's history is its NEW line and the builder line, which every dictionary file gets. It no longer takes the `assignable_line` and `function_line` of its text: those mechanisms came before dictionary files existed. That fixes forward f6b83fc, which gave `AudioDecoderInit` and `VideoDecoderInit` the FnN line for their callback reads.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): every literal type (`literal_aliases`) is a marker while the buildable dictionaries are found, is placed in the same call as the dictionaries, so one that went to the core for want of a referrer has no say (the owner's ruling "Apply rule 5"), and gets a file of its Rust enum (`render_literal_enum`, `render_literal_enum_doc`); a dictionary that holds a literal type says `Ty::widens` (`widening_dictionaries`, the owner's ruling "Annotate the const"); a dictionary the literal types made buildable is NEW with them; and a marker file, dictionary file and area module that name a literal type, or a dictionary the literal types made buildable or moved, carry the `literal_enum_line`.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): a marker file ends with its constants (`MemberCode::constants`) and carries the `constant_line`.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's rulings "Given or None", "Stop at first unmapped", "Plain Ex, like TsArray" and "Earlier lines on earlier text"): a marker file and an area module carry the `trailing_line` and the `index_line` of their items, and derive their (c)-2, (c)-3, FnN, dictionaries and literal enums lines from their earlier text; a test, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, class reads and gated globals): a marker file holds its class reads and globals (`class_and_global_items`) after its member code and constants, and the earlier lines and the constants, optional and rest arguments and index reads lines are derived without them; a marker file and an area module carry the `promise_line`, `class_read_line` and `global_line` of their whole text, and a dictionary file the `promise_line`.
+//! - 2026-11-25T17:47:18Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Out of every earlier line"): a marker file's constants, optional-and-rest and index lines, and an area module's optional-and-rest and index lines, are derived from the text before promises (`MemberCode::before_promise`), which the eponym carries too; the earlier lines read `earlier`, which no longer holds a member that names a promise; so the class reads and globals stay out of those lines as the doc says.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): takes the three tables as one `Tables` (the key ledger is the third, past clippy's seven arguments otherwise); places the event maps after the dependencies, renders their files, `events.rs` and each keyed target's `ListenTarget` impl, with their revision lines; its three tests pass an empty ledger, and no expected value changes.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): places the tag maps of the lookup order with the event maps, and renders their files and `tags.rs`; a test of an area module whose eponym has a keyed member, appended LAST.
+//! - 2026-11-26T14:54:44Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable are NEW with them; the placement before arrays is kept, so a move arrays made counts for the arrays line and not the literal enums line; every line but the arrays line reads a file as the mechanisms before arrays left it, and an area module's earlier lines the dictionaries and literal types it declared before them; each file carries the `array_line`; the existing tests' files name no array and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-27T12:04:41Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Apply rule 5"): a literal type the arrays mechanism moved to another area carries the `array_line` through `render_literal_enum_doc`'s `later`, given its own path, since its text names none; the arrays test's source gains `Kind`, a literal type only the dictionary arrays made buildable refers to, which moves from the core to `html` and carries the line.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): a map's doc takes the `refused_tag_line` as `render_map_doc`'s `later`, so the HTML and SVG tag maps, which lost their `script` impls, say so; no test's source declares `script`, so no expected value changes.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): a marker file and a dictionary file whose owner lost a member to the HTML-sink name rule carry the `sink_member_line`, last.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the four tests pass `crate_root::crate_root()` as the crate root (only `format_rust` reads it, for `.rustfmt.toml`); no expected value changed.
+//! - 2026-11-28T20:38:53Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): emit every literal variant in declaration order.
+//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): record the owners and dictionaries changed by scalar-or-array unions.
+//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): generate dictionary-arm subtype evidence and date the new union members.
+//! - 2026-11-29T17:42:33Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Emit the additional identity resolutions from the placed DOM value markers.
+//! - 2026-11-29T18:15:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): generate the URL union edge and date its members.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): generate the collection modules and preserve earlier history views.
+//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): emit the union edge for Algorithm and its dictionary descendants and date the affected files.
+//! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): date the generated owners that offer finite overloads.
+//! - 2026-11-29T21:34:53Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): emit the union edge for URLPatternInit and its dictionary descendants, in the file only, and date the files that name the union; its test, appended LAST.
+//! - 2026-11-29T21:39:16Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): a generated class's checked constructor arguments close its file's full text, out of every earlier view, and the file (or its area module, for an eponym) carries the `constructor_line`.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): a concrete element marker (`element_models`) ends its file's full text with its `ContentModel` impl, after its constructors and out of every earlier view, and the file carries the `content_model_line`, last; this replaces the text door's earlier `PlainTextElement` impl.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -201,7 +202,7 @@ pub fn area_files(
     core.as_deref().unwrap_or_default(),
   );
   // The literal types are placed in the same call as the dictionaries, so a dictionary that went to the core for
-  // want of a referrer has no say in a literal type's area either (Scott's ruling "Apply rule 5").
+  // want of a referrer has no say in a literal type's area either (the owner's ruling "Apply rule 5").
   let placeable: std::collections::BTreeSet<std::string::String> =
     dictionaries.union(&literal_names).cloned().collect();
   // The dictionaries and literal types as they were placed before arrays: one arrays made buildable, or moved to
@@ -283,7 +284,7 @@ pub fn area_files(
       || text.contains("crate::rust::value_or_array::ValueOrArray<")
       || union_paths.iter().any(|path| text.contains(path))
     {
-      "//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling \"All of §2, arrays first (Recommended)\"): the scalar-or-array members and the dictionaries they make available, generated.\n"
+      "//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling \"All of §2, arrays first (Recommended)\"): the scalar-or-array members and the dictionaries they make available, generated.\n"
     } else {
       ""
     }
@@ -292,21 +293,21 @@ pub fn area_files(
     if text.contains("crate::rust::string_or_boolean::")
       || text.contains("crate::rust::string_or_number::")
     {
-      "//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling \"Structural name (Recommended)\"): its mixed primitive union members, generated.\n"
+      "//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling \"Structural name (Recommended)\"): its mixed primitive union members, generated.\n"
     } else {
       ""
     }
   };
   let url_union_line = |text: &str| {
     if text.contains("crate::rust::string_or_url::StringOrUrl") {
-      "//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling \"Structural name (Recommended)\"): its string or URL members, generated.\n"
+      "//! - 2026-11-29T18:15:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling \"Structural name (Recommended)\"): its string or URL members, generated.\n"
     } else {
       ""
     }
   };
   let url_pattern_line = |text: &str| {
     if text.contains("crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit") {
-      "//! - 2026-11-29T21:34:53Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.\n"
+      "//! - 2026-11-29T21:34:53Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.\n"
     } else {
       ""
     }
@@ -327,7 +328,7 @@ pub fn area_files(
     .collect();
   let algorithm_line = |changed: bool| {
     if changed {
-      "//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling \"Structural name (Recommended)\"): its algorithm identifier support, generated.\n"
+      "//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling \"Structural name (Recommended)\"): its algorithm identifier support, generated.\n"
     } else {
       ""
     }
@@ -385,7 +386,7 @@ pub fn area_files(
     (std::string::String::from("src/rust/dom/tags.rs"), keys.tags),
   ];
   let mut settled = std::string::String::from(
-    "//! Identity promise resolution for generated DOM types without a class. Generated by dom-gen.\n//!\n//! Revision History\n//! - 2026-11-29T17:42:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling \"Settled payloads only (Recommended)\"): NEW.\n",
+    "//! Identity promise resolution for generated DOM types without a class. Generated by dom-gen.\n//!\n//! Revision History\n//! - 2026-11-29T17:42:33Z @AI(typewright-v1 typed fixes, on the owner's ruling \"Settled payloads only (Recommended)\"): NEW.\n",
   );
   settled.push_str(algorithm_line(!algorithm_born.is_empty()));
   for area in &areas {
@@ -552,7 +553,7 @@ pub fn area_files(
         + crate::function_line::function_line(&earlier);
       let widened = widening.contains(*name) && !widened_before.contains(*name);
       // Every revision line but the arrays line reads the file, and whether its marker widens, as the mechanisms
-      // before arrays left them, and the file holds it all (the arrays extension of Scott's rulings "Earlier lines on
+      // before arrays left them, and the file holds it all (the arrays extension of the owner's rulings "Earlier lines on
       // earlier text" and "Out of every earlier line").
       let (whole, all, widening) = (early, whole, &widened_before);
       let revision = if union_born.contains(*name) {
@@ -582,14 +583,14 @@ pub fn area_files(
             crate::refused_tag_line::refused_tag_line(dom, name, lookup.contains(*name)),
           )
         } else if algorithm_born.contains(*name) {
-          crate::render_dictionary_doc::render_dictionary_doc(name, &rust, line, "", "//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling \"Structural name (Recommended)\"): NEW, generated. Its required algorithm identifier maps.\n")
+          crate::render_dictionary_doc::render_dictionary_doc(name, &rust, line, "", "//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling \"Structural name (Recommended)\"): NEW, generated. Its required algorithm identifier maps.\n")
         } else if union_born.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
             name,
             &rust,
             line,
             "",
-            "//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling \"All of §2, arrays first (Recommended)\"): NEW, generated: its required scalar-or-array member maps.\n",
+            "//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling \"All of §2, arrays first (Recommended)\"): NEW, generated: its required scalar-or-array member maps.\n",
           )
         } else if born.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
@@ -597,7 +598,7 @@ pub fn area_files(
             &rust,
             line,
             crate::sink_member_line::sink_member_line(code.sunk.contains(*name)),
-            "//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings \"Make it NonNull\", \"New `TsReadonlyArray<T>`\" and \"Exact element only\"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.\n",
+            "//! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings \"Make it NonNull\", \"New `TsReadonlyArray<T>`\" and \"Exact element only\"): NEW, generated: a dictionary a script can build now that its members' arrays map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) && !before.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
@@ -607,7 +608,7 @@ pub fn area_files(
             &(std::string::String::from(crate::promise_line::promise_line(&whole))
               + crate::array_line::array_line(&before_collections, &array_paths, widened)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
-            "//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
+            "//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings \"Enum is the marker\" and \"N prefix, Empty\"): NEW, generated: a dictionary a script can build now that its members' literal types map, with its reads and its builder.\n",
           )
         } else if dictionaries.contains(*name) {
           crate::render_dictionary_doc::render_dictionary_doc(
@@ -615,7 +616,7 @@ pub fn area_files(
             &rust,
             line,
             &(std::string::String::from(
-              "//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n",
+              "//! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling \"Plan's builder\"): its builder, `new` and a setter per optional member, generated.\n",
             ) + crate::literal_enum_line::literal_enum_line(
               &whole,
               &literal_enum_paths,
@@ -623,7 +624,7 @@ pub fn area_files(
             ) + crate::promise_line::promise_line(&whole)
               + crate::array_line::array_line(&before_collections, &array_paths, widened)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
-            "//! - 2026-11-23T00:44:05Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
+            "//! - 2026-11-23T00:44:05Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings \"Plan's builder\", \"Read trait\", \"Extends edges\" and \"Skip unmapped\"): NEW, generated.\n",
           )
         } else {
           crate::render_marker_doc::render_marker_doc(
@@ -871,7 +872,7 @@ mod tests {
     // since `Probe` names it too): its history is the optional and rest arguments line alone, with no (c)-2, (c)-3, FnN
     // or dictionaries line.
     // Justification: those mechanisms never changed these files, so a line derived from text this mechanism added would
-    // claim an edit they never made (Scott's ruling "Earlier lines on earlier text"); and a file this mechanism did
+    // claim an edit they never made (the owner's ruling "Earlier lines on earlier text"); and a file this mechanism did
     // change must say so.
     let source = "interface Opts { quick?: boolean; }\ntype Mode = \"a\" | \"b\";\ninterface Probe { readonly id: string; focus(options?: Opts): void; toggle(token: string, force?: boolean): boolean; each(callback: (value: string) => void, thisArg?: any): void; pick(mode?: Mode): void; [index: number]: string; }\ninterface Fresh { scroll(x?: number): void; }\ninterface Html { blur(token: string, callback: (value: string) => void, options?: Opts): void; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
@@ -983,7 +984,7 @@ mod tests {
     // arguments or index reads line. The area module of `html`, whose eponym `Html` has only such a call and such an
     // index read, has the promise line alone too.
     // Justification: no mechanism before Promise spelling generated those members, so a line derived from them would
-    // claim an edit that mechanism never made (Scott's ruling "Out of every earlier line"); and a file Promise
+    // claim an edit that mechanism never made (the owner's ruling "Out of every earlier line"); and a file Promise
     // spelling did change must say so.
     let source = "declare var d: D;\ninterface Probe { readonly id: string; ready(): Promise<void>; load(x?: number): Promise<void>; }\ninterface Waiting { load(token: string, x?: number): Promise<void>; [index: number]: Promise<void>; }\ninterface Html { done(token: string, x?: number): Promise<void>; [index: number]: Promise<void>; }\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
@@ -1157,7 +1158,7 @@ mod tests {
     // and has its literal enums NEW line and the arrays line, though its text names no path.
     // Justification: every file the arrays mechanism changed must say so, by an array it names, a dictionary arrays
     // made buildable or moved, a widening only arrays turned on, or a module list arrays reshaped; and no line of an
-    // earlier mechanism may be derived from what arrays generated or moved (the arrays extension of Scott's rulings
+    // earlier mechanism may be derived from what arrays generated or moved (the arrays extension of the owner's rulings
     // "Earlier lines on earlier text" and "Out of every earlier line").
     let source = "interface Entry { id: string; }\ninterface Born { list: string[]; entry: Entry; mode: Mode; kind: Kind; }\ninterface Inner { modes?: Mode[]; }\ninterface Outer { inner?: Inner; }\ninterface Opts { quick?: boolean; names?: string[]; }\ninterface Picked { mode: Mode; names?: string[]; }\ntype Mode = \"a\" | \"b\";\ninterface Cache { keys(): Promise<ReadonlyArray<string>>; }\ninterface Probe { readonly id: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(): Probe;\n    readonly kinds: ReadonlyArray<string>;\n};\ninterface Device { readonly id: string; make(born: Born): void; }\ninterface Html { readonly id: string; build(born: Born): void; keys(): Promise<string[]>; }\ntype Kind = \"x\" | \"y\";\n";
     let dom = match crate::parse_declarations::parse_declarations(source) {
@@ -1868,7 +1869,7 @@ interface Other extends URLPatternInit {}
     for stem in ["plain", "other", "pattern", "url"] {
       assert!(!file(stem).contains(edge), "{stem}");
     }
-    let line = "TW-7 string or URLPatternInit, on Scott's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.";
+    let line = "TW-7 string or URLPatternInit, on the owner's ruling \"Structural name (Recommended)\"): its string or URLPatternInit support, generated.";
     for stem in ["url_pattern_init", "heir", "grand", "pattern", "core"] {
       assert_eq!(file(stem).matches(line).count(), 1, "{stem}");
     }

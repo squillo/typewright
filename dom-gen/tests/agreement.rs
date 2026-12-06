@@ -1,4 +1,4 @@
-//! The agreement check (Scott's ruling "Agreement check"): the crate's hand markers against the vendored lib.dom.d.ts.
+//! The agreement check (the owner's ruling "Agreement check"): the crate's hand markers against the vendored lib.dom.d.ts.
 //!
 //! The hand surface is read from the checkout `crate_root` names (`src/rust/**` and the core's `DomInterface` table),
 //! every fact is compared with the model (lib.webworker.d.ts's too, for `DomInterface::in_worker`), and every
@@ -7,14 +7,15 @@
 //! fails the check: nothing under `src/` is edited.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
-//! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): check the ten hand element facts.
-//! - 2026-12-01T15:49:21Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list (`harness/src/dom/aria_reflected.rs`, read through `crate_root`) is exactly lib.dom's `ARIAMixin` `string | null` properties in order; the test, appended LAST.
-//! - 2026-12-01T18:15:32Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): a test, appended last: `NodeListOf` and `HTMLCollectionOf` each declare `[Symbol.iterator]()` yielding their own type parameter, the parameter `src/rust/iterable.rs` gives each as its `Item`, and a widened iterator, made in memory, is refused.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-25T23:24:18Z @AI(typewright-v1 TW-7 step (e), on the owner's rulings "Admit in_worker names" and "Re-pin both"): the check also reads the vendored lib.webworker.d.ts (`lib_dom` takes the file's name), so the ten hand variants' `in_worker` are facts: the first test's 140 facts and 118 agreeing are 150 and 128, as "Re-pin both" permits; a test, appended last, breaks an `in_worker` answer.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): a test, appended last: the HTML-sink entries of `exclusions.toml` name exactly the core's `HTML_SINK_NAMES`, read from `../src`, and a break on either side, made in memory, is refused.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the hand sources and the core's HTML-sink names (the security landing's test) are read from `crate_root::crate_root()`; no expected value changed.
+//! - 2026-11-29T18:17:35Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): pin destination exclusions independently of other unmapped parameters.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): check the ten hand element facts.
+//! - 2026-12-01T15:49:21Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list (`harness/src/dom/aria_reflected.rs`, read through `crate_root`) is exactly lib.dom's `ARIAMixin` `string | null` properties in order; the test, appended LAST.
+//! - 2026-12-01T18:15:32Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): a test, appended last: `NodeListOf` and `HTMLCollectionOf` each declare `[Symbol.iterator]()` yielding their own type parameter, the parameter `src/rust/iterable.rs` gives each as its `Item`, and a widened iterator, made in memory, is refused.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -352,7 +353,7 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
 fn breaking_a_hand_in_worker_answer_fails_the_check() {
   // Test: in an in-memory copy of the core's `DomInterface` table, `Event` answering false and `Element` answering
   // true from `in_worker` each fail the check, naming the variant, the hand's answer and lib.webworker.d.ts's.
-  // Justification: Scott's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by this
+  // Justification: the owner's ruling "Admit in_worker names" has the audit admit a hand interface in a worker by this
   // answer; a false `true` lets a page-only class into a worker's script, and a false `false` refuses one it has.
   let declarations = lib_dom("lib.dom.d.ts");
   let worker = lib_dom("lib.webworker.d.ts");
@@ -394,7 +395,7 @@ fn the_html_sinks_the_exclusion_table_lists_are_the_names_the_core_refuses() {
   // Test: the members of `exclusions.toml`'s HTML-sink entries are exactly the strings of the core's `HTML_SINK_NAMES`
   // (`../src/domain/ts_module/html_sink_names.rs`); the same table with `srcdoc`'s reason retitled, and the core with
   // `execCommand` dropped, each disagree.
-  // Justification: one table of HTML parsers (Scott's ruling "One reductive landing first"): a sink only dom-gen
+  // Justification: one table of HTML parsers (the owner's ruling "One reductive landing first"): a sink only dom-gen
   // excludes is a member the crate's untyped model can still write, and a name only the core refuses is a sink the
   // generator does not know to exclude. The two breaks are made in memory; no file is edited.
   let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

@@ -9,23 +9,24 @@
 //! projections. The Python printer (W5-HERMES) has no DOM and refuses it.
 //!
 //! CLOSED: the interfaces the first generated seam needs; a new one is a LAST-POSITION variant
-//! (SQUILLO_BOOK ch15 §172). Every spelling is a `JsIdent` (not a reserved word, not a restricted
+//! (the design book ch15 §172). Every spelling is a `JsIdent` (not a reserved word, not a restricted
 //! global; a test proves it), so a read of it is a plain global read.
 //!
 //! Revision History
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW. `DomInterface::{Element,
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): NEW. `DomInterface::{Element,
 //!   HtmlElement, HtmlVideoElement, Event, MouseEvent}` and `text`, the one spelling table the type
 //!   printer and the `instanceof` class read share.
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): five LAST-POSITION variants
 //!   the second generated seam names: `HtmlFormElement`, `HtmlInputElement`, `HtmlButtonElement`,
 //!   `KeyboardEvent`, and `Response` (WHATWG Fetch's class, a global like the DOM's; the type of
 //!   what `fetch` resolves to).
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `is_node`, which `NodeInterface` asks.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
-//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `Lib(LibClass)`, appended last: a lib.dom name with a global class, from the generated table, answered in `text` and `is_node` by that table; `ALL` stays the ten hand variants.
-//! - 2026-11-25T23:18:07Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): `in_worker`, appended last: whether lib.webworker.d.ts declares the interface's class too (`Event` and `Response` of the hand variants; a `Lib` class by its generated table), which the capability audit admits where there is no DOM; dom-gen's agreement check holds the hand answers to the vendored file. A test, appended last.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): classify element interfaces.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `is_node`, which `NodeInterface` asks.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): `ALL`, every interface in declaration order, read by `type_name::TypeName::new`; a test pins it to the test module's own list.
+//! - 2026-11-21T01:11:43Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): `Lib(LibClass)`, appended last: a lib.dom name with a global class, from the generated table, answered in `text` and `is_node` by that table; `ALL` stays the ten hand variants.
+//! - 2026-11-25T23:18:07Z @AI(typewright-v1 TW-7 step (e), on the owner's rulings "Admit in_worker names" and "Re-pin both"): `in_worker`, appended last: whether lib.webworker.d.ts declares the interface's class too (`Event` and `Response` of the hand variants; a `Lib` class by its generated table), which the capability audit admits where there is no DOM; dom-gen's agreement check holds the hand answers to the vendored file. A test, appended last.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): classify element interfaces.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A DOM interface a generated script names as a type or reads as a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -50,7 +51,7 @@ pub enum DomInterface {
   KeyboardEvent,
   /// `Response` (what `fetch` resolves to; WHATWG Fetch, a global class like the DOM's).
   Response,
-  /// Any other lib.dom name with a global class, from the generated `lib_class::LibClass` (Scott's ruling "Two
+  /// Any other lib.dom name with a global class, from the generated `lib_class::LibClass` (the owner's ruling "Two
   /// tables"): a type and the class an `instanceof` reads, like every variant above. A lib name with no class is
   /// `types::TsType::Lib`, never this.
   Lib(crate::domain::ts_module::lib_class::LibClass),
@@ -118,7 +119,7 @@ impl DomInterface {
   }
 
   /// Whether lib.webworker.d.ts declares the interface's class too, so a worker's script may name it: the
-  /// capability audit admits such an interface where there is no DOM (Scott's ruling "Admit in_worker names").
+  /// capability audit admits such an interface where there is no DOM (the owner's ruling "Admit in_worker names").
   /// Exhaustive, so an interface added later is classified here first. dom-gen's agreement check holds each hand
   /// answer to the vendored lib.webworker.d.ts; a `Lib` class answers by its generated table.
   ///
@@ -266,7 +267,7 @@ mod tests {
     // ten spellings and the three tables' spellings are all distinct (10 + 682 + 1,079 + 24 = 1,795, every type name
     // of lib.dom.d.ts). The worker facts hold for known names: the `Request` class and the `RequestInit` type are in
     // lib.webworker.d.ts, the `HTMLDivElement` class and the `ParentNode` type are not.
-    // Justification: Scott's ruling "Two tables" gives each name one tree; a spelling in two tables would print one
+    // Justification: the owner's ruling "Two tables" gives each name one tree; a spelling in two tables would print one
     // text for two values, and one that is not a plain name could not be read as a global. `in_worker` is carried for
     // the audit's later change, so its answers must already be the file's.
     let mut seen = std::collections::BTreeSet::new();
@@ -306,7 +307,7 @@ mod tests {
   fn an_interface_is_in_a_worker_exactly_when_lib_webworker_declares_its_class() {
     // Test: of the ten hand interfaces exactly `Event` and `Response` are in a worker; a `Lib` class answers by its
     // generated table (`Request` is, `HTMLDivElement` is not).
-    // Justification: the capability audit admits an interface in a worker's script by this answer (Scott's ruling
+    // Justification: the capability audit admits an interface in a worker's script by this answer (the owner's ruling
     // "Admit in_worker names"); a wrong `true` lets a page-only class into a worker, a wrong `false` refuses a class a
     // worker has. dom-gen's agreement check proves the hand answers against lib.webworker.d.ts itself.
     let in_worker: std::vec::Vec<&str> = ALL

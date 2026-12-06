@@ -5,9 +5,10 @@
 //! `---- name stdout ----`, so it is skipped.) A crash prints no such list, which is the point of reading it.
 //!
 //! Revision History
-//! - 2026-10-26T05:00:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T05:30:00Z @AI(PRD-875-EXT P14 phase 1): simplified to a scan with no index juggling: the `next.max(at + 1)` could not change a result, and the blank-line skip after the heading was dead for libtest's real format (the compact list follows its heading immediately), so it is gone and a blank after the heading now ends the list.
-//! - 2026-10-26T06:20:00Z @AI(PRD-875-EXT P14 phase 1): tests of the four-space indent and the whitespace-only line that ends a list (gate findings FT02, FT05), and that a blank right after the heading is no list.
+//! - 2026-10-26T05:00:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T05:30:00Z @AI(typewright-v1 P14 phase 1): simplified to a scan with no index juggling: the `next.max(at + 1)` could not change a result, and the blank-line skip after the heading was dead for libtest's real format (the compact list follows its heading immediately), so it is gone and a blank after the heading now ends the list.
+//! - 2026-10-26T06:20:00Z @AI(typewright-v1 P14 phase 1): tests of the four-space indent and the whitespace-only line that ends a list (gate findings FT02, FT05), and that a blank right after the heading is no list.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The failed test names in `log`, in order, without repeats. The compact list follows its `failures:` heading
 /// immediately (as libtest prints it, checked against the captured logs), so a heading followed by anything else

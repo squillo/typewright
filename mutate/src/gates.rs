@@ -7,17 +7,18 @@
 //! every gate in one, and `--list` does not show it.
 //!
 //! Revision History
-//! - 2026-10-26T05:05:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (18 gates); its judge omits `parity_lists` on purpose, see `scripts/mutate-all.sh`.
-//! - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts`.
-//! - 2026-10-28T00:10:00Z @AI(PRD-875-EXT P14 phase 3): the `reads` column; only the oracle has one (its two corpora, which its tests find through `TYPEWRIGHT_CORPUS` and `TYPEWRIGHT_HTML_CORPUS`).
-//! - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the runner's end-to-end tests; `mutate-all.sh` carries the same table, and `parity_gates` compares them).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
-//! - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
-//! - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the `digest`, `sink`, `syntax` and `printer` judges name the crate's one test binary, `suite`, and skip three of its modules; each judge runs every test it ran before, and more (`mutate-all.sh` carries the same rows).
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` gate is lane A, compiles only `dom-gen` and reads `TYPEWRIGHT_ROOT`, the runner's private snapshot of the crate files its tests read (`DOM_GEN_ROOT`, in its own file, `dom_gen_root.rs`); `mutate-all.sh` carries the lane letter. The lane test, renamed, expects the oracle and `dom-gen` in lane A and `dom-gen` to read `TYPEWRIGHT_ROOT` and compile `dom-gen` alone: three expectations changed under the ruling.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the `first` column, appended last. sink, syntax, printer, sink-host, selectors, nodelist, fetch and dom-gen judge each row with their judge's flags less its `--test` pairs first (its library tests, under its features and test arguments; a library test was the first killer of most of their rows); the others, and `mutate` (judged by the bash tool), have none.
+//! - 2026-10-26T05:05:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T05:50:00Z @AI(typewright-v1 P14 phase 1): the `mutate` gate (18 gates); its judge omits `parity_lists` on purpose, see `scripts/mutate-all.sh`.
+//! - 2026-10-26T10:30:00Z @AI(typewright-v1 P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts`.
+//! - 2026-10-28T00:10:00Z @AI(typewright-v1 P14 phase 3): the `reads` column; only the oracle has one (its two corpora, which its tests find through `TYPEWRIGHT_CORPUS` and `TYPEWRIGHT_HTML_CORPUS`).
+//! - 2026-10-28T16:20:00Z @AI(typewright-v1 P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the runner's end-to-end tests; `mutate-all.sh` carries the same table, and `parity_gates` compares them).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (the `syntax` gate does the same).
+//! - 2026-11-20T20:37:27Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate (19 gates), appended LAST so no existing index moves: lane B (its tests read the crate's `src/rust` and `DomInterface` table, which lane-B mutants edit), compiling `.` and `dom-gen` for that reason.
+//! - 2026-11-21T01:28:29Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`, the freshness test of the generated lib tables (`mutate-all.sh` carries the same row).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the `digest`, `sink`, `syntax` and `printer` judges name the crate's one test binary, `suite`, and skip three of its modules; each judge runs every test it ran before, and more (`mutate-all.sh` carries the same rows).
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the `dom-gen` gate is lane A, compiles only `dom-gen` and reads `TYPEWRIGHT_ROOT`, the runner's private snapshot of the crate files its tests read (`DOM_GEN_ROOT`, in its own file, `dom_gen_root.rs`); `mutate-all.sh` carries the lane letter. The lane test, renamed, expects the oracle and `dom-gen` in lane A and `dom-gen` to read `TYPEWRIGHT_ROOT` and compile `dom-gen` alone: three expectations changed under the ruling.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the `first` column, appended last. sink, syntax, printer, sink-host, selectors, nodelist, fetch and dom-gen judge each row with their judge's flags less its `--test` pairs first (its library tests, under its features and test arguments; a library test was the first killer of most of their rows); the others, and `mutate` (judged by the bash tool), have none.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
@@ -296,7 +297,7 @@ pub const GATES: [crate::gate::Gate; 19] = [
   // dom-gen (TW-7), added LAST. Its tests read the crate (the hand markers under `src/rust`, `DomInterface`, the
   // generated files, `Cargo.toml` and `.rustfmt.toml`) through `TYPEWRIGHT_ROOT`, which the runner points at a private
   // snapshot of exactly `DOM_GEN_ROOT`'s paths taken from the unmutated tree, so no lane-B mutant reaches them and the
-  // gate runs in lane A, beside lane B (Scott's ruling "dom-gen to lane A"). Its vendored TypeScript sits outside the
+  // gate runs in lane A, beside lane B (the owner's ruling "dom-gen to lane A"). Its vendored TypeScript sits outside the
   // package layout under `vendor/`, but its `src/` pins each file's SHA-256, and the snapshot holds the copy it
   // generates from, so the key covers those bytes too.
   crate::gate::Gate {

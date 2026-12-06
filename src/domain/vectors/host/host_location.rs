@@ -21,14 +21,15 @@
 //! its dependencies are `serde_json`, `thiserror` and `hexser`, the wasm32-clean closure.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `href`.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the validated constructor `new`
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `href`.
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the validated constructor `new`
 //!   (an absolute URL, `has_scheme`; `VectorError::RelativeLocation`) and the accessor `href()`; the
 //!   field is private, so the base of the fetch URL contract is validated like a fetch row's URL.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): `href` is the WHATWG
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): `href` is the WHATWG
 //!   serialization: the vector author writes it so, and every executor reads and reports that
 //!   serialization of its own parse (the Boa host too, never the seed's bytes); why `new` checks
 //!   only the scheme. Docs only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The document's URL, absolute by construction.
 #[derive(Debug, Clone, PartialEq, Eq)]

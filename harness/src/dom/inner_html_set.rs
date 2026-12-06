@@ -3,7 +3,7 @@
 //! The value is converted as WebIDL converts it for `innerHTML` (`[LegacyNullToEmptyString]`: `null` is the
 //! empty string, anything else its string, so `undefined` is `"undefined"`) and appended to the effects log
 //! as an `InnerHtml` write, verbatim. The element's children are NOT changed: what parsed markup does to a
-//! page is not something Boa can certify (plan D9; SQUILLO_BOOK ch15 §527), so the vector compares the
+//! page is not something Boa can certify (plan D9; the design book ch15 §527), so the vector compares the
 //! recorded string with the typed `TrustedHtml` the program was built from. A receiver that is not an
 //! element is a `TypeError`.
 //!
@@ -12,9 +12,10 @@
 //! is for a document that does not.
 //!
 //! Revision History
-//! - 2026-10-24T21:05:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): the value goes through `trusted_markup` first, so an enforcing document records a minted text and refuses a string; two tests for it.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T21:05:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): the value goes through `trusted_markup` first, so an enforcing document records a minted text and refuses a string; two tests for it.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native setter of `Element.prototype.innerHTML`.
 pub fn inner_html_set(

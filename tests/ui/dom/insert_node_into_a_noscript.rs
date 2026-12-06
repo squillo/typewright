@@ -1,7 +1,7 @@
 //! Test: a found `noscript`, checked by its tag, is not a parent of the node doors.
 //!
 //! Revision History
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(

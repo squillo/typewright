@@ -1,4 +1,4 @@
-# The areas of lib.dom.d.ts (TW-7 plan §1, on Scott's ruling "Whole file, by area"). dom-gen reads this table.
+# The areas of lib.dom.d.ts (TW-7 plan §1, on the owner's ruling "Whole file, by area"). dom-gen reads this table.
 #
 # Each area is a cargo feature, `dom-<name>`, and a module, `crate::rust::dom::<name with _ for ->`. The FIRST area
 # is the core every other area depends on. A generated marker's area is found by the first of these rules that
@@ -13,7 +13,7 @@
 # table cannot go stale. Feature edges come from `extends` only, and a cycle is an error.
 #
 # Revision History
-# - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+# - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW.
 
 [[area]]
 name = "core"

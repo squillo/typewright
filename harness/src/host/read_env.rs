@@ -7,8 +7,9 @@
 //! order.
 //!
 //! Revision History
-//! - 2026-10-24T03:45:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-20T14:01:21Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): the document is a parameter, the world's own (it was looked up in the DOM's registry), so the host names no DOM module. A world without the DOM is not read here: it has no storage and no cookies.
+//! - 2026-10-24T03:45:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-20T14:01:21Z @AI(typewright-v1 TW-10 E4, the per-environment world): the document is a parameter, the world's own (it was looked up in the DOM's registry), so the host names no DOM module. A world without the DOM is not read here: it has no storage and no cookies.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The env the run left, given the one it started from and the world's `document`, which holds the cookie jar.
 pub fn read_env(

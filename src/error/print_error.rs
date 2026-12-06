@@ -4,28 +4,29 @@
 //! instead of a property. Its one producer is
 //! `domain::js_literal::property_key::check_property_key`, the one place `object_body` and M1A's
 //! object-literal node call. M1A and M1B append their own printer refusals LAST-POSITION
-//! (SQUILLO_BOOK ch15 §172).
+//! (the design book ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Three comment refusals; no `Other`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): LAST-POSITION `ProtoKey` (`object_body`).
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): `ProtoKey`'s one producer is
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. Three comment refusals; no `Other`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): LAST-POSITION `ProtoKey` (`object_body`).
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): `ProtoKey`'s one producer is
 //!   `property_key::check_property_key` (the rule moved out of `object_body`); docs only.
-//! - 2026-10-24T19:20:00Z @AI(PRD-875-EXT P1): LAST-POSITION `ForeignContentScript` (`TrustedHtml::constant`).
-//! - 2026-10-25T01:10:00Z @AI(PRD-875-EXT P1): `ForeignContentScript { foreign, script }` became
-//!   `ScriptInTrustedHtml { script }` (Scott's ruling D1: every `<script` start is refused, so there is no
-//!   foreign offset). Never pushed, so no consumer exists. Its message test changed with it (Scott's per-edit
+//! - 2026-10-24T19:20:00Z @AI(typewright-v1 P1): LAST-POSITION `ForeignContentScript` (`TrustedHtml::constant`).
+//! - 2026-10-25T01:10:00Z @AI(typewright-v1 P1): `ForeignContentScript { foreign, script }` became
+//!   `ScriptInTrustedHtml { script }` (the owner's ruling D1: every `<script` start is refused, so there is no
+//!   foreign offset). Never pushed, so no consumer exists. Its message test changed with it (the owner's per-edit
 //!   permission).
-//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
-//! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9, Scott's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the Nimble and Strataform checkouts. The crate is unpublished.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): `ScriptInTrustedHtml`'s doc no longer says the check never accepts markup that is not inert. It never accepts markup whose own parse creates a script element, and markup that runs code another way is accepted (the LIMITS in `html_sink`). Docs only; the message and its test are unchanged.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): return the repeated pattern name in either validated form.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): name the four checked DOM generic refusals.
+//! - 2026-11-15T04:55:00Z @AI(typewright-v1 TW-11 S1, L13): `JsonNumberNotExact` and `JsonTooDeep`, appended last, both produced by `json_expr`.
+//! - 2026-11-15T07:10:00Z @AI(typewright-v1 plan phase 9, the owner's card 2026-11-15 "Delete after a census"): `CommentLineTerminator`, `CommentCloser` and `CommentScriptDataHazard` are DELETED with their one message test. Nothing ever produced them: they were chartered for a comment that refuses, and the comment encoder (`js_literal::encode_comment`) neutralises the same three things and never refuses. Census before the delete: no hit outside this file in this repository, the OS tree's crates, vendor and snapps, or the a consumer and Strataform checkouts. The crate is unpublished.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `ReservedClassMember` and `SuperCallMismatch` and `DuplicateClassMember`, appended last, all three produced by `class_decl::ClassDecl::new`.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `NotANode`, appended last, produced by `node_interface::NodeInterface::new`.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): `ReservedTypeName` and `NoTypeArguments`, appended last, produced by `type_name::TypeName::new` and `generic_type::GenericType::new`.
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): `NotAPattern`, `TrailingHole` and `DuplicateBinding`, appended last, produced by `destructuring::Destructuring::new`.
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `DuplicateTypeMember`, appended LAST: two members of an interface with one name.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing, SEC-4, on the owner's ruling "One reductive landing first"): `ScriptInTrustedHtml`'s doc no longer says the check never accepts markup that is not inert. It never accepts markup whose own parse creates a script element, and markup that runs code another way is accepted (the LIMITS in `html_sink`). Docs only; the message and its test are unchanged.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): return the repeated pattern name in either validated form.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): name the four checked DOM generic refusals.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why the printer refused to print a value.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -47,7 +48,7 @@ pub enum PrintError {
   },
   /// A trusted HTML constant has a `<script` start. The check cannot see the receiver, and inside foreign
   /// content (an `svg` or `math` element, or a fragment parsed as the children of one) a script element runs
-  /// and entities decode, so the encoder's escapes do not hold there (SQUILLO_BOOK ch15 §527:118). The check
+  /// and entities decode, so the encoder's escapes do not hold there (the design book ch15 §527:118). The check
   /// is a deliberate OVER-approximation (it refuses a script written for an HTML receiver too), so it may
   /// refuse markup that is in fact inert, and never accepts markup whose own parse creates a script element.
   /// Markup that runs code another way is accepted (the LIMITS in `domain::ts_module::html_sink`). Returned

@@ -4,10 +4,10 @@
 //! WHAT THESE ARE. The examples are DOCUMENTATION: complete programs a reader opens to see how the
 //! builders are used (`src/examples/mod.rs`). Because a reader trusts them, their printed bytes are pinned
 //! here, one `const <NAME>_TS` per example, the way `typed_primary_gate.rs` pins the gate. Each const was
-//! DECLARED from the TypeScript the landing's examples contract prints for that program (PRD-875-EXT D0),
+//! DECLARED from the TypeScript the landing's examples contract prints for that program (typewright-v1 D0),
 //! not copied from a run and not read off the example's own code. A pin and a program are therefore two
 //! derivations, and a disagreement between them is information about one of them. The six `TYPED_<NAME>_TS`
-//! pins were declared instead from the typed output Scott approved (the comment above them says where). The
+//! pins were declared instead from the typed output the owner approved (the comment above them says where). The
 //! JavaScript is not a
 //! second text: each test computes it as the pin with the example's annotation spellings removed by
 //! `str::replace` (the spellings that example's doctest lists), and asserts that the pin really contained
@@ -29,20 +29,21 @@
 //! Generic fixtures only: nothing here names a product.
 //!
 //! Revision History
-//! - 2026-11-05T14:53:46Z @AI(PRD-875-EXT D0): NEW. Eight pins (TypeScript, erased JavaScript, build-twice equality, corpus
+//! - 2026-11-05T14:53:46Z @AI(typewright-v1 D0): NEW. Eight pins (TypeScript, erased JavaScript, build-twice equality, corpus
 //!   pair), the `unmute` module-kind pair, the `settings` refusal and its twins, and the README guard.
-//! - 2026-11-06T01:07:29Z @AI(PRD-875-EXT D0): the data-contract guard. No file under `src/examples` may write an event or host-member name as a string literal (`no_example_spells_an_event_or_host_member_name_inline`), with a negative control for the scanner.
-//! - 2026-11-08T21:58:50Z @AI(PRD-875-EXT W6 landing): `OWNED_SPELLINGS` takes the two event names the landing gave a home
+//! - 2026-11-06T01:07:29Z @AI(typewright-v1 D0): the data-contract guard. No file under `src/examples` may write an event or host-member name as a string literal (`no_example_spells_an_event_or_host_member_name_inline`), with a negative control for the scanner.
+//! - 2026-11-08T21:58:50Z @AI(typewright-v1 W6 landing): `OWNED_SPELLINGS` takes the two event names the landing gave a home
 //!   (`TransitionEnd`, `TransitionCancel`), LAST: the guard only widens, no existing entry or assertion changed.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-15T11:00:00Z @AI(PRD-875-EXT phase 1): the underscore guard: `no_underscore_path_is_in_this_repository`, with its must-fail arm over a scratch tree. The book reaches the public tree by an allow-list, and this is the cell that fails if an internal underscore directory ever does (security, ledger 222142).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/examples_tour.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `emitted_as_a_pair` takes the pair writer, last; the two `unmute` pairs are written by `corpus_typed::emit_typed`, which labels them as typed-layer stems, and the seven model-layer programs by `corpus::emit`, unlabelled. No pin or expected value changes.
-//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
-//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the six L0 originals' pins, JavaScript checks, build-twice checks and corpus pairs are retired with the programs; the typed programs get the same three checks against the approved typed pins, appended last. `settings`, `unmute`, the README guard, the scans and every other expected value are unchanged.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-15T11:00:00Z @AI(typewright-v1 phase 1): the underscore guard: `no_underscore_path_is_in_this_repository`, with its must-fail arm over a scratch tree. The book reaches the public tree by an allow-list, and this is the cell that fails if an internal underscore directory ever does (security, ledger 222142).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/examples_tour.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): `emitted_as_a_pair` takes the pair writer, last; the two `unmute` pairs are written by `corpus_typed::emit_typed`, which labels them as typed-layer stems, and the seven model-layer programs by `corpus::emit`, unlabelled. No pin or expected value changes.
+//! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T21:24:35Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the six L0 originals' pins, JavaScript checks, build-twice checks and corpus pairs are retired with the programs; the typed programs get the same three checks against the approved typed pins, appended last. `settings`, `unmute`, the README guard, the scans and every other expected value are unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -581,7 +582,7 @@ fn a_typed_load_more_validates_the_body_before_reading_items() -> Checked {
   Ok(())
 }
 
-// The typed tour programs' pins below were DECLARED from the per-program output Scott approved with the ruling
+// The typed tour programs' pins below were DECLARED from the per-program output the owner approved with the ruling
 // "Approve, retire old later (Recommended)" (slice 06, `PIN-DIFFS.md`, the `typed_tour_<name>.classic.ts` side
 // of each diff), and each list of annotation spellings from the `typed_tour_<name>.classic.js` side of the same
 // record. They replace the pins of the retired L0 originals with the same three checks per

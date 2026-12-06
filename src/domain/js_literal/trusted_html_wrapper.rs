@@ -1,16 +1,17 @@
 //! The name of the Trusted Types wrapper the printer writes, reserved so no model code can spell it.
 //!
-//! Every HTML sink write goes through one Trusted Types policy (Scott's ruling "Always", 2026-11-18): a script
+//! Every HTML sink write goes through one Trusted Types policy (the owner's ruling "Always", 2026-11-18): a script
 //! that holds a sink write prints `const typewright$html = ...` once at its top, and each write prints as
 //! `box.innerHTML = typewright$html(markup);`. The wrapper turns any string it is given into trusted HTML, so
-//! code that could call it could reach the other Trusted Types sinks with a string of its choosing. On Scott's
+//! code that could call it could reach the other Trusted Types sinks with a string of its choosing. On the owner's
 //! ruling "Reserve the name" (2026-11-18) both identifier checks (`JsIdent`, `UnicodeIdent`) refuse this name
 //! (`IdentError::GeneratorName`): no binding, read, path or import can spell it. The printer builds it through
 //! `JsIdent::trusted_html_wrapper`, which is crate-private, and no public function returns a model value that
 //! holds it. A member `.typewright$html` is a property, not this binding, and is accepted.
 //!
 //! Revision History
-//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): NEW.
+//! - 2026-11-18T19:20:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Reserve the name"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The wrapper's name.
 pub const TRUSTED_HTML_WRAPPER: &str = "typewright$html";

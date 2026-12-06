@@ -1,8 +1,9 @@
 //! The decoder door on a `JsonValue`: checked against a data model, synchronously.
 //!
 //! Revision History
-//! - 2026-12-05T02:11:44Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
-//! - 2026-12-05T02:33:56Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the test, appended last.
+//! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
+//! - 2026-12-05T02:33:56Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the test, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::json_value::JsonValue> {
   /// `decodeR(self)`: registers `R`'s declarations and its generated decoder and calls it on the value, which

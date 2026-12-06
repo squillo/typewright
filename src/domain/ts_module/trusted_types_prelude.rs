@@ -1,6 +1,6 @@
 //! `trusted_types_prelude`: the one statement a script holding an HTML sink write begins with.
 //!
-//! On Scott's rulings "Always" and "Per-script, closure-held" (2026-11-18), every sink write goes through one
+//! On the owner's rulings "Always" and "Per-script, closure-held" (2026-11-18), every sink write goes through one
 //! Trusted Types policy, which each script creates once and never exposes. The statement is
 //!
 //! ```text
@@ -31,12 +31,13 @@
 //! `MemberName::fixed`, which a debug build checks.
 //!
 //! Revision History
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script,
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always", "Per-script,
 //!   closure-held" and "Reserve the name"): NEW.
-//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the prelude in both projections.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the policy name is `TrustedTypesHost::POLICY`, the one spelling the harness's enforcing host admits; it prints `typewright` as before, so no pin changed.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): wrap the fixed createHTML entry as a named property.
+//! - 2026-11-18T20:10:09Z @AI(typewright-v1 TW-11, Trusted Types): one test pinning the prelude in both projections.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types): the policy name is `TrustedTypesHost::POLICY`, the one spelling the harness's enforcing host admits; it prints `typewright` as before, so no pin changed.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): wrap the fixed createHTML entry as a named property.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `const typewright$html = ...;`, the script's Trusted Types wrapper.
 pub(crate) fn trusted_types_prelude() -> crate::domain::ts_module::stmt::Stmt {
@@ -142,7 +143,7 @@ mod tests {
   #[test]
   fn the_prelude_prints_the_closure_held_policy_in_both_projections() {
     // Test: the prelude prints as the module documentation states, the TypeScript adding only the annotations.
-    // Justification: Scott's rulings "Always" and "Per-script, closure-held" (2026-11-18): one policy named
+    // Justification: the owner's rulings "Always" and "Per-script, closure-held" (2026-11-18): one policy named
     // `typewright`, created once, held by the closure and never by a name; feature-detected, so a browser without
     // Trusted Types (and Boa) gets the markup back unchanged.
     std::assert_eq!(

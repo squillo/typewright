@@ -1,4 +1,4 @@
-# dom-gen/keys.toml: the Rust name of every event key and tag key dom-gen generates (PRD-875-EXT TW-7 (c)
+# dom-gen/keys.toml: the Rust name of every event key and tag key dom-gen generates (typewright-v1 TW-7 (c)
 # EventIn/listen and TagKey; plan §3, "checked ledgers of 216 events and 230 tags").
 #
 # `[event]` names each event a generated event map declares or inherits; `[tag]` each tag the HTML, SVG and MathML
@@ -10,8 +10,8 @@
 # keys have (`Click`, `Ended`, `Play`, `TransitionEnd`, `TransitionCancel`) is that hand key.
 #
 # Revision History
-# - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW, with `[event]`; TW-7 (c) TagKey adds `[tag]`.
-# - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `script = "Script"` leaves `[tag]`: dom-gen gives the script tag no key.
+# - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW, with `[event]`; TW-7 (c) TagKey adds `[tag]`.
+# - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): `script = "Script"` leaves `[tag]`: dom-gen gives the script tag no key.
 
 [event]
 DOMContentLoaded = "DomContentLoaded"

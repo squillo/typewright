@@ -5,30 +5,31 @@
 //! different failure cannot satisfy them.
 //!
 //! Revision History
-//! - 2026-10-23T15:06:01Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-11-15T02:10:00Z @AI(PRD-875-EXT TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
-//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the `??` test for this file.
-//! - 2026-11-17T19:30:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
-//! - 2026-11-17T21:50:00Z @AI(PRD-875-EXT TW-11 L4): the vector for a computed member read, written and inside an optional chain.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the vector for negation, `**` and `in`.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): the vector for `switch`.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): the vector for spread: into a call's parameters, into a constructor's, and into an array.
-//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the vector for destructuring: a short property, a rename, a default, a nested array with a hole and a rest, an object rest, and an array with a leading hole and defaults.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `a_unicode_name_is_declared_written_and_read_by_its_text`.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): run match arms through the Boa vector harness.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): use checked names for loop items and catch parameters.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` fall-through vector is deleted: fall-through is what the ruling removed; the `Match` vectors run every arm to its exit.
+//! - 2026-10-23T15:06:01Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-15T02:10:00Z @AI(typewright-v1 TW-11 S1, L11): `a_comment_changes_nothing_a_program_does`: the Boa vector for `Stmt::Comment`, with text that tries to close the comment and publish.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): `the_comparisons_evaluate_as_the_model_holds_them`.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `a_function_declaration_is_callable_before_its_line`: hoisting, shown in the engine.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `an_async_program_settles_and_an_awaited_rejection_fails_the_session`.
+//! - 2026-11-15T04:55:00Z @AI(typewright-v1 TW-11 S1, L13): `a_converted_json_value_evaluates_back_to_the_same_json`.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): `a_template_evaluates_to_its_text_and_its_holes_in_order`.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): the `??` test for this file.
+//! - 2026-11-17T19:30:00Z @AI(typewright-v1 TW-11 L7): the vector for `for`..`of`, `while`, `break`, `continue`, `throw` and `try`.
+//! - 2026-11-17T21:50:00Z @AI(typewright-v1 TW-11 L4): the vector for a computed member read, written and inside an optional chain.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): the vector for negation, `**` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): the vector for `switch`.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): the vector for `as`: its group holds and it ends an optional chain.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): the vector for classes: a derived constructor's super call runs first and its fields are set when it returns.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): the vector for an optional call: a method keeps its `this`, a nullish callee skips its arguments and the rest of its chain.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): the vector for spread: into a call's parameters, into a constructor's, and into an array.
+//! - 2026-11-18T13:32:00Z @AI(typewright-v1 TW-11 L8, destructuring): the vector for destructuring: a short property, a rename, a default, a nested array with a hole and a rest, an object rest, and an array with a leading hole and defaults.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `a_unicode_name_is_declared_written_and_read_by_its_text`.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T20:41:39Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): run match arms through the Boa vector harness.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): convert the ASCII fixture names at widened pattern positions.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): use checked names for loop items and catch parameters.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` fall-through vector is deleted: fall-through is what the ruling removed; the `Match` vectors run every arm to its exit.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -200,7 +201,7 @@ fn a_script_that_throws_fails_the_session_naming_its_stage() -> std::result::Res
 #[test]
 fn an_unhandled_promise_rejection_fails_the_session() -> std::result::Result<(), Failure> {
   // Test: `Promise.reject("boom")` with no handler fails the session with the reason in the message.
-  // Justification: job-queue errors are surfaced, never discarded (SQUILLO_BOOK ch15 §527); Boa drops
+  // Justification: job-queue errors are surfaced, never discarded (the design book ch15 §527); Boa drops
   // them by default.
   let body = std::vec![crate::common::call_method(
     "Promise",

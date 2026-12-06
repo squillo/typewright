@@ -1,5 +1,5 @@
 //! `CONTENT_MODELS`: the pinned content model of every concrete element interface, each with its reason from the HTML,
-//! SVG and MathML specifications, which lib.dom.d.ts does not carry (Scott's ruling "Typed content model
+//! SVG and MathML specifications, which lib.dom.d.ts does not carry (the owner's ruling "Typed content model
 //! (Recommended)").
 //!
 //! dom-gen gives each concrete element marker (an element interface with a global class that no other class extends,
@@ -27,8 +27,9 @@
 //! it has a model.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW; it replaces the
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW; it replaces the
 //!   text door's earlier refusal table, whose six entries are its `RawText` rows.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The content model of each concrete element interface, as (lib name, model, reason), sorted by name.
 pub const CONTENT_MODELS: &[(&str, crate::element_model::ElementModel, &str)] = &[

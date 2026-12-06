@@ -1,13 +1,14 @@
 //! `changed_roots`: which cargo roots changed between two measurements of a gate's tree.
 //!
-//! A measurement has a WINDOW, not a timestamp (SQUILLO_BOOK ch15 §320, §119): a build that takes minutes is a long
+//! A measurement has a WINDOW, not a timestamp (the design book ch15 §320, §119): a build that takes minutes is a long
 //! exposure, and a sister's edit inside it makes the verdict about a tree that no longer exists. The runner hashes
 //! the roots before a mutant and after it is restored, and an answer other than empty means the tree moved under
 //! the run: it stops the gate and records nothing further for it. A root present in only one of the two lists
 //! counts as changed.
 //!
 //! Revision History
-//! - 2026-10-28T00:25:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:25:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The names of the roots whose hash differs between `before` and `after` (in `before`'s order, then any that
 /// only `after` has).

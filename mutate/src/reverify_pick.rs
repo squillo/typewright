@@ -1,13 +1,14 @@
 //! `reverify_pick`: which served kills to run again, chosen so a day's runs agree and different days differ.
 //!
-//! A served kill is a CLAIM that a run once happened (SQUILLO_BOOK ch15 §312, §401); `--reverify N` re-derives a few
+//! A served kill is a CLAIM that a run once happened (the design book ch15 §312, §401); `--reverify N` re-derives a few
 //! of them. Which few must not be random (two runs on one day would then check different things and a failure could
 //! not be reproduced) and must not be fixed (the same N would be checked forever and the rest never): it is the N
 //! whose SHA-256 of `key:day` sorts first, where `day` is the day number since the Unix epoch. The same keys and the
 //! same day always give the same labels; tomorrow gives a different slice.
 //!
 //! Revision History
-//! - 2026-10-28T10:10:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T10:10:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The labels of the `count` served kills to run again, from `candidates` (label and key) on day number `day`.
 pub fn reverify_pick(

@@ -1,7 +1,8 @@
 //! `serialize_tokens`: the DOM Standard's ordered set serializer: the tokens joined by one space.
 //!
 //! Revision History
-//! - 2026-10-24T16:50:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T16:50:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `tokens` joined with a single U+0020 between them.
 pub fn serialize_tokens(tokens: &[std::string::String]) -> std::string::String {

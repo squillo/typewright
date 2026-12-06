@@ -2,12 +2,13 @@
 //!
 //! Prints the rows only, without the enclosing brackets, because the callers it replaces fill the
 //! inside of an array a template or the `TsModule` printer already opened (the browser extension's
-//! attribution tables are the first, PRD-875 W0-EXT). Each row is a two-element array literal whose
+//! attribution tables are the first, typewright-v1 W0-EXT). Each row is a two-element array literal whose
 //! elements go through the one encoder. Order is the slice's order (plan D11).
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `pair_rows`.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `pair_rows`.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Prints `rows` as comma-separated two-element array literals; each element is a string literal in
 /// `style`.

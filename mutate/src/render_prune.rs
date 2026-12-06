@@ -3,7 +3,8 @@
 //! A dry run says `would remove`; with `--yes` it says `removed`. The count line always says how many of how many.
 //!
 //! Revision History
-//! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The lines for `plan` out of `total` records; `done` says the removals were carried out.
 pub fn render_prune(

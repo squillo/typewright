@@ -1,7 +1,7 @@
 //! The arguments of one class's constructor do not construct another class.
 //!
 //! Revision History
-//! - 2026-11-29T22:01:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-11-29T22:01:46Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
 
 // Test: hand `OfflineAudioContext`'s one-argument arguments to `construct::<MediaStream>`.
 // Justification: `CtorArgs` is invariant in the value it makes, so arguments checked against one class's

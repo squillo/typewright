@@ -2,7 +2,7 @@
 #
 # Why this file exists: clippy walks UP from each manifest directory to the first `clippy.toml` it finds. The four
 # own roots here (`.`, `oracle`, `harness`, `mutate`) already carry their own `.rustfmt.toml`, `rust-toolchain.toml`
-# and `deny.toml`; without this file they inherit the squillo_os repo-root `clippy.toml` instead, whose
+# and `deny.toml`; without this file they inherit the the consumer OS repo-root `clippy.toml` instead, whose
 # `disallowed-macros` rows (print, println, eprint, eprintln, dbg) and `disallowed-methods` row
 # (`std::env::current_dir`) are the OS's logging and caller-path conventions. typewright's gate
 # (`scripts/verify.sh` step 2, `clippy -D warnings`) was proven standalone, where no parent config existed, and the
@@ -10,8 +10,8 @@
 # CLI whose job is to print. A gate whose verdict changes with the directory the crate sits in is not one verdict.
 #
 # Revision History
-# - 2026-11-12T01:16:00Z @AI(PRD-875-EXT /loop L4 attempt 2): NEW. verify.sh step 2 passed the core root and failed the
+# - 2026-11-12T01:16:00Z @AI(typewright-v1 /loop L4 attempt 2): NEW. verify.sh step 2 passed the core root and failed the
 #   oracle root on the repo-root file's `disallowed_macros` (tests/html_sink.rs:37 and :41, tests/oracle.rs:369), and
 #   `typewright-mutate` has 14 more print sites and one `std::env::current_dir` it would fail next. The alternative
-#   (a `#[allow(clippy::disallowed_macros)]` at each site, about ten files) is on the card for Scott to prefer; this
+#   (a `#[allow(clippy::disallowed_macros)]` at each site, about ten files) is on the card for the owner to prefer; this
 #   file is a new file and deleting it restores the inherited config.

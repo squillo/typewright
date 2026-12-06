@@ -15,18 +15,19 @@
 //! (`interface_printer`) and an exported type alias (`export type Name = T;`) are erased the same way.
 //!
 //! Revision History
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf: `print_items` and its private helpers.
-//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `ModuleItem::Comment` arm, printed by `comment_printer`.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `ModuleItem::ExportFunction` arm: `export ` then the declaration.
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
-//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the items print in any vocabulary; a `Run` is an IIFE with no lead, and the module's wrapper still prints as a statement of its own after the imports; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): NEW leaf: `print_items` and its private helpers.
+//! - 2026-11-01T18:28:33Z @AI(typewright-v1 P11 step A1, step 10): its 2 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): the `ModuleItem::Comment` arm, printed by `comment_printer`.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): the `ModuleItem::ExportFunction` arm: `export ` then the declaration.
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `export default value;`, `import local from`, `import * as local from`.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): the `ModuleItem::ExportClass` arm: `export ` then the class.
+//! - 2026-11-18T13:21:00Z @AI(typewright-v1 TW-11 L9, type imports): `ModuleItem::ImportType` prints `import type { … } from '…';` in TypeScript and is erased from JavaScript; a JavaScript left with no import or export ends with `export {};`. `is_shown` and `is_module_declaration` are exhaustive; two byte-pin tests.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): `print_items` takes `with_prelude`; when set, the Trusted Types declaration (TypeScript) and the module-private wrapper print after the imports. The declaration is `declare global` when the printed file is a module by its syntax (an import or an export is shown) and `declare var` when it is not: TypeScript reads such a file as a script, where `declare global` is refused (TS2669).
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `export interface` (by `interface_printer`) and `export type Name = T;`, in the TypeScript projection only; both are module declarations, so `is_shown` and `is_module_declaration` stay exhaustive.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): the items print in any vocabulary; a `Run` is an IIFE with no lead, and the module's wrapper still prints as a statement of its own after the imports; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `items`, one per line (`export {};` when there are none).
 pub(crate) fn print_items<V: crate::domain::ts_module::vocabulary::Vocabulary>(

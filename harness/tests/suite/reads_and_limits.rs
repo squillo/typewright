@@ -6,20 +6,21 @@
 //! match by accident.
 //!
 //! Revision History
-//! - 2026-10-23T15:07:42Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T19:55:00Z @AI(PRD-875-EXT P1): REMOVED `an_es_module_artifact_is_refused_until_modules_are_bound`,
-//!   with Scott's per-edit permission (asked on a card this session; CLAUDE.md forbids changing an
+//! - 2026-10-23T15:07:42Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T19:55:00Z @AI(typewright-v1 P1): REMOVED `an_es_module_artifact_is_refused_until_modules_are_bound`,
+//!   with the owner's per-edit permission (asked on a card this session; CLAUDE.md forbids changing an
 //!   expected value without it). The test pinned `Unsupported` for any module artifact and its own name
 //!   said it expired when modules were bound; they are bound now. Its replacement is `modules.rs`
 //!   (a module runs as a module, a declared stub is served, an undeclared specifier is refused and
 //!   recorded, a malformed stub is reported). No other test in this file changed.
-//! - 2026-10-24T04:10:00Z @AI(PRD-875-EXT P1): `a_seeded_host_is_refused_not_silently_ignored` now seeds a
-//!   FETCH ROW instead of localStorage, with Scott's per-edit permission (asked on a card). Storage and
+//! - 2026-10-24T04:10:00Z @AI(typewright-v1 P1): `a_seeded_host_is_refused_not_silently_ignored` now seeds a
+//!   FETCH ROW instead of localStorage, with the owner's per-edit permission (asked on a card). Storage and
 //!   cookies are bound (`host_state.rs` holds their tests), so seeding them is no longer refused; the
 //!   test's expected value (`Unsupported`) is unchanged and its seed moved to what is still unbound.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-10-24T23:30:00Z @AI(PRD-875-EXT P1): `a_seeded_host_is_refused_not_silently_ignored` is REPLACED by `a_seeded_fetch_row_is_served_not_refused`, with Scott's per-edit permission (a card, 2026-10-24): the old test expected a seeded fetch row to be `Unsupported` "until the fetch host is bound", and it is bound. The ONE expected value that changed is that `Unsupported` became a successful run that serves the scripted body with no refusal. No other test in this file changed.
-//! - 2026-11-02T03:08:48Z @AI(PRD-875-EXT P11 step A1 closure, found by the Rust runner's bootstrap run): ADDED `nested_arrays` and `a_value_nested_at_the_limit_reads_and_one_level_deeper_is_refused` (the reader's depth limit, exact on both sides). No existing test or expected value changed.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-10-24T23:30:00Z @AI(typewright-v1 P1): `a_seeded_host_is_refused_not_silently_ignored` is REPLACED by `a_seeded_fetch_row_is_served_not_refused`, with the owner's per-edit permission (a card, 2026-10-24): the old test expected a seeded fetch row to be `Unsupported` "until the fetch host is bound", and it is bound. The ONE expected value that changed is that `Unsupported` became a successful run that serves the scripted body with no refusal. No other test in this file changed.
+//! - 2026-11-02T03:08:48Z @AI(typewright-v1 P11 step A1 closure, found by the Rust runner's bootstrap run): ADDED `nested_arrays` and `a_value_nested_at_the_limit_reads_and_one_level_deeper_is_refused` (the reader's depth limit, exact on both sides). No existing test or expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -396,7 +397,7 @@ fn a_seeded_fetch_row_is_served_not_refused() -> std::result::Result<(), Failure
   // gets the scripted body: `fetch(url).then(r => r.text()).then(t => out = t)` leaves `out === 'ok'`, and no
   // refusal is recorded.
   // Justification: this REPLACES `a_seeded_host_is_refused_not_silently_ignored`, which expected `Unsupported`
-  // "until the fetch host is bound". The host is bound now; Scott allowed the replacement on a card
+  // "until the fetch host is bound". The host is bound now; the owner allowed the replacement on a card
   // (2026-10-24), and the fixture row is the same one the old test seeded.
   let text_of = crate::common::listener_of(std::vec![
     typewright::domain::ts_module::stmt::Stmt::Return(std::option::Option::Some(

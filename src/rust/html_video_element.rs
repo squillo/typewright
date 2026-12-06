@@ -5,12 +5,13 @@
 //! a read-only property would have none, so writing it has no constructor.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `pause`, `play`, `set_muted`,
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `pause`, `play`, `set_muted`,
 //!   `set_current_time`.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): `Extends<HtmlElement>`, so a video has `focus` and
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): `Extends<HtmlElement>`, so a video has `focus` and
 //!   every `Element` member through the generic member impls.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): the two setters take a block at any place (a video element already came through the DOM).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): the two setters take a block at any place (a video element already came through the DOM).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The DOM's `HTMLVideoElement`.
 #[derive(Debug)]

@@ -1,10 +1,11 @@
 //! `HandSurface`: everything the agreement check reads from the hand-written source.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): `every_value`, appended last: the methods every `Ex` or `Var` has.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): `block_methods`, appended LAST: the names of the hand `Block` methods.
-//! - 2026-11-28T20:57:53Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): document which expression methods can shadow every generated receiver.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's ruling "Traits + prelude"): `every_value`, appended last: the methods every `Ex` or `Var` has.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): `block_methods`, appended LAST: the names of the hand `Block` methods.
+//! - 2026-11-28T20:57:53Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): document which expression methods can shadow every generated receiver.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

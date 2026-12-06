@@ -8,8 +8,9 @@
 //! variant of two or more fields is not in the model yet.
 //!
 //! Revision History
-//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's ruling "One Rust-semantic core"): NEW.
-//! - 2026-11-19T15:30:47Z @AI(PRD-875-EXT, the data model, for the Rust front end on Scott's ruling "Trace its serde impl"): `Struct`, appended last: a variant with named fields, `{ Tag: { a: T } }`, as serde writes it (the Nimble lane's struct-like variants).
+//! - 2026-11-19T13:51:00Z @AI(typewright-v1, the data model, on the owner's ruling "One Rust-semantic core"): NEW.
+//! - 2026-11-19T15:30:47Z @AI(typewright-v1, the data model, for the Rust front end on the owner's ruling "Trace its serde impl"): `Struct`, appended last: a variant with named fields, `{ Tag: { a: T } }`, as serde writes it (the a consumer lane's struct-like variants).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A variant of an enum of the data model.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

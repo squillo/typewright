@@ -3,7 +3,7 @@
 //! The problem it solves. A server renders a page whose script greets the visitor by the name they
 //! registered with. A name holding a quote, a backslash, `</script>`, `<!--` or a line separator must stay
 //! text: it must never end the script block, break out of the string it sits in, or run. The one string
-//! encoder (SQUILLO_BOOK ch15 §527) does that for every string the model prints, so this example only
+//! encoder (the design book ch15 §527) does that for every string the model prints, so this example only
 //! hands the name to the typed layer's string and shows what comes out. The greeting is written through
 //! `textContent`, which is not an HTML sink, to a `p` element; a page whose `greeting` is not a `p` is left
 //! alone.
@@ -14,16 +14,17 @@
 //! `harness/tests/suite/examples_tour.rs`, together with a byte scan of both projections for the bare
 //! hazards, which Boa cannot do (a JavaScript engine accepts a raw `</script>` inside a string, so only a
 //! scan sees that hazard); the doctest below makes the same scan. It is not proven in browsers. The untyped
-//! L0 original that this program replaced is retired. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//! L0 original that this program replaced is retired. GENERIC ONLY (the design book ch15 §478).
 //!
 //! Revision History
-//! - 2026-11-05T14:26:50Z @AI(PRD-875-EXT D0): NEW. An L0 example of the one string encoder, with doctests
+//! - 2026-11-05T14:26:50Z @AI(typewright-v1 D0): NEW. An L0 example of the one string encoder, with doctests
 //!   that state structure and scan the printed bytes for the bare hazards.
-//! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookup is the kit's `by_id`;
+//! - 2026-11-05T14:35:49Z @AI(typewright-v1 D0): de-duplication. The element lookup is the kit's `by_id`;
 //!   the printed program is unchanged.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
-//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so. The hazard-scan doctest moves onto `typed_safe_greeting`, its assertions unchanged.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so. The hazard-scan doctest moves onto `typed_safe_greeting`, its assertions unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Build the safe greeting tour program through the typed layer.
 ///

@@ -11,26 +11,27 @@
 //! ties every handle to this scope's script.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the root frame declares `globalThis`, `Reflect` and
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW.
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): the root frame declares `globalThis`, `Reflect` and
 //!   `Function` as well as `document`.
-//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's ruling "Own-property guard"): the root frame declares
+//! - 2026-11-19T00:03:26Z @AI(typewright-v1 TW-11, record read, on the owner's ruling "Own-property guard"): the root frame declares
 //!   `Object` as well (the guard reads `Object.prototype.hasOwnProperty`), last, with `object_ref`; the ambient
 //!   test names it.
-//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const"): the root
+//! - 2026-11-19T02:26:37Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Annotated const"): the root
 //!   frame declares `Map` as well (`Block::map` constructs one), last, with `map_ref`; the ambient test names it.
-//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's ruling "Write only; reads guarded"): the root frame
+//! - 2026-11-19T02:34:36Z @AI(typewright-v1 TW-11, write contract, on the owner's ruling "Write only; reads guarded"): the root frame
 //!   declares `Number` as well (the checked slot calls `Number.isInteger`), last, with `number_ref`; the ambient test
 //!   names it.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads and gated globals, on Scott's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
-//! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve generator spellings after name resolution. Collect loader sources from committed reads.
-//! - 2026-12-01T18:12:18Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): docs only: the module doc names `String` and `Date` among the globals `ambient` declares on their first read (`Block::string_of`, `Block::date_now`); no code changes.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
-//! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Name the range operand from the next declaration id.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads and gated globals, on the owner's rulings "Reserve read class names" and "Read holds the name"): `ambients`, a field appended LAST, and `ambient`, appended LAST: a global read by its name (a class, a generated global) is declared in the root frame on its first read, and refused while the script's own declaration holds the name; their tests, appended LAST.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:21:01Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): validate declaration inputs once and reserve by spelling in every frame.
+//! - 2026-11-29T17:29:11Z @AI(typewright-v1 FS, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Reserve generator spellings after name resolution. Collect loader sources from committed reads.
+//! - 2026-12-01T18:12:18Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): docs only: the module doc names `String` and `Date` among the globals `ambient` declares on their first read (`Block::string_of`, `Block::date_now`); no code changes.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Name the range operand from the next declaration id.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -405,7 +406,7 @@ mod tests {
     // `Element`; after the frame closes the read is still in scope; and the root cannot declare `Element` either.
     // Justification: a global read by its name (a class, a generated global) is one binding wherever it is read, and
     // it lives in the root, so a read inside an arrow stays valid after the arrow's frame closes. A script declaration
-    // of the name after a read would turn the read into a read of that declaration (Scott's rulings "Reserve read
+    // of the name after a read would turn the read into a read of that declaration (the owner's rulings "Reserve read
     // class names" and "Read holds the name").
     let mut scope = script_scope();
     let first = scope.ambient("Element")?;

@@ -6,11 +6,12 @@
 //! (`K1` to `x * 3`, killed by `doubles_two`) written here. Every cargo run is real; expectations are by hand.
 //!
 //! Revision History
-//! - 2026-10-28T16:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): two tests, appended LAST, of a lane-A gate that reads the crate root (`TYPEWRIGHT_ROOT`): it is given a snapshot of exactly the dom-gen paths and no other gate's variable, and a run of it alone regenerates no corpus. No existing test changed.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
-//! - 2026-12-01T13:31:38Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's rulings "Add the path and entry (Recommended)" and "Add it there too (Recommended)"): the dom-gen snapshot's spelled-out paths gain the TypeScript scanner excerpt, appended LAST, as `DOM_GEN_ROOT` does (fourteen with `Cargo.toml`); the snapshot the two tests count is 14 files, the rest of their assertions unchanged.
-//! - 2026-12-01T15:49:38Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen snapshot's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen with `Cargo.toml`); the snapshot the two tests count is 15 files, the rest of their assertions unchanged.
+//! - 2026-10-28T16:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): two tests, appended LAST, of a lane-A gate that reads the crate root (`TYPEWRIGHT_ROOT`): it is given a snapshot of exactly the dom-gen paths and no other gate's variable, and a run of it alone regenerates no corpus. No existing test changed.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T13:31:38Z @AI(typewright-v1 SPD-1 step R10, on the owner's rulings "Add the path and entry (Recommended)" and "Add it there too (Recommended)"): the dom-gen snapshot's spelled-out paths gain the TypeScript scanner excerpt, appended LAST, as `DOM_GEN_ROOT` does (fourteen with `Cargo.toml`); the snapshot the two tests count is 14 files, the rest of their assertions unchanged.
+//! - 2026-12-01T15:49:38Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen snapshot's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen with `Cargo.toml`); the snapshot the two tests count is 15 files, the rest of their assertions unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -174,7 +175,7 @@ fn a_pending_journal_entry_refuses_the_run_until_recovery_puts_the_file_back() -
 {
   // Test: a source file left mutated with its journal entry makes `run_gates` return `JournalPending` (6) with a
   // PENDING line and no `.out`; after `recover_command` the file is the original again, and the same run is Ok.
-  // Justification: this is Scott's "journal" ruling in running code: a possibly-mutated tree is never measured.
+  // Justification: this is the owner's "journal" ruling in running code: a possibly-mutated tree is never measured.
   let (repository, settings) = setup("pending")?;
   let file = repository.join("fixture/src/lib.rs");
   let original = std::fs::read(&file)?;

@@ -7,8 +7,9 @@
 //! the same value and cannot drift apart.
 //!
 //! Revision History
-//! - 2026-11-08T20:45:32Z @AI(PRD-875-EXT W6 landing lane BC): NEW.
-//! - 2026-11-08T22:55:00Z @AI(PRD-875-EXT W6 addendum to 207189): `BORDER_COLOR` (`border-color`) appended LAST, 14 consts in all; the pins and counts follow. One const per spelling: `border-color` did not exist (`BORDER` is the shorthand, `OUTLINE_COLOR` is another property).
+//! - 2026-11-08T20:45:32Z @AI(typewright-v1 W6 landing lane BC): NEW.
+//! - 2026-11-08T22:55:00Z @AI(typewright-v1 W6 addendum to 207189): `BORDER_COLOR` (`border-color`) appended LAST, 14 consts in all; the pins and counts follow. One const per spelling: `border-color` did not exist (`BORDER` is the shorthand, `OUTLINE_COLOR` is another property).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `all`: the shorthand that stands for every property (as in `transition: all`).
 pub const ALL: &str = "all";

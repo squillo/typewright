@@ -1,16 +1,17 @@
 //! The third typed specimen end to end: a handler built from `Ex::strict_eq` and `Ex::and`, pinned in both
 //! projections.
 //!
-//! GENERIC FIXTURE ONLY (SQUILLO_BOOK ch15 §478). The program is `typewright::examples::primary_click_gate`,
+//! GENERIC FIXTURE ONLY (the design book ch15 §478). The program is `typewright::examples::primary_click_gate`,
 //! shared with the Boa harness, which EXECUTES it (`harness/tests/vectors.rs`). The pinned text was read
 //! against the program it should print before it was pinned, not blessed from the output.
 //!
 //! Revision History
-//! - 2026-10-23T15:56:26Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_primary_gate.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the gate pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
+//! - 2026-10-23T15:56:26Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_primary_gate.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the gate pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,

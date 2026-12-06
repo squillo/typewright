@@ -2,10 +2,11 @@
 //!
 //! `ts_type` is `None`, as for `Fn0` (the model has no function type): an arrow's annotations are derived from its
 //! parameter types and `R`, not from this. A generated member that takes or returns a function of four parameters
-//! names this marker, and only that exact type passes (Scott's ruling "Exact type only").
+//! names this marker, and only that exact type passes (the owner's ruling "Exact type only").
 //!
 //! Revision History
-//! - 2026-11-22T22:10:42Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-11-22T22:10:42Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A function of four parameters of types `A`, `B`, `C` and `D`, returning `R`.
 #[derive(Debug)]

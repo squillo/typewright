@@ -8,9 +8,10 @@
 //! regular-expression printer all ask THIS scanner, so the three never disagree about what a hazard is.
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. `literal`, `all`, `starting_at`, `first_in`, `Display`.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-15T07:10:00Z @AI(PRD-875-EXT plan phase 9): the doc names the comment ENCODER (there is no comment validator); no code changed.
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. `literal`, `all`, `starting_at`, `first_in`, `Display`.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-15T07:10:00Z @AI(typewright-v1 plan phase 9): the doc names the comment ENCODER (there is no comment validator); no code changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One HTML script-data hazard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

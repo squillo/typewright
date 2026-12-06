@@ -5,7 +5,8 @@
 //! field is visible without re-running.
 //!
 //! Revision History
-//! - 2026-10-23T15:45:05Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:45:05Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A vector that was not accepted.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]

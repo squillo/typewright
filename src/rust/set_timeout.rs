@@ -3,7 +3,7 @@
 //!
 //! lib.dom.d.ts types the handler as `TimerHandler`, `string | Function`, and a string handler is compiled and run as
 //! script, so dom-gen excludes the generated `setTimeout` as a script sink (`dom-gen/exclusions.toml`). This door is
-//! the typed layer's one way to it, and it takes neither (Scott's ruling "Arrow-only, sealed id (Recommended)"): the
+//! the typed layer's one way to it, and it takes neither (the owner's ruling "Arrow-only, sealed id (Recommended)"): the
 //! callback is built by a Rust closure over a fresh `void` block, as `void_arrow` builds one, so it is an arrow of no
 //! parameters that returns nothing, and a string, an arrow that returns a value or an arrow built elsewhere has no way
 //! in. lib's trailing `...arguments: any[]` is not offered: the callback takes no parameter to receive them. The
@@ -20,9 +20,10 @@
 //! so in a worker it still has no `document`.
 //!
 //! Revision History
-//! - 2026-12-01T19:07:51Z @AI(PRD-875-EXT tour gap G5, on Scott's ruling "Arrow-only, sealed id (Recommended)"): NEW.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Share the checked timer call with intervals.
+//! - 2026-12-01T19:07:51Z @AI(typewright-v1 tour gap G5, on the owner's ruling "Arrow-only, sealed id (Recommended)"): NEW.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Share the checked timer call with intervals.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -226,7 +227,7 @@ mod tests {
     // Test: a script that declares `setTimeout` and then schedules is `Redeclared`; one that schedules and then
     // declares `setTimeout`, in the root or inside an arrow, is `Redeclared` too.
     // Justification: the call prints the bare name `setTimeout`, which would read the script's own declaration, so the
-    // global's first read holds the name in the root frame, as a generated global's does (Scott's ruling "Read holds
+    // global's first read holds the name in the root frame, as a generated global's does (the owner's ruling "Read holds
     // the name").
     let declared_first = page(|b| {
       let one = b.number(1.0);

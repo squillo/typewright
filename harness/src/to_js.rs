@@ -5,7 +5,8 @@
 //! iteration order, which depends on a cargo feature. Arrays keep their element order.
 //!
 //! Revision History
-//! - 2026-10-23T15:00:47Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:00:47Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The JavaScript value JSON `value` names.
 pub fn to_js(

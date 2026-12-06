@@ -19,4 +19,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-12-01T01:58:11Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): NEW.
+// - 2026-12-01T01:58:11Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.

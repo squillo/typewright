@@ -1,4 +1,4 @@
-//! One sample program for each generated area of lib.dom.d.ts (PRD-875-EXT TW-7 step (d), plan §6: "Each area adds
+//! One sample program for each generated area of lib.dom.d.ts (typewright-v1 TW-7 step (d), plan §6: "Each area adds
 //! one sample program, printed and run through the oracle"). Each is a `const` holding a typed arrow over one of its
 //! area's types, whose body reads one member that area generates:
 //!
@@ -17,9 +17,10 @@
 //! was pinned, not blessed from the output.
 //!
 //! Revision History
-//! - 2026-11-25T21:29:46Z @AI(PRD-875-EXT TW-7 step (d), the plan's §6 proof "a sample program" per area): NEW.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/dom_areas.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise. Its items lose their `dom-core` gate, because `main.rs` gates the module on `dom-core`; each area keeps its own.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): `printed_and_written` writes through `corpus_typed::emit_typed`: every area sample is built through the typed layer, so each pair carries the `.layer` label. No expected value changes.
+//! - 2026-11-25T21:29:46Z @AI(typewright-v1 TW-7 step (d), the plan's §6 proof "a sample program" per area): NEW.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/dom_areas.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise. Its items lose their `dom-core` gate, because `main.rs` gates the module on `dom-core`; each area keeps its own.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): `printed_and_written` writes through `corpus_typed::emit_typed`: every area sample is built through the typed layer, so each pair carries the `.layer` label. No expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Compiles `module`, checks its TypeScript projection against `expected` byte for byte, and writes it to the
 /// oracle's corpus as `name`, checking that the pair written is the pair compiled.

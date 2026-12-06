@@ -1,7 +1,7 @@
 //! Only a class marker's constructor functions make constructor arguments.
 //!
 //! Revision History
-//! - 2026-11-29T22:01:46Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-11-29T22:01:46Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
 
 // Test: make `CtorArgs` for `OfflineAudioContext` from a hand-written operand list.
 // Justification: there is no argument `Vec` and no "any constructor": arguments that skipped a width's parameter

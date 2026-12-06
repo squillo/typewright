@@ -1,8 +1,9 @@
 //! Own properties of fresh objects and class initialization, executed in Boa.
 //!
 //! Revision History
-//! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): NEW own-property and static initialization vectors.
-//! - 2026-11-29T00:09:27Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
+//! - 2026-11-28T21:07:28Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): NEW own-property and static initialization vectors.
+//! - 2026-11-29T00:09:27Z @AI(typewright-v1 TW-11 take-in, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): the L8 pattern leaves convert their checked identifier `.into()` a `Name`, the binding type of pattern leaves and rests since the Unicode binding landing.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #[test]
 fn computed_keys_and_spread_define_own_data_properties()

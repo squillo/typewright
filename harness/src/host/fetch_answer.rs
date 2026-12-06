@@ -6,10 +6,11 @@
 //! core and is not rewritten here. Returns the status and body of the row that answers, or `None`.
 //!
 //! Revision History
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
-//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): returns the matched `FetchRow` (the `(status, body)` tuple is gone) and reads the row's headers from the registry's `fetch_row_headers` list, by the row's index. The tests' helper maps the row back to `(status, body)`, so no expected value changed.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): unit tests.
+//! - 2026-11-15T15:20:00Z @AI(typewright-v1 D3): returns the matched `FetchRow` (the `(status, body)` tuple is gone) and reads the row's headers from the registry's `fetch_row_headers` list, by the row's index. The tests' helper maps the row back to `(status, body)`, so no expected value changed.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The row that answers `method` on `url`, if any does: one type crosses, with its status, body and headers.
 pub fn fetch_answer(

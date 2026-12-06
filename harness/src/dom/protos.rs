@@ -5,7 +5,8 @@
 //! cannot redirect what `createElement` returns.
 //!
 //! Revision History
-//! - 2026-10-23T15:36:36Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-23T15:36:36Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The hidden global that holds the prototypes.
 pub const REGISTRY: &str = "__typewright_dom";

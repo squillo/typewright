@@ -1,7 +1,7 @@
 //! Connecting a node returns that destination's declared type.
 //!
 //! Revision History
-//! - 2026-11-29T20:18:03Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T20:18:03Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): NEW.
 
 // Test: try to consume a node connection as a void expression.
 // Justification: the two same-width destinations have different return contracts.

@@ -14,54 +14,55 @@
 //! The program texts are test DATA for a parser-oracle: it must be shown the exact text, so they are
 //! literal. Nothing here is ever evaluated.
 //!
-//! PRD-875-EXT P2.
+//! typewright-v1 P2.
 //!
 //! Revision History
-//! - 2026-10-23T23:15:00Z @AI(PRD-875-EXT P2): NEW.
-//! - 2026-10-24T22:35:00Z @AI(PRD-875-EXT P1): the dependency marker for html5ever and its tree builder (the
+//! - 2026-10-23T23:15:00Z @AI(typewright-v1 P2): NEW.
+//! - 2026-10-24T22:35:00Z @AI(typewright-v1 P1): the dependency marker for html5ever and its tree builder (the
 //!   library now uses them); no test changed.
-//! - 2026-11-01T15:18:05Z @AI(PRD-875-EXT P11 step A1): four rows for the conditional expression (plain, a conditional as the test, a chain
+//! - 2026-11-01T15:18:05Z @AI(typewright-v1 P11 step A1): four rows for the conditional expression (plain, a conditional as the test, a chain
 //!   in the alternate, an annotated arrow in the consequent), each with its hand-derived digest and a one-token tamper;
 //!   no existing row changed.
-//! - 2026-11-08T20:59:44Z @AI(PRD-875-EXT W6 landing lane E): eighteen rows for the construct (arguments, none, a call or a member of a call as the callee, a member path, a construct in the chain, a loose
+//! - 2026-11-08T20:59:44Z @AI(typewright-v1 W6 landing lane E): eighteen rows for the construct (arguments, none, a call or a member of a call as the callee, a member path, a construct in the chain, a loose
 //!   callee, one under TypeScript), the array (empty, nested, assignment-level items) and `>` (plain, right-nested, against `+` and `===`), each with its hand-derived digest and a one-token
 //!   tamper; one test marks what the new nodes' grammar does not cover; no existing row or test changed.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): on Scott's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
-//! - 2026-11-16T02:00:00Z @AI(PRD-875-EXT A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the coalesce row expects the new word (Scott's permission, 2026-11-17); one new row.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): four optional-chain rows; each tamper moves the end of the chain or removes the link.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): five rows for negation, `**` and `in`; each tamper is the spelling a wrong printer would write.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): four `switch` rows: cases and a default, a default first, a case body that is not a block, an empty switch.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): six type rows: `any`, a function type, a function type grouped in a union, an object type, and the two marked forms (a readonly member, an optional parameter).
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one `NodeListOf` row, in a union.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): one `export class` row.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): on Scott's permission (2026-11-18), the optional-call row expects `(optcall ...)` in place of `(unsupported optional-call)`; two optional-call rows; one optional-index row keeps a still-unsupported link of the family marked.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): on Scott's permission (2026-11-18), the three spread rows of the two marker tests expect `(spread (name a))` in place of `(unsupported spread-argument)` and `(unsupported spread-element)`; an object-spread row keeps `(unsupported spread-property)` marked; four spread rows.
-//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): two rows re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): rows for a named type, a generic, a nested generic and a two-argument `Promise`.
-//! - 2026-11-18T13:22:00Z @AI(PRD-875-EXT TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
-//! - 2026-11-18T13:32:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the destructuring marker row changed on Scott's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
-//! - 2026-11-18T19:49:13Z @AI(PRD-875-EXT TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On Scott's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
-//! - 2026-11-19T04:14:24Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
-//! - 2026-11-19T04:44:06Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
-//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
-//! - 2026-11-26T13:36:19Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): five type rows, appended last: a readonly array, one of a union, an array of readonly arrays, `readonly` before a tuple, and `ReadonlyArray<string>`.
-//! - 2026-11-28T20:32:08Z @AI(PRD-875-EXT iteration landing I1, on Scott's rulings "Expression body when it can" and "Re-pin + async row"): the expression-bodied arrow row now reads `(valuearrow (params) (num 0x3ff0000000000000))`; a row, appended last, keeps `(unsupported expression-bodied-arrow)` for an async one.
-//! - 2026-11-28T21:07:28Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin supported L8 forms and the nearest unsupported forms independently.
-//! - 2026-11-28T22:25:06Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Re-pin the row"): the row "an object spread" is re-pinned from `(unsupported spread-property)` to `(spread (name a))`, since the oracle now reads an object spread with its operand.
-//! - 2026-11-28T22:23:51Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin the async expression form and remaining unsupported expression bodies.
-//! - 2026-11-28T23:59:24Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Re-pin the row"): the row "an async arrow with an expression body" is re-pinned from `(unsupported expression-bodied-arrow)` to `(asyncvaluearrow (params) (num 0x3ff0000000000000))`, since a plain async expression body is now its own model node.
-//! - 2026-11-29T21:52:21Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): two tests, last, pin the `.layer` marker as the `.environment` marker's tests pin it: a well-formed label (alone, without its line break, or beside an environment label) passes, and an empty, blank, two-line or orphan label is a `Corpus` refusal naming the marker.
-//! - 2026-12-05T02:40:16Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests its specifier, and one with import options stays marked; the test, appended last.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as its pattern text and flags; the test, appended last.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): nine comment rows: each printed shape, the decoded escapes, a comment where it sits (between statements, after the last, inside a nested block), and the two unsupported forms.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): seven comparison rows, three of them the measured evidence: `a < b > (c)` is a call with type arguments in TypeScript and two comparisons in JavaScript.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): six function-declaration rows, three of them forms outside the grammar.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): on the owner's permission (2026-11-15), the async-arrow and async-declaration rows expect the new words in place of `(unsupported ...)`; three new rows (an async arrow against the plain one, `await` over a member, an async generator outside the grammar).
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): five rows: a default import, a namespace import, a default import mixed with named ones (unsupported), a default export of an expression, and a default export of a function declaration (unsupported).
+//! - 2026-11-16T02:00:00Z @AI(typewright-v1 A2 step E): two tests for the `.shipped` marker: a shipped pair naming a reserved name is refused (with three controls), and a marker that lists nothing or marks no pair is refused.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): four template rows. The existing row for a template with no hole keeps its value.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): the coalesce row expects the new word (the owner's permission, 2026-11-17); one new row.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): four optional-chain rows; each tamper moves the end of the chain or removes the link.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): five rows for negation, `**` and `in`; each tamper is the spelling a wrong printer would write.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): four `switch` rows: cases and a default, a default first, a case body that is not a block, an empty switch.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): six type rows: `any`, a function type, a function type grouped in a union, an object type, and the two marked forms (a readonly member, an optional parameter).
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): three `as` rows: an assertion, one ending a chain, one of a sum under a product.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): eight class rows: fields, a constructor and a method reading `this`; a derived constructor calling `super`; members named like modifiers; a grouped base; a typed class; and the marked forms (a getter, a readonly field, `implements`).
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): one `NodeListOf` row, in a union.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): one `export class` row.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): on the owner's permission (2026-11-18), the optional-call row expects `(optcall ...)` in place of `(unsupported optional-call)`; two optional-call rows; one optional-index row keeps a still-unsupported link of the family marked.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): on the owner's permission (2026-11-18), the three spread rows of the two marker tests expect `(spread (name a))` in place of `(unsupported spread-argument)` and `(unsupported spread-element)`; an object-spread row keeps `(unsupported spread-property)` marked; four spread rows.
+//! - 2026-11-18T12:55:00Z @AI(typewright-v1 TW-11 L10, on the owner's ruling (2026-11-18, "One neutral word")): two rows re-pinned from `(ty dom NAME)` to `(ty name NAME)`; nothing else changed.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): rows for a named type, a generic, a nested generic and a two-argument `Promise`.
+//! - 2026-11-18T13:22:00Z @AI(typewright-v1 TW-11 L9, type imports): rows for a type import, an empty type import, a per-name `type` modifier (unsupported), a last export marker read as nothing, a type-only export marker (unsupported), and an export marker beside an import (unsupported).
+//! - 2026-11-18T13:32:00Z @AI(typewright-v1 TW-11 L8, destructuring): the destructuring marker row changed on the owner's permission (2026-11-18, "Yes, each as it lands"): `const { a } = b;` is in the grammar; a destructured parameter, a computed key and a rest that is a pattern keep the family marked; three digest rows.
+//! - 2026-11-18T19:49:13Z @AI(typewright-v1 TW-11, Trusted Types): three ambient rows: `declare var` in a classic script, `declare global { var ... }` in a module, and an ambient var with no type (marked); each tamper is `var` made `let` or the type added.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): two rows: a computed member with a run-time key, `(index (name a) (name i))`, tampered to another key; and `undefined` read as a name, tampered to `null`. On the owner's permission ("Yes, each as it lands"), the marker row "a computed member" (`a[b]()`, `(unsupported expression)`) becomes "an optional computed member" (`a?.[b]()`, `(unsupported optional-index)`): the run-time key is in the grammar now, and the row keeps the family's still-unsupported link marked, as the optional-call row did.
+//! - 2026-11-19T04:14:24Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): eight module rows: an exported interface and an exported type alias, and six forms outside the grammar (`extends`, a type parameter on either, `declare` on either, a method signature).
+//! - 2026-11-19T04:44:06Z @AI(typewright-v1, literal types, for the a consumer lane's ports): three rows: a string literal type, a boolean literal type, and a number literal type outside the grammar.
+//! - 2026-11-20T15:55:39Z @AI(typewright-v1 TW-10 E6, on the owner's rulings "Marker file" and "New audited writer"): two tests for the `.environment` marker: a labelled pair passes, and a marker with no pair, an empty one, a blank one and one naming two lines are refused.
+//! - 2026-11-26T13:36:19Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "New TsReadonlyArray<T>" and "Reserve and re-pin"): five type rows, appended last: a readonly array, one of a union, an array of readonly arrays, `readonly` before a tuple, and `ReadonlyArray<string>`.
+//! - 2026-11-28T20:32:08Z @AI(typewright-v1 iteration landing I1, on the owner's rulings "Expression body when it can" and "Re-pin + async row"): the expression-bodied arrow row now reads `(valuearrow (params) (num 0x3ff0000000000000))`; a row, appended last, keeps `(unsupported expression-bodied-arrow)` for an async one.
+//! - 2026-11-28T21:07:28Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): pin supported L8 forms and the nearest unsupported forms independently.
+//! - 2026-11-28T22:25:06Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Re-pin the row"): the row "an object spread" is re-pinned from `(unsupported spread-property)` to `(spread (name a))`, since the oracle now reads an object spread with its operand.
+//! - 2026-11-28T22:23:51Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): pin the async expression form and remaining unsupported expression bodies.
+//! - 2026-11-28T23:59:24Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Re-pin the row"): the row "an async arrow with an expression body" is re-pinned from `(unsupported expression-bodied-arrow)` to `(asyncvaluearrow (params) (num 0x3ff0000000000000))`, since a plain async expression body is now its own model node.
+//! - 2026-11-29T21:52:21Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): two tests, last, pin the `.layer` marker as the `.environment` marker's tests pin it: a well-formed label (alone, without its line break, or beside an environment label) passes, and an empty, blank, two-line or orphan label is a `Corpus` refusal naming the marker.
+//! - 2026-12-05T02:40:16Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests its specifier, and one with import options stays marked; the test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as its pattern text and flags; the test, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1321,7 +1322,7 @@ fn rows() -> std::vec::Vec<Row> {
       "uno"
     ),
     js(
-      "an async function declaration (in the grammar since TW-11 L2; Scott's permission for this row, 2026-11-15)",
+      "an async function declaration (in the grammar since TW-11 L2; the owner's permission for this row, 2026-11-15)",
       "async function f() {}",
       "(async function f (params) (body))",
       "async function",
@@ -1423,7 +1424,7 @@ fn rows() -> std::vec::Vec<Row> {
       "(a?.b)()"
     ),
     js(
-      "an optional call is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
+      "an optional call is in the grammar since TW-11 (the owner's permission for this row, 2026-11-18)",
       "x(a?.());",
       "(expr (call (name x) (chain (optcall (name a)))))",
       "a?.()",
@@ -1824,12 +1825,12 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
     ),
     ("template", wrapped("x(`t`);"), "(unsupported expression)"),
     (
-      "a spread argument is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
+      "a spread argument is in the grammar since TW-11 (the owner's permission for this row, 2026-11-18)",
       wrapped("x(...a);"),
       "(spread (name a))",
     ),
     (
-      "an object spread is in the grammar since L8 (Scott's permission for this row, 2026-11-28)",
+      "an object spread is in the grammar since L8 (the owner's permission for this row, 2026-11-28)",
       wrapped("x({ ...a });"),
       "(spread (name a))",
     ),
@@ -1859,12 +1860,12 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported expression)",
     ),
     (
-      "an arrow with an expression body is in the grammar since I1 (Scott's permission for this row, 2026-11-28)",
+      "an arrow with an expression body is in the grammar since I1 (the owner's permission for this row, 2026-11-28)",
       wrapped("x(() => 1);"),
       "(valuearrow (params) (num 0x3ff0000000000000))",
     ),
     (
-      "an async arrow is in the grammar since TW-11 L2 (Scott's permission for this row, 2026-11-15)",
+      "an async arrow is in the grammar since TW-11 L2 (the owner's permission for this row, 2026-11-15)",
       wrapped("x(async () => {});"),
       "(asyncarrow (params) (body))",
     ),
@@ -1874,7 +1875,7 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported parameter-form)",
     ),
     (
-      "destructuring is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
+      "destructuring is in the grammar since TW-11 (the owner's permission for this row, 2026-11-18)",
       wrapped("const { a } = b;"),
       "(const (destructure (object (prop a (bind a)))) (name b))",
     ),
@@ -1914,12 +1915,12 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported property-form)",
     ),
     (
-      "a coalesce is in the grammar since TW-11 L5 (Scott's permission for this row, 2026-11-17)",
+      "a coalesce is in the grammar since TW-11 L5 (the owner's permission for this row, 2026-11-17)",
       wrapped("x(a ?? b);"),
       "(binary coalesce (name a) (name b))",
     ),
     (
-      "an async arrow with an expression body is in the grammar since TW-11 typed async (Scott's permission for this row, 2026-11-28)",
+      "an async arrow with an expression body is in the grammar since TW-11 typed async (the owner's permission for this row, 2026-11-28)",
       wrapped("x(async () => 1);"),
       "(asyncvaluearrow (params) (num 0x3ff0000000000000))",
     ),
@@ -1977,13 +1978,13 @@ fn the_new_nodes_mark_what_their_grammar_does_not_cover_never_skipping_it() {
   let wrapped = |statement: &str| std::format!("(function () {{\n  {statement}\n}})();\n");
   for (label, language, text, marker) in [
     (
-      "a spread argument to new is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
+      "a spread argument to new is in the grammar since TW-11 (the owner's permission for this row, 2026-11-18)",
       javascript,
       wrapped("x(new Foo(...a));"),
       "(spread (name a))",
     ),
     (
-      "a spread array element is in the grammar since TW-11 (Scott's permission for this row, 2026-11-18)",
+      "a spread array element is in the grammar since TW-11 (the owner's permission for this row, 2026-11-18)",
       javascript,
       wrapped("x([...a]);"),
       "(spread (name a))",

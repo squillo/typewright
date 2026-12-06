@@ -1,5 +1,5 @@
 //! `Block::insert_node_before` and `Block::insert_node_at_end`: the content-model doors that put a text node, or an
-//! element the script built from the closed `Insertable` list, into a parent (Scott's ruling "Typed content model
+//! element the script built from the closed `Insertable` list, into a parent (the owner's ruling "Typed content model
 //! (Recommended)", and the extension page's request for element insertion).
 //!
 //! The raw `Node.insertBefore` stays excluded from the generated surface (`dom-gen/exclusions.toml`). These doors take a
@@ -10,8 +10,9 @@
 //! `null`, which appends; a reference moved elsewhere skips the insertion, where `insertBefore` would throw.
 //!
 //! Revision History
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the parent is any `ParentModel`: a `ContentModel` marker, or a `Tagged` element of a `FlowTag`.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the parent is any `ParentModel`: a `ContentModel` marker, or a `Tagged` element of a `FlowTag`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, R, At>

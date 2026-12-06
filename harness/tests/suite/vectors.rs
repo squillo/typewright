@@ -1,7 +1,7 @@
 //! The generated listeners, EXECUTED: round-trip vectors for the click handler and the two media
 //! listeners, run through the one Boa harness against a DOM page.
 //!
-//! This is SQUILLO_BOOK ch15 §527's law at work: a script is accepted only when Rust-declared vectors,
+//! This is the design book ch15 §527's law at work: a script is accepted only when Rust-declared vectors,
 //! executed through the one harness, return what Rust expected. Each vector declares its starting page,
 //! the events dispatched, and the EXACT outcome expected; `run_vector` compares the whole outcome. The
 //! programs are the library's shared examples (`typewright::examples`), the same ones whose printed bytes
@@ -9,20 +9,21 @@
 //! through the model, never as hand-written script.
 //!
 //! Revision History
-//! - 2026-10-23T00:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-11-27T23:54:24Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): docs only: the root crate's typed pins are modules of its one suite now, `tests/suite/typed_*.rs`.
-//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): execute the typed iteration fixture and read each result.
-//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): run the typed await and promise adoption through the job queue.
-//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): run the shared Unicode pattern over an array and object.
-//! - 2026-12-01T01:57:49Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): run the typed text door's shared program on a page with a paragraph and a span, and read that markup-like text stays one text node; the fixture module and the test, appended LAST.
-//! - 2026-12-01T20:47:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Type Range now" and "Typed content model (Recommended)"): run the typed range's shared program on a page whose paragraph already holds a text node, and read that the inserted markup-like text is a text node before it; the fixture module and the test, appended LAST.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
-//! - 2026-12-03T23:20:03Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
-//! - 2026-12-05T02:29:23Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): two vectors for the popup's site rows, appended last: the list last in its holder (each `nextSibling` is `null`, so each insertion appends), and the list followed by a footer (each insertion lands before the previous node's next sibling).
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section`, and a `div` holder that the section variant leaves untouched, appended last.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 20-widen, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the toggle's vector, appended last: `change` dispatched at the built checkbox after it is checked, and the handler reports `true`.
+//! - 2026-10-23T00:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-27T23:54:24Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): docs only: the root crate's typed pins are modules of its one suite now, `tests/suite/typed_*.rs`.
+//! - 2026-11-28T20:39:52Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): execute the typed iteration fixture and read each result.
+//! - 2026-11-28T22:17:33Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): run the typed await and promise adoption through the job queue.
+//! - 2026-11-28T22:22:43Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): run the shared Unicode pattern over an array and object.
+//! - 2026-12-01T01:57:49Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed text door (Recommended)"): run the typed text door's shared program on a page with a paragraph and a span, and read that markup-like text stays one text node; the fixture module and the test, appended LAST.
+//! - 2026-12-01T20:47:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Type Range now" and "Typed content model (Recommended)"): run the typed range's shared program on a page whose paragraph already holds a text node, and read that the inserted markup-like text is a text node before it; the fixture module and the test, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-03T23:20:03Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Verify the detached node and its former parent after a second insert.
+//! - 2026-12-05T02:29:23Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s vector, its fixture module and test appended LAST.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): two vectors for the popup's site rows, appended last: the list last in its holder (each `nextSibling` is `null`, so each insertion appends), and the list followed by a footer (each insertion lands before the previous node's next sibling).
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section`, and a `div` holder that the section variant leaves untouched, appended last.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the toggle's vector, appended last: `change` dispatched at the built checkbox after it is checked, and the handler reports `true`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.

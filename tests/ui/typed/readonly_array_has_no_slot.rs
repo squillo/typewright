@@ -1,6 +1,6 @@
 //! Test: a checked slot over a readonly array does not compile.
-//! Justification: a slot is how an array element is written (Scott's rulings "All three" and "Write only; reads
-//! guarded"), and a readonly array is never written (Scott's ruling "New TsReadonlyArray<T>"), so `Block::if_slot`
+//! Justification: a slot is how an array element is written (the owner's rulings "All three" and "Write only; reads
+//! guarded"), and a readonly array is never written (the owner's ruling "New TsReadonlyArray<T>"), so `Block::if_slot`
 //! takes only a `TsArray`.
 
 fn main() {
@@ -24,4 +24,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-26T14:24:50Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): NEW.
+// - 2026-11-26T14:24:50Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): NEW.

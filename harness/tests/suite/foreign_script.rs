@@ -1,11 +1,12 @@
 //! The runtime boundary of a consumer global and a constant external script.
 //!
 //! Revision History
-//! - 2026-11-28T21:11:18Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Execute the loader, its URL rule and a supplied global.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
-//! - 2026-11-29T17:31:47Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Execute nullary and ternary foreign functions installed by the host.
-//! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Port the review regression.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-11-28T21:11:18Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Execute the loader, its URL rule and a supplied global.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): a test appended last: a pinned digest and CORS reach the attached script element.
+//! - 2026-11-29T17:31:47Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): Execute nullary and ternary foreign functions installed by the host.
+//! - 2026-11-29T17:29:18Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): Port the review regression.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;

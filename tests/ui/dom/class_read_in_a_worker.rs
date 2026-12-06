@@ -16,4 +16,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle" and "DOM for now"): NEW.
+// - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's rulings "Class handle" and "DOM for now"): NEW.

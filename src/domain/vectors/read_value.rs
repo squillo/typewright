@@ -9,9 +9,10 @@
 //! golden, a report) walks objects in `json_member_order`, so the printed bytes do not either.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `Json`, `Undefined`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): comparison and printing are independent of
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `Json`, `Undefined`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): comparison and printing are independent of
 //!   `serde_json`'s map order.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The value a read found.
 #[derive(Debug, Clone, PartialEq, Eq)]

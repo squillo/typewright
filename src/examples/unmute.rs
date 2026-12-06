@@ -7,7 +7,7 @@
 //! narrows it with an `instanceof` guard, and only then assigns `muted`.
 //!
 //! This is the README quick start and the only example of the typed layer (L1): its nine builder calls name
-//! no `Expr` and no `Stmt`. Which claim covers it (PRD-875 section 3.7, honest layers): it is covered by
+//! no `Expr` and no `Stmt`. Which claim covers it (typewright-v1 section 3.7, honest layers): it is covered by
 //! "well-typed by construction" (a program that mixes types has no constructor, shown by the second doctest
 //! on `unmute` and pinned by `tests/suite/typed_compile_fail.rs`) and by the Boa half of "erases to JavaScript
 //! whose behaviour equals the declared vectors". It is NOT stated here as checked by `tsc` (that rung, R6,
@@ -17,14 +17,15 @@
 //! JavaScript as that text minus the annotation spellings, and a corpus pair for the independent oxc
 //! oracle). Its behaviour vectors, run in Boa against a DOM: `harness/tests/suite/examples_tour.rs`, which
 //! calls this function and never rebuilds the program. The doctests below state structure, not a byte table.
-//! GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//! GENERIC ONLY (the design book ch15 §478).
 //!
 //! Revision History
-//! - 2026-11-05T14:25:33Z @AI(PRD-875-EXT D0): NEW. The README quick start: the one typed example, with a
+//! - 2026-11-05T14:25:33Z @AI(typewright-v1 D0): NEW. The README quick start: the one typed example, with a
 //!   doctest that builds and erases it and a `compile_fail,E0308` doctest that makes typing level 1 visible.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.

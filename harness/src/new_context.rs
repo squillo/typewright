@@ -7,11 +7,12 @@
 //! Boa's default (which reads the file system).
 //!
 //! Revision History
-//! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T19:25:00Z @AI(PRD-875-EXT P1): the module loader is the session's `StubLoader` (a
+//! - 2026-10-23T15:02:48Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T19:25:00Z @AI(typewright-v1 P1): the module loader is the session's `StubLoader` (a
 //!   parameter), so no context can reach the file system through `import()`.
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the clock is a parameter (it was built here), so the session
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): the clock is a parameter (it was built here), so the session
 //!   runner keeps a handle to it and `AdvanceTime` can move it.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A new context: `clock` as its clock, loop / recursion / stack limits set, rejections recorded in `log`,
 /// and imports served only by `loader`.

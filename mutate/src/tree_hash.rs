@@ -8,7 +8,8 @@
 //! fields, so the number of files is already fixed by the length of the field list.
 //!
 //! Revision History
-//! - 2026-10-27T23:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-27T23:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Names the hash's layout. Changing the layout means a new tag, which discards every cached kill.
 const TAG: &str = "typewright-mutate/tree/v1";

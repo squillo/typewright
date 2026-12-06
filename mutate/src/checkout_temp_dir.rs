@@ -7,7 +7,8 @@
 //! lane's snapshot) has its own, and keeps it from run to run, clearing its own leftovers as before.
 //!
 //! Revision History
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// This checkout's folder in the system temp dir, made if it is missing.
 pub(crate) fn checkout_temp_dir() -> std::path::PathBuf {

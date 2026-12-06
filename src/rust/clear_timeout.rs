@@ -1,7 +1,7 @@
 //! `Block::clear_timeout`: `clearTimeout(id);`, which cancels the timeout a `TimeoutId` names (tour gap G5).
 //!
 //! lib.dom.d.ts types the parameter as `number | undefined`, so any number may be passed there. This door takes only a
-//! `TimeoutId`, the sealed id `Block::set_timeout` gives (Scott's ruling "Arrow-only, sealed id (Recommended)"): a
+//! `TimeoutId`, the sealed id `Block::set_timeout` gives (the owner's ruling "Arrow-only, sealed id (Recommended)"): a
 //! number, a string or `undefined` has no way in, so a script clears only a timer it scheduled. Clearing a timer that
 //! has run or was cleared already does nothing, as lib.dom says.
 //!
@@ -10,9 +10,10 @@
 //! while the script's own declaration holds the name is `Redeclared`. Every place has it, so it asks no `Has<..>`.
 //!
 //! Revision History
-//! - 2026-12-01T19:09:12Z @AI(PRD-875-EXT tour gap G5, on Scott's ruling "Arrow-only, sealed id (Recommended)"): NEW.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Share the checked timer call with intervals.
+//! - 2026-12-01T19:09:12Z @AI(typewright-v1 tour gap G5, on the owner's ruling "Arrow-only, sealed id (Recommended)"): NEW.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Share the checked timer call with intervals.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -145,7 +146,7 @@ mod tests {
     // Test: a script that declares `clearTimeout` and then clears is `Redeclared`; one that clears and then declares
     // `clearTimeout` is `Redeclared` too.
     // Justification: the clear prints the bare name `clearTimeout`, which would read the script's own declaration, so
-    // the global's first read holds the name (Scott's ruling "Read holds the name").
+    // the global's first read holds the name (the owner's ruling "Read holds the name").
     let refused = std::result::Result::Err(crate::error::build_error::BuildError::Redeclared {
       ident: std::string::String::from("clearTimeout"),
     });

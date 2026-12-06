@@ -4,11 +4,12 @@
 //! its place with its exact prefix, keys that are really keys (`Key::parse`), numbers that are only digits, a
 //! test count that matches the lines that follow, a `check` that matches the s before it, and NOTHING after
 //! it. Anything else is an error. The caller treats an error as a miss and counts it, so a damaged record costs a
-//! re-run and is never believed (SQUILLO_BOOK ch15 §78: "I could not measure" is not a pass).
+//! re-run and is never believed (the design book ch15 §78: "I could not measure" is not a pass).
 //!
 //! Revision History
-//! - 2026-10-28T00:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-10-28T09:30:00Z @AI(PRD-875-EXT P14 phase 4): the private `digits` is now `ascii_number`, shared with the argument parser (one definition of what a number is). Behaviour unchanged.
+//! - 2026-10-28T00:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-10-28T09:30:00Z @AI(typewright-v1 P14 phase 4): the private `digits` is now `ascii_number`, shared with the argument parser (one definition of what a number is). Behaviour unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The record in `text`.
 pub fn record_decode(

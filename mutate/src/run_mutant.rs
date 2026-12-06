@@ -13,10 +13,11 @@
 //! 5. only then is the run classified and the verdict decided.
 //!
 //! Revision History
-//! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-28T09:40:00Z @AI(PRD-875-EXT P14 phase 4): a row's `file` must be a plain path below the repository (`list_file_path`); an absolute path or a `..` is `NotApplied` and nothing is read or edited (plan section 8: a list cannot make the tool edit `~/.ssh`).
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the judge runs through `staged_judge`.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-28T09:40:00Z @AI(typewright-v1 P14 phase 4): a row's `file` must be a plain path below the repository (`list_file_path`); an absolute path or a `..` is `NotApplied` and nothing is read or edited (plan section 8: a list cannot make the tool edit `~/.ssh`).
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the judge runs through `staged_judge`.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(

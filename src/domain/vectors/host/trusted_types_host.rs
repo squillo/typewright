@@ -1,7 +1,7 @@
 //! `TrustedTypesHost`: whether the session's document has Trusted Types, and enforces them.
 //!
 //! The printer wraps every HTML sink write in `typewright$html`, which asks `trustedTypes.createPolicy` for the
-//! policy `typewright` when the page has `trustedTypes`, and passes the string through when it does not. Scott's
+//! policy `typewright` when the page has `trustedTypes`, and passes the string through when it does not. the owner's
 //! ruling "Per-script, closure-held" set the policy name, the header and the test: "the harness gets a fake
 //! trustedTypes and both paths run". This type names the two paths, in the core like every host type, so every
 //! executor realizes the same pair:
@@ -12,7 +12,8 @@
 //!   is asked, and an HTML sink refuses anything that is not a `TrustedHTML` its policies made.
 //!
 //! Revision History
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether the host's document has Trusted Types, and enforces them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -57,7 +58,7 @@ mod tests {
   #[test]
   fn the_policy_is_the_name_the_directive_lists() {
     // Test: `POLICY` is `typewright`.
-    // Justification: the header Scott ruled lists `trusted-types typewright`, and a browser refuses a policy the
+    // Justification: the header the owner ruled lists `trusted-types typewright`, and a browser refuses a policy the
     // directive does not list. The prelude and the host must ask for the same name.
     std::assert_eq!(super::TrustedTypesHost::POLICY, "typewright");
   }

@@ -1,7 +1,8 @@
 //! A collection marker and its declared members.
 //!
 //! Revision History
-//! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW.
+//! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Renders the checked generic head, its base edge and its declared members.
 pub fn render_generic_marker(
@@ -66,7 +67,7 @@ pub fn render_generic_marker(
 //! An out-of-bounds `item` returns null. A missing indexed value is undefined.
 //!
 //! Revision History
-//! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW, generated.
+//! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW, generated.
 
 /// A DOM collection of the exact element type `{parameter}`.
 #[derive(Debug)]

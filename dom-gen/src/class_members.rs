@@ -10,8 +10,9 @@
 //! hide the other.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW.
-//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): NEW.
+//! - 2026-11-29T03:10:57Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The statics of the class `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions` and the marker `places` (as `map_type` takes them); none when `owner` has no constructor object.

@@ -20,4 +20,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-22T22:30:59Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
+// - 2026-11-22T22:30:59Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.

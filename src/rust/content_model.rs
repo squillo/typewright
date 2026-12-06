@@ -1,5 +1,5 @@
 //! `ContentModel`: an element marker whose every run-time instance is an element of one content model, and that
-//! model (Scott's ruling "Typed content model (Recommended)").
+//! model (the owner's ruling "Typed content model (Recommended)").
 //!
 //! A value of an element marker may hold, at run time, an element of that interface or of any interface below it.
 //! So dom-gen implements this trait only for a concrete element marker: an element interface with a global class
@@ -17,7 +17,8 @@
 //! `dom-core`, which every `dom-*` area turns on, because only dom-gen's impls implement it.
 //!
 //! Revision History
-//! - 2026-12-01T19:47:53Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW.
+//! - 2026-12-01T19:47:53Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A concrete element marker and its content model.
 pub trait ContentModel: crate::rust::extends::Extends<crate::rust::element::Element> {

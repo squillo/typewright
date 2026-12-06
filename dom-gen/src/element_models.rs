@@ -1,5 +1,5 @@
 //! `element_models`: the concrete element interfaces of the vendored lib and the content model each has, from which
-//! dom-gen generates each one's `ContentModel` impl (Scott's ruling "Typed content model (Recommended)").
+//! dom-gen generates each one's `ContentModel` impl (the owner's ruling "Typed content model (Recommended)").
 //!
 //! A value of an element marker may hold, at run time, an element of that interface or of any interface below it, so
 //! a model is sound only on a marker every run-time instance of which is an element of that interface. An interface is
@@ -16,8 +16,9 @@
 //! `dom-gen/tests/model.rs` fails until the table has one, so a new element is reviewed before it has a model.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW; it replaces the text
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW; it replaces the text
 //!   door's earlier `plain_text_elements`, whose rule it keeps for which markers are concrete.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The lib names of the concrete element interfaces of `dom` that `CONTENT_MODELS` names, each with its model.
 pub fn element_models(

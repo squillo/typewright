@@ -19,4 +19,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-22T01:03:12Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.
+// - 2026-11-22T01:03:12Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.

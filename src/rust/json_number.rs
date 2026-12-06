@@ -1,13 +1,14 @@
 //! `JsonNumber`: a number whose JSON text is that number: finite, so never `NaN` or an infinity, which
 //! `JSON.stringify` writes as `null`.
 //!
-//! SEALED: made only by `Block::guard_json_number`, which reads it from text through `guard_number` (Scott's G8 ruling
+//! SEALED: made only by `Block::guard_json_number`, which reads it from text through `guard_number` (the owner's G8 ruling
 //! "Guard NaN and blank (Recommended)") and also returns early on an infinity, and by `Block::json_number`, which
 //! takes a finite Rust literal. A raw `TsNumber` is not `JsonText` (pinned by `tests/ui`). It is spelled `number`, and
 //! `number` widens it to a `TsNumber`.
 //!
 //! Revision History
-//! - 2026-12-05T03:12:52Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and G8 "Guard NaN and blank (Recommended)"): NEW.
+//! - 2026-12-05T03:12:52Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and G8 "Guard NaN and blank (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A finite number.
 #[derive(Debug)]

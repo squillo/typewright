@@ -2,7 +2,7 @@
 //!
 //! A comment is the one place besides a string literal where caller text reaches the output, and the
 //! string encoder does not cover it: a comment has no quote to close, it ends at `*/`. This is the
-//! second, equally closed door (SQUILLO_BOOK ch15 §527 "The one encoder"; canon 151 obligation 4).
+//! second, equally closed door (the design book ch15 §527 "The one encoder"; canon 151 obligation 4).
 //! It is TOTAL: it never refuses, it neutralises. Per character, in this order:
 //!
 //! - `\` is `\\`, so the escapes below can never be confused with text that already spelled one, and
@@ -21,8 +21,9 @@
 //! delimiters; this function writes the body only.
 //!
 //! Revision History
-//! - 2026-11-15T00:30:00Z @AI(PRD-875-EXT TW-11 S1): NEW. The block-comment encoder Scott ruled
+//! - 2026-11-15T00:30:00Z @AI(typewright-v1 TW-11 S1): NEW. The block-comment encoder the owner ruled
 //!   ("Encode them for comments"): total, one line, injective.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Lowercase hexadecimal digits, the spelling of every `\u{X}` escape.
 const LOWER_HEX_DIGITS: [char; 16] = [

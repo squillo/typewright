@@ -4,7 +4,7 @@
 //! spellings of `unary_op::UnaryOp` and `binary_op::BinaryOp`, and the two non-finite global reads
 //! all come from this closed table, so each fixed spelling has one home. The DOM interface names have
 //! their own one table (`dom_interface::DomInterface::text`), read by the type printer and the
-//! `instanceof` class read alike. The operator ENUMS stay language-neutral meanings (Scott's F3);
+//! `instanceof` class read alike. The operator ENUMS stay language-neutral meanings (the owner's F3);
 //! this table is the TypeScript/JavaScript printer's spelling of them, and the Python printer
 //! (W5-HERMES) owns its own. The list separator is not here: it is
 //! `domain::js_literal::list_separator::LIST_SEPARATOR` (W0-A), the one inline-list home.
@@ -14,52 +14,53 @@
 //! `restricted_globals`). No token carries `<` or a line terminator (a test proves it), so the only
 //! place a script-data hazard could form between tokens is the writer's boundary, which refuses to.
 //! Crate-private: only the printer writes tokens. A new token is a LAST-POSITION variant
-//! (SQUILLO_BOOK ch15 §172).
+//! (the design book ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. Punctuators, the statement and literal keywords, `function`, `void`, `as`, the operator
 //!   spellings, the sign of a negative number and the two non-finite global reads.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): `As` DELETED with
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): `As` DELETED with
 //!   `Expr::TypeAssertion` (and the keyword test's `as` half with it); `Semicolon`'s doc corrected
 //!   (an `if` ends with `}`, like a block); the DOM interface names' own table is named.
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): four LAST-POSITION tokens the
 //!   second generated seam needs: `Plus` (`BinaryOp::Add`), `TypeOf` (`UnaryOp::TypeOf`, a reserved
 //!   word), and the three primitive type keywords `StringType`/`NumberType`/`BooleanType` (`TsType::String`/`Number`/`Boolean`,
 //!   TypeScript projection only; contextual, not reserved).
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): four LAST-POSITION tokens the ES module form needs:
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): four LAST-POSITION tokens the ES module form needs:
 //!   `Import` and `Export` (reserved words) and `From` and `As` (contextual, so a test pins that
 //!   they are NOT reserved).
-//! - 2026-11-01T15:13:58Z @AI(PRD-875-EXT P11 step A1): one LAST-POSITION token, `Question` (`?`, the conditional expression); the
+//! - 2026-11-01T15:13:58Z @AI(typewright-v1 P11 step A1): one LAST-POSITION token, `Question` (`?`, the conditional expression); the
 //!   table test lists it (39 tokens); every existing assertion is unchanged.
-//! - 2026-11-08T20:52:05Z @AI(PRD-875-EXT W6 landing lane E): four LAST-POSITION tokens: `GreaterThan` (`>`, `BinaryOp::GreaterThan`), `New` (`new`, a reserved word, `Expr::Construct`),
+//! - 2026-11-08T20:52:05Z @AI(typewright-v1 W6 landing lane E): four LAST-POSITION tokens: `GreaterThan` (`>`, `BinaryOp::GreaterThan`), `New` (`new`, a reserved word, `Expr::Construct`),
 //!   `OpenBracket` and `CloseBracket` (`[` `]`, `Expr::Array`); the table test lists them (43 tokens) and one new test pins `new` as reserved.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): three LAST-POSITION
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): three LAST-POSITION
 //!   tokens, `Star` (`*`, `BinaryOp::Multiply`), `Slash` (`/`, `BinaryOp::Divide`) and `Percent` (`%`, `BinaryOp::Remainder`);
 //!   `BinaryOp::Subtract` reuses `Minus`. The table test lists them (46 tokens) and one new test pins the four as one non-word
 //!   character each. The printer always spaces a binary operator, so a `/` never meets a `/` or a `*` to open a comment, and a
 //!   `-` never meets a `-` to form `--`. Every existing assertion is unchanged.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with Scott's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): one LAST-POSITION token, `default`.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): one LAST-POSITION token, `??`.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
-//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): nine LAST-POSITION tokens for `throw`, `try`/`catch`/`finally`, `for`..`of`, `while`, `break` and `continue`.
-//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): four LAST-POSITION type tokens, `undefined`, `unknown`, `Promise` and `Record`.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `any`.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): one LAST-POSITION token, `NodeListOf`.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): docs only: `?.` also opens an optional call's arguments.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): one LAST-POSITION token, `...`.
-//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `TypeKeyword` (`type`), appended last; the test list holds it.
-//! - 2026-11-18T19:40:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `UndefinedType` also spells the value `undefined` (`Literal::Undefined`); the token list keeps one token per spelling.
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `Interface` (`interface`), appended LAST, with its spelling and its place in the keyword list the token tests read.
-//! - 2026-11-26T13:31:07Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New `TsReadonlyArray<T>`"): `Readonly` (`readonly`), appended LAST, the type operator of `readonly T[]`; the test list holds it.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): doc only: `Switch` names `Stmt::Match`, the one statement that prints it.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): three LAST-POSITION tokens, `<`, `<=` and `>=`. The table test is narrowed, with the owner's permission (2026-11-15): `<` is allowed in the two comparison tokens only, and a printer test pins the space after each.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): two LAST-POSITION tokens, `async` and `await`.
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): one LAST-POSITION token, `default`.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): one LAST-POSITION token, `??`.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): the optional link `?.` (`Expr::OptionalMember`).
+//! - 2026-11-17T19:00:00Z @AI(typewright-v1 TW-11 L7): nine LAST-POSITION tokens for `throw`, `try`/`catch`/`finally`, `for`..`of`, `while`, `break` and `continue`.
+//! - 2026-11-17T19:40:00Z @AI(typewright-v1 TW-11 L10): four LAST-POSITION type tokens, `undefined`, `unknown`, `Promise` and `Record`.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): two LAST-POSITION tokens, `**` and `in`.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): two LAST-POSITION tokens, `switch` and `case`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): one LAST-POSITION token, `any`.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): six LAST-POSITION tokens, `class`, `extends`, `static`, `this`, `super` and `constructor`, and a test that the first five are reserved words.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): one LAST-POSITION token, `NodeListOf`.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): docs only: `?.` also opens an optional call's arguments.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): one LAST-POSITION token, `...`.
+//! - 2026-11-18T13:21:00Z @AI(typewright-v1 TW-11 L9, type imports): `TypeKeyword` (`type`), appended last; the test list holds it.
+//! - 2026-11-18T19:40:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "One ambient declaration"): `Var`, `Declare` and `Global` appended last, for the ambient declaration of `trustedTypes`; the test list holds them.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `UndefinedType` also spells the value `undefined` (`Literal::Undefined`); the token list keeps one token per spelling.
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `Interface` (`interface`), appended LAST, with its spelling and its place in the keyword list the token tests read.
+//! - 2026-11-26T13:31:07Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New `TsReadonlyArray<T>`"): `Readonly` (`readonly`), appended LAST, the type operator of `readonly T[]`; the test list holds it.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): doc only: `Switch` names `Stmt::Match`, the one statement that prints it.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -432,7 +433,7 @@ mod tests {
   #[test]
   fn every_token_is_distinct_non_empty_and_hazard_free() {
     // Test: no two tokens share a spelling, none is empty, none carries a line terminator, and none carries
-    // `<` except the two comparison tokens `<` and `<=` (Scott's permission for this narrowing, 2026-11-15).
+    // `<` except the two comparison tokens `<` and `<=` (the owner's permission for this narrowing, 2026-11-15).
     // Justification: the printer is injective only if its fixed spellings are; a `<` inside a
     // token would let a script-data hazard form where the writer's boundary rule cannot see it. The two
     // comparison tokens end in `<` or `=`, and `the_two_tokens_that_hold_a_less_than_are_always_spaced`

@@ -13,8 +13,9 @@
 //! the standard moves when the range was collapsed, is not kept.
 //!
 //! Revision History
-//! - 2026-12-01T20:39:22Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): NEW.
-//! - 2026-12-03T23:23:59Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Refuse raw insertion at an unmodelled removal offset.
+//! - 2026-12-01T20:39:22Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Type Range now"): NEW.
+//! - 2026-12-03T23:23:59Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Refuse raw insertion at an unmodelled removal offset.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `insertNode`.
 pub fn range_insert_node(

@@ -7,7 +7,8 @@
 //! and a `..` with nothing left to remove means the path left the root.
 //!
 //! Revision History
-//! - 2026-10-28T01:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T01:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The root-relative path named by `literal` in the file `including` (root-relative, `/`-separated), or `None`
 /// if it is absolute, leaves the root, or names nothing.

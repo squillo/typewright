@@ -5,15 +5,16 @@
 //! vector that expects it fail for a reason nobody could see.
 //!
 //! Revision History
-//! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): `fetch_request` rows (kind, method, URL, body flag, body: 5
+//! - 2026-10-24T03:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): `fetch_request` rows (kind, method, URL, body flag, body: 5
 //!   cells); the body flag keeps an empty body apart from no body.
-//! - 2026-10-24T21:00:00Z @AI(PRD-875-EXT P1): rows have a width now (a navigation is 3 cells, an HTML sink
+//! - 2026-10-24T21:00:00Z @AI(typewright-v1 P1): rows have a width now (a navigation is 3 cells, an HTML sink
 //!   write is 4: kind, API, position, markup); a known kind with the wrong width is the same defect as an
 //!   unknown kind.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): unit tests.
-//! - 2026-10-25T11:20:00Z @AI(PRD-875-EXT P1): a test of the navigation and sink row WIDTHS, short and long (the sink-host gate found `H24` and `H25` survived: only the fetch row's width was tested).
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): unit tests.
+//! - 2026-10-25T11:20:00Z @AI(typewright-v1 P1): a test of the navigation and sink row WIDTHS, short and long (the sink-host gate found `H24` and `H25` survived: only the fetch row's width was tested).
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The recorded effects, in the order they happened.
 pub fn read_effects(

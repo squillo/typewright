@@ -4,11 +4,12 @@
 //! (plan §4, rules 1 and 2): a `Killed` verdict, which `classify_judge` only gives when the judge compiled AND a
 //! test named in libtest's failure list failed. Everything else answers `None` and is re-run every time: a
 //! survivor is a gap to be re-reported, an `Expected` one carries a note a person may change, `Invalid` and
-//! `NotApplied` are about the list, and `Crashed` is "could not measure" (SQUILLO_BOOK ch15 §78), which must
+//! `NotApplied` are about the list, and `Crashed` is "could not measure" (the design book ch15 §78), which must
 //! never be served as if it had been measured.
 //!
 //! Revision History
-//! - 2026-10-28T00:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The record of `verdict` for the mutant keyed `key` in the gate whose base is `base`, if it is a kill.
 pub fn kill_record(

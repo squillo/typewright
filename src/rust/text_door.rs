@@ -1,5 +1,5 @@
 //! The typed text door: `set_text_content`, the one writer of an element's `textContent`, offered only on an element
-//! marker whose content model is `TextContent` (Scott's rulings "Typed text door (Recommended)" and "Typed content
+//! marker whose content model is `TextContent` (the owner's rulings "Typed text door (Recommended)" and "Typed content
 //! model (Recommended)").
 //!
 //! lib.dom.d.ts declares `textContent`'s setter on `Node`, `Element`, `CharacterData`, `Attr` and `DocumentFragment`,
@@ -17,8 +17,9 @@
 //! page.
 //!
 //! Revision History
-//! - 2026-12-01T19:48:21Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed text door (Recommended)" and "Typed content model (Recommended)"): NEW; the door of the earlier `plain_text_element`, now bound on the element's content model.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-01T19:48:21Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed text door (Recommended)" and "Typed content model (Recommended)"): NEW; the door of the earlier `plain_text_element`, now bound on the element's content model.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<
   's,

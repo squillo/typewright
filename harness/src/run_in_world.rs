@@ -18,10 +18,11 @@
 //! refusal (`outside_profile`).
 //!
 //! Revision History
-//! - 2026-11-20T14:05:51Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): NEW. `run_session`'s body, moved
+//! - 2026-11-20T14:05:51Z @AI(typewright-v1 TW-10 E4, the per-environment world): NEW. `run_session`'s body, moved
 //!   here unchanged but for the world: it installs `environment`'s (`install_world`), reads the env back only where
 //!   the world has a document, and refuses a session whose world has no window but whose host starts with stored
 //!   state or cookies.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `session` in `environment`'s world to an outcome, or says why it cannot.
 pub(crate) fn run_in_world(

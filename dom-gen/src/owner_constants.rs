@@ -20,7 +20,8 @@
 //! owner that upper-case to one are refused, since one const would hide the other.
 //!
 //! Revision History
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): NEW.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The constants of the marker of `owner` in `dom`, given the file's `lines`.
 pub fn owner_constants(

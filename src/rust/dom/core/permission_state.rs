@@ -4,7 +4,7 @@
 //! Do not edit: change dom-gen or `dom-gen/areas.toml`, then run `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW, generated.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): NEW, generated.
 
 /// The DOM's `PermissionState`: one of its string literals.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

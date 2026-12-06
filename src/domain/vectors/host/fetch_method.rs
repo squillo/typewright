@@ -1,7 +1,7 @@
 //! `FetchMethod`: the HTTP methods a scripted fetch row can answer, and the one normalization rule.
 //!
 //! Closed over the seven methods a generated script sends (no `Other`; a new method is a
-//! LAST-POSITION variant, SQUILLO_BOOK ch15 §172). A request whose method is outside the set is
+//! LAST-POSITION variant, the design book ch15 §172). A request whose method is outside the set is
 //! refused as `Refusal::UnknownFetchMethod`, never matched loosely.
 //!
 //! `from_request` is the Fetch standard's method normalization (WHATWG Fetch, "normalize a
@@ -10,9 +10,10 @@
 //! script wrote it in capitals, as in a browser. Every executor normalizes through this function.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. Seven methods; `as_str`, `from_request`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the any-case test now covers mixed case.
-//! - 2026-10-25T00:20:00Z @AI(PRD-875-EXT P1): a test that pins `all()` independently of itself (the mutation gate found `Options` could be dropped from `all()` unnoticed); no existing test changed.
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. Seven methods; `as_str`, `from_request`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the any-case test now covers mixed case.
+//! - 2026-10-25T00:20:00Z @AI(typewright-v1 P1): a test that pins `all()` independently of itself (the mutation gate found `Options` could be dropped from `all()` unnoticed); no existing test changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An HTTP method a fetch row answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

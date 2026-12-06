@@ -7,7 +7,7 @@
 //!
 //! - `Block::class_constant` reads it from the owner's global class (`Node.ELEMENT_NODE`). The owner must have one
 //!   (`InstanceClass`): a mixin or a WebGL extension has no class to read it from. The class read holds the owner's
-//!   name, as every class read does (Scott's ruling "Reserve read class names").
+//!   name, as every class read does (the owner's ruling "Reserve read class names").
 //! - `of` reads it from a value whose type extends the owner (`target.ELEMENT_NODE`), as every subtype has it.
 //!
 //! Either read is an `Ex<'s, TsNumber>`: the constant's literal type widened to `number`, the type of every lib.dom
@@ -16,8 +16,9 @@
 //! `dom-core`, which every `dom-*` area turns on, because only the generated markers hold one.
 //!
 //! Revision History
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): NEW.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's ruling "Reserve read class names"): `class_constant`'s class read holds its owner's name; the test that the script's own declaration of it, before or after, is refused, appended LAST.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's ruling "Read by name"): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's ruling "Reserve read class names"): `class_constant`'s class read holds its owner's name; the test that the script's own declaration of it, before or after, is refused, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The constant `name` of the DOM type `O`.
 pub struct DomConstant<O: crate::rust::ty::Ty> {
@@ -151,7 +152,7 @@ mod tests {
     // second script, after `const Event = 1;`, `class_constant` of `AT_TARGET` is `Redeclared` too.
     // Justification: `Event.AT_TARGET` reads whatever `Event` names where it runs, so the script's own `Event`, before
     // or after the read, would make it read a property of the script's value; the read holds the name as every class
-    // read does (Scott's ruling "Reserve read class names").
+    // read does (the owner's ruling "Reserve read class names").
     let refused = || {
       std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
         ident: std::string::String::from("Event"),

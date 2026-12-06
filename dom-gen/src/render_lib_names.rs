@@ -4,12 +4,13 @@
 //! generated Rust.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The ledger file for `order`.
 pub fn render_lib_names(order: &[std::string::String]) -> std::string::String {
   let mut text = std::string::String::from(
-    "# The order of the generated `LibClass` and `LibType` variants (TW-7 step (b), Scott's ruling \"Two tables\").\n\
+    "# The order of the generated `LibClass` and `LibType` variants (TW-7 step (b), the owner's ruling \"Two tables\").\n\
      # Append-only: dom-gen appends a name lib.dom.d.ts newly declares, and refuses one it no longer declares.\n",
   );
   for name in order {

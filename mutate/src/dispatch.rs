@@ -5,8 +5,9 @@
 //! 2; the commands' own lines go to standard output.
 //!
 //! Revision History
-//! - 2026-10-28T14:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED the `ReceiptWrite` and `ReceiptVerify` arms (LAST, after `Run`) and `receipt_path`, `receipt_write`, `receipt_verify` (at the end of the file), so no existing mutation row retargets. Both verbs need the orchestrator's identity (`settings(true)`) and use `crate::gates::GATES` whole: the `gates()` closure goes through `select_gates`, which drops the `mutate` gate, and a receipt must cover all eighteen.
+//! - 2026-10-28T14:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(typewright-v1 P14 phase 5, lane L5): ADDED the `ReceiptWrite` and `ReceiptVerify` arms (LAST, after `Run`) and `receipt_path`, `receipt_write`, `receipt_verify` (at the end of the file), so no existing mutation row retargets. Both verbs need the orchestrator's identity (`settings(true)`) and use `crate::gates::GATES` whole: the `gates()` closure goes through `select_gates`, which drops the `mutate` gate, and a receipt must cover all eighteen.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn emit(
   result: (

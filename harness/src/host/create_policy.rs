@@ -10,11 +10,12 @@
 //!
 //! The host binds what the printed prelude calls: `createPolicy` here and the policy's `createHTML`. The factory's
 //! other members (`isHTML`, `emptyHTML`, the script and script-URL rules) have no caller, so they are not bound
-//! (scoped by census, SQUILLO_BOOK ch15 §527), and calling one fails visibly.
+//! (scoped by census, the design book ch15 §527), and calling one fails visibly.
 //!
 //! Revision History
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `createPolicy` of the enforcing host's `trustedTypes`.
 pub fn create_policy(

@@ -1,13 +1,13 @@
 //! The typed script model and its one printer — filled by M1A, M1B and W1B-MODEL, each the sole
-//! editor of its own leaf files (PRD-875 plan §5.3).
+//! editor of its own leaf files (typewright-v1 plan §5.3).
 //!
 //! The program IS this typed value; its TypeScript rendering is for review and the type verdict, and
-//! its JavaScript is the type-erased projection (`compile_native`, plan D4; Scott's R-Q). Per Scott's
+//! its JavaScript is the type-erased projection (`compile_native`, plan D4; the owner's R-Q). Per the owner's
 //! F3 ruling the body nodes are LANGUAGE-NEUTRAL: `expr` and `stmt` carry no TypeScript-only
 //! syntax, so the Python printer (`domain::py_module`, W5-HERMES) prints the same nodes; the
 //! TypeScript-only nodes (`types`, `decl`, and the `export` forms in `module`) stay here. There is
 //! no node that prints caller text verbatim except the counted `LegacyHtmlSink` (plan D10), and no
-//! map is iterated anywhere in the printer (plan D11). SQUILLO_BOOK ch15 §527.
+//! map is iterated anywhere in the printer (plan D11). the design book ch15 §527.
 //!
 //! PARTLY FILLED (2026-10-15, the subset the first generated seam needs): `literal`, `expr`,
 //! `stmt`, `types`, `module` (the house IIFE), `projection`, `print_style`, `printer`, and the
@@ -18,45 +18,46 @@
 //! `html_sink`, `ident`, `layout`, `param_slot`, `regex_literal`, `trailing_comment`.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW. Sixteen placeholder leaves declared; no items.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW. Sixteen placeholder leaves declared; no items.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   nine leaves appended LAST-POSITION as a second group after a blank line (four public model
 //!   leaves, five crate-private printer parts; alphabetical inside the group, so rustfmt's module
 //!   reordering moves nothing); the sixteen charter lines are unchanged.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): W0-A's F3 sentence restored
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): W0-A's F3 sentence restored
 //!   verbatim (the 19:50 rewording is withdrawn). In the second group `writer` is renamed
 //!   `script_writer` (a file is named for its item; that group was never shipped). Six leaves are
 //!   appended LAST-POSITION as a third group after a blank line, alphabetical inside it: the model
 //!   leaves `binding` (moved out of `ident`, which is W0-A's placeholder again) and `dom_interface`,
 //!   and the printer parts `annotation_printer`, `binding_printer`, `block_printer`, `stmt_printer`
 //!   (one crate-visible function per file). The sixteen charter lines are unchanged.
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): five leaves appended LAST-POSITION as a fourth group
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): five leaves appended LAST-POSITION as a fourth group
 //!   after a blank line: the ES module form (`import_clause`, `import_name`, `module_item`) and its
 //!   printer parts (`iife_printer`, `module_item_printer`). No earlier line moved.
-//! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): `host_member` declared, appended LAST: the host member names as consts.
-//! - 2026-11-08T20:43:29Z @AI(PRD-875-EXT W6 landing): `css_property` and `html_attribute` declared, appended LAST: the CSS property and HTML attribute names, one home each.
-//! - 2026-11-09T21:09:25Z @AI(PRD-875-EXT /loop, the STC lane request for EB-4 Firefox): `fragment` is filled (no longer a placeholder) and `fragment_printer` declared beside it (the public print entry for a `Fragment`); inserted in the first block in rustfmt order, so no existing line moved.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `comment` and `comment_printer` declared, appended last.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `function_decl` and `function_decl_printer` declared, appended last.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `try_rest` (L7) and `index_key` (L4) were declared without a line here; `switch_case` declared, appended last.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `type_member` and `return_annotation_printer` declared, appended last.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `class_field`, `class_constructor`, `class_method`, `class_decl` and `class_printer` declared, appended last.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `node_interface` declared, appended last.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): `argument` declared, appended last.
-//! - 2026-11-15T04:55:00Z @AI(PRD-875-EXT TW-11 S1, L13): `json_expr` declared, appended last.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types): `type_name` and `generic_type` declared, appended last.
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `pattern`, `pattern_property`, `pattern_element`, `destructuring` and `pattern_printer` declared, appended last.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `trusted_types_declaration_printer`, `trusted_types_policy_type`, `trusted_types_prelude` and `trusted_types_printer` declared.
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `interface_decl`, `interface_printer` and `type_alias_decl`, appended LAST.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `vocabulary` and `page` declared, appended last.
-//! - 2026-11-21T01:11:43Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): `lib_class`, `lib_generic` and `lib_type`, the generated tables of lib.dom names, appended last.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `html_sink_names`, the one table of HTML-sink member names, appended last.
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): declare the arms of a match.
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): expose the object property model.
-//! - 2026-11-28T21:27:42Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared factory type constructor.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): expose checked DOM generic annotations.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_url`, `import_specifier` and `static_path`, appended last, for the dynamic import.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `char_class`, appended last.
+//! - 2026-11-06T01:05:04Z @AI(typewright-v1 D0): `host_member` declared, appended LAST: the host member names as consts.
+//! - 2026-11-08T20:43:29Z @AI(typewright-v1 W6 landing): `css_property` and `html_attribute` declared, appended LAST: the CSS property and HTML attribute names, one home each.
+//! - 2026-11-09T21:09:25Z @AI(typewright-v1 /loop, the STC lane request for EB-4 Firefox): `fragment` is filled (no longer a placeholder) and `fragment_printer` declared beside it (the public print entry for a `Fragment`); inserted in the first block in rustfmt order, so no existing line moved.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): `comment` and `comment_printer` declared, appended last.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `function_decl` and `function_decl_printer` declared, appended last.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): `try_rest` (L7) and `index_key` (L4) were declared without a line here; `switch_case` declared, appended last.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): `type_member` and `return_annotation_printer` declared, appended last.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `class_field`, `class_constructor`, `class_method`, `class_decl` and `class_printer` declared, appended last.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `node_interface` declared, appended last.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): `argument` declared, appended last.
+//! - 2026-11-15T04:55:00Z @AI(typewright-v1 TW-11 S1, L13): `json_expr` declared, appended last.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types): `type_name` and `generic_type` declared, appended last.
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): `pattern`, `pattern_property`, `pattern_element`, `destructuring` and `pattern_printer` declared, appended last.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types): `trusted_types_declaration_printer`, `trusted_types_policy_type`, `trusted_types_prelude` and `trusted_types_printer` declared.
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `interface_decl`, `interface_printer` and `type_alias_decl`, appended LAST.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `vocabulary` and `page` declared, appended last.
+//! - 2026-11-21T01:11:43Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): `lib_class`, `lib_generic` and `lib_type`, the generated tables of lib.dom names, appended last.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): `html_sink_names`, the one table of HTML-sink member names, appended last.
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): declare the arms of a match.
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): expose the object property model.
+//! - 2026-11-28T21:27:42Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Declare the shared factory type constructor.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): expose checked DOM generic annotations.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_url`, `import_specifier` and `static_path`, appended last, for the dynamic import.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `char_class`, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod decl;
 pub mod expr;
@@ -96,7 +97,7 @@ pub mod dom_interface;
 pub mod object_entry;
 pub(crate) mod stmt_printer;
 
-// PRD-875-EXT P1 (2026-10-23): the ES module form, appended LAST after a blank line, alphabetical
+// typewright-v1 P1 (2026-10-23): the ES module form, appended LAST after a blank line, alphabetical
 // inside the group: the model leaves `import_clause`, `import_name`, `module_item` and the printer
 // parts `iife_printer`, `module_item_printer`.
 pub(crate) mod iife_printer;
@@ -105,46 +106,46 @@ pub mod import_name;
 pub mod module_item;
 pub(crate) mod module_item_printer;
 
-// PRD-875-EXT D0 (2026-11-06): the host member names, one home, appended LAST.
+// typewright-v1 D0 (2026-11-06): the host member names, one home, appended LAST.
 pub mod host_member;
 
-// PRD-875-EXT W6 landing (2026-11-08): the CSS property names and the HTML attribute names, one home each, appended LAST.
+// typewright-v1 W6 landing (2026-11-08): the CSS property names and the HTML attribute names, one home each, appended LAST.
 pub mod css_property;
 pub mod html_attribute;
-// PRD-875-EXT TW-11 S1 (L11): the comment node and its printer, appended last.
+// typewright-v1 TW-11 S1 (L11): the comment node and its printer, appended last.
 pub mod comment;
 pub(crate) mod comment_printer;
-// PRD-875-EXT TW-11 S1 (L1): the function declaration and its printer, appended last.
+// typewright-v1 TW-11 S1 (L1): the function declaration and its printer, appended last.
 pub mod function_decl;
 pub(crate) mod function_decl_printer;
-// PRD-875-EXT TW-11 S1 (L13): a JSON value as a model expression, appended last.
+// typewright-v1 TW-11 S1 (L13): a JSON value as a model expression, appended last.
 pub mod json_expr;
-// PRD-875-EXT TW-11 L7: what follows a `try` block, appended last.
+// typewright-v1 TW-11 L7: what follows a `try` block, appended last.
 pub mod try_rest;
-// PRD-875-EXT TW-11 L4: the literal key of a computed member access, appended last.
+// typewright-v1 TW-11 L4: the literal key of a computed member access, appended last.
 pub mod index_key;
-// PRD-875-EXT TW-11 L7: one case of a `switch`, appended last.
+// typewright-v1 TW-11 L7: one case of a `switch`, appended last.
 pub mod switch_case;
-// PRD-875-EXT TW-11 L10: one property of an object type, appended last.
+// typewright-v1 TW-11 L10: one property of an object type, appended last.
 pub mod type_member;
-// PRD-875-EXT TW-11 L10: a return annotation, which groups a function type, appended last.
+// typewright-v1 TW-11 L10: a return annotation, which groups a function type, appended last.
 pub(crate) mod return_annotation_printer;
-// PRD-875-EXT TW-11 L8: a class declaration, its members and its printer, appended last.
+// typewright-v1 TW-11 L8: a class declaration, its members and its printer, appended last.
 pub mod class_constructor;
 pub mod class_decl;
 pub mod class_field;
 pub mod class_method;
 pub(crate) mod class_printer;
-// PRD-875-EXT TW-11 L10: a DOM interface that is a node, what a `NodeListOf<T>` holds, appended last.
+// typewright-v1 TW-11 L10: a DOM interface that is a node, what a `NodeListOf<T>` holds, appended last.
 pub mod node_interface;
 
 pub mod argument;
 
-// PRD-875-EXT TW-11 L10: a type the model has no variant for, by name, bare or with type arguments.
+// typewright-v1 TW-11 L10: a type the model has no variant for, by name, bare or with type arguments.
 pub mod generic_type;
 pub mod type_name;
 
-// PRD-875-EXT TW-11 L8: destructuring declarations, the pattern model and its printer.
+// typewright-v1 TW-11 L8: destructuring declarations, the pattern model and its printer.
 pub mod destructuring;
 pub mod interface_decl;
 pub(crate) mod interface_printer;
@@ -158,16 +159,16 @@ pub(crate) mod trusted_types_prelude;
 pub(crate) mod trusted_types_printer;
 pub mod type_alias_decl;
 
-// PRD-875-EXT TW-10 E8, the vocabulary parameter (2026-11-20), appended last.
+// typewright-v1 TW-10 E8, the vocabulary parameter (2026-11-20), appended last.
 pub mod page;
 pub mod vocabulary;
 
-// PRD-875-EXT TW-7 step (b), the generated lib tables (Scott's ruling "Two tables", 2026-11-21), appended last.
+// typewright-v1 TW-7 step (b), the generated lib tables (the owner's ruling "Two tables", 2026-11-21), appended last.
 pub mod lib_class;
 pub mod lib_generic;
 pub mod lib_type;
 
-// PRD-875-EXT TW-7 security landing, the one table of HTML-sink member names (Scott's ruling "One reductive landing first"), appended last.
+// typewright-v1 TW-7 security landing, the one table of HTML-sink member names (the owner's ruling "One reductive landing first"), appended last.
 pub mod html_sink_names;
 
 // The arms of a match, each with its exit.

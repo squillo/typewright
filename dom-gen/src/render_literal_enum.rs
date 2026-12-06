@@ -2,12 +2,13 @@
 //!
 //! One variant per literal, in the file's order, each documented by its exact text. The enum is `Ty` (spelled by its
 //! lib name, and saying it `widens`: a literal in an unannotated object or array literal is inferred as `string`, so
-//! the `const` that holds one is annotated, on Scott's ruling "Annotate the const"), `NonNull`, `Extends<TsString>` (a literal passes where a string is wanted) and `LiteralEnum`, whose
-//! `text` gives each variant's literal (Scott's ruling "Enum is the marker").
+//! the `const` that holds one is annotated, on the owner's ruling "Annotate the const"), `NonNull`, `Extends<TsString>` (a literal passes where a string is wanted) and `LiteralEnum`, whose
+//! `text` gives each variant's literal (the owner's ruling "Enum is the marker").
 //!
 //! Revision History
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
-//! - 2026-11-28T20:38:53Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): the caller can append generated trait items after the literal texts.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-11-28T20:38:53Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): the caller can append generated trait items after the literal texts.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The items of the literal type `lib`, whose Rust name is `rust`, with its `literals` in order.
 pub fn render_literal_enum(

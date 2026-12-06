@@ -1,6 +1,6 @@
 //! Test: narrowing to a generated marker with no global class does not compile.
 //! Justification: `ParentNode` is a type with no constructor object, so `instanceof ParentNode` throws a
-//! ReferenceError; a class-less marker has no class read, so the guard has nothing to print (Scott's ruling
+//! ReferenceError; a class-less marker has no class read, so the guard has nothing to print (the owner's ruling
 //! "Two tables").
 
 fn main() {
@@ -19,4 +19,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+// - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW.

@@ -8,19 +8,20 @@
 //! `toggle` on `DOMTokenList`.
 //!
 //! Revision History
-//! - 2026-12-04T00:59:32Z @AI(PRD-875-EXT G10, on Scott's ruling "BOTH IN PARALLEL"): Install keyboard default cancellation.
-//! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T17:10:00Z @AI(PRD-875-EXT P1): the attribute methods, `getElementById` and the four
+//! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Install keyboard default cancellation.
+//! - 2026-10-23T15:38:18Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T17:10:00Z @AI(typewright-v1 P1): the attribute methods, `getElementById` and the four
 //!   `DOMTokenList` methods (7 rows).
-//! - 2026-10-24T21:10:00Z @AI(PRD-875-EXT P1): `insertAdjacentHTML` on `Element` (1 row): the second bound
+//! - 2026-10-24T21:10:00Z @AI(typewright-v1 P1): `insertAdjacentHTML` on `Element` (1 row): the second bound
 //!   HTML sink.
-//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): `matches` on `Element` (1 row).
-//! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): `querySelectorAll` on `Element` and `Document`, and `NodeList.item` (3 rows).
-//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
-//! - 2026-11-06T02:51:51Z @AI(PRD-875-EXT D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
-//! - 2026-12-01T18:44:11Z @AI(PRD-875-EXT tour gap G9, on Scott's ruling "Typed list recursion (Recommended)"): `getElementsByName` on `Document`, appended LAST (1 row): a live `NodeList`.
-//! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Install the three range operations.
+//! - 2026-10-24T20:30:00Z @AI(typewright-v1 P1): `matches` on `Element` (1 row).
+//! - 2026-10-24T21:30:00Z @AI(typewright-v1 P1): `querySelectorAll` on `Element` and `Document`, and `NodeList.item` (3 rows).
+//! - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): `insertBefore`, `removeChild`, `cloneNode` on `Node`; `createTextNode`, `createDocumentFragment` on `Document` (5 rows).
+//! - 2026-11-06T02:51:51Z @AI(typewright-v1 D0): data contracts. The host member names this file installs or reports are the library's `host_member` consts, not string literals.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-01T18:44:11Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): `getElementsByName` on `Document`, appended LAST (1 row): a live `NodeList`.
+//! - 2026-12-03T20:31:42Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Install the three range operations.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One row: the prototype, the method name, its length, its native body.
 type Row = (

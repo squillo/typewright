@@ -8,15 +8,16 @@
 //! where it is declared; a hand `Block` method's name (`document`), which the hand method answers; a function its
 //! home's `call` exclusion keeps out (`open`); a function with an optional or rest parameter (`alert`), which
 //! `GlobalMember` does not render yet; a function value (the `on*` handlers), which a script would write, not read
-//! (Scott's ruling "Reads and calls"). Two whose Rust names fold together are refused, since both are methods of one
+//! (the owner's ruling "Reads and calls"). Two whose Rust names fold together are refused, since both are methods of one
 //! `Block`.
 //!
 //! A global is everywhere when `WindowOrWorkerGlobalScope` is its home and no type it names is a marker, so a
-//! worker's global scope has it too (`atob`, `isSecureContext`); every other global asks `Has<Dom>` (Scott's ruling
+//! worker's global scope has it too (`atob`, `isSecureContext`); every other global asks `Has<Dom>` (the owner's ruling
 //! "DOM unless shared"). A type naming a marker's path is judged by its text, which can only err toward asking.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The globals of `dom` to generate, by home (its lib name), each home's reads then its calls in name order, given
 /// the file's `lines`, the `exclusions`, the marker `places` (as `map_type` takes them) and the names of the hand

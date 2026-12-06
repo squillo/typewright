@@ -8,10 +8,11 @@
 //! when the root crate's tests have written them.
 //!
 //! It FAILS, never skips, if a root cannot be read or the system tool cannot be run. Not part of the `mutate`
-//! gate's judge (it reads live files outside `mutate/` and runs a program: SQUILLO_BOOK ch15 §320).
+//! gate's judge (it reads live files outside `mutate/` and runs a program: the design book ch15 §320).
 //!
 //! Revision History
-//! - 2026-10-28T00:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

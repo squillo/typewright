@@ -5,8 +5,9 @@
 //! writes each Rust name once, by hand, and `read_key_ledger` checks that it spells the DOM name's letters.
 //!
 //! Revision History
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): comment only. `[tag]` names no refused tag (`script`).
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): comment only. `[tag]` names no refused tag (`script`).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The two tables of `dom-gen/keys.toml`, each a DOM name mapped to its key's Rust name.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Deserialize)]

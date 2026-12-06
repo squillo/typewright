@@ -1,4 +1,4 @@
-# mutants-dom-gen.tsv: the mutation gate's list for DOM-GEN, the generator root (PRD-875-EXT TW-7 step (a); see mutate.sh,
+# mutants-dom-gen.tsv: the mutation gate's list for DOM-GEN, the generator root (typewright-v1 TW-7 step (a); see mutate.sh,
 # format as mutants.tsv). One mutant per decision in dom-gen/src: the oxc lowering of the vendored lib.dom.d.ts, the
 # naming rule, the model's queries (ancestors, subtyping, overloads, event maps), the syn reader of the crate's hand
 # markers, and the agreement check with its deviation ledger. TW-7 (c)-2 (DG502 on) adds the member generation: the
@@ -782,7 +782,7 @@ DG824-a-generic-alias-is-a-literal-type	dom-gen/src/literal_aliases.rs	.filter(|
 DG825-a-marker-never-widens	dom-gen/src/render_marker.rs	let widening = if widens {	let widening = if false {	1	-
 DG826-a-literal-enum-does-not-widen	dom-gen/src/render_literal_enum.rs	fn widens() -> bool {{\n    true\n  }}	fn widens() -> bool {{\n    false\n  }}	1	-
 DG827-a-dictionary-doc-drops-its-first-line	dom-gen/src/render_dictionary_doc.rs	{born}{later}	{later}	1	-
-DG828-the-prelude-has-no-literal-line	dom-gen/src/render_prelude.rs	read traits, generated.\n//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings \"Enum is the marker\" and \"N prefix, Empty\"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.\n	read traits, generated.\n	1	-
+DG828-the-prelude-has-no-literal-line	dom-gen/src/render_prelude.rs	read traits, generated.\n//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings \"Enum is the marker\" and \"N prefix, Empty\"): the traits of the owners and dictionaries whose members literal types made mappable, and the moved dictionaries' paths, generated.\n	read traits, generated.\n	1	-
 DG950-a-constant-agrees-whatever-its-value	dom-gen/src/owner_constants.rs	.any(|(other, text, _)| other == name && text == value)	.any(|(other, text, _)| other == name && !text.is_empty())	1	-
 DG951-an-instance-constant-the-class-lacks-passes	dom-gen/src/owner_constants.rs	.find(|(name, value, _)| !has(&class, name, value))	.find(|(name, value, _)| !has(&class, name, value) && false)	1	-
 DG952-a-constant-on-both-sides-must-also-be-inherited	dom-gen/src/owner_constants.rs	if has(&found, &name, &value) {	if false {	1	-
@@ -1014,9 +1014,9 @@ DG1040-a-marker-file-gets-no-sink-line	dom-gen/src/area_files.rs	+ crate::sink_m
 DG1041-the-root-variable-is-ignored	dom-gen/src/crate_root.rs	root_from(std::env::var_os("TYPEWRIGHT_ROOT"))	root_from(std::option::Option::None)	1	-
 DG1042-without-a-root-dom-gen-reads-itself	dom-gen/src/crate_root.rs	|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),	|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("."),	1	-
 DG1043-a-given-root-is-not-used	dom-gen/src/crate_root.rs	std::path::PathBuf::from,	|_| std::path::PathBuf::from("."),	1	-
-# --- I3 (iteration landing, Scott's ruling "Full combinator set"): a generic receiver whose inline bound goes beyond Ty is restrictive, so DOMTokenList.forEach stays.
+# --- I3 (iteration landing, the owner's ruling "Full combinator set"): a generic receiver whose inline bound goes beyond Ty is restrictive, so DOMTokenList.forEach stays.
 DG1044-arrays-shadow-all-values	dom-gen/src/read_hand_surface.rs	segment.ident != "Ty"	segment.ident != "Ty" && segment.ident != "ArrayOf"	1	-
-# --- I4 (iteration landing, Scott's ruling "Replace with a match"): dom-gen emits LiteralEnum::ALL in declaration order for every generated literal enum.
+# --- I4 (iteration landing, the owner's ruling "Replace with a match"): dom-gen emits LiteralEnum::ALL in declaration order for every generated literal enum.
 DG1045-literal-table-repeats-the-first-value	dom-gen/src/area_files.rs	crate::literal_variant::literal_variant(text)))	crate::literal_variant::literal_variant(&texts[0])))	1	-
 DG1046-literal-table-omits-its-members	dom-gen/src/area_files.rs	&[{variants}];\n	&[];\n	1	-
 DG1047-literal-impl-omits-the-table	dom-gen/src/render_literal_enum.rs	\n{items}}}\n	\n}}\n	1	-
@@ -1192,7 +1192,7 @@ DG1208-omit-owner-history	dom-gen/src/area_files.rs	&& all.contains("crate::rust
 DG1209-omit-area-history	dom-gen/src/area_files.rs	names.iter().any(|name| algorithm_born.contains(*name))	false	1	-
 DG1210-omit-eponym-history	dom-gen/src/area_files.rs	|| eponym_whole.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")	|| false	1	-
 DG1211-backdate-static	dom-gen/src/generated_member.rs	&& !signature.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")	&& true	1	-
-DG1212-omit-exports-history	dom-gen/src/render_prelude.rs	TW-7 string or Algorithm, on Scott	TW-7 unrelated, on Scott	2	-
+DG1212-omit-exports-history	dom-gen/src/render_prelude.rs	TW-7 string or Algorithm, on the owner	TW-7 unrelated, on the owner	2	-
 # --- TW-7 overloads: selection, supplied widths, naming and forwarding
 DG1213-formal-width	dom-gen/src/overload_selection.rs	"{}_{width}", base.trim_end_matches('_')	"{}_{}", base.trim_end_matches('_'), sig.parameters.len()	1	-
 DG1214-reverse-operands	dom-gen/src/overload_selection.rs	parameters: prefix.to_vec(),	parameters: prefix.iter().rev().cloned().collect(),	1	-

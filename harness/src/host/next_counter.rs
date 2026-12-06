@@ -4,7 +4,8 @@
 //! `next_timer_seq`), so they live in the engine heap like everything else the host keeps.
 //!
 //! Revision History
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Takes the next value of the counter `name`: 1 the first time, then 2, 3, ...
 pub fn next_counter(name: &str, context: &mut boa_engine::Context) -> boa_engine::JsResult<u64> {

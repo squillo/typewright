@@ -4,9 +4,10 @@
 //! compared is the program, not its whitespace or quoting.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-24T01:15:00Z @AI(PRD-875-EXT P2): an empty named import is folded to a side-effect import
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-24T01:15:00Z @AI(typewright-v1 P2): an empty named import is folded to a side-effect import
 //!   (`fold_empty_imports`), the same fold `erase` applies, so the two spellings of one program compare equal.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The JavaScript as oxc prints it after parsing it. The text must parse; this returns the parse
 /// errors if it does not.

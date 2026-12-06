@@ -1,8 +1,8 @@
 //! A native promise adopts its input before calling a fulfilment handler.
 //!
 //! Revision History
-//! - 2026-11-29T03:12:10Z @AI(PRD-875-EXT unpushed landings review, on Scott's ruling "Adversarial correctness and security review"): NEW.
-//! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): NEW. Reject a nested fulfilment payload.
+//! - 2026-11-29T03:12:10Z @AI(typewright-v1 unpushed landings review, on the owner's ruling "Adversarial correctness and security review"): NEW.
+//! - 2026-11-29T17:29:18Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): NEW. Reject a nested fulfilment payload.
 
 fn main() -> Result<(), typewright::error::build_error::BuildError> {
   // Test: a fulfilment handler for a nested promise tries to call then on its argument.

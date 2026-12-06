@@ -34,14 +34,15 @@
 //! browsers are not run for any example.
 //!
 //! Revision History
-//! - 2026-11-05T14:25:38Z @AI(PRD-875-EXT D0): NEW.
-//! - 2026-11-05T14:34:21Z @AI(PRD-875-EXT D0): de-duplication. Added `Made<T>`, `by_id` and
+//! - 2026-11-05T14:25:38Z @AI(typewright-v1 D0): NEW.
+//! - 2026-11-05T14:34:21Z @AI(typewright-v1 D0): de-duplication. Added `Made<T>`, `by_id` and
 //!   `by_id_expr` (the one home of `const <name> = document.getElementById(..);`) and one test.
-//! - 2026-11-05T15:06:14Z @AI(PRD-875-EXT D0): R-e. The harness `common` builders now delegate to this kit, so the preamble no longer calls them twins.
-//! - 2026-11-05T15:06:34Z @AI(PRD-875-EXT D0): `or` (`||`) joins `eq` and `plus`; the end-to-end S1 matrix needed it and had built it privately.
-//! - 2026-11-06T01:05:36Z @AI(PRD-875-EXT D0): data contracts. `listen::<E>` registers a listener by event TYPE (name from `EventKey::NAME`, member from `host_member`), `Click` aliases the click key, and `getElementById` reads its const; no event or host-member name is a string literal in this kit outside its tests.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-05T15:06:14Z @AI(typewright-v1 D0): R-e. The harness `common` builders now delegate to this kit, so the preamble no longer calls them twins.
+//! - 2026-11-05T15:06:34Z @AI(typewright-v1 D0): `or` (`||`) joins `eq` and `plus`; the end-to-end S1 matrix needed it and had built it privately.
+//! - 2026-11-06T01:05:36Z @AI(typewright-v1 D0): data contracts. `listen::<E>` registers a listener by event TYPE (name from `EventKey::NAME`, member from `host_member`), `Click` aliases the click key, and `getElementById` reads its const; no event or host-member name is a string literal in this kit outside its tests.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Any build-time refusal: a name the model refuses, or a value the model will not build.
 pub type Failure = std::boxed::Box<dyn std::error::Error>;

@@ -9,10 +9,11 @@
 //! reading of a good one, then one-byte tampers that change the tree the model would have, which the reading must
 //! show as a different digest.
 //!
-//! PRD-875-EXT TW-11 L12.
+//! typewright-v1 TW-11 L12.
 //!
 //! Revision History
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.

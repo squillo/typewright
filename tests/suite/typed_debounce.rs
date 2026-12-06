@@ -1,4 +1,4 @@
-//! A debounce written through the typed timer door and the sealed timer cell (tour gaps G5 and G6, on Scott's rulings
+//! A debounce written through the typed timer door and the sealed timer cell (tour gaps G5 and G6, on the owner's rulings
 //! "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)").
 //!
 //! The program has the shape of the tour's `autosave`: a timer cell, a click listener that restarts it, and a callback
@@ -27,8 +27,9 @@
 //! `dom-window` and `dom-files-storage` (`tests/suite/main.rs` gates it), because `localStorage` and its members are generated.
 //!
 //! Revision History
-//! - 2026-12-01T19:29:51Z @AI(PRD-875-EXT tour gaps G5 and G6, on Scott's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): NEW.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-01T19:29:51Z @AI(typewright-v1 tour gaps G5 and G6, on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): NEW.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The TypeScript projection of the program.
 const PRINTED_TS: &str = "(function () {\n  let timer: number = 0;\n  document.addEventListener('click', (event: MouseEvent): void => {\n    clearTimeout(timer);\n    timer = setTimeout((): void => {\n      const saved = localStorage.getItem('draft_saved');\n      localStorage.setItem('draft_saved', saved === null ? 'once' : 'again');\n    }, 300);\n  }, false);\n})();\n";

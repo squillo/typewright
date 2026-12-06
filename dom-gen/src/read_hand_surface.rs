@@ -16,13 +16,14 @@
 //!   the methods every value has.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
-//! - 2026-11-25T23:24:18Z @AI(PRD-875-EXT TW-7 step (e), on Scott's rulings "Admit in_worker names" and "Re-pin both"): each variant's `in_worker` is read when `impl DomInterface` has the fn, as `has_class` is; the test literals gain `in_worker: None`, and a test, appended last, reads it and refuses a variant missing from it.
-//! - 2026-11-28T20:57:53Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): keep methods restricted to an array out of the methods every value has.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through read hand surface.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): only a unit variant of `DomInterface` is a hand interface; `Lib(LibClass)` holds the generated table.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's ruling "Traits + prelude"): the methods every `Ex` or `Var` has, read into `every_value`.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): the names of the `Block` methods, read into `block_methods`; their test, appended LAST.
+//! - 2026-11-25T23:24:18Z @AI(typewright-v1 TW-7 step (e), on the owner's rulings "Admit in_worker names" and "Re-pin both"): each variant's `in_worker` is read when `impl DomInterface` has the fn, as `has_class` is; the test literals gain `in_worker: None`, and a test, appended last, reads it and refuses a variant missing from it.
+//! - 2026-11-28T20:57:53Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): keep methods restricted to an array out of the methods every value has.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through read hand surface.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -643,7 +644,7 @@ mod tests {
   fn in_worker_is_read_for_every_variant_when_present_and_a_missing_arm_is_refused() {
     // Test: a table with `in_worker` gives each variant its answer, and one that leaves `Event` out is refused
     // naming the variant and the fn.
-    // Justification: Scott's ruling "Admit in_worker names": the audit admits a hand interface in a worker by this
+    // Justification: the owner's ruling "Admit in_worker names": the audit admits a hand interface in a worker by this
     // answer, so every variant's answer must reach the check against lib.webworker.d.ts.
     let table = TABLE.replace("pub const fn is_node", "pub const fn in_worker(self) -> bool { match self { DomInterface::Element => false, DomInterface::Event => true } }\n      pub const fn is_node");
     match read(&[("d.rs", &table)]) {

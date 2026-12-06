@@ -2,7 +2,7 @@
 //!
 //! Each name is a `HeaderName`. Each value is normalised as WHATWG Fetch does (leading and trailing tab,
 //! space, LF and CR removed) and then refused if it still holds a NUL, a LF or a CR. Two rules are stricter
-//! than a browser's `Headers`, both Scott's rulings of 2026-11-01:
+//! than a browser's `Headers`, both the owner's rulings of 2026-11-01:
 //!
 //! - DH-1: `Set-Cookie` and `Set-Cookie2` are REFUSED. A browser hides them from a script, so a row that set
 //!   one would read back here and read `null` there.
@@ -16,7 +16,8 @@
 //! yet; the one that does must refuse it, and this note is where that is owed.
 //!
 //! Revision History
-//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): NEW.
+//! - 2026-11-15T14:50:00Z @AI(typewright-v1 D3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The names a browser never shows a script on a response (WHATWG Fetch "forbidden response-header name").
 const FORBIDDEN: [&str; 2] = ["set-cookie", "set-cookie2"];

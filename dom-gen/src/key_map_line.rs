@@ -1,13 +1,14 @@
 //! `key_map_line`: the revision line of a generated area module that declares the module of an event or tag map.
 //!
 //! Revision History
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The EventIn/listen revision line when `text` (an area's listing of its own modules' paths) names one of the map
 /// paths `maps`, and nothing otherwise.
 pub fn key_map_line(text: &str, maps: &[std::string::String]) -> &'static str {
   if maps.iter().any(|path| text.contains(path.as_str())) {
-    "//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings \"Two new traits\", \"Block::listen + ListenTarget\", \"capture: bool now\", \"Checked ledger\" and \"Skip them\"): the modules of its event and tag maps, generated.\n"
+    "//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings \"Two new traits\", \"Block::listen + ListenTarget\", \"capture: bool now\", \"Checked ledger\" and \"Skip them\"): the modules of its event and tag maps, generated.\n"
   } else {
     ""
   }

@@ -4,13 +4,14 @@
 //! text, as `constructor_line` is, and no other file's history changes.
 //!
 //! Revision History
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW; it replaces the
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW; it replaces the
 //!   text door's earlier `plain_text_line`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The typed content model's revision line when `text` implements `ContentModel`, and nothing otherwise.
 pub fn content_model_line(text: &str) -> &'static str {
   if text.contains("impl crate::rust::content_model::ContentModel for ") {
-    "//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling \"Typed content model (Recommended)\"): its `ContentModel` impl, naming the content model of its tags, generated.\n"
+    "//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling \"Typed content model (Recommended)\"): its `ContentModel` impl, naming the content model of its tags, generated.\n"
   } else {
     ""
   }

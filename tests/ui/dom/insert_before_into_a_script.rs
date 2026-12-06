@@ -1,7 +1,7 @@
 //! Test: `insert_before` does not put a text node into a script element.
 //!
 //! Revision History
-//! - 2026-12-05T02:29:02Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-05T02:29:02Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): NEW.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(

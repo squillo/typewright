@@ -1,8 +1,9 @@
 //! `read_list`: a mutant list from a file.
 //!
 //! Revision History
-//! - 2026-10-26T04:55:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-26T04:55:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The rows of the list at `path`, or why it cannot be used.
 pub fn read_list(

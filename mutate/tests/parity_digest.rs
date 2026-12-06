@@ -7,11 +7,12 @@
 //! so the expected values come from outside this crate. It FAILS, never skips, if neither tool runs: a digest that
 //! could not be compared has not been checked.
 //!
-//! Like `parity_lists` it runs an external program, so it is not part of the `mutate` gate's judge (SQUILLO_BOOK
+//! Like `parity_lists` it runs an external program, so it is not part of the `mutate` gate's judge (the design book
 //! ch15 §320).
 //!
 //! Revision History
-//! - 2026-10-28T00:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

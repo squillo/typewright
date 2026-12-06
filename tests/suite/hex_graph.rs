@@ -1,5 +1,5 @@
 //! The hexagonal shape, proven: the domain value objects are in hexser's graph, and no file of the core
-//! constructs an adapter (SQUILLO_BOOK ch15 §527 "Hexagonal shape").
+//! constructs an adapter (the design book ch15 §527 "Hexagonal shape").
 //!
 //! PRESENCE-ONLY. Each registered name is asked for and must be found as a Domain value object, and no edge is
 //! asserted between them. The one count (the tripwire M4) is over this crate's own modules: the value objects
@@ -8,15 +8,16 @@
 //! arm that shows it can fail.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-2/§527 hexagonal shape): NEW.
-//! - 2026-11-18T16:40:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's word "Yes, register Name"): `Name` added, last, to the
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-2/§527 hexagonal shape): NEW.
+//! - 2026-11-18T16:40:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's word "Yes, register Name"): `Name` added, last, to the
 //!   presence list (16 to 17); no entry changed.
-//! - 2026-11-18T23:12:58Z @AI(PRD-875-EXT lane H, hexser 0.6 to 0.7, on Scott's word "Yes, all ten in 1.1.70, in parallel"): the graph cell `the_architecture_graph_has_no_findings`, with an arm that shows the reader reports a dangling edge.
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
-//! - 2026-11-20T14:59:24Z @AI(PRD-875-EXT TW-10 E4, the sibling session shape): `EnvironmentSession` added, last, to the registered value objects.
-//! - 2026-11-20T15:16:13Z @AI(PRD-875-EXT TW-10 E5, the tripwire M4): the count cell `the_value_objects_hexser_holds_from_this_crate_are_exactly_the_listed_ones`, with an arm that shows one listed name missing reds it; the header says what is counted.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/hex_graph.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-11-18T23:12:58Z @AI(typewright-v1 lane H, hexser 0.6 to 0.7, on the owner's word "Yes, all ten in 1.1.70, in parallel"): the graph cell `the_architecture_graph_has_no_findings`, with an arm that shows the reader reports a dangling edge.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T05:11:40Z @AI(typewright-v1 TW-10 E2, on the owner's ruling "Port + two adapters"): the cell `each_crossing_adapter_proves_the_crossing_port`, with an arm that shows the edge check can fail.
+//! - 2026-11-20T14:59:24Z @AI(typewright-v1 TW-10 E4, the sibling session shape): `EnvironmentSession` added, last, to the registered value objects.
+//! - 2026-11-20T15:16:13Z @AI(typewright-v1 TW-10 E5, the tripwire M4): the count cell `the_value_objects_hexser_holds_from_this_crate_are_exactly_the_listed_ones`, with an arm that shows one listed name missing reds it; the header says what is counted.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/hex_graph.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 
@@ -189,7 +190,7 @@ fn each_crossing_adapter_proves_the_crossing_port() {
   // `WebExtensionScripting` as Adapter-layer nodes, each of the three is in hexser's inventory, and the graph
   // hexser builds holds an `Implements` edge from each adapter onto the port; no adapter has one onto a node it
   // does not implement.
-  // Justification: Scott's ruling "Port + two adapters" puts the vendor spelling of `executeScript` behind a
+  // Justification: the owner's ruling "Port + two adapters" puts the vendor spelling of `executeScript` behind a
   // port; `implements(...)` compiles only when the adapter implements `CrossingPort`, and this cell proves the
   // edge reached the graph. A derive names its node by the full type path, so each is asked for itself rather
   // than looked up by a short name. The last assertion is the must-fail arm.

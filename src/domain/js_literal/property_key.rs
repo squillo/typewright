@@ -18,13 +18,14 @@
 //! exactly; a case variant or a longer name is an ordinary property.
 //!
 //! Revision History
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): NEW. The `__proto__` refusal moved
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): NEW. The `__proto__` refusal moved
 //!   out of `object_body` into this public leaf, so a second object-literal printer calls it instead
 //!   of copying it.
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): PropertyDefinitionEvaluation is
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): PropertyDefinitionEvaluation is
 //!   ECMA-262 §13.2.5.5 (this said §13.2.5.6), checked against the spec numbers Boa 0.21.1 quotes
 //!   at `builtins/json/mod.rs:104` and `:107`. Docs only.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The one key name an object literal's `key: value` entry does not turn into an own property.
 const PROTO_KEY: &str = "__proto__";

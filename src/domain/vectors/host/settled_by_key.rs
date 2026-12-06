@@ -9,9 +9,10 @@
 //! `CookieJar::settled` both build through this function.
 //!
 //! Revision History
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): NEW. Shared by `StorageSeed` and
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): NEW. Shared by `StorageSeed` and
 //!   `CookieJar`, so mirroring the storage rule onto the cookie jar mints no twin.
-//! - 2026-10-23T14:18:34Z @AI(PRD-875-EXT production readiness): `map(&key_of)` instead of a redundant closure (clippy::redundant_closure); same behaviour.
+//! - 2026-10-23T14:18:34Z @AI(typewright-v1 production readiness): `map(&key_of)` instead of a redundant closure (clippy::redundant_closure); same behaviour.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One item per key of `items`, as `key_of` reads keys: the last item written for that key, in
 /// ascending key order.

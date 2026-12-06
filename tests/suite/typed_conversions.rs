@@ -1,4 +1,4 @@
-//! `String()`, `Number()`, `Date.now()` and `includes` in one typed program (tour gap G8, on Scott's ruling "Build all
+//! `String()`, `Number()`, `Date.now()` and `includes` in one typed program (tour gap G8, on the owner's ruling "Build all
 //! three (Recommended)").
 //!
 //! The program is the three tour lines G8 names, written through the typed layer: the consent test of
@@ -34,8 +34,9 @@
 //! (`tests/suite/main.rs` gates it), because `document.cookie` and the ARIA members are generated.
 //!
 //! Revision History
-//! - 2026-12-01T18:13:30Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-01T18:13:30Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const consented = ('; ' + document.cookie).includes('; consent=yes');\n  document.cookie = 'saved_at=' + String(Date.now());\n  const more = document.querySelector('button');\n  if (more === null) {\n    return;\n  }\n  more.ariaPressed = String(consented);\n  const raw = more.getAttribute('data-page');\n  if (raw === null) {\n    return;\n  }\n  const page = Number(raw);\n  more.ariaLabel = 'Page ' + String(page);\n  const listed = [1, 2, 3].includes(page);\n  more.ariaExpanded = String(listed);\n})();\n";

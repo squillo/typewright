@@ -6,7 +6,7 @@
 //!
 //!
 //! Revision History
-//! - 2026-12-03T21:54:32Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
+//! - 2026-12-03T21:54:32Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -64,9 +64,9 @@ fn main() {
 // `HTMLAnchorElement`'s `set_text`.
 // Justification: each inserts a node, or writes text, into a parent whose content model no type holds (a generated
 // `Range` may point into a `<script>`, a fragment's text goes wherever the fragment is inserted, and an anchor is
-// transparent), so each is in `dom-gen/exclusions.toml` (Scott's rulings "Typed content model (Recommended)" and
+// transparent), so each is in `dom-gen/exclusions.toml` (the owner's rulings "Typed content model (Recommended)" and
 // "Type Range now"); the typed writers are the typed `Range`'s `insert_node` and the text door.
-// - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+// - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 
 // Revision History
-// - 2026-12-01T20:29:32Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): NEW.
+// - 2026-12-01T20:29:32Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed content model (Recommended)" and "Type Range now"): NEW.

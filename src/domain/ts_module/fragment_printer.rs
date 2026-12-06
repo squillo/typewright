@@ -19,12 +19,13 @@
 //! a JavaScript template is printed in `Projection::JavaScript`.
 //!
 //! Revision History
-//! - 2026-11-09T21:09:07Z @AI(PRD-875-EXT /loop, the STC lane's request for EB-4 Firefox): NEW leaf, one public
+//! - 2026-11-09T21:09:07Z @AI(typewright-v1 /loop, the STC lane's request for EB-4 Firefox): NEW leaf, one public
 //!   function (`print_fragment`). UNCOMPILED.
-//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_fragment` prints a fragment in any vocabulary, `V` inferred from the fragment, so every caller compiles unchanged; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: the fragment's sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; re-pinned with Scott's permission (only the write's line changes).
+//! - 2026-11-18T20:10:09Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Always"): one test: a sink write in a fragment prints as a block declaring its own wrapper.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_fragment` prints a fragment in any vocabulary, `V` inferred from the fragment, so every caller compiles unchanged; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): test only: the fragment's sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; re-pinned with the owner's permission (only the write's line changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Prints `fragment` at `base_indent` levels in `style` and `projection`: its statements one per
 /// line, no wrapper, no trailing line break (the module documentation).
@@ -109,7 +110,7 @@ mod tests {
     // Test: a fragment holding `el.innerHTML = '<p>w</p>'` prints, at its base indent, a block holding the
     // wrapper's `const` and then the write through it.
     // Justification: a fragment lands inside a consumer's function, whose top it does not own, so no script-wide
-    // wrapper is in scope; the write must still never reach the sink unwrapped (Scott's ruling "Always").
+    // wrapper is in scope; the write must still never reach the sink unwrapped (the owner's ruling "Always").
     let el = match crate::domain::js_literal::js_ident::JsIdent::new("el") {
       std::result::Result::Ok(ident) => crate::domain::ts_module::expr::Expr::ident(ident),
       std::result::Result::Err(refusal) => std::panic!("fixture name: {refusal}"),

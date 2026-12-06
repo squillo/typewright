@@ -2,11 +2,12 @@
 //!
 //! A `Result` is the enum `Ok(T) | Err(E)` it is declared as in Rust and in N Lang's std, so its spelling is two
 //! newtype variants under the one enum rule, `{ Ok: T } | { Err: E }`, and not §24.8's `{ ok: T } | { err: E }`
-//! (Scott's ruling "{ Ok: T } | { Err: E }": the type matches the wire for both). A closed set of strings is
+//! (the owner's ruling "{ Ok: T } | { Err: E }": the type matches the wire for both). A closed set of strings is
 //! refused when it is empty or names one string twice.
 //!
 //! Revision History
-//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): NEW.
+//! - 2026-11-19T13:51:00Z @AI(typewright-v1, the data model, on the owner's rulings "One Rust-semantic core" and "{ Ok: T } | { Err: E }"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A type of the data model.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -142,7 +143,7 @@ mod tests {
   #[test]
   fn a_result_is_the_enum_ok_or_err() {
     // Test: `Result<string, number>` is `{ Ok: string } | { Err: number }`.
-    // Justification: Scott's ruling "{ Ok: T } | { Err: E }": Result is the enum it is declared as, externally
+    // Justification: the owner's ruling "{ Ok: T } | { Err: E }": Result is the enum it is declared as, externally
     // tagged, so the TypeScript type is what the wire holds, `{ "Ok": v }`, for Rust and N Lang alike.
     std::assert_eq!(
       super::DataType::result(

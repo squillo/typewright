@@ -1,15 +1,16 @@
 //! THE ONE ENCODER, value form: one JavaScript string literal as a new `String`.
 //!
-//! PRD-875 plan D5, SQUILLO_BOOK ch15 §527 "The one encoder". This is a thin value-in, value-out
+//! typewright-v1 plan D5, the design book ch15 §527 "The one encoder". This is a thin value-in, value-out
 //! wrapper over the writer form (`encode_into`), which holds the only escape table; nothing here
 //! decides an escape of its own, so the two forms cannot disagree.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. The one encoder (value form).
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the tautological value-form-equals-writer-form
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. The one encoder (value form).
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the tautological value-form-equals-writer-form
 //!   test (`encode` delegates to `encode_into`) is replaced by a cross-style test tied to the
 //!   serde_json oracle.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Returns `value` as one quoted JavaScript string literal in `style`.
 ///

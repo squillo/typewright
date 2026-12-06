@@ -11,10 +11,11 @@
 //! a string-literal KEY is printed in, so no printer that writes object keys decides it again.
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Three styles; `quote_char` and `all`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `for_property_key` (a `Template` key prints
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. Three styles; `quote_char` and `all`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `for_property_key` (a `Template` key prints
 //!   as `Double`, because a template literal is never a property name).
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): the doc names the print style by its new name (`PrintStyle::SingleQuote`, `PrintStyle::DoubleQuote`); docs only.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): the doc names the print style by its new name (`PrintStyle::SingleQuote`, `PrintStyle::DoubleQuote`); docs only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The quote a string literal is printed with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

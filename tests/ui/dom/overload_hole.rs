@@ -1,7 +1,7 @@
 //! A supplied width takes one value per position.
 //!
 //! Revision History
-//! - 2026-11-29T20:13:25Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): NEW.
+//! - 2026-11-29T20:13:25Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): NEW.
 
 // Test: omit the first coordinate and give the second.
 // Justification: a hole would pass undefined to a required numeric parameter.

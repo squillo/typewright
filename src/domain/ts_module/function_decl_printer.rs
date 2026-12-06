@@ -6,10 +6,11 @@
 //! semicolon.
 //!
 //! Revision History
-//! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `async ` before `function` for an async declaration.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_function_decl` writes a declaration in any vocabulary; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-15T03:20:00Z @AI(typewright-v1 TW-11 S1, L1): NEW.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `async ` before `function` for an async declaration.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_function_decl` writes a declaration in any vocabulary; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `declared` at the writer's position; it does not end the line.
 pub(crate) fn print_function_decl<V: crate::domain::ts_module::vocabulary::Vocabulary>(

@@ -1,6 +1,6 @@
 //! Test: `set_text_content` is not offered on an `HTMLElement`.
 //! Revision History
-//! - 2026-12-03T21:54:32Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
+//! - 2026-12-03T21:54:32Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -23,5 +23,5 @@ fn main() {
 // extends has no content model (`element_models`), and the hand `HtmlElement` has no `ContentModel` impl.
 
 // Revision History
-// - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed text door (Recommended)"): NEW.
-// - 2026-12-01T20:29:32Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): the door is bound on the element's content model, so the justification names it and the pin is the `ContentModel` bound; the program is unchanged.
+// - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed text door (Recommended)"): NEW.
+// - 2026-12-01T20:29:32Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): the door is bound on the element's content model, so the justification names it and the pin is the `ContentModel` bound; the program is unchanged.

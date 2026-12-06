@@ -10,11 +10,12 @@
 //! wrapper holds no host position, so it is built once, in `Page`, and leads a body in any vocabulary.
 //!
 //! Revision History
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): NEW leaf, one item per file:
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): NEW leaf, one item per file:
 //!   `print_block` moved here from `printer.rs`, code unchanged.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_block` prints a body in any vocabulary, through `print_led_block`, which a Page statement may lead; no printed byte changes.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-12-03T21:20:23Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_block` prints a body in any vocabulary, through `print_led_block`, which a Page statement may lead; no printed byte changes.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-03T21:20:23Z @AI(typewright-v1 G7, on the owner's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes a block: `{}` when empty, otherwise each statement on its own line one level deeper.
 pub(crate) fn print_block<V: crate::domain::ts_module::vocabulary::Vocabulary>(

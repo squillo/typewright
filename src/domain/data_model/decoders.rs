@@ -1,6 +1,6 @@
 //! `Decoders`: the checking decoders of the data model's declarations, printed as model statements.
 //!
-//! Scott's ruling "Decoder from data model (Recommended)" (tour gap G7): a value from the wire reaches a typed program
+//! the owner's ruling "Decoder from data model (Recommended)" (tour gap G7): a value from the wire reaches a typed program
 //! only through a decoder printed from the declaration of its type, a pure function from `unknown` that gives the
 //! typed value or rejects. This is the "code later" half of the data model ("Types now, code later"): the decoder and
 //! the TypeScript type (`DataDecl::module_item`) are printed from the same declarations, so a field the type has, the
@@ -35,11 +35,12 @@
 //! The helpers read Object, Array, Number, Reflect and TypeError.
 //!
 //! Revision History
-//! - 2026-12-01T19:07:01Z @AI(PRD-875-EXT tour gap G7 design spike, on Scott's ruling "Decoder from data model (Recommended)"): NEW.
-//! - 2026-12-03T21:09:14Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
-//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
-//! - 2026-12-03T21:41:58Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
-//! - 2026-12-03T23:27:00Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Preserve a declared __proto__ field as an own data property.
+//! - 2026-12-01T19:07:01Z @AI(typewright-v1 tour gap G7 design spike, on the owner's ruling "Decoder from data model (Recommended)"): NEW.
+//! - 2026-12-03T21:09:14Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
+//! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-03T21:41:58Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
+//! - 2026-12-03T23:27:00Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Preserve a declared __proto__ field as an own data property.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The decoders a script needs, each printed once, by name.
 pub struct Decoders {
@@ -641,7 +642,7 @@ impl Decoders {
   }
 
   /// `Object.prototype.hasOwnProperty.call(value, 'key') && 'key' in value ? value.key : undefined`: the record's
-  /// OWN value at `key`, or `undefined` (Scott's ruling "Own-property guard"). The `in` test is what TypeScript
+  /// OWN value at `key`, or `undefined` (the owner's ruling "Own-property guard"). The `in` test is what TypeScript
   /// narrows `value` on, so the read is `unknown`, never `any`.
   fn own(
     key: &crate::domain::ts_module::member_name::MemberName,

@@ -9,12 +9,13 @@
 //! answers only "which capability does this spelling belong to".
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
-//! - 2026-11-20T05:03:01Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER` joins ExtensionRuntime, beside `CHROME`.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "One reductive landing first"): `WINDOW` joins Dom and `SELF` joins GlobalScope, each appended last in its list, so the audit roots a chain at either as it does at `globalThis`.
-//! - 2026-11-27T21:59:08Z @AI(PRD-875-EXT security landing SEC-8, on Scott's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER` join Dom, appended last after `WINDOW`, so the audit roots a chain at each where there is a DOM and refuses each where there is none, as it does `window`.
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Include interval scheduling and cancellation in Timers.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the 24 new member consts, each appended last in its list: `chrome.runtime`, a port's events and `chrome.storage` join ExtensionRuntime (every extension context has them); `chrome.permissions` and the registered content scripts join ExtensionScripting (a content script has neither); `contains` and `insertBefore` join Dom; the nine built-ins join Language. A test, appended last.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-10 E1): NEW.
+//! - 2026-11-20T05:03:01Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `BROWSER` joins ExtensionRuntime, beside `CHROME`.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-8, on the owner's ruling "One reductive landing first"): `WINDOW` joins Dom and `SELF` joins GlobalScope, each appended last in its list, so the audit roots a chain at either as it does at `globalThis`.
+//! - 2026-11-27T21:59:08Z @AI(typewright-v1 security landing SEC-8, on the owner's ruling "Add all three"): `FRAMES`, `PARENT` and `OPENER` join Dom, appended last after `WINDOW`, so the audit roots a chain at each where there is a DOM and refuses each where there is none, as it does `window`.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Include interval scheduling and cancellation in Timers.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the 24 new member consts, each appended last in its list: `chrome.runtime`, a port's events and `chrome.storage` join ExtensionRuntime (every extension context has them); `chrome.permissions` and the registered content scripts join ExtensionScripting (a content script has neither); `contains` and `insertBefore` join Dom; the nine built-ins join Language. A test, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The host member names `capability` covers, in a fixed order.
 pub const fn capability_members(

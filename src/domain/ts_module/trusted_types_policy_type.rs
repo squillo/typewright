@@ -1,7 +1,7 @@
 //! The TypeScript type the printer gives a Trusted Types policy: `{ createHTML: (html: string) => string }`.
 //!
 //! The pinned TypeScript (6.0.3) declares no Trusted Types: no `trustedTypes`, no `TrustedHTML`, and `innerHTML`
-//! is a plain `string`. On Scott's ruling "One ambient declaration" (2026-11-18) the printed TypeScript declares
+//! is a plain `string`. On the owner's ruling "One ambient declaration" (2026-11-18) the printed TypeScript declares
 //! what it uses, and this is that type. `createHTML` is typed as returning `string`: the ONE stated place where
 //! the printed types differ from run time, because a real policy returns a `TrustedHTML`, which every HTML sink
 //! accepts and which stringifies to the same markup. The same shape types the rules object handed to
@@ -9,9 +9,10 @@
 //! (`trusted_types_prelude`).
 //!
 //! Revision History
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One ambient declaration"): NEW.
-//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning the printed type.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "One ambient declaration"): NEW.
+//! - 2026-11-18T20:10:09Z @AI(typewright-v1 TW-11, Trusted Types): one test pinning the printed type.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `{ createHTML: (html: string) => string }`.
 pub(crate) fn trusted_types_policy_type() -> crate::domain::ts_module::types::TsType {

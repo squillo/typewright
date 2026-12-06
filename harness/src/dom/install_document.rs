@@ -7,13 +7,14 @@
 //! so selectors never match it.
 //!
 //! Revision History
-//! - 2026-10-23T15:38:18Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T16:20:00Z @AI(PRD-875-EXT P1): an `html` element between the document and the body, and
+//! - 2026-10-23T15:38:18Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T16:20:00Z @AI(typewright-v1 P1): an `html` element between the document and the body, and
 //!   `document.documentElement`: the first draft hung the body directly off the document, which no
 //!   browser does. Found by the mutation gate (D21): nothing could tell "the document is a parent" from
 //!   "the document is an element" while no element sat above the body.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Creates and registers the document.
 pub fn install_document(

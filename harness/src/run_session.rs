@@ -18,25 +18,26 @@
 //! `run_environment_session` instead (TW-10 E4).
 //!
 //! Revision History
-//! - 2026-10-23T15:02:48Z @AI(PRD-875-EXT P1): NEW. Classic scripts only; modules and host bindings follow.
-//! - 2026-10-23T19:40:00Z @AI(PRD-875-EXT P1): ES modules and stub modules are bound: the artifact runs
+//! - 2026-10-23T15:02:48Z @AI(typewright-v1 P1): NEW. Classic scripts only; modules and host bindings follow.
+//! - 2026-10-23T19:40:00Z @AI(typewright-v1 P1): ES modules and stub modules are bound: the artifact runs
 //!   by its kind, stubs are checked and registered, and the outcome reports requested specifiers and
 //!   refusals. A classic or module-kind prelude is still `Malformed`; only a seeded host stays
 //!   `Unsupported`.
-//! - 2026-10-24T04:00:00Z @AI(PRD-875-EXT P1): the host state is bound (`host`): storage, cookies and
+//! - 2026-10-24T04:00:00Z @AI(typewright-v1 P1): the host state is bound (`host`): storage, cookies and
 //!   location are seeded from the session's `HostEnv` before any script loads, and the outcome carries the
 //!   env as the run left it (`settled()`) and the effects it recorded (navigations). A seeded host is no
 //!   longer refused wholesale: only FETCH ROWS stay `Unsupported`, and a location that is not a URL is
 //!   `Malformed`.
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the session owns its fixed clock and hands it to the context and to
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): the session owns its fixed clock and hands it to the context and to
 //!   the kickoffs, so `AdvanceTime` moves the time a script reads.
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): FETCH IS BOUND: a session with fetch rows is no longer refused
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): FETCH IS BOUND: a session with fetch rows is no longer refused
 //!   (`Unsupported`); `install_host` takes the whole fixture, the outcome's refusals gain the fetch refusals
-//!   (`read_refusals`), and its effects gain the recorded requests. Scott's per-edit permission covered the
+//!   (`read_refusals`), and its effects gain the recorded requests. the owner's per-edit permission covered the
 //!   one test that pinned the old refusal.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): the body moved to `run_in_world`,
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the per-environment world): the body moved to `run_in_world`,
 //!   which this calls with the page's environment, so the run is the one it was; the world is built by
 //!   `install_world`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `session` to an outcome, or says why it cannot.
 pub fn run_session(

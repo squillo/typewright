@@ -4,13 +4,14 @@
 //! A missing file is `Absent` (the one refusal that says how to write one). Anything else that is not a plain
 //! file the process can read is `Unreadable`: a symbolic link or a directory put where the receipt belongs is
 //! never followed, so a link cannot point the check at a file somebody else made. The size limit is a control on
-//! an input that anything may have written (SQUILLO_BOOK ch15 §235): a file longer than the decoder's limit is
+//! an input that anything may have written (the design book ch15 §235): a file longer than the decoder's limit is
 //! `Oversize` BEFORE a byte is read, and the read itself is bounded to one byte past the limit, so a file that
 //! grows between the stat and the read still cannot make this allocate without limit.
 //!
 //! Revision History
-//! - 2026-11-06T19:55:30Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:55:30Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `path` as text for a problem.
 fn shown(path: &std::path::Path) -> std::string::String {
@@ -164,7 +165,7 @@ mod tests {
   fn a_file_larger_than_the_limit_is_oversize_before_it_is_read() {
     // Test: a file of MAX_BYTES + 7 bytes is `Oversize` carrying the limit and its true length (7 past the limit,
     // which a read bounded to one byte past could not have reported).
-    // Justification: an over-limit input is refused loudly and unread (SQUILLO_BOOK ch15 §235); the exact length in
+    // Justification: an over-limit input is refused loudly and unread (the design book ch15 §235); the exact length in
     // the problem shows the refusal came from the stat, not from reading.
     let dir = scratch("oversize");
     let path = dir.join("big.txt");

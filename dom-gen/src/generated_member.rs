@@ -17,24 +17,25 @@
 //!
 //! A member that names `StringOrUrlPatternInit` has an earlier form, the one the mechanisms before that union
 //! generated (`before_url_pattern_input`): none when the union is a required parameter, its result or its type, and
-//! the same call stopped before its first optional or rest parameter of the union otherwise (Scott's ruling "Stop at
+//! the same call stopped before its first optional or rest parameter of the union otherwise (the owner's ruling "Stop at
 //! first unmapped").
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): a call's `trailing` parameters, a field appended LAST, render as `OptionalArg` bounds and a rest slice, and its body as `call_trailing`; its doc names the trailing parameters it does not take yet; a call with none renders as before, byte for byte. The existing test gives its calls no trailing parameters, and no expected value changed; the trailing call's test, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): `Index`, a variant appended LAST: `index(&self, &i)`, ending in `read_index` and typed `OrUndefined`; its test, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
-//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): `before_promise`, appended LAST: whether a mechanism before Promise spelling generated the member (no type in its signature names `Promise`); `earlier` asks it too, so a member that names a promise is not earlier; the existing test's members name no promise and no expected value changed; the promise members' test, appended LAST.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `Keyed`, appended LAST: a call keyed by a tag; its arms in each method, and its test, appended LAST. A keyed member is neither `before_promise` nor `earlier`, a later mechanism's, so no earlier line is derived from it (Scott's ruling "Earlier lines on earlier text").
-//! - 2026-11-26T14:27:20Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the member (its signature names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-29T03:08:18Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep members introduced by primitive and DOM unions out of the first member revision.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through generated member.
-//! - 2026-11-29T20:11:35Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): keep the new algorithm signatures out of pre-array class history.
-//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): distinguish supplied-width calls in documentation and historical views.
-//! - 2026-11-29T21:33:12Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): `before_url_pattern_input`, appended LAST: the member as the mechanisms before that union generated it, for the views every earlier revision line reads; its test, appended LAST.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on the owner's ruling "Re-pin the two"): a write's value and a call's arguments are `Assignable` to their types; the write's and the two-argument call's pinned signatures are re-pinned by that ruling, and no other expected value changed.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): a call's `trailing` parameters, a field appended LAST, render as `OptionalArg` bounds and a rest slice, and its body as `call_trailing`; its doc names the trailing parameters it does not take yet; a call with none renders as before, byte for byte. The existing test gives its calls no trailing parameters, and no expected value changed; the trailing call's test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): `Index`, a variant appended LAST: `index(&self, &i)`, ending in `read_index` and typed `OrUndefined`; its test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's ruling "Earlier lines on earlier text"): `earlier`, appended LAST: whether an earlier mechanism already generated the member; its test, appended LAST.
+//! - 2026-11-25T17:47:18Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Out of every earlier line"): `before_promise`, appended LAST: whether a mechanism before Promise spelling generated the member (no type in its signature names `Promise`); `earlier` asks it too, so a member that names a promise is not earlier; the existing test's members name no promise and no expected value changed; the promise members' test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `Keyed`, appended LAST: a call keyed by a tag; its arms in each method, and its test, appended LAST. A keyed member is neither `before_promise` nor `earlier`, a later mechanism's, so no earlier line is derived from it (the owner's ruling "Earlier lines on earlier text").
+//! - 2026-11-26T14:27:20Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the member (its signature names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-29T03:08:18Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): keep members introduced by primitive and DOM unions out of the first member revision.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through generated member.
+//! - 2026-11-29T20:11:35Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): keep the new algorithm signatures out of pre-array class history.
+//! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): distinguish supplied-width calls in documentation and historical views.
+//! - 2026-11-29T21:33:12Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): `before_url_pattern_input`, appended LAST: the member as the mechanisms before that union generated it, for the views every earlier revision line reads; its test, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A read, a write, a call, an index read or a keyed call of one member, with the 1-based line that declares it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -397,7 +398,7 @@ impl GeneratedMember {
 
   /// Whether a mechanism before optional and rest arguments and index reads already generated it: a read, a write,
   /// or a call with no trailing parameter, taken or left out, that names no `Promise` and is not keyed by a tag. A
-  /// file's earlier revision lines read only these (Scott's rulings "Earlier lines on earlier text" and "Out of every
+  /// file's earlier revision lines read only these (the owner's rulings "Earlier lines on earlier text" and "Out of every
   /// earlier line").
   pub fn earlier(&self) -> bool {
     self.before_promise()
@@ -411,7 +412,7 @@ impl GeneratedMember {
 
   /// Whether a mechanism before Promise spelling already generated it: it is not keyed by a tag, which TagKey, a
   /// later mechanism, generates, and no type in its signature names `Promise`, which only that mechanism maps. The
-  /// optional-and-rest and index lines read only these, as the earlier lines read only the earlier ones (Scott's
+  /// optional-and-rest and index lines read only these, as the earlier lines read only the earlier ones (the owner's
   /// rulings "Out of every earlier line" and "Earlier lines on earlier text").
   pub fn before_promise(&self) -> bool {
     self.before_collections()
@@ -422,7 +423,7 @@ impl GeneratedMember {
   /// Whether a mechanism before arrays already generated it: its signature names no array marker (`names_array`) and
   /// none of the paths `born` of the dictionaries only arrays made buildable (`array_born_dictionaries`), which only
   /// that mechanism maps. Every view an earlier revision line is derived from reads only these (the arrays extension
-  /// of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier line").
+  /// of the owner's rulings "Earlier lines on earlier text" and "Out of every earlier line").
   pub fn before_arrays(&self, born: &[std::string::String]) -> bool {
     let signature = self.signature();
     self.before_collections()
@@ -476,7 +477,7 @@ impl GeneratedMember {
   /// The member as the mechanisms before `string | URLPatternInit` generated it, which every view an earlier revision
   /// line reads holds in its place. Only that union maps to `StringOrUrlPatternInit`, so a member that names it as a
   /// read or written type, an index value, a required parameter or a result had no earlier form: none. A call that
-  /// takes it at an optional or rest parameter stopped before that one (Scott's ruling "Stop at first unmapped"), and
+  /// takes it at an optional or rest parameter stopped before that one (the owner's ruling "Stop at first unmapped"), and
   /// its doc names that parameter and every later one as not taken yet. Any other member is unchanged.
   pub fn before_url_pattern_input(&self) -> std::option::Option<Self> {
     let union = "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit";
@@ -848,7 +849,7 @@ mod tests {
     // `before_promise`, and only the read is `earlier`.
     // Justification: the optional-and-rest and index lines are derived from the members a mechanism before Promise
     // spelling generated, and the earlier lines from the earlier ones among them, so a member that names a promise
-    // counted there would stamp a line those mechanisms never earned (Scott's ruling "Out of every earlier line").
+    // counted there would stamp a line those mechanisms never earned (the owner's ruling "Out of every earlier line").
     let s = std::string::String::from;
     let promise = || ty("crate::rust::promise::Promise<S>", &[]);
     let read = |value: crate::mapped_type::MappedType| super::GeneratedMember::Read {
@@ -915,7 +916,7 @@ mod tests {
     // nor `earlier`.
     // Justification: these strings are the generated Rust; a keyed member that took a string, returned another
     // element or passed another name would compile and print another script, and one counted in either view would
-    // stamp an earlier mechanism's revision line on a file it never changed (Scott's ruling "Earlier lines on earlier
+    // stamp an earlier mechanism's revision line on a file it never changed (the owner's ruling "Earlier lines on earlier
     // text").
     let s = std::string::String::from;
     let made = super::GeneratedMember::Keyed {
@@ -971,7 +972,7 @@ mod tests {
     // `before_arrays`; a read of `S`, a call taking `Older` and returning `Promise<S>`, and an index read of `S` are.
     // Justification: an earlier mechanism's line is derived only from members that are `before_arrays`, so a member
     // the arrays mechanism generated, by an array it names or by a dictionary only arrays made buildable, which names
-    // no array itself, must not count, and one an earlier mechanism generated must (the arrays extension of Scott's
+    // no array itself, must not count, and one an earlier mechanism generated must (the arrays extension of the owner's
     // rulings "Earlier lines on earlier text" and "Out of every earlier line").
     let s = std::string::String::from;
     let born = [s("crate::rust::dom::core::born::Born")];
@@ -1054,7 +1055,7 @@ mod tests {
     // as a required parameter or giving it, a read of it and an index read of it have no earlier form; a call and a
     // read that do not name it are unchanged.
     // Justification: every earlier revision line is derived from these forms, so the earlier views must hold each
-    // member exactly as the mechanisms before the union generated it (Scott's ruling "Stop at first unmapped").
+    // member exactly as the mechanisms before the union generated it (the owner's ruling "Stop at first unmapped").
     let s = std::string::String::from;
     let union = "crate::rust::string_or_url_pattern_init::StringOrUrlPatternInit";
     let text = ty("S", &[]);

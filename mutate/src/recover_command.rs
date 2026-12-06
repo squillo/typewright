@@ -1,12 +1,13 @@
 //! `recover_command`: puts every file in the journal back, and says which.
 //!
-//! The explicit half of Scott's "journal" ruling (the other half is the refusal in `pending_command`). Nothing is
+//! The explicit half of the owner's "journal" ruling (the other half is the refusal in `pending_command`). Nothing is
 //! recovered silently at the start of a run: a file is only rewritten when a person (or a script that chose to) asks.
 //! A failure to restore is exit 3: a file may STILL hold a mutation.
 //!
 //! Revision History
-//! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Restores every journalled file under `journal`.
 pub fn recover_command(

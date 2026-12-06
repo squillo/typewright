@@ -15,7 +15,8 @@
 //! `TsBoolean`.
 //!
 //! Revision History
-//! - 2026-12-01T18:07:13Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-01T18:07:13Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A type whose `String(value)` is plain data: `TsNumber` and `TsBoolean`, and nothing else.
 pub trait PlainText: crate::rust::ty::Ty {}

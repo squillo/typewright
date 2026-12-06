@@ -1,7 +1,8 @@
 //! Match checked enum payloads inside their narrowing scope.
 //!
 //! Revision History
-//! - 2026-12-03T23:19:02Z @AI(PRD-875-EXT G7 DEC, on Scott's instruction to build the recommended options ("get to work on the obvious")): Match checked enum payloads inside their narrowing scope.
+//! - 2026-12-03T23:19:02Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Match checked enum payloads inside their narrowing scope.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The Rust view of one checked external tag. Each field read is checked against serde's trace.
 pub trait EnumView: crate::rust::serde_trace::schema::Schema {

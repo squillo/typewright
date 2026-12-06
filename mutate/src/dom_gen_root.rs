@@ -4,11 +4,12 @@
 //! `TYPEWRIGHT_ROOT`, so no lane-B mutant reaches what the `dom-gen` gate reads, and the gate runs in lane A.
 //!
 //! Revision History
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): NEW, in its own file (one item per file), with the security landing's `src/domain/ts_module/html_sink_names.rs`, which dom-gen's agreement test reads: thirteen paths.
-//! - 2026-12-01T04:14:25Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's dom-gen finding, on Scott's ruling "Add the path and entry (Recommended)"): the TypeScript 6.0.3 scanner excerpt dom-gen's vendored test reads, `src/domain/js_literal/typescript_identifier_ranges.txt` (moved into the root crate by 30f3c9d), appended LAST: fourteen paths. Without it the gate's baseline was red in a fresh tree.
-//! - 2026-12-01T15:49:21Z @AI(PRD-875-EXT tour gap G4 take-in, on Scott's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list, `harness/src/dom/aria_reflected.rs`, which dom-gen's agreement test checks against lib.dom, appended LAST: fifteen paths (lane-B mutants ARI05 and ARI06 edit it live).
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): NEW, in its own file (one item per file), with the security landing's `src/domain/ts_module/html_sink_names.rs`, which dom-gen's agreement test reads: thirteen paths.
+//! - 2026-12-01T04:14:25Z @AI(typewright-v1 SPD-1 step R10, the release gate's dom-gen finding, on the owner's ruling "Add the path and entry (Recommended)"): the TypeScript 6.0.3 scanner excerpt dom-gen's vendored test reads, `src/domain/js_literal/typescript_identifier_ranges.txt` (moved into the root crate by 30f3c9d), appended LAST: fourteen paths. Without it the gate's baseline was red in a fresh tree.
+//! - 2026-12-01T15:49:21Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list, `harness/src/dom/aria_reflected.rs`, which dom-gen's agreement test checks against lib.dom, appended LAST: fifteen paths (lane-B mutants ARI05 and ARI06 edit it live).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
-/// The `dom-gen` gate's data (Scott's ruling "dom-gen to lane A", 2026-11-27): the variable its tests read the
+/// The `dom-gen` gate's data (the owner's ruling "dom-gen to lane A", 2026-11-27): the variable its tests read the
 /// typewright checkout through (`dom-gen/src/crate_root.rs`), the name of the private snapshot under the output
 /// directory the runner points it at, and every path below the checkout those tests read, each a file or a directory:
 /// the rustfmt config `format_rust` lays generated code out with; the manifest whose `dom-*` features `tests/fresh.rs`

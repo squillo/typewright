@@ -7,7 +7,8 @@
 //! on, because only the generated members take it.
 //!
 //! Revision History
-//! - 2026-11-22T00:23:08Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.
+//! - 2026-11-22T00:23:08Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A `Self` may be passed where a `P` is wanted.
 pub trait Assignable<P: crate::rust::ty::Ty>: crate::rust::ty::Ty {}

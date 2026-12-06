@@ -33,23 +33,23 @@
 # construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
 #
 # Revision History
-# - 2026-11-30T19:32:35Z @AI(PRD-875-EXT SPD-1 step R10, found by the VM gate's first run): `target/` is made before the PRE-FLIGHT, whose
+# - 2026-11-30T19:32:35Z @AI(typewright-v1 SPD-1 step R10, found by the VM gate's first run): `target/` is made before the PRE-FLIGHT, whose
 #   findings are written there; on a fresh tree the redirect failed, the findings file was never written, and the check passed in silence.
-# - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the `dom-gen` row says lane A, as mutate/src/gates.rs does (parity_gates compares them); this tool makes no snapshot, so it still runs dom-gen in lane B, live: lane B is every gate but the oracle.
-# - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the digest, sink, syntax and printer judges name the crate's one test binary, `suite`, and skip its book_samples, examples_tour and typed_compile_fail modules (mutate/src/gates.rs says why and carries the same rows).
-# - 2026-11-21T01:28:29Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
-# - 2026-11-20T20:37:27Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
-# - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
-# - 2026-10-26T05:50:00Z @AI(PRD-875-EXT P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, SQUILLO_BOOK ch15 §320).
-# - 2026-10-26T10:30:00Z @AI(PRD-875-EXT P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts` (the end-to-end test on a copy of the fixture), the only test that kills a mutant in `run_mutant` or `applied_edit`.
-# - 2026-10-28T16:20:00Z @AI(PRD-875-EXT P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the Rust runner's end-to-end tests); `parity_gates` compares this table with the Rust one.
-# - 2026-10-25T02:50:00Z @AI(PRD-875-EXT P1): the PRE-FLIGHT also refuses a mutant whose nth occurrence is in a commentor in `mod tests` (a no-op that "survives"); found when `TB03` of the fetch list did exactly that on the M1.
-# - 2026-10-24T23:59:00Z @AI(PRD-875-EXT P1): the `fetch` gate (the harness's fetch, Response and Headers) and 20 core mutants for
+# - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the `dom-gen` row says lane A, as mutate/src/gates.rs does (parity_gates compares them); this tool makes no snapshot, so it still runs dom-gen in lane B, live: lane B is every gate but the oracle.
+# - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the digest, sink, syntax and printer judges name the crate's one test binary, `suite`, and skip its book_samples, examples_tour and typed_compile_fail modules (mutate/src/gates.rs says why and carries the same rows).
+# - 2026-11-21T01:28:29Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): the `dom-gen` gate's judge also runs `fresh`; the GENERATED FILES paragraph says why the generated lib tables carry no mutants. mutate/src/gates.rs carries the same row.
+# - 2026-11-20T20:37:27Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the `dom-gen` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too). Lane B: it edits only dom-gen/src, but its agreement test reads the crate's src/rust and DomInterface table, which lane-B mutants edit.
+# - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `printer` gate's judge builds with `--all-features`, so the `serde-trace` front end's library tests judge its mutants (as the `syntax` gate's does); mutate/src/gates.rs carries the same row.
+# - 2026-10-26T05:50:00Z @AI(typewright-v1 P14 phase 1): the `mutate` gate (the orchestrator's own pure core, judged by its unit tests and the gate-table parity test; NOT by `parity_lists`, which reads live sources a concurrent gate may be editing, the design book ch15 §320).
+# - 2026-10-26T10:30:00Z @AI(typewright-v1 P14 phase 2): the `mutate` gate's judge also runs `fixture_verdicts` (the end-to-end test on a copy of the fixture), the only test that kills a mutant in `run_mutant` or `applied_edit`.
+# - 2026-10-28T16:20:00Z @AI(typewright-v1 P14 phase 4): the `mutate` gate's judge also runs `runner_fixture`, `runner_lanes` and `cli` (the Rust runner's end-to-end tests); `parity_gates` compares this table with the Rust one.
+# - 2026-10-25T02:50:00Z @AI(typewright-v1 P1): the PRE-FLIGHT also refuses a mutant whose nth occurrence is in a commentor in `mod tests` (a no-op that "survives"); found when `TB03` of the fetch list did exactly that on the M1.
+# - 2026-10-24T23:59:00Z @AI(typewright-v1 P1): the `fetch` gate (the harness's fetch, Response and Headers) and 20 core mutants for
 #   FetchRequest, FetchMethod, FetchScript and FetchRow in `host-core`; `C04` retargeted to its nth 2 (the fetch request's `url:` line was inserted above the navigation's, so occurrence 1 no longer was the navigation).
-# - 2026-10-24T23:30:00Z @AI(PRD-875-EXT P1): NEW. The table that scripts/verify.sh's header used to list by
-# - 2026-10-24T22:50:00Z @AI(PRD-875-EXT P1): the oracle lane judges a PRIVATE SNAPSHOT of a corpus regenerated from the unmutated generator (the live one is rewritten by lane B's mutants: a race, found when an oracle baseline went red on stale files); no more "run verify.sh first".
-# - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): `--only a,b,c` takes a comma list of gates.
-# - 2026-10-24T21:50:00Z @AI(PRD-875-EXT P1): the PRE-FLIGHT (every mutant fragment must occur nth times, counted as mutate.sh counts); it found `D01` stale after `closest` changed.
+# - 2026-10-24T23:30:00Z @AI(typewright-v1 P1): NEW. The table that scripts/verify.sh's header used to list by
+# - 2026-10-24T22:50:00Z @AI(typewright-v1 P1): the oracle lane judges a PRIVATE SNAPSHOT of a corpus regenerated from the unmutated generator (the live one is rewritten by lane B's mutants: a race, found when an oracle baseline went red on stale files); no more "run verify.sh first".
+# - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): `--only a,b,c` takes a comma list of gates.
+# - 2026-10-24T21:50:00Z @AI(typewright-v1 P1): the PRE-FLIGHT (every mutant fragment must occur nth times, counted as mutate.sh counts); it found `D01` stale after `closest` changed.
 #   hand, two lanes, per-gate judges, and a summary that fails unless every gate held.
 
 set -u

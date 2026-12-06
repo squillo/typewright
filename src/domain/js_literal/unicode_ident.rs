@@ -1,7 +1,7 @@
 //! `UnicodeIdent`: a checked identifier that may hold letters beyond ASCII. A sibling of `JsIdent`.
 //!
 //! `JsIdent` stays ASCII: its narrow set is what makes a printed name impossible to confuse with a
-//! look-alike. A name that needs another script is THIS type, which a caller has to choose (Scott's
+//! look-alike. A name that needs another script is THIS type, which a caller has to choose (the owner's
 //! ruling, 2026-11-13). The check, in this order, each with its own refusal:
 //!
 //! 1. not empty;
@@ -13,7 +13,7 @@
 //!    characters (the `unicode-ident` crate). XID is slightly narrower than the ID_Start and ID_Continue
 //!    ECMAScript names, so every name accepted here is a valid ECMAScript IdentifierName and a few
 //!    valid ones are refused; an escape (`a`) is never accepted, a backslash is no XID character;
-//! 4. it is in Unicode Normalization Form C. A name that is not is REFUSED, never rewritten (Scott's
+//! 4. it is in Unicode Normalization Form C. A name that is not is REFUSED, never rewritten (the owner's
 //!    ruling, 2026-11-15), so a composed and a decomposed spelling of one visible name can never both
 //!    be accepted, and the printed bytes are always the caller's;
 //! 5. it passes the reserved-word, restricted-global and generator-name checks of `JsIdent`;
@@ -27,13 +27,14 @@
 //! still hold a `JsIdent`.
 //!
 //! Revision History
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): NEW.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the NOT YET USABLE paragraph is replaced: a binding and a read take one through `name::Name`.
-//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`), as for the ASCII type.
-//! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document the widened binding positions.
-//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Check non-ASCII characters against the pinned scanner before minting a name.
-//! - 2026-11-29T18:14:33Z @AI(PRD-875-EXT FU take-in, on Scott's ruling "Intersect with TS 6.0.3 (Recommended)"): the freshness test reads the scanner excerpt from beside the tables, inside the root's hashed package files, so the mutation key covers what it reads (mutate's `parity_reads` refused the include from `dom-gen/vendor/`).
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): NEW.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): the NOT YET USABLE paragraph is replaced: a binding and a read take one through `name::Name`.
+//! - 2026-11-18T19:20:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`), as for the ASCII type.
+//! - 2026-11-28T21:14:17Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Reserve both script-loader bindings.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): document the widened binding positions.
+//! - 2026-11-29T17:32:37Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): Check non-ASCII characters against the pinned scanner before minting a name.
+//! - 2026-11-29T18:14:33Z @AI(typewright-v1 FU take-in, on the owner's ruling "Intersect with TS 6.0.3 (Recommended)"): the freshness test reads the scanner excerpt from beside the tables, inside the root's hashed package files, so the mutation key covers what it reads (mutate's `parity_reads` refused the include from `dom-gen/vendor/`).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A Unicode identifier that passed the check in the module documentation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

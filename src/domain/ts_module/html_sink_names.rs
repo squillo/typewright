@@ -12,12 +12,13 @@
 //!
 //! dom-gen keeps the same members out of the typed layer: the entries of `dom-gen/exclusions.toml` whose reason
 //! starts `an HTML sink`. It does not depend on the crate, so it reads this const from this file with syn, and its
-//! agreement test (`dom-gen/tests/agreement.rs`) fails unless those entries name exactly these strings (Scott's
+//! agreement test (`dom-gen/tests/agreement.rs`) fails unless those entries name exactly these strings (the owner's
 //! ruling "One reductive landing first"). So the array stays string literals, and a new HTML parser is a name
 //! appended last here and an entry there, together.
 //!
 //! Revision History
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): NEW. The five names `HtmlSinkApi::member_names` gave (`write` and `writeln` among them, kept though `document.write`'s sink write is deleted) and the six other HTML parsers dom-gen excludes, in the order `dom-gen/exclusions.toml` first names each.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): NEW. The five names `HtmlSinkApi::member_names` gave (`write` and `writeln` among them, kept though `document.write`'s sink write is deleted) and the six other HTML parsers dom-gen excludes, in the order `dom-gen/exclusions.toml` first names each.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Every member name through which a script parses a string as HTML, in the order `dom-gen/exclusions.toml` first
 /// names each.

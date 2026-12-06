@@ -2,8 +2,8 @@
 //!
 //! In order: the list is read; the gate's inputs are measured (the roots' hashes, kept for the torn-tree guard, and
 //! the base key); the ledger is asked about every row (`Partition`), and `--reverify N` picks served kills to run
-//! again (`reverify_pick`); the counts are reported (SQUILLO_BOOK ch15 §235: a cache with no measured hit rate is an
-//! unverified claim). THE UNMUTATED BASELINE RUNS ONLY IF SOMETHING MUST RUN (Scott's ruling D3): a served kill
+//! again (`reverify_pick`); the counts are reported (the design book ch15 §235: a cache with no measured hit rate is an
+//! unverified claim). THE UNMUTATED BASELINE RUNS ONLY IF SOMETHING MUST RUN (the owner's ruling D3): a served kill
 //! exists only because a baseline passed under the same base when it was written, and the write path (`run_row`) is
 //! the one place that makes a record, so a fully served gate needs none. Then each row in LIST order: served, or run
 //! through `run_row`.
@@ -13,9 +13,10 @@
 //! (`error_exit` maps it).
 //!
 //! Revision History
-//! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-10-28T15:10:00Z @AI(PRD-875-EXT P14 phase 4): reports `GateEvent`s instead of lines.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): every mutant is given the gate's first stage; the baseline still runs the full judge alone.
+//! - 2026-10-28T11:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): reports `GateEvent`s instead of lines.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): every mutant is given the gate's first stage; the baseline still runs the full judge alone.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `gate` under `settings`; `judge_environment` is what the judge is given beyond the ambient environment.
 pub fn run_gate(

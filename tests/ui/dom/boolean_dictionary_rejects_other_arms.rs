@@ -1,7 +1,7 @@
 //! A media stream requires its own constraint dictionary or a boolean.
 //!
 //! Revision History
-//! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T03:03:42Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): NEW.
 
 // Test: a number, another shape's dictionary, and its union cannot be passed as a track constraint.
 // Justification: sharing a primitive arm does not make the dictionary arms interchangeable.

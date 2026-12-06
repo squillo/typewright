@@ -5,7 +5,8 @@
 //! note, asks the same question and must not discard a kill that cost twelve seconds.
 //!
 //! Revision History
-//! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-27T23:20:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Names the key's layout (see `gate_base`).
 const TAG: &str = "typewright-mutate/key/v1/mutant";

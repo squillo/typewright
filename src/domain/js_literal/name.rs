@@ -1,7 +1,7 @@
 //! `Name`: a checked name a program declares or reads, under one of the two identifier checks.
 //!
 //! `Ascii` holds a `JsIdent`, the narrow ASCII check every generated name has used; `Unicode` holds a
-//! `UnicodeIdent`, for a name that needs letters beyond ASCII, which a caller has to choose (Scott's rulings,
+//! `UnicodeIdent`, for a name that needs letters beyond ASCII, which a caller has to choose (the owner's rulings,
 //! 2026-11-13, and 2026-11-18, "A name enum per position"). `JsIdent` stays ASCII. Binding and reference
 //! constructors accept `Into<Name>`. For a public field of type `Name`, pass `ident.into()`.
 //!
@@ -14,8 +14,9 @@
 //! A future Python printer must account for NFKC normalization before accepting a Unicode name.
 //!
 //! Revision History
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): NEW.
-//! - 2026-11-28T22:21:02Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): document checked pattern names.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): NEW.
+//! - 2026-11-28T22:21:02Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): document checked pattern names.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A declared or read name.
 #[derive(Debug, Clone)]

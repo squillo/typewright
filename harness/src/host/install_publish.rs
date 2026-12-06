@@ -12,11 +12,12 @@
 //! printed test script (the real-browser executors included) must realize one of this name.
 //!
 //! Revision History
-//! - 2026-11-08T22:40:49Z @AI(PRD-875-EXT A2, lane H): NEW.
-//! - 2026-11-09T01:52:45Z @AI(PRD-875-EXT A2 verify M2, applied by the orchestrator): the oracle's emitted-tree scan is step E, an owned deferral and not built; the doc said it already shared the spelling.
-//! - 2026-11-09T01:31:28Z @AI(PRD-875-EXT A2 verify L1, applied by the orchestrator): the test reads the last own string key with `next_back()` (the iterator is double-ended; clippy `double_ended_iterator_last` under `-D warnings`), same value.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types): the doc says `publish` is last among the globals an empty host has; an enforcing host's `trustedTypes` follows it. No code changed.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-11-08T22:40:49Z @AI(typewright-v1 A2, lane H): NEW.
+//! - 2026-11-09T01:52:45Z @AI(typewright-v1 A2 verify M2, applied by the orchestrator): the oracle's emitted-tree scan is step E, an owned deferral and not built; the doc said it already shared the spelling.
+//! - 2026-11-09T01:31:28Z @AI(typewright-v1 A2 verify L1, applied by the orchestrator): the test reads the last own string key with `next_back()` (the iterator is double-ended; clippy `double_ended_iterator_last` under `-D warnings`), same value.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types): the doc says `publish` is last among the globals an empty host has; an enforcing host's `trustedTypes` follows it. No code changed.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Installs the global `publish`.
 pub fn install_publish(context: &mut boa_engine::Context) -> boa_engine::JsResult<()> {

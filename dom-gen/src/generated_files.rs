@@ -7,12 +7,13 @@
 //! checked-in ones, and the crate's `dom-*` features with `Generated::features`.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): reads `dom-gen/exclusions.toml` and keeps the file's lines for the member code.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): reads `dom-gen/keys.toml`, and passes the three tables to `area_files` as one `Tables`.
-//! - 2026-11-28T21:16:20Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Generate the extra browser and worker global names from the two pinned declaration models.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): emit the generated collection-bound tables.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): returns `Generated`, the area files after the tables, with the `dom-*` features.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): reads `dom-gen/exclusions.toml` and keeps the file's lines for the member code.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): reads `dom-gen/keys.toml`, and passes the three tables to `area_files` as one `Tables`.
+//! - 2026-11-28T21:16:20Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Generate the extra browser and worker global names from the two pinned declaration models.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): emit the generated collection-bound tables.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
@@ -28,7 +29,7 @@ const KEYS: &str = "dom-gen/keys.toml";
 
 /// The module documentation of `lib_class.rs`, ending with the enum's own line.
 const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts that has a global class, apart from the ten `DomInterface` names\n\
-//! spelled by hand. `DomInterface::Lib` holds one, so it is a type and the class an `instanceof` reads (Scott's\n\
+//! spelled by hand. `DomInterface::Lib` holds one, so it is a type and the class an `instanceof` reads (the owner's\n\
 //! ruling \"Two tables\", 2026-11-21). A name has a global class when the file declares a constructor object\n\
 //! (`declare var X: { prototype: X; … }`) of that name. `in_worker` is whether\n\
 //! lib.webworker.d.ts declares the same constructor object.\n\
@@ -38,8 +39,8 @@ const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts tha
 //! variants keep the order of the append-only ledger `dom-gen/lib-names.txt`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
-//! - 2026-11-29T19:19:37Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling \"One tree, checked\"): generate the collection bound.\n\
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
+//! - 2026-11-29T19:19:37Z @AI(typewright-v1 TW-7 collections, on the owner's ruling \"One tree, checked\"): generate the collection bound.\n\
 \n\
 /// A lib.dom type name with a global class.\n\
 ";
@@ -47,7 +48,7 @@ const LIB_CLASS_DOC: &str = "//! `LibClass`: every type name of lib.dom.d.ts tha
 /// The module documentation of `lib_type.rs`, ending with the enum's own line.
 const LIB_TYPE_DOC: &str = "//! `LibType`: every type name of lib.dom.d.ts that has no global class (an interface with no constructor object,\n\
 //! or a type alias), apart from the ten `DomInterface` names spelled by hand. `TsType::Lib` holds one, and only\n\
-//! as a type: there is nothing for an `instanceof` to read (Scott's ruling \"Two tables\", 2026-11-21).\n\
+//! as a type: there is nothing for an `instanceof` to read (the owner's ruling \"Two tables\", 2026-11-21).\n\
 //! `in_worker` is whether lib.webworker.d.ts declares the same type name.\n\
 //!\n\
 //! GENERATED by dom-gen from the vendored TypeScript 6.0.3 `lib.dom.d.ts` (`cargo run --locked` in `dom-gen/`); do\n\
@@ -55,8 +56,8 @@ const LIB_TYPE_DOC: &str = "//! `LibType`: every type name of lib.dom.d.ts that 
 //! variants keep the order of the append-only ledger `dom-gen/lib-names.txt`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
-//! - 2026-11-29T19:19:37Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling \"One tree, checked\"): generate the collection bound.\n\
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
+//! - 2026-11-29T19:19:37Z @AI(typewright-v1 TW-7 collections, on the owner's ruling \"One tree, checked\"): generate the collection bound.\n\
 \n\
 /// A lib.dom type name with no global class.\n\
 ";
@@ -64,15 +65,15 @@ const LIB_TYPE_DOC: &str = "//! `LibType`: every type name of lib.dom.d.ts that 
 /// The module documentation of `lib_generic.rs`, ending with the enum's own line.
 const LIB_GENERIC_DOC: &str = "//! `LibGeneric`: every type name of lib.dom.d.ts that needs a type argument (a type parameter with no default, such\n\
 //! as `NodeListOf<TNode>`). The checked collection heads are spelled by `TsType::dom_of`. `TypeName` refuses\n\
-//! these names, so a script's own declaration can never take one (Scott's ruling \"Refuse every lib name\").\n\
+//! these names, so a script's own declaration can never take one (the owner's ruling \"Refuse every lib name\").\n\
 //!\n\
 //! GENERATED by dom-gen from the vendored TypeScript 6.0.3 `lib.dom.d.ts` (`cargo run --locked` in `dom-gen/`); do\n\
 //! not edit it. `dom-gen/tests/fresh.rs` fails on any byte that differs from what the generator writes, and the\n\
 //! variants keep the order of the append-only ledger `dom-gen/lib-names.txt`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
-//! - 2026-11-29T19:26:20Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling \"One tree, checked\"): document checked collection heads.\n\
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
+//! - 2026-11-29T19:26:20Z @AI(typewright-v1 TW-7 collections, on the owner's ruling \"One tree, checked\"): document checked collection heads.\n\
 \n\
 /// A lib.dom type name that needs a type argument.\n\
 ";

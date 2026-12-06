@@ -2,7 +2,7 @@
 //!
 //! Prints the entries only, `"key": "value", "k2": "v2"`, without the braces, because the callers
 //! it replaces fill the inside of an object a template or the `TsModule` printer already opened (the
-//! browser extension's per-act arm table and its role-selector table are the first, PRD-875
+//! browser extension's per-act arm table and its role-selector table are the first, typewright-v1
 //! W0-EXT). Every key is a STRING LITERAL written through the one encoder, so a key never depends on
 //! being an identifier. Values take the caller's style; keys take
 //! `QuoteStyle::for_property_key` of it, because a template literal is never a property name
@@ -18,13 +18,14 @@
 //! duplicate is the caller's to refuse.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `object_body` and its key-value separator.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): keys print in `for_property_key` of the
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `object_body` and its key-value separator.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): keys print in `for_property_key` of the
 //!   style (never a template literal); a `__proto__` key is refused, so the function returns
 //!   `Result`.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the `__proto__` refusal is
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the `__proto__` refusal is
 //!   `property_key::check_property_key`'s (one home); the private `PROTO_KEY` constant is gone.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Written between an entry's key and its value: a colon and one space.
 const KEY_VALUE_SEPARATOR: &str = ": ";

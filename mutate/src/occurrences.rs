@@ -10,8 +10,9 @@
 //! cannot match, because a line never holds one.
 //!
 //! Revision History
-//! - 2026-10-26T04:50:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T05:30:00Z @AI(PRD-875-EXT P14 phase 1): dropped the `contains('\n')` guard: matching is per line, so a needle with a newline can never match, and the guard could not change a result (found while planning the mutants).
+//! - 2026-10-26T04:50:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T05:30:00Z @AI(typewright-v1 P14 phase 1): dropped the `contains('\n')` guard: matching is per line, so a needle with a newline can never match, and the guard could not change a result (found while planning the mutants).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The occurrences of `needle` in `text`, left to right.
 pub fn occurrences<'a>(

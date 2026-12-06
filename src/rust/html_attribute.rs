@@ -1,8 +1,9 @@
 //! Three HTML attribute names with typed value positions.
 //!
 //! Revision History
-//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
-//! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Place the tour attribute helpers on Block for DOM agreement.
+//! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T23:21:47Z @AI(typewright-v1 06, on the owner's ruling "Approve, retire old later (Recommended)"): Place the tour attribute helpers on Block for DOM agreement.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The custom data attributes written by the example programs.
 #[derive(Clone, Copy, Debug)]

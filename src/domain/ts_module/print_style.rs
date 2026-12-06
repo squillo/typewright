@@ -3,7 +3,7 @@
 //! A style decides only formatting the model leaves open: the quote every string literal is printed
 //! in and what one indent level is. It never decides a node: `const` and `let` (and M1A's `var`) are
 //! model nodes the caller chooses, and the module wrapper is the module's. The printer matches this
-//! enum; a new style is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172). The typed layout hints
+//! enum; a new style is a LAST-POSITION variant (the design book ch15 §172). The typed layout hints
 //! (`layout`, M1A) are still to come; today a non-empty block is always expanded one statement per
 //! line and an empty block prints `{}`.
 //!
@@ -16,16 +16,17 @@
 //! the code's actual contract.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `PrintStyle::HouseClassic` (single-quoted literals, a two-space indent), `quote_style`,
 //!   `indent_unit`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial + W1B-MODEL (`let`/`const` and arrows,
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial + W1B-MODEL (`let`/`const` and arrows,
 //!   landed ahead of their section), review fix): docs only: the deviation from M1A's
 //!   "HouseClassic (`var`…)" line is recorded above; code unchanged.
-//! - 2026-11-08T20:50:58Z @AI(PRD-875-EXT W6 landing lane E): `HouseDouble` appended LAST (double-quoted string literals, a two-space indent); `quote_style` and
+//! - 2026-11-08T20:50:58Z @AI(typewright-v1 W6 landing lane E): `HouseDouble` appended LAST (double-quoted string literals, a two-space indent); `quote_style` and
 //!   `indent_unit` gain its arm; `HouseClassic` is unchanged, byte for byte.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A print style.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -1,4 +1,4 @@
-//! The Svelte printer's security cells (PRD-875-EXT TW-11 L12; the security lane's five-point floor).
+//! The Svelte printer's security cells (typewright-v1 TW-11 L12; the security lane's five-point floor).
 //!
 //! Each test builds a component through the PUBLIC model only and pins the printed bytes, or pins the
 //! refusal. The cells:
@@ -9,14 +9,15 @@
 //!   encoded.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
-//! - 2026-11-18T16:48:00Z @AI(PRD-875-EXT TW-11, Svelte URL attributes, on Scott's ruling "Type single, refuse
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-11-18T16:48:00Z @AI(typewright-v1 TW-11, Svelte URL attributes, on the owner's ruling "Type single, refuse
 //!   lists"): `every_single_url_attribute_prints_its_checked_value_and_none_is_plain_text`.
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
-//! - 2026-11-19T23:40:58Z @AI(PRD-875-EXT, Svelte blocks for Nimble's Layout-by-route): `Node::If` read into the variant match of `there_is_no_node_that_prints_raw_html` (a block prints `{#if`, `{:else`, `{/if}` and never `@`; its own cell is in `printer_digest`). No expected value changed.
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component and render tags for Nimble's Layout-by-route): `Node::Component` and `Node::Render` read into the same match. A render tag prints `{@render`, which is not `{@html`: it renders a snippet built from the model, never a string as markup. The nodes this test prints are unchanged, so its `@` check still holds for them. No expected value changed.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/svelte_printer.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): the component built here gains `imports: Vec::new()`. No expected value changed.
+//! - 2026-11-19T23:40:58Z @AI(typewright-v1, Svelte blocks for a consumer's Layout-by-route): `Node::If` read into the variant match of `there_is_no_node_that_prints_raw_html` (a block prints `{#if`, `{:else`, `{/if}` and never `@`; its own cell is in `printer_digest`). No expected value changed.
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component and render tags for a consumer's Layout-by-route): `Node::Component` and `Node::Render` read into the same match. A render tag prints `{@render`, which is not `{@html`: it renders a snippet built from the model, never a string as markup. The nodes this test prints are unchanged, so its `@` check still holds for them. No expected value changed.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/svelte_printer.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;

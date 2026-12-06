@@ -4,23 +4,24 @@
 //! (`object.property`). Reads wrap one in `Expr::Reference`; `Expr::Assign` takes one as its target,
 //! so an assignment to something that is not a place (a call, a literal) cannot be built. A method
 //! call is an `Expr::Call` whose callee is a member reference, so `this` binds as JavaScript binds it
-//! and there is one model value per printed call (injective, SQUILLO_BOOK ch15 §151). A name is a
+//! and there is one model value per printed call (injective, the design book ch15 §151). A name is a
 //! `js_literal::name::Name` (a `JsIdent` or a `UnicodeIdent`); a member's property is a `MemberName`, which asks the same
 //! check and admits the reserved words JavaScript allows after a `.` (`promise.catch`). A computed
 //! access (`object[key]`) takes a LITERAL key only, an `IndexKey`; a key computed at run time is the typed
-//! layer's (Scott's ruling, 2026-11-17).
+//! layer's (the owner's ruling, 2026-11-17).
 //!
-//! Language-neutral (Scott's F3): nothing here is TypeScript-only.
+//! Language-neutral (the owner's F3): nothing here is TypeScript-only.
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. `Reference::{Name, Member}` and their builders.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): the `member` doctest's fixture
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): the `member` doctest's fixture
 //!   name is neutral (`node`); code unchanged.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Reference::Index`, appended last, with `index`.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Name` holds a `js_literal::name::Name` (`Ascii` or `Unicode`); `Reference::name` takes any `Into<Name>`.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Reference` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): `Reference::Index`, appended last, with `index`.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `Name` holds a `js_literal::name::Name` (`Ascii` or `Unicode`); `Reference::name` takes any `Into<Name>`.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `Reference` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A readable and assignable place.
 #[derive(Debug, Clone, PartialEq)]

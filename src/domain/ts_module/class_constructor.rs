@@ -6,8 +6,9 @@
 //! constructor without it, and a base class's constructor with it (a SyntaxError).
 //!
 //! Revision History
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): NEW.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ClassConstructor` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): NEW.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `ClassConstructor` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The constructor of a class (`class_decl::ClassDecl`).
 #[derive(Debug, Clone, PartialEq)]

@@ -7,11 +7,12 @@
 //! `Block::guard_instance_of`) is the way to a non-null handle.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `is_null` and `strict_eq_value`.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): `strict_ne_value`, for the `play` listener's
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `is_null` and `strict_eq_value`.
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): `strict_ne_value`, for the `play` listener's
 //!   `getAttribute(..) !== 'true'`.
-//! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, on Scott's word "Yes, spell all three"): the spelling test's unspelled example is `EventTarget`, `string` having a spelling now; it still expects `None`.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T01:07:53Z @AI(typewright-v1 TW-11, on the owner's word "Yes, spell all three"): the spelling test's unspelled example is `EventTarget`, `string` having a spelling now; it still expects `None`.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `P | null`.
 #[derive(Debug)]

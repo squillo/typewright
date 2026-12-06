@@ -1,12 +1,13 @@
 //! `LedgerRecord`: one cached kill, as the ledger holds it.
 //!
-//! A record is a CLAIM that a run once happened and the judge named these tests (SQUILLO_BOOK ch15 §312, §401):
+//! A record is a CLAIM that a run once happened and the judge named these tests (the design book ch15 §312, §401):
 //! nothing in it proves the run, and a reader treats a hit as "served", never as "run". It carries its own key and
 //! the base of its gate so a person can `cat` a file and see what it is, and so a prune can find the records of
 //! trees that no longer exist.
 //!
 //! Revision History
-//! - 2026-10-28T00:15:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
+//! - 2026-10-28T00:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A cached kill.
 #[derive(Debug, Clone, PartialEq, Eq)]

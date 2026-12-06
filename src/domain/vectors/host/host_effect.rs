@@ -1,9 +1,9 @@
 //! `HostEffect`: something a script did that the host recorded instead of performing.
 //!
-//! Two kinds: an HTML sink write, kept verbatim and never parsed (PRD-875 plan D9, D10), and a navigation
+//! Two kinds: an HTML sink write, kept verbatim and never parsed (typewright-v1 plan D9, D10), and a navigation
 //! the script requested (recorded, never performed). HOST-B
 //! appends what the census needs (the written element's identity, other recorded effects) as
-//! LAST-POSITION fields and variants (SQUILLO_BOOK ch15 §172). Closed, no `Other`.
+//! LAST-POSITION fields and variants (the design book ch15 §172). Closed, no `Other`.
 //!
 //! Build a sink write through `html_sink_write`: the variant is `#[non_exhaustive]`, so HOST-B's
 //! element-target field changes that one function, never every executor and vector that records or
@@ -11,16 +11,17 @@
 //! `..`.
 //!
 //! Revision History
-//! - 2026-10-15T02:30:00Z @AI(PRD-875 W0-A): NEW. `HtmlSinkWrite`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `html_sink_write` and a `#[non_exhaustive]`
+//! - 2026-10-15T02:30:00Z @AI(typewright-v1 W0-A): NEW. `HtmlSinkWrite`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `html_sink_write` and a `#[non_exhaustive]`
 //!   variant, so the announced widening has one construction site.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): LAST-POSITION variant `FetchRequest` (method, resolved URL, body), built through `fetch_request`: every `fetch` is recorded, answered or refused (Scott's card). The four in-crate exhaustive matches in the tests gained its arm; no expected value changed.
-//! - 2026-10-24T20:45:00Z @AI(PRD-875-EXT P1): LAST-POSITION field `position` on `HtmlSinkWrite` (what
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): LAST-POSITION variant `FetchRequest` (method, resolved URL, body), built through `fetch_request`: every `fetch` is recorded, answered or refused (the owner's card). The four in-crate exhaustive matches in the tests gained its arm; no expected value changed.
+//! - 2026-10-24T20:45:00Z @AI(typewright-v1 P1): LAST-POSITION field `position` on `HtmlSinkWrite` (what
 //!   `insertAdjacentHTML` was told), with `html_sink_write_with_position` beside the frozen constructor. The one
 //!   in-crate pattern in the first test gained `..`; no expected value changed.
-//! - 2026-10-24T02:30:00Z @AI(PRD-875-EXT P1): `Navigation` (LAST-POSITION), built through `navigation`.
+//! - 2026-10-24T02:30:00Z @AI(typewright-v1 P1): `Navigation` (LAST-POSITION), built through `navigation`.
 //!   The existing test's exhaustive match gained the new arm (it asserts a sink write, so the arm panics);
 //!   no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One recorded host effect.
 #[derive(Debug, Clone, PartialEq, Eq)]

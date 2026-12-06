@@ -1,4 +1,4 @@
-//! `Block::insert_before`: the content-model door for `insertBefore` (Scott's ruling "Typed content model
+//! `Block::insert_before`: the content-model door for `insertBefore` (the owner's ruling "Typed content model
 //! (Recommended)", and the extension page's request for `insertBefore`).
 //!
 //! The raw `Node.insertBefore` stays excluded from the generated surface (`dom-gen/exclusions.toml`): it puts any
@@ -10,7 +10,8 @@
 //! reference moved elsewhere skips the insertion, where `insertBefore` would throw.
 //!
 //! Revision History
-//! - 2026-12-05T02:28:10Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-05T02:28:10Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, R, At>

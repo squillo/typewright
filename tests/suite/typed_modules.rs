@@ -1,16 +1,17 @@
 //! The ES module form end to end: a consumer and its two stub modules, pinned in both projections and
 //! emitted to the corpus as `module` pairs for the independent oracle.
 //!
-//! GENERIC FIXTURE ONLY (SQUILLO_BOOK ch15 §478). The programs are `typewright::examples::es_module_pair`,
+//! GENERIC FIXTURE ONLY (the design book ch15 §478). The programs are `typewright::examples::es_module_pair`,
 //! shared with the Boa harness, which EXECUTES them (`harness/tests/modules.rs`). The pinned text was read
 //! against the program it should print before it was pinned, not blessed from the output.
 //!
 //! Revision History
-//! - 2026-10-23T19:12:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T00:53:31Z @AI(PRD-875-EXT, the closed theme read, on Scott's ruling Q145 "TypeWright prints fix now"): `typewright::examples::theme_hook` pinned in both projections and written to the corpus as the module pair `theme_hook`.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_modules.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-10-23T19:12:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T00:53:31Z @AI(typewright-v1, the closed theme read, on the owner's ruling Q145 "TypeWright prints fix now"): `typewright::examples::theme_hook` pinned in both projections and written to the corpus as the module pair `theme_hook`.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_modules.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 
@@ -125,7 +126,7 @@ fn the_theme_hook_applies_only_the_three_themes_and_is_written_for_the_oracle()
   // then the cookie, and written into `data-theme` only inside `if (theme === 'dark' || theme === 'light' ||
   // theme === 'system')`; any other value resolves the page untouched. The pair is written to the corpus as the
   // module pair `theme_hook`, holding the artifact's own bytes.
-  // Justification: Scott's ruling Q145 (2026-11-20) and the closed read of the Nimble runtime chapter (§9.2,
+  // Justification: the owner's ruling Q145 (2026-11-20) and the closed read of the a consumer runtime chapter (§9.2,
   // NORMATIVE): the shipped hook wrote a raw query or cookie value into an attribute by string replacement, an
   // attribute-injection sink. The closed read is the fix, so its exact bytes are pinned, and the oracle parses both
   // projections and checks the JavaScript is the TypeScript with its types erased.

@@ -13,8 +13,9 @@
 //! Problems come in table order, then row order; nothing is returned as a receipt when any problem exists.
 //!
 //! Revision History
-//! - 2026-11-06T19:47:59Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L4).
-//! - 2026-11-06T20:49:58Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): one test no row could be killed by before: a bash gate whose facts carry no measured tree is refused naming the gate.
+//! - 2026-11-06T19:47:59Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
+//! - 2026-11-06T20:49:58Z @AI(typewright-v1 P14 phase 5, lane L11-T): one test no row could be killed by before: a bash gate whose facts carry no measured tree is refused naming the gate.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The bash gate's judge, or why its facts cannot give one.
 fn judged_by(

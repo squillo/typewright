@@ -1,7 +1,8 @@
 //! `caught`: run statements so that what they throw can be observed.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Promise.resolve().then(() => { body }).catch((e) => { handler });`: runs `body`, and `handler` (which
 /// sees the thrown value as `e`) if it throws. The throw is observed through a promise, so the run does not

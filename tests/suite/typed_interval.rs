@@ -1,7 +1,8 @@
 //! Pin interval projections and send the programs to the corpus oracle.
 //!
 //! Revision History
-//! - 2026-12-04T03:26:42Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Exercise repeated scheduling and sealed handle operations.
+//! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Exercise repeated scheduling and sealed handle operations.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The program also runs in the Boa suite.
 #[path = "../fixtures/typed_interval.rs"]

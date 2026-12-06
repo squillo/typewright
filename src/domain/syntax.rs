@@ -10,10 +10,11 @@
 //! as a fault).
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW placeholder: three dependency markers, no items. Owner: W0-C.
-//! - 2026-10-23T20:50:00Z @AI(PRD-875-EXT P4): FILLED. The five leaves above are declared; the three
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW placeholder: three dependency markers, no items. Owner: W0-C.
+//! - 2026-10-23T20:50:00Z @AI(typewright-v1 P4): FILLED. The five leaves above are declared; the three
 //!   `extern crate X as _;` markers are deleted, because `check` and `fault_of` now name each crate in a
 //!   path (the placeholder's own instruction).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod check;
 pub(crate) mod fault_of;

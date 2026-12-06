@@ -3,24 +3,25 @@
 //! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts). A script that holds an HTML sink write begins with
 //! the ambient declaration of `trustedTypes` (TypeScript only, `trusted_types_declaration_printer`) and the
 //! wrapper (`trusted_types_prelude`), and each sink write calls the wrapper by name; a script with none prints
-//! neither (Scott's rulings "Always" and "Per-script, closure-held", 2026-11-18).
+//! neither (the owner's rulings "Always" and "Per-script, closure-held", 2026-11-18).
 //!
 //! WHETHER a script writes a sink is the printer's own answer, not a second walk over the model that could
 //! disagree with it: the script is printed once, and the writer counts the sink writes it printed
 //! (`ScriptWriter::note_sink`). None: that text is the script, byte for byte what it was before Trusted Types. Some: the script is printed again, this time with the declaration and the prelude
 //! where `print` places them. `served` counts the sink writes printed OUTSIDE the script that its wrapper
-//! serves: a Svelte component's markup expressions, which read the instance script's names (Scott's ruling "One
+//! serves: a Svelte component's markup expressions, which read the instance script's names (the owner's ruling "One
 //! wrapper per component", 2026-11-18); a script whose markup writes a sink carries the wrapper even when it
 //! writes none itself. A sink printed where no wrapper is declared (a fragment) still never fails open: it
 //! declares its own wrapper in a block around the write (`stmt_printer`).
 //!
 //! Revision History
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Per-script,
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Per-script,
 //!   closure-held"): NEW.
-//! - 2026-11-18T19:50:44Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One wrapper per component"): `served`, the sink writes printed outside the script that its wrapper serves.
-//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests: a script with no sink is printed once and unchanged; one that writes or serves a sink is printed again with the prelude.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): test only: the fixture sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; one expected text re-pinned with Scott's permission.
+//! - 2026-11-18T19:50:44Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "One wrapper per component"): `served`, the sink writes printed outside the script that its wrapper serves.
+//! - 2026-11-18T20:10:09Z @AI(typewright-v1 TW-11, Trusted Types): two tests: a script with no sink is printed once and unchanged; one that writes or serves a sink is printed again with the prelude.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): test only: the fixture sink write is `el.innerHTML`, as `HtmlSinkWrite::DocumentWrite` is deleted; one expected text re-pinned with the owner's permission.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The script `print` writes, in `style`. `print` is called with `false`, and once more with `true` when the
 /// script printed a sink write or `served` is not zero; with `true` it must print the declaration and the
@@ -95,7 +96,7 @@ mod tests {
   #[test]
   fn a_script_with_no_sink_is_printed_once_and_unchanged() {
     // Test: a script with no sink write and nothing served is printed once, without the prelude.
-    // Justification: Scott's ruling "Always" adds the wrapper only where a sink is written: every other script's
+    // Justification: the owner's ruling "Always" adds the wrapper only where a sink is written: every other script's
     // bytes must stay what they were.
     std::assert_eq!(
       run(&[plain()], 0),
@@ -108,7 +109,7 @@ mod tests {
     // Test: a script that writes a sink is printed twice, the second time with the prelude (marked here by `var`),
     // and the sink calls the wrapper by name; a script that writes none but serves one (`served` 1) is too.
     // Justification: the probe's count is the printer's own answer to "does this script write a sink", and a
-    // component's markup is served by its script's wrapper (Scott's ruling "One wrapper per component").
+    // component's markup is served by its script's wrapper (the owner's ruling "One wrapper per component").
     std::assert_eq!(
       run(&[plain(), sink()], 0),
       (

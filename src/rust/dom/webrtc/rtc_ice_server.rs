@@ -4,7 +4,7 @@
 //! Do not edit: change dom-gen or `dom-gen/areas.toml`, then run `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
-//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): NEW, generated: its required scalar-or-array member maps.
+//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): NEW, generated: its required scalar-or-array member maps.
 
 /// The DOM's `RTCIceServer`.
 #[derive(Debug)]

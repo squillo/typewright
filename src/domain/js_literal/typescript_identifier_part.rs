@@ -2,7 +2,8 @@
 //! Copyright Microsoft Corporation. Apache-2.0. See `dom-gen/vendor/typescript-6.0.3/LICENSE.txt`.
 //!
 //! Revision History
-//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): NEW. Inclusive scanner ranges.
+//! - 2026-11-29T17:32:37Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): NEW. Inclusive scanner ranges.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub(super) const RANGES: &[(u32, u32)] = &[
   (48, 57),

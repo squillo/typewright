@@ -1,17 +1,18 @@
 //! `TsString`: TypeScript's `string`.
 //!
 //! `ts_type` is `string` (`TsType::String`). Until the model's type was in HEAD this marker reported "no spelling
-//! yet" and a string parameter was refused as `Unannotatable`; Scott's word "Yes, spell all three" (2026-11-19) made
+//! yet" and a string parameter was refused as `Unannotatable`; the owner's word "Yes, spell all three" (2026-11-19) made
 //! the one-line change, with `number` and `boolean`. `concat` joins two strings with `+`; it takes a string only, so
 //! `'a' + 1`, which JavaScript would coerce, has no constructor. `includes` asks whether a string holds another; it
 //! takes a string only too, so `'a1'.includes(1)`, which JavaScript would coerce, has none either.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
-//! - 2026-11-19T01:07:53Z @AI(PRD-875-EXT TW-11, record read, on Scott's word "Yes, spell all three"): `ts_type` is `Some(TsType::String)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-12-01T01:35:14Z @AI(PRD-875-EXT tour gap G1, on Scott's ruling "`Ex<TsString>::concat` (Recommended)"): `concat`, `left + right` on two strings, appended LAST; its tests, appended LAST.
-//! - 2026-12-01T18:08:01Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `includes`, `self.includes(search)` on two strings, appended LAST; the module doc names it; its tests, appended LAST.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW.
+//! - 2026-11-19T01:07:53Z @AI(typewright-v1 TW-11, record read, on the owner's word "Yes, spell all three"): `ts_type` is `Some(TsType::String)`, the model's type being in HEAD; the test pins the spelling (it pinned `None`, as its justification said it would until this wiring).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-01T01:35:14Z @AI(typewright-v1 tour gap G1, on the owner's ruling "`Ex<TsString>::concat` (Recommended)"): `concat`, `left + right` on two strings, appended LAST; its tests, appended LAST.
+//! - 2026-12-01T18:08:01Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `includes`, `self.includes(search)` on two strings, appended LAST; the module doc names it; its tests, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// TypeScript's `string`.
 #[derive(Debug)]

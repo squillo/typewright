@@ -2,11 +2,12 @@
 //!
 //! A type alias whose type is a string literal, or a union of nothing but string literals, is a literal type
 //! (`type ScrollBehavior = "auto" | "instant" | "smooth"`). Each becomes one Rust enum that is both its marker and its
-//! values (Scott's ruling "Enum is the marker"). An alias with any other member (a number, a type) is not one, and
+//! values (the owner's ruling "Enum is the marker"). An alias with any other member (a number, a type) is not one, and
 //! neither is a generic alias: every reference to it carries type arguments, which no member mapping reads.
 //!
 //! Revision History
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Each literal type of `dom`, by name, with its literals in the file's order.
 pub fn literal_aliases(

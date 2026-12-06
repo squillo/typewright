@@ -2,7 +2,7 @@
 //!
 //! The three DOM APIs of the closed set `domain::vectors::host::html_sink_api::HtmlSinkApi` (`innerHTML`,
 //! `outerHTML`, `insertAdjacentHTML`) parse a string as HTML and are written through this node. They are not the
-//! only HTML parsers. `document.write`, the fourth API plan D10 names, has no node (Scott's ruling "One reductive
+//! only HTML parsers. `document.write`, the fourth API plan D10 names, has no node (the owner's ruling "One reductive
 //! landing first"): it writes into the parser's input stream, so two constants that each pass the check below,
 //! written one after the other (`'<scr'`, then `'ipt>'`), start a script element. `setHTMLUnsafe`,
 //! `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` parse one too and
@@ -44,20 +44,21 @@
 //! dynamic writes, which carry its census row.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1B.
-//! - 2026-10-24T19:30:00Z @AI(PRD-875-EXT P1): FILLED. `TrustedHtml::{constant, text}` and `HtmlSinkWrite`.
-//! - 2026-10-25T01:10:00Z @AI(PRD-875-EXT P1): Scott's ruling D1 (SQUILLO_BOOK ch15 §527:118): `constant` refuses a
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1B.
+//! - 2026-10-24T19:30:00Z @AI(typewright-v1 P1): FILLED. `TrustedHtml::{constant, text}` and `HtmlSinkWrite`.
+//! - 2026-10-25T01:10:00Z @AI(typewright-v1 P1): the owner's ruling D1 (the design book ch15 §527:118): `constant` refuses a
 //!   `<script` start ANYWHERE, not only after `<svg` or `<math`, because the check cannot see the receiver
 //!   (`svgElement.innerHTML = '<script>'`). The two-state scan became one `windows(7)` search
 //!   (`script_start`), and `PrintError::ForeignContentScript { foreign, script }` (added in this slice, never
-//!   pushed) became `ScriptInTrustedHtml { script }`. Pinned tests edited with Scott's per-edit permission:
+//!   pushed) became `ScriptInTrustedHtml { script }`. Pinned tests edited with the owner's per-edit permission:
 //!   the two script constants of the "kept verbatim" test moved to the refused test, and the variant's
 //!   assertions changed shape (their `script` offsets keep their values).
-//! - 2026-11-18T19:42:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always" and "Reserve the name"): `as_printed_expr` (crate-private), the write with its markup passed through the Trusted Types wrapper; it and `as_untyped_expr` share one builder.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `as_printed_expr` gives way to `wrapped_markup`, the wrapper's call at any vocabulary, which the generic printer hands `Vocabulary::sink_expr`; `with_markup` is crate-visible, as `Page`'s answer to it. The printed bytes are unchanged.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): the first paragraph names the one table of HTML-sink names `MemberName` refuses, the HTML parsers with no node, and the two routes a name refusal does not close; 'no other way' and the printer's `document.write` shape, neither true, are gone.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` deleted with its arms in `api`, `with_markup` and `html`. Consecutive `document.write` calls feed one parser stream, so the one-constant `<script` scan could not keep it safe, and nothing wrote one. Pinned test edited with Scott's permission: `each_write_reports_its_api_and_its_markup` checks the three variants.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing, SEC-4, on Scott's ruling "One reductive landing first"): the soundness sentence corrected. The `<script` refusal never accepts markup whose own parse creates a script element, but it does not make what it accepts inert: an entity-encoded `srcdoc`, an `on...=` attribute and a `javascript:` URL are accepted, and the LIMITS now say so. One unit test, appended last, pins the three; the over-approximation test's justification says what it cannot accept (a script start). No expected value changed.
+//! - 2026-11-18T19:42:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always" and "Reserve the name"): `as_printed_expr` (crate-private), the write with its markup passed through the Trusted Types wrapper; it and `as_untyped_expr` share one builder.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `as_printed_expr` gives way to `wrapped_markup`, the wrapper's call at any vocabulary, which the generic printer hands `Vocabulary::sink_expr`; `with_markup` is crate-visible, as `Page`'s answer to it. The printed bytes are unchanged.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): the first paragraph names the one table of HTML-sink names `MemberName` refuses, the HTML parsers with no node, and the two routes a name refusal does not close; 'no other way' and the printer's `document.write` shape, neither true, are gone.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` deleted with its arms in `api`, `with_markup` and `html`. Consecutive `document.write` calls feed one parser stream, so the one-constant `<script` scan could not keep it safe, and nothing wrote one. Pinned test edited with the owner's permission: `each_write_reports_its_api_and_its_markup` checks the three variants.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing, SEC-4, on the owner's ruling "One reductive landing first"): the soundness sentence corrected. The `<script` refusal never accepts markup whose own parse creates a script element, but it does not make what it accepts inert: an entity-encoded `srcdoc`, an `on...=` attribute and a `javascript:` URL are accepted, and the LIMITS now say so. One unit test, appended last, pins the three; the over-approximation test's justification says what it cannot accept (a script start). No expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Markup a sink may be given: an emit-time constant with no `<script` start, or escaped text.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -219,7 +220,7 @@ impl HtmlSinkWrite {
 
 /// What the printer hands a sink write for its markup: the markup passed through the script's Trusted Types
 /// wrapper, `typewright$html('<b>x</b>')`, so the sink receives trusted HTML wherever the browser enforces it
-/// (Scott's ruling "Always"). Built from the variants, so it is at any vocabulary. Crate-private: the expression
+/// (the owner's ruling "Always"). Built from the variants, so it is at any vocabulary. Crate-private: the expression
 /// holds the wrapper's reserved name (`trusted_html_wrapper`), and no public function may return a value that does.
 pub(crate) fn wrapped_markup<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   html: &TrustedHtml,

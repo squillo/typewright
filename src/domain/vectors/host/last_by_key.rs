@@ -7,8 +7,9 @@
 //! from it, so no type and no executor decides the rule again.
 //!
 //! Revision History
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): NEW. Shared by `StorageSeed` and
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): NEW. Shared by `StorageSeed` and
 //!   `CookieJar`, so mirroring the storage rule onto the cookie jar mints no twin.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The LAST item in `items` whose key, as `key_of` reads it, equals `key`: the one a run of writes
 /// applied in slice order leaves.

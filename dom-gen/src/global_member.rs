@@ -4,12 +4,13 @@
 //! refs)`, the two hand helpers that declare the global's name in the script's root frame on its first use. A call's
 //! arguments are generic over `Assignable` to their types, as a member call's are. A global that is not everywhere
 //! asks `At: Has<Dom>` (TW-10 E3: a builder that yields a DOM value without `document` asks it itself); one that is
-//! everywhere, a DOM-free member of `WindowOrWorkerGlobalScope`, asks nothing (Scott's ruling "DOM unless shared").
+//! everywhere, a DOM-free member of `WindowOrWorkerGlobalScope`, asks nothing (the owner's ruling "DOM unless shared").
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals): NEW.
-//! - 2026-11-26T14:27:47Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the global (its method names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): NEW.
+//! - 2026-11-26T14:27:47Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `before_arrays`, appended LAST: whether a mechanism before arrays generated the global (its method names no array marker and no dictionary only arrays made buildable); its test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A read or a call of one global, with the 1-based line that declares it and whether every place has it.
 #[derive(Debug, Clone, PartialEq, Eq)]

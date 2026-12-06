@@ -3,16 +3,17 @@
 //! The regular-expression literal node is M1A's (`domain::ts_module::regex_literal`); this enum is the
 //! vocabulary its validator refuses with, chartered first so the printer and its tests share one
 //! spelling. Each variant is a lexical rule of ECMA-262's RegularExpressionLiteral that a body or a
-//! flag set can break. The HTML script-data hazards are NOT refusals here: per PRD-875 plan D5
+//! flag set can break. The HTML script-data hazards are NOT refusals here: per typewright-v1 plan D5
 //! (CORRECTED 2026-10-15) the printer writes them escaped instead: `<\/script` for `</script`, and
 //! `<[!]--` for `<!--` (plan §8.3 O-16, 2026-10-15: a character class, valid under every flag
 //! including `u` and `v`; a backslash before the `!` is an invalid identity escape, a SyntaxError
 //! under `u` and `v`).
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Seven refusals; no `Other` (ch15 §172 appends).
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the `<!--` spelling corrected to
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. Seven refusals; no `Other` (ch15 §172 appends).
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the `<!--` spelling corrected to
 //!   `<[!]--` per plan §8.3 O-16 (it had named the backslash-escaped `!`); docs only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why a regular-expression body or flag set was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]

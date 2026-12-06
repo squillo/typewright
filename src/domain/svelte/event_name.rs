@@ -1,7 +1,8 @@
 //! `EventName`: a validated DOM event name for an `on<event>` handler attribute.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A validated event name: lowercase ASCII letters only.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

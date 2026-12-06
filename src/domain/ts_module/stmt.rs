@@ -1,6 +1,6 @@
 //! `Stmt`: the statement nodes.
 //!
-//! LANGUAGE-NEUTRAL (Scott's F3): no TypeScript-only syntax lives here, so the TypeScript printer
+//! LANGUAGE-NEUTRAL (the owner's F3): no TypeScript-only syntax lives here, so the TypeScript printer
 //! and the Python printer (`domain::py_module`, W5-HERMES) print the same nodes; a declaration's type
 //! is its `Binding`'s erasable annotation slot. Closed enum, matched exhaustively; bodies are ordered
 //! `Vec`s (plan D11).
@@ -12,26 +12,27 @@
 //! function declarations, classic `for`, `try`/`catch`, `Stmt::Blank`) are LAST-POSITION variants.
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. `Stmt::{Const, Let, Expression, If, Return, Block}`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): `Binding` is read from its own
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): `Binding` is read from its own
 //!   leaf (`binding::Binding`); the nodes are unchanged.
-//! - 2026-10-24T19:55:00Z @AI(PRD-875-EXT P1): `HtmlSink` added LAST-POSITION (§172): the typed way to write
+//! - 2026-10-24T19:55:00Z @AI(typewright-v1 P1): `HtmlSink` added LAST-POSITION (§172): the typed way to write
 //!   an HTML sink (plan D10).
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `Stmt::Comment`, appended last: a block or JSDoc comment (`comment::Comment`).
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
-//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `Switch`, appended last.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Class`, appended last.
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
-//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): add a match whose selected arm always exits.
-//! - 2026-11-28T22:33:37Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): store the checked lexical binding in the control statement.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the variant `Switch` is deleted. `Match`, the replacement whose every arm exits, is the one statement that prints `switch`; nothing in typewright or the OS built `Switch`.
-//! - 2026-12-03T21:20:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): `Stmt::Comment`, appended last: a block or JSDoc comment (`comment::Comment`).
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `Stmt::Function`, appended last: a function declaration (`function_decl::FunctionDecl`).
+//! - 2026-11-17T19:00:00Z @AI(typewright-v1 TW-11 L7): `Throw`, `Try`, `ForOf`, `While`, `Break` and `Continue`, appended last.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): `Switch`, appended last.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `Class`, appended last.
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): `ConstPattern` and `LetPattern`, appended last.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `Stmt` gains the vocabulary parameter `V` (default `Page`); `HtmlSink` holds `V::HtmlSink`, and every carried model type is at `V`.
+//! - 2026-11-20T04:25:56Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `CrossingFunction { environment, function }`, appended last.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): doc only: `HtmlSink`'s list of APIs loses `document.write`, whose sink write is deleted.
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): add a match whose selected arm always exits.
+//! - 2026-11-28T22:33:37Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): store the checked lexical binding in the control statement.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the variant `Switch` is deleted. `Match`, the replacement whose every arm exits, is the one statement that prints `switch`; nothing in typewright or the OS built `Switch`.
+//! - 2026-12-03T21:20:06Z @AI(typewright-v1 G7, on the owner's ruling "Local, first in IIFE (Recommended)"): Carry local data declarations through both projections.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A statement.
 #[derive(Debug, Clone, PartialEq)]
@@ -137,7 +138,7 @@ pub enum Stmt<
   /// program's own: a declared function a host call hands to another environment (`Expr::Crossing` is the same
   /// mark on an expression). It prints exactly as `Function(function)` does, so the marker changes no byte; its
   /// name is bound where it is declared, and the capability audit reads its body against `environment`'s profile,
-  /// in a scope of its own. Appended last (TW-10 E2, Scott's ruling "Stmt marker too").
+  /// in a scope of its own. Appended last (TW-10 E2, the owner's ruling "Stmt marker too").
   CrossingFunction {
     /// Where the function runs.
     environment: crate::domain::environment::target_environment::Environment,

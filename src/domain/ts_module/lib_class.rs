@@ -1,5 +1,5 @@
 //! `LibClass`: every type name of lib.dom.d.ts that has a global class, apart from the ten `DomInterface` names
-//! spelled by hand. `DomInterface::Lib` holds one, so it is a type and the class an `instanceof` reads (Scott's
+//! spelled by hand. `DomInterface::Lib` holds one, so it is a type and the class an `instanceof` reads (the owner's
 //! ruling "Two tables", 2026-11-21). A name has a global class when the file declares a constructor object
 //! (`declare var X: { prototype: X; … }`) of that name. `in_worker` is whether
 //! lib.webworker.d.ts declares the same constructor object.
@@ -9,8 +9,8 @@
 //! variants keep the order of the append-only ledger `dom-gen/lib-names.txt`.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW, generated.
-//! - 2026-11-29T19:19:37Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): generate the collection bound.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW, generated.
+//! - 2026-11-29T19:19:37Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): generate the collection bound.
 
 /// A lib.dom type name with a global class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

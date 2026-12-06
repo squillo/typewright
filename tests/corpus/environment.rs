@@ -4,15 +4,16 @@
 //! nothing. A module that passes is written as `corpus::emit` writes it, and a `<name>.<kind>.environment` marker
 //! beside the pair holds the environment's name on one line (`service-worker`), so a type checker can choose the
 //! library that environment has (`lib.webworker`, not `lib.dom`). Only a fixture that names its environment labels
-//! its pair; a fixture that names none is written by `emit` and carries no label (Scott's rulings "Marker file" and
+//! its pair; a fixture that names none is written by `emit` and carries no label (the owner's rulings "Marker file" and
 //! "New audited writer", 2026-11-20). No type verdict is run here or anywhere yet.
 //!
 //! Declared once by the suite's `main.rs`, beside `corpus` and `corpus_typed`, whose writers its caller passes.
 //!
 //! Revision History
-//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): NEW.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
-//! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the pair is written by the writer the caller passes, last (`corpus::emit` for a model-layer program, `corpus_typed::emit_typed` for a typed-layer one), so an environment-labelled typed-layer pair carries both labels.
+//! - 2026-11-20T15:55:39Z @AI(typewright-v1 TW-10 E6, on the owner's rulings "Marker file" and "New audited writer"): NEW.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): declared once by `tests/suite/main.rs` (the doc says so); no code changes.
+//! - 2026-11-29T21:43:48Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the pair is written by the writer the caller passes, last (`corpus::emit` for a model-layer program, `corpus_typed::emit_typed` for a typed-layer one), so an environment-labelled typed-layer pair carries both labels.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Compile `module` for `environment` through `port`, write the pair with `write` (`corpus::emit`, or
 /// `corpus_typed::emit_typed` for a program built through the typed layer, which also labels its layer), and label it

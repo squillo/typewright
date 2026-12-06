@@ -1,12 +1,13 @@
 //! Consumer contracts, their two projections and the audited constant script loader.
 //!
 //! Revision History
-//! - 2026-11-28T21:09:51Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): two tests appended last: a pinned digest prints `integrity` and `crossOrigin` before `src` (corpus pair `foreign_script_integrity`), and a malformed digest fails before emission.
-//! - 2026-11-29T17:30:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Pin the added function arities, argument scope and environment checks.
-//! - 2026-11-29T17:29:11Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Pin discarded and refused nested loads and committed policy order.
-//! - 2026-11-29T17:29:04Z @AI(PRD-875-EXT environment audit, on Scott's ruling "Refuse in every env (Recommended)"): pin printed foreign types and the scopes of module runs and constructor arguments.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the pairs built through the typed layer (`foreign_script`, `foreign_script_integrity`, `foreign_arities`, `discarded_loader`, `committed_loaders`) are written by `corpus_typed::emit_typed`, labelled; the model-built pairs (`foreign_empty`, `foreign_import_only`, `foreign_mixed_policies`) stay on `corpus::emit`. No expected value changes.
+//! - 2026-11-28T21:09:51Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): NEW. Projection, corpus, environment and scope tests.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): two tests appended last: a pinned digest prints `integrity` and `crossOrigin` before `src` (corpus pair `foreign_script_integrity`), and a malformed digest fails before emission.
+//! - 2026-11-29T17:30:17Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): Pin the added function arities, argument scope and environment checks.
+//! - 2026-11-29T17:29:11Z @AI(typewright-v1 FS, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Pin discarded and refused nested loads and committed policy order.
+//! - 2026-11-29T17:29:04Z @AI(typewright-v1 environment audit, on the owner's ruling "Refuse in every env (Recommended)"): pin printed foreign types and the scopes of module runs and constructor arguments.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the pairs built through the typed layer (`foreign_script`, `foreign_script_integrity`, `foreign_arities`, `discarded_loader`, `committed_loaders`) are written by `corpus_typed::emit_typed`, labelled; the model-built pairs (`foreign_empty`, `foreign_import_only`, `foreign_mixed_policies`) stay on `corpus::emit`. No expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;

@@ -6,11 +6,12 @@
 //! itself"), as is a receiver that cannot hold children and an argument that is not a node.
 //!
 //! Revision History
-//! - 2026-10-23T15:37:04Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): the body is `insert_node` (one validated insert for
+//! - 2026-10-23T15:37:04Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): the body is `insert_node` (one validated insert for
 //!   `appendChild` and `insertBefore`), so a text node or a fragment can be appended. `parentNode` is no longer a
 //!   data property written here: it is an accessor on `Node.prototype` that reads the hidden parent.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `appendChild`.
 pub fn append_child(

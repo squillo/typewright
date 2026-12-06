@@ -3,7 +3,8 @@
 //! The neighbouring child node of the same parent, text included, or `null` at either end or with no parent.
 //!
 //! Revision History
-//! - 2026-10-24T22:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T22:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The getter for the sibling `delta` places along.
 pub fn sibling_getter(delta: isize) -> boa_engine::NativeFunction {

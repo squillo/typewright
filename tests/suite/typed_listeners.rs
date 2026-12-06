@@ -6,23 +6,24 @@
 //! the document's `fullscreenElement` / `activeElement` / `exitFullscreen`, and the `ended` / `play`
 //! events.
 //!
-//! PRD-875-EXT TW-4. GENERIC FIXTURE ONLY (SQUILLO_BOOK ch15 §478): this crate moves unchanged to a
+//! typewright-v1 TW-4. GENERIC FIXTURE ONLY (the design book ch15 §478): this crate moves unchanged to a
 //! neutral repository, so nothing here names a product, site or surface. The listeners have the SHAPE of
 //! the shipped hero's `ended` and `play` listeners; the shipped seam pins its OWN bytes in its own test.
 //!
 //! Revision History
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): NEW.
-//! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): the two listeners are also emitted as a corpus pair
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): NEW.
+//! - 2026-10-23T08:20:00Z @AI(typewright-v1 TW-5): the two listeners are also emitted as a corpus pair
 //!   (`mod corpus;`), so the independent oracle verifies the bytes this file pins. No existing test or
 //!   pin changed.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_listeners.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): the listener pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T15:44:22Z @AI(typewright-v1 P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_listeners.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the listener pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -90,7 +91,7 @@ fn the_javascript_is_the_typescript_minus_its_annotations()
 -> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: erasing the listener parameter annotations and the `void` returns gives exactly the
   // JavaScript projection.
-  // Justification: the erasure invariant (PRD-875 plan M1B), on a program with every new node.
+  // Justification: the erasure invariant (typewright-v1 plan M1B), on a program with every new node.
   let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
   let erased = artifact
     .ts()

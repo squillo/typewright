@@ -1,8 +1,9 @@
 //! The checked string to number conversion for a void block.
 //!
 //! Revision History
-//! - 2026-12-03T20:47:01Z @AI(PRD-875-EXT G8, on Scott's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
-//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-03T20:47:01Z @AI(typewright-v1 G8, on the owner's ruling "Guard NaN and blank (Recommended)"): Bind the conversion once and return early on blank text or NaN.
+//! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, 'b, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, crate::rust::ts_void::TsVoid, At>

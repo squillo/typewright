@@ -5,7 +5,8 @@
 //! document stays where it is, which is what lets a vector assert on what a script asked for.
 //!
 //! Revision History
-//! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T03:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Records that the script asked, through `api`, to navigate to the absolute `url`.
 pub fn record_navigation(

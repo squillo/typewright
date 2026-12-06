@@ -1,9 +1,10 @@
 //! One typed program for the projection pins, the parser oracle and the execution vector.
 //!
 //! Revision History
-//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
-//! - 2026-11-29T17:40:44Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Predicate takes T | undefined"): Use a predicate that selects present numbers.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-11-28T20:39:52Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): NEW.
+//! - 2026-11-29T17:40:44Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): Use a predicate that selects present numbers.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,

@@ -1,8 +1,9 @@
 //! `ancestors`: every interface an interface extends, directly or not.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T00:40:48Z @AI(PRD-875-EXT TW-7 step (a), mutation review): a test that a nearer level is listed before a deeper one across branches (kills DG156).
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T00:40:48Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a nearer level is listed before a deeper one across branches (kills DG156).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The proper ancestors of the interface `name`, breadth first in `extends` order, each once. A heritage that names
 /// no interface of `declarations` (`Error`, from the ES library) is listed and not walked further.

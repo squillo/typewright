@@ -35,7 +35,7 @@
 //! - the ledger: `kill_record` (the ONLY way a verdict becomes a record, and only a named kill does),
 //!   `record_encode` / `record_decode` (strict, checksummed), `ledger_put` (one atomic rename, no lock) and
 //!   `ledger_get` (believes a record only if it deserves it) behind `ledger_path`, `Lookup`;
-//! - resume and reporting: `Partition`, `HitRate` (the measured hit rate SQUILLO_BOOK ch15 §235 requires),
+//! - resume and reporting: `Partition`, `HitRate` (the measured hit rate the design book ch15 §235 requires),
 //!   `changed_roots` (the torn-measurement guard, §320).
 //!
 //! WHAT IS NEW IN SUBSTANCE is `classify_judge`. The bash tool called every non-zero exit after a successful
@@ -54,21 +54,22 @@
 //! None of it is reachable from `run_gate`, `instrument_for` or `ambient_from_process`, so all 26 modules are on
 //! `INSTRUMENT_EXCLUDED` (the identity moves once, by that edit).
 //!
-//! Plan: `PRDs/plans/PRD-875-EXT-TYPEWRIGHT-LANDING/P14-MUTATION-LEDGER-PLAN.md` and, for phase 3,
-//! `P14-PHASE3-KEY-AND-LEDGER-PLAN.md`. Canon: SQUILLO_BOOK ch15 §10, §107, §119, §235, §312, §320, §329, §401,
+//! Plan: `PRDs/plans/typewright-v1-TYPEWRIGHT-LANDING/P14-MUTATION-LEDGER-PLAN.md` and, for phase 3,
+//! `P14-PHASE3-KEY-AND-LEDGER-PLAN.md`. Canon: the design book ch15 §10, §107, §119, §235, §312, §320, §329, §401,
 //! and `docs/rules/gate-failure-domains.md` under §78; N_BOOK `1. Getting Started/2. Workspaces.md` (content-addressed
 //! caches).
 //!
 //! Revision History
-//! - 2026-10-26T04:40:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T08:50:00Z @AI(PRD-875-EXT P14 phase 2): `applied_edit`, the journal, `run_command`, `run_mutant`, `verdict` and `decide_verdict`.
-//! - 2026-10-26T12:10:00Z @AI(PRD-875-EXT P14 phase 2): `journal_entries_for`, the id-ordered reader split out of `journal_pending`.
-//! - 2026-10-28T01:30:00Z @AI(PRD-875-EXT P14 phase 3): the cache key and the ledger (31 modules, see PHASE 3 above); one dependency added, `sha2`.
-//! - 2026-11-06T20:00:51Z @AI(PRD-875-EXT P14 phase 5): the mutation receipt (26 modules, see PHASE 5 above); no dependency added.
-//! - 2026-11-15T00:04:00Z @AI(PRD-875-EXT audit): `#![forbid(unsafe_code)]`, as the generator and the harness already carry.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `dom_gen_root`, appended LAST.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): `staged_judge`, the judge's first stage then the full judge, appended last; no dependency added.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
+//! - 2026-10-26T04:40:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T08:50:00Z @AI(typewright-v1 P14 phase 2): `applied_edit`, the journal, `run_command`, `run_mutant`, `verdict` and `decide_verdict`.
+//! - 2026-10-26T12:10:00Z @AI(typewright-v1 P14 phase 2): `journal_entries_for`, the id-ordered reader split out of `journal_pending`.
+//! - 2026-10-28T01:30:00Z @AI(typewright-v1 P14 phase 3): the cache key and the ledger (31 modules, see PHASE 3 above); one dependency added, `sha2`.
+//! - 2026-11-06T20:00:51Z @AI(typewright-v1 P14 phase 5): the mutation receipt (26 modules, see PHASE 5 above); no dependency added.
+//! - 2026-11-15T00:04:00Z @AI(typewright-v1 audit): `#![forbid(unsafe_code)]`, as the generator and the harness already carry.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): `dom_gen_root`, appended LAST.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `staged_judge`, the judge's first stage then the full judge, appended last; no dependency added.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #![forbid(unsafe_code)]
 
@@ -227,7 +228,7 @@ pub mod unix_now;
 pub mod verdict;
 // Gate speed SPD-2, appended LAST: the `dom-gen` gate's data, the crate files its tests read.
 pub mod dom_gen_root;
-// Appended LAST (SPD-3, Scott's ruling "Two-stage judge"): a judge's first stage, then the full judge.
+// Appended LAST (SPD-3, the owner's ruling "Two-stage judge"): a judge's first stage, then the full judge.
 pub mod staged_judge;
 // Appended LAST (SPD-1 step R10, the receipt-test race of the VM verify): the checkout's temp folder for test scratch.
 #[cfg(test)]

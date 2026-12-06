@@ -32,11 +32,11 @@
 //! projections, so the JavaScript is the TypeScript with the annotation slots emptied.
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW. Literals, references, calls, arrows, assignment, unary, binary and the erasable type
 //!   assertion, with precedence-driven parentheses; `strip_assertions` for the two text-level rules
 //!   (a number member object, a directive-like expression statement) that must see through it.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
 //!   section), review fix): SCOPE: the arrow printing above is W1B-MODEL's construct, landed early
 //!   for the first generated seam. `print_assertion` and `strip_assertions` DELETED with
 //!   `Expr::TypeAssertion` (F3); `Precedence::of` takes no projection. NEW: `Expr::DomClass` prints
@@ -47,44 +47,45 @@
 //!   `{ key: value, … }` (a bare key when the text is a member name, a string literal through the
 //!   one encoder otherwise; `{}` when empty), `UnaryOp::TypeOf` prints the word with one space
 //!   before its operand, `BinaryOp::Add` prints `+`. Tests pin each in both projections.
-//! - 2026-10-24T20:15:00Z @AI(PRD-875-EXT P1): an object key's bare-or-quoted decision uses
+//! - 2026-10-24T20:15:00Z @AI(typewright-v1 P1): an object key's bare-or-quoted decision uses
 //!   `MemberName::shaped` (the shape check without the HTML sink refusal), so `{ innerHTML: a }` keeps
 //!   printing a bare key; one test pins it.
-//! - 2026-11-01T15:15:46Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` prints `test ? consequent : alternate` (`print_conditional`): the
+//! - 2026-11-01T15:15:46Z @AI(typewright-v1 P11 step A1): `Expr::Conditional` prints `test ? consequent : alternate` (`print_conditional`): the
 //!   test is grouped at a conditional's own level or looser, the branches never; four tests pin it in both projections.
-//! - 2026-11-01T18:28:33Z @AI(PRD-875-EXT P11 step A1, step 10): its 5 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
-//! - 2026-11-08T20:53:55Z @AI(PRD-875-EXT W6 landing lane E): `Expr::Construct` prints `new callee(args)` (`print_construct`; the callee is grouped when it reaches a call, see the
+//! - 2026-11-01T18:28:33Z @AI(typewright-v1 P11 step A1, step 10): its 5 `space, token, space` site(s) call `ScriptWriter::spaced`; no printed byte changes.
+//! - 2026-11-08T20:53:55Z @AI(typewright-v1 W6 landing lane E): `Expr::Construct` prints `new callee(args)` (`print_construct`; the callee is grouped when it reaches a call, see the
 //!   preamble), `Expr::Array` prints `[a, b]` (`print_array`), `BinaryOp::GreaterThan` prints `>` (`binary_token`); byte-exact tests pin each, and the HouseDouble quote.
-//! - 2026-11-09T15:47:49Z @AI(PRD-875-EXT /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
-//! - 2026-11-12T01:06:23Z @AI(PRD-875-EXT /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
-//! - 2026-11-15T10:20:00Z @AI(PRD-875-EXT phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): the `Template` arm and its byte-pin test.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `this`.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): a `Reference::Name` is written by `ScriptWriter::name`.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` prints through the one token of that spelling; a run-time key (`IndexKeyValue::Computed`) prints as its expression inside the brackets; one byte-pin test.
-//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): the `Crossing` arm prints its value alone; every check of a child's shape (a number callee or object, `mixes_coalesce`, `in_optional_chain`, `reaches_a_call`) reads it through `Expr::bare`, so a mark never changes grouping.
-//! - 2026-11-20T05:11:40Z @AI(PRD-875-EXT TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
-//! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X535): a test, appended LAST, pins a marked LEFT operand beside `??`, the one place `mixes_coalesce` alone adds the parentheses (a right operand at the same level is grouped by precedence anyway, so the crossing-mark test's right-hand case could not see the mark).
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `DynamicImport` arm, appended last: `(import(specifier) as Promise< unknown>)` in TypeScript, `(import(specifier))` in JavaScript; a test, appended last.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: `/body/flags` as it is.
+//! - 2026-11-09T15:47:49Z @AI(typewright-v1 /loop X3 pre-check): rustfmt reflow only (`cargo fmt` on the pinned stable 1.98.1, as verify.sh step 1 checks it); no token, string literal or expected value changed.
+//! - 2026-11-12T01:06:23Z @AI(typewright-v1 /loop L4 attempt 1): the test closure `foo` is renamed `new_foo` (clippy `disallowed_names`, `-D warnings`, verify.sh step 2 refused the placeholder name at tests/printer_roundtrip.rs:989 and this unit test is the same defect behind it); a rename only, no string literal, expected value or assertion changed, rustfmt reflowed the one line it lengthened.
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): `binary_token` spells `BinaryOp::Subtract` `-` (`Token::Minus`), `Multiply` `*`, `Divide` `/` and `Remainder` `%`; `print_binary` is unchanged (they group by `Precedence::of_binary` like every operator). One new byte-exact test pins their grouping in both projections.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): a `<` prints inside its own parentheses; `binary_token` gains the three comparison tokens; three byte-pin tests.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `print_signature`, the parameters and return annotation an arrow and a function declaration share, split out of `print_arrow`; no printed byte changed.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): the `AsyncArrow` arm (`async ` then the arrow) and the `Await` arm (`await ` then its operand, grouped when it binds more loosely than a prefix operator); one byte-pin test.
+//! - 2026-11-15T10:20:00Z @AI(typewright-v1 phase 0): two pins the mutation gate found missing (row X115 survived): an async arrow is grouped as a callee and as a conditional test.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): the `Template` arm and its byte-pin test.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): `??` prints, always grouped beside `&&` and `||` (`mixes_coalesce`); one byte-pin test.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): the `OptionalMember` arm (`?.`), and the two groups the grammar demands: a chain as a `new` callee and as the object of an assignment target; one byte-pin test.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): `object[key]` (`Reference::Index`) prints through `print_key`, groups its object as a member does, continues an optional chain, and is grouped as an assignment target whose object is a chain.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): `-x`, `a ** b` (right-associative; a prefix-operator left operand grouped) and `k in o`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): `print_signature` writes its return type through `return_annotation_printer`, which groups a function type.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): `(value as T)`, in its own parentheses in both projections; a value at comparison level or looser is grouped inside.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `this`.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): the `OptionalCall` arm (`callee?.(args)`), a link of the chain in `in_optional_chain`; one byte-pin test.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): a call's, a `new`'s, an optional call's and an array's items print through `print_argument` (`...` before a spread, never grouped); one byte-pin test.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): a `Reference::Name` is written by `ScriptWriter::name`.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `undefined` prints through the one token of that spelling; a run-time key (`IndexKeyValue::Computed`) prints as its expression inside the brackets; one byte-pin test.
+//! - 2026-11-20T04:25:56Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): the `Crossing` arm prints its value alone; every check of a child's shape (a number callee or object, `mixes_coalesce`, `in_optional_chain`, `reaches_a_call`) reads it through `Expr::bare`, so a mark never changes grouping.
+//! - 2026-11-20T05:11:40Z @AI(typewright-v1 TW-10 E2): one test, a crossing mark printing its value alone with every grouping unchanged.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): every printer here takes an expression in any vocabulary; `Expr::DomClass` is spelled by `Vocabulary::interface_text` (`Page`'s is `DomInterface::text`); no printed byte changes. One test names its type `<TsType>::Dom(video)`, so it is `Page` (a `DomInterface` alone cannot tell the generic `print_type` its vocabulary); no expected value changed.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote`, and the tests named for them are renamed to match (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T17:33:07Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): the `ValueArrow` arm, appended last: the signature, `=>` and the value, wrapped when its text begins with `{`; a test, appended last.
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): print spread operands and bracketed keys in entry order.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-12-01T01:40:55Z @AI(typewright-v1 SPD-1 step R10, the release gate's printer finding X535): a test, appended LAST, pins a marked LEFT operand beside `??`, the one place `mixes_coalesce` alone adds the parentheses (a right operand at the same level is grouped by precedence anyway, so the crossing-mark test's right-hand case could not see the mark).
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `DynamicImport` arm, appended last: `(import(specifier) as Promise< unknown>)` in TypeScript, `(import(specifier))` in JavaScript; a test, appended last.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: `/body/flags` as it is.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -1340,7 +1341,7 @@ mod tests {
   fn nested_conditionals_keep_the_nesting_they_were_built_with() {
     // Test: a chain in the alternate prints `a ? b : c ? d : e`, a conditional in the consequent prints
     // `a ? b ? c : d : e`, and a conditional as the test prints `(a ? b : c) ? d : e`; the three texts differ.
-    // Justification: SQUILLO_BOOK ch15 §151 (one value, one printed form, injective): a printer that dropped the
+    // Justification: the design book ch15 §151 (one value, one printed form, injective): a printer that dropped the
     // group on the test, or added one to a branch, would print two different trees as the same text.
     let chain = cond(name("a"), name("b"), cond(name("c"), name("d"), name("e")));
     let in_consequent = cond(name("a"), cond(name("b"), name("c"), name("d")), name("e"));
@@ -2429,7 +2430,7 @@ mod tests {
     // arrow; `new (f())()` with the call marked; `(1).toString` with the number marked; `a ?? (b || c)` with
     // the `||` marked; `new (a?.b)()` with the chain marked; `new (1)()` with the number marked;
     // `a * (b + c)` with the sum marked; and a mark inside a mark.
-    // Justification: the marker is for the capability audit only (Scott's ruling "Typed crossing marker"), so
+    // Justification: the marker is for the capability audit only (the owner's ruling "Typed crossing marker"), so
     // a grouping check that saw the mark instead of its value would print a different program: `new f()()`,
     // `1.toString`, `a ?? b || c` (a SyntaxError), `new a?.b()` (a SyntaxError) or `a * b + c`.
     type Expr = crate::domain::ts_module::expr::Expr;

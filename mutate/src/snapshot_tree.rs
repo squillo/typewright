@@ -10,9 +10,10 @@
 //! Uses `path_files` (so a symbolic link is refused and a cargo build directory is skipped) and writes plain files.
 //!
 //! Revision History
-//! - 2026-10-28T13:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `names`, a parameter appended last: only the files at those names are copied, each at its path below the source, and all are read before the old copy goes; the oracle passes the empty name. The two existing tests pass it too and no expected value changed; a test of the names, appended LAST.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): `names`, a parameter appended last: only the files at those names are copied, each at its path below the source, and all are read before the old copy goes; the oracle passes the empty name. The two existing tests pass it too and no expected value changed; a test of the names, appended LAST.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Copies the files at `names` below `from` into `to`, which is replaced, each at its path relative to `from`.
 pub fn snapshot_tree(

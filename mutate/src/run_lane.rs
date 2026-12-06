@@ -3,13 +3,14 @@
 //! A lane is a set of gates that can safely run in a row. Gates that edit the same sources must never overlap, so lane
 //! B runs ONE gate at a time; lane A (the oracle and dom-gen, each of which edits only its own tree and reads only
 //! private snapshots: the corpus, and the crate files dom-gen reads) runs beside it, one gate at a time. The judge's
-//! width is 1 per cargo root (SQUILLO_BOOK ch15 §10: a serial resource's correct width is 1). When a gate ends in a way
+//! width is 1 per cargo root (the design book ch15 §10: a serial resource's correct width is 1). When a gate ends in a way
 //! that stops everything (`STOPPING`: a file may be mutated, the tree moved, the ledger lied), the lane stops; the
 //! other lane finishes the gate it is in.
 //!
 //! Revision History
-//! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): each gate is given only the variables of `corpus_environment` it declares (the oracle the two corpora, as before; `dom-gen` the crate root), not the whole list.
+//! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): each gate is given only the variables of `corpus_environment` it declares (the oracle the two corpora, as before; `dom-gen` the crate root), not the whole list.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `gates` in order under `settings`; each is given the variables of `corpus_environment` (the data snapshots)
 /// that it declares and no other, since an undeclared one would enter its key by value, a path.

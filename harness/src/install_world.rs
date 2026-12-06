@@ -8,7 +8,8 @@
 //! are in every world (`install_host`).
 //!
 //! Revision History
-//! - 2026-11-20T14:03:28Z @AI(PRD-875-EXT TW-10 E4, the per-environment world): NEW.
+//! - 2026-11-20T14:03:28Z @AI(typewright-v1 TW-10 E4, the per-environment world): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Installs `environment`'s world into `context`, its host seeded from `fixture`, and returns the world's
 /// document: `Some` where the profile has the DOM, `None` where it does not.

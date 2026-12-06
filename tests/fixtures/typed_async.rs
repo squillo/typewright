@@ -1,7 +1,8 @@
 //! A typed async program shared by the byte pins, corpus and Boa vector.
 //!
 //! Revision History
-//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): NEW.
+//! - 2026-11-28T22:17:33Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,

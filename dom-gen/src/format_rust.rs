@@ -6,8 +6,9 @@
 //! `entry` does not reach comes back as it went in, and the crate's `cargo fmt --check` then refuses it.
 //!
 //! Revision History
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the tests' root is `crate_root::crate_root()`, so under the mutation runner they read the snapshot's `.rustfmt.toml`; no expected value changed.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the tests' root is `crate_root::crate_root()`, so under the mutation runner they read the snapshot's `.rustfmt.toml`; no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `files` (path relative to the crate root, text), each as rustfmt lays it out from `entry` under `crate_root`'s
 /// `.rustfmt.toml`.

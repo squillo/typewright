@@ -3,8 +3,9 @@
 //! Which flags a command accepts is decided in `parse_arguments`; this is only where they land.
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED `receipt` and `bash_output` (LAST fields, after `older_than_days`), for `receipt write|verify`; both default to none.
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(typewright-v1 P14 phase 5, lane L5): ADDED `receipt` and `bash_output` (LAST fields, after `older_than_days`), for `receipt write|verify`; both default to none.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// How long one mutant (and one baseline) may take before it is stopped, unless `--timeout` says otherwise.
 pub const DEFAULT_TIMEOUT_SECONDS: u64 = 1800;

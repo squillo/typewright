@@ -18,11 +18,12 @@
 //! skips, if the unmutated fixture does not pass first: a kill measured against a broken baseline means nothing.
 //!
 //! Revision History
-//! - 2026-10-26T09:10:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-26T09:30:00Z @AI(PRD-875-EXT P14 phase 2): runs on a COPY of the fixture, never the tracked one (found while planning the mutation gate: a mutant that breaks the restore would have corrupted the baseline of every later mutant).
-//! - 2026-10-26T10:15:00Z @AI(PRD-875-EXT P14 phase 2): the environment row (the judge's environment reaches the tests through `run_mutant`).
-//! - 2026-10-26T12:35:00Z @AI(PRD-875-EXT P14 phase 2): the leftover-process check matches this run's scratch path, not the bare name `mutate_fixture`.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the two contexts have no first stage (`first`); every expectation is unchanged.
+//! - 2026-10-26T09:10:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-26T09:30:00Z @AI(typewright-v1 P14 phase 2): runs on a COPY of the fixture, never the tracked one (found while planning the mutation gate: a mutant that breaks the restore would have corrupted the baseline of every later mutant).
+//! - 2026-10-26T10:15:00Z @AI(typewright-v1 P14 phase 2): the environment row (the judge's environment reaches the tests through `run_mutant`).
+//! - 2026-10-26T12:35:00Z @AI(typewright-v1 P14 phase 2): the leftover-process check matches this run's scratch path, not the bare name `mutate_fixture`.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the two contexts have no first stage (`first`); every expectation is unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

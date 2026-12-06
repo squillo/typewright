@@ -4,9 +4,10 @@
 //! never below 1 (`create_timer` clamps it), so `0` is free to mean "none".
 //!
 //! Revision History
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T05:40:00Z @AI(PRD-875-EXT P1): a timeout is `period` 0, not -1 (mutant M25 showed the old test `< 0.0`
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T05:40:00Z @AI(typewright-v1 P1): a timeout is `period` 0, not -1 (mutant M25 showed the old test `< 0.0`
 //!   could not be told from `< 1.0`, because no row ever held a period in between).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The timers in the registry's table.
 pub fn read_timers(

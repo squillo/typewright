@@ -9,7 +9,7 @@
 //! A type reaches its own trait and those of every lib ancestor with a marker. A generated marker extends each in
 //! its own file; a hand marker extends its hand edges by hand, and the rest by `Extends` impls generated at the top
 //! of its members file, each gated on its ancestor's area. Where two of them offer one name, the type gets an
-//! inherent method for it (Scott's ruling "Traits + prelude": the pairs two owners share become inherent methods):
+//! inherent method for it (the owner's ruling "Traits + prelude": the pairs two owners share become inherent methods):
 //! its own declaration when it has one, else the one its owners agree on byte for byte. A name a hand member already
 //! answers on the type, or one the owners disagree on, gets none.
 //!
@@ -26,7 +26,7 @@
 //! (`GeneratedMember::earlier`) and the inherent methods its earlier members settle. They are rendered once more
 //! without only the members that name a promise, into `MemberCode::before_promise` (`GeneratedMember::before_promise`).
 //! A hand members file's earlier revision lines are derived from the first text, its constants and optional-and-rest
-//! lines from the second, and only the lines of the later mechanisms from all of it (Scott's rulings "Earlier lines on
+//! lines from the second, and only the lines of the later mechanisms from all of it (the owner's rulings "Earlier lines on
 //! earlier text" and "Out of every earlier line").
 //!
 //! A generated class's statics are the inherent methods of its `Ex<'s, ClassOf<Marker>>` (`class_members`,
@@ -52,7 +52,7 @@
 //! own, and with every other builder as it was before arrays (no setter only arrays made mappable). `earlier` and
 //! `before_promise` leave the same out, and the class reads and globals are rendered the same way into
 //! `MemberCode::class_and_global_before_arrays`. A hand members file's Promise, globals, listen and tag lines are
-//! derived from that text, and only the `array_line` from all of it (the arrays extension of Scott's rulings
+//! derived from that text, and only the `array_line` from all of it (the arrays extension of the owner's rulings
 //! "Earlier lines on earlier text" and "Out of every earlier line").
 //!
 //! Every view but `items` holds each kept member as the mechanisms before `string | URLPatternInit` generated it
@@ -61,7 +61,7 @@
 //! derived from what the union added.
 //!
 //! No member named in `html_sink_members` is kept, of any owner or dictionary, in any view: `MemberName::new` refuses
-//! each of those names, so such a member would compile and then always fail (Scott's ruling "Exclude in dom-gen").
+//! each of those names, so such a member would compile and then always fail (the owner's ruling "Exclude in dom-gen").
 //! It is left out as an exclusion is, before the views are rendered, and each owner that lost one is in
 //! `MemberCode::sunk`, whose file carries the `sink_member_line`. A static or a global is not filtered here: the one
 //! static of a sink name, `Document.parseHTMLUnsafe`, has its own entry, and no global has a sink name.
@@ -71,30 +71,31 @@
 //! its own file.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on Scott's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
-//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): every marker reaches all its lib ancestors, and a hand marker's members file opens with its generated `Extends` impls and the (c)-4 revision line, and exists whenever it has either; a test pins the impls.
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a hand members file's header also carries the `function_line` of its items, after the (c)-4 line.
-//! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Read trait" and "Skip unmapped"): the buildable `dictionaries`, a parameter appended LAST, are owners whose members are `dictionary_reads`, and a hand members file that names one carries the `dictionary_line`; the tests pass none.
-//! - 2026-11-23T06:38:40Z @AI(PRD-875-EXT TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
-//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): every place's constants are rendered into `MemberCode::constants`; a hand marker's close its members file, with the `constant_line`; a test, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Earlier lines on earlier text"): each owner's items without those mechanisms' members go to `MemberCode::earlier`, a dictionary's builder included; a hand members file's (c)-3, FnN, dictionaries and literal enums lines are derived from them, and its `trailing_line` from all its items; two tests, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals, on Scott's rulings "Spell it", "Class handle", "DOM unless shared", "Reads and calls" and "Beside its member"): each generated class's statics (`class_members`) and the globals (`global_members`) are rendered into `class_and_global_items`; a hand members file takes its globals and carries the `promise_line` and `global_line` of its items; their tests, appended LAST.
-//! - 2026-11-25T17:47:18Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Out of every earlier line"): each owner's items are also rendered without the members that name a promise into `MemberCode::before_promise`, the owner's trait and the shared names in one loop over the views (`earlier`, `before_promise`; the shared names also `items`), and a dictionary's builder goes to it too; a hand members file's constants and optional-and-rest lines read that text; args' test fixture is `code_of`, parameterized, with no expected value changed; the class reads' test checks both views and its justification names them; the promise members' test, appended LAST.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): each keyed target's `ListenTarget` impl, in `targets` for a generated marker and in the members file for a hand one, whose header carries the `listen_line`; a test, appended LAST.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, passed to `owner_members`; a hand members file with a keyed member carries the `tag_line`.
-//! - 2026-11-26T14:50:03Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable (`array_born_dictionaries`) are computed inside, past clippy's seven arguments otherwise; each owner's items, class reads and globals as the mechanisms before arrays left them go to `MemberCode::before_arrays` and `class_and_global_before_arrays`, and `earlier` and `before_promise` leave out what arrays generated too; a hand members file's Promise, globals, listen and tag lines read that text, and it carries the `array_line` of all its items; the existing tests' members name no array and no expected value changed; the arrays test, appended LAST.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
-//! - 2026-11-28T22:22:05Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
-//! - 2026-11-29T03:03:42Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): derive collection and pre-collection member views.
-//! - 2026-11-29T20:12:31Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): reject shadowed overloads and preserve generated history.
-//! - 2026-11-29T21:33:36Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): every view before `items` holds each member's form before that union (`GeneratedMember::before_url_pattern_input`); its test, appended LAST.
-//! - 2026-11-29T21:38:41Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): each generated class's overloaded constructor, by supplied width, into `MemberCode::constructors`, apart from every earlier view.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): a concrete hand marker (`element_models`) ends its members file with its `ContentModel` impl, out of every earlier view, and the file carries the `content_model_line`, last; its test, appended LAST; this replaces the text door's earlier `PlainTextElement` impl.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism, on the owner's ruling "Re-pin the header"): a hand members file's header carries the `assignable_line` of its items; the test's expected header gains the (c)-3 line by that ruling, and no other expected value changed.
+//! - 2026-11-22T01:55:38Z @AI(typewright-v1 TW-7 (c)-4, the hand markers' generated ancestors): every marker reaches all its lib ancestors, and a hand marker's members file opens with its generated `Extends` impls and the (c)-4 revision line, and exists whenever it has either; a test pins the impls.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a hand members file's header also carries the `function_line` of its items, after the (c)-4 line.
+//! - 2026-11-23T00:41:38Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Read trait" and "Skip unmapped"): the buildable `dictionaries`, a parameter appended LAST, are owners whose members are `dictionary_reads`, and a hand members file that names one carries the `dictionary_line`; the tests pass none.
+//! - 2026-11-23T06:38:40Z @AI(typewright-v1 TW-7 (c) dictionaries): the `rust_names` parameter is dropped, so the eight parameters are seven again (clippy's `too_many_arguments`): an owner's trait is named for the last segment of its path, which is its Rust name for a generated marker and a hand one alike; the tests no longer build the map, and no expected value changes.
+//! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): each buildable dictionary's member code ends with its `dictionary_builder`, gated against its own area's closure.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Enum is the marker"): the places that are type aliases are the literal types, and a hand members file that names one carries the `literal_enum_line`.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): every place's constants are rendered into `MemberCode::constants`; a hand marker's close its members file, with the `constant_line`; a test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's rulings "Given or None", "Stop at first unmapped" and "Earlier lines on earlier text"): each owner's items without those mechanisms' members go to `MemberCode::earlier`, a dictionary's builder included; a hand members file's (c)-3, FnN, dictionaries and literal enums lines are derived from them, and its `trailing_line` from all its items; two tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, class reads and gated globals, on the owner's rulings "Spell it", "Class handle", "DOM unless shared", "Reads and calls" and "Beside its member"): each generated class's statics (`class_members`) and the globals (`global_members`) are rendered into `class_and_global_items`; a hand members file takes its globals and carries the `promise_line` and `global_line` of its items; their tests, appended LAST.
+//! - 2026-11-25T17:47:18Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Out of every earlier line"): each owner's items are also rendered without the members that name a promise into `MemberCode::before_promise`, the owner's trait and the shared names in one loop over the views (`earlier`, `before_promise`; the shared names also `items`), and a dictionary's builder goes to it too; a hand members file's constants and optional-and-rest lines read that text; args' test fixture is `code_of`, parameterized, with no expected value changed; the class reads' test checks both views and its justification names them; the promise members' test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): each keyed target's `ListenTarget` impl, in `targets` for a generated marker and in the members file for a hand one, whose header carries the `listen_line`; a test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, passed to `owner_members`; a hand members file with a keyed member carries the `tag_line`.
+//! - 2026-11-26T14:50:03Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): the dictionaries only arrays made buildable (`array_born_dictionaries`) are computed inside, past clippy's seven arguments otherwise; each owner's items, class reads and globals as the mechanisms before arrays left them go to `MemberCode::before_arrays` and `class_and_global_before_arrays`, and `earlier` and `before_promise` leave out what arrays generated too; a hand members file's Promise, globals, listen and tag lines read that text, and it carries the `array_line` of all its items; the existing tests' members name no array and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): every member named in `html_sink_members` is left out of `kept`, so of every view, and its owner is recorded in `MemberCode::sunk`; a hand members file whose owner lost one carries the `sink_member_line`, last.
+//! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): use the array epoch for the earlier member views.
+//! - 2026-11-29T03:03:42Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): date boolean-or-dictionary arguments on hand markers.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): derive collection and pre-collection member views.
+//! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): reject shadowed overloads and preserve generated history.
+//! - 2026-11-29T21:33:36Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): every view before `items` holds each member's form before that union (`GeneratedMember::before_url_pattern_input`); its test, appended LAST.
+//! - 2026-11-29T21:38:41Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): each generated class's overloaded constructor, by supplied width, into `MemberCode::constructors`, apart from every earlier view.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): a concrete hand marker (`element_models`) ends its members file with its `ContentModel` impl, out of every earlier view, and the file carries the `content_model_line`, last; its test, appended LAST; this replaces the text door's earlier `PlainTextElement` impl.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -672,7 +673,7 @@ pub fn member_files(
     let edges_line = if edges.is_empty() {
       ""
     } else {
-      "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n"
+      "//! - 2026-11-22T01:55:38Z @AI(typewright-v1 TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n"
     };
     let constants = code.constants.remove(&marker.lib).unwrap_or_default();
     let earlier =
@@ -710,7 +711,7 @@ pub fn member_files(
         .and_then(|interface| interface.lines.first().copied())
         .unwrap_or_default();
       // Every line but the arrays line reads the items as the mechanisms before arrays left them, and the file holds
-      // them all (the arrays extension of Scott's rulings "Earlier lines on earlier text" and "Out of every earlier
+      // them all (the arrays extension of the owner's rulings "Earlier lines on earlier text" and "Out of every earlier
       // line").
       let (items, all) = (early, items);
       // The typed content model closes the file, in no earlier view.
@@ -962,7 +963,7 @@ mod tests {
       std::result::Result::Ok(code) => code,
       std::result::Result::Err(error) => std::panic!("{error}"),
     };
-    let edges_line = "//! - 2026-11-22T01:55:38Z @AI(PRD-875-EXT TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n";
+    let edges_line = "//! - 2026-11-22T01:55:38Z @AI(typewright-v1 TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.\n";
     std::assert_eq!(
       code.hand_files,
       std::vec![
@@ -1187,7 +1188,7 @@ mod tests {
     // `Fresh`, whose one call takes an optional argument, has items and no earlier items; `Both` gets the inherent
     // `size` and `go` that `One` and `Two` share in its items, and only `size` in its earlier items, since neither
     // `go` is earlier; and the dictionary `Opts`'s earlier items are its items, its reads and its builder.
-    // Justification: a file's earlier revision lines are derived from its earlier items (Scott's ruling "Earlier
+    // Justification: a file's earlier revision lines are derived from its earlier items (the owner's ruling "Earlier
     // lines on earlier text"), so a member this mechanism added that stayed in them would stamp a line its mechanism
     // never earned, and a marker with no earlier member must not claim the (c)-2 members line.
     let code = earlier_code();
@@ -1226,7 +1227,7 @@ mod tests {
     // the optional and rest arguments line alone: no (c)-3, FnN or dictionaries line, since its earlier items name
     // none of them.
     // Justification: those mechanisms never changed this file; a line derived from all its items would claim an edit
-    // they never made (Scott's ruling "Earlier lines on earlier text").
+    // they never made (the owner's ruling "Earlier lines on earlier text").
     let code = earlier_code();
     let [(file, text)] = code.hand_files.as_slice() else {
       std::panic!("{:?}", code.hand_files)
@@ -1558,7 +1559,7 @@ mod tests {
     // items, its reads and its builder.
     // Justification: the earlier lines are derived from `earlier`, and the constants and optional-and-rest lines
     // from `before_promise`, so a member that names a promise kept in either would stamp a line on a file those
-    // mechanisms never changed (Scott's ruling "Out of every earlier line"); and a call that takes an optional
+    // mechanisms never changed (the owner's ruling "Out of every earlier line"); and a call that takes an optional
     // argument but names no promise must still count for the optional-and-rest line.
     let code = code_of(
       PROMISED,
@@ -1721,7 +1722,7 @@ mod tests {
     // promise of one, has a members file whose history is the arrays line alone (line 19), with no promise line.
     // Justification: every earlier line is derived from a view before arrays, so a member the arrays mechanism
     // generated, by an array or by a dictionary only arrays made buildable, kept in one would stamp a line on a file
-    // those mechanisms never changed (the arrays extension of Scott's rulings "Earlier lines on earlier text" and
+    // those mechanisms never changed (the arrays extension of the owner's rulings "Earlier lines on earlier text" and
     // "Out of every earlier line"); and what an earlier mechanism generated must stay in them.
     let code = code_of(
       ARRAYED,

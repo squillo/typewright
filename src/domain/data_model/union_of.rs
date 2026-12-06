@@ -1,7 +1,8 @@
 //! `union_of`: the members of a union, nested to the right so the printer writes them flat (`A | B | C`).
 //!
 //! Revision History
-//! - 2026-11-19T13:51:00Z @AI(PRD-875-EXT, the data model, on Scott's ruling "One Rust-semantic core"): NEW.
+//! - 2026-11-19T13:51:00Z @AI(typewright-v1, the data model, on the owner's ruling "One Rust-semantic core"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `first | second | …`, nested to the right; `None` when there is no member.
 pub(crate) fn union_of(

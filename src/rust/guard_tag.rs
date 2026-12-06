@@ -1,7 +1,8 @@
 //! `Block::guard_tag`: a found element checked to be an `HTMLElement` of one tag.
 //!
 //! Revision History
-//! - 2026-12-05T14:54:13Z @AI(PRD-875-EXT 17-r3-tag, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+//! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl<'s, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>

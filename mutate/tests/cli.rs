@@ -7,8 +7,9 @@
 //! repository this test is running in.
 //!
 //! Revision History
-//! - 2026-10-28T16:10:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED `receipt_scratch` and the tests `CLI1` to `CLI6` (a bare `receipt` is exit 2 and never a `prune`; `receipt verify` with no file names the default file at the repository root; exit 6 while a journal entry is pending; both verbs refuse a repository without the orchestrator and create nothing; `--receipt` overrides the default path; the golden two-gate receipt is checked against all eighteen gates). Nothing above them changed.
+//! - 2026-10-28T16:10:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(typewright-v1 P14 phase 5, lane L5): ADDED `receipt_scratch` and the tests `CLI1` to `CLI6` (a bare `receipt` is exit 2 and never a `prune`; `receipt verify` with no file names the default file at the repository root; exit 6 while a journal entry is pending; both verbs refuse a repository without the orchestrator and create nothing; `--receipt` overrides the default path; the golden two-gate receipt is checked against all eighteen gates). Nothing above them changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -277,7 +278,7 @@ fn receipt_alone_exits_2_and_is_not_read_as_prune() -> Result<(), Failure> {
   // the problem on standard error and NOTHING on standard output (no `would remove`, no `dry run`), and a damaged
   // ledger record that `prune --yes` would delete is still there.
   // Justification: the final `_ => Command::Prune` arm of the parser is what an unknown word used to reach; an
-  // incomplete `receipt` must fail closed (SQUILLO_BOOK ch15 §126), never list or delete ledger records.
+  // incomplete `receipt` must fail closed (the design book ch15 §126), never list or delete ledger records.
   let dir = receipt_scratch("receipt-alone")?;
   let ledger = dir.join(".gate/ledger");
   let key = typewright_mutate::key::Key::of(b"damaged");

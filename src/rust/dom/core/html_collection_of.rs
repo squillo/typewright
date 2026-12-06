@@ -2,7 +2,7 @@
 //! An out-of-bounds `item` returns null. A missing indexed value is undefined.
 //!
 //! Revision History
-//! - 2026-11-29T19:21:47Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): NEW, generated.
+//! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW, generated.
 
 /// A DOM collection of the exact element type `T`.
 #[derive(Debug)]

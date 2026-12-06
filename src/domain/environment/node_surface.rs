@@ -1,5 +1,5 @@
 //! `NodeSurface`: the free names and module specifiers only Node.js provides. No environment typewright prints
-//! for has them (Scott's ruling "Refuse in every env (Recommended)" on the TW-10 E2 gap).
+//! for has them (the owner's ruling "Refuse in every env (Recommended)" on the TW-10 E2 gap).
 //!
 //! typewright prints browser-side scripts: for a page, a worker, a service worker and an extension content script.
 //! There a free `require` or `process` is a `ReferenceError` when it runs, and an import of `node:fs` does not
@@ -16,7 +16,8 @@
 //!   specifier is refused by its scheme, in any letter case, as a URL scheme is read.
 //!
 //! Revision History
-//! - 2026-11-29T00:44:33Z @AI(PRD-875-EXT TW-10 E2, on Scott's ruling "Refuse in every env (Recommended)"): created.
+//! - 2026-11-29T00:44:33Z @AI(typewright-v1 TW-10 E2, on the owner's ruling "Refuse in every env (Recommended)"): created.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The Node.js-only surface the environment audit refuses.
 pub(crate) struct NodeSurface;

@@ -12,9 +12,10 @@
 //! Like declaring a name twice, that is a program the model layer can build and does not vouch for.
 //!
 //! Revision History
-//! - 2026-11-15T03:20:00Z @AI(PRD-875-EXT TW-11 S1, L1): NEW.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `is_async` and `asynchronous()`: `async function`.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `FunctionDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-15T03:20:00Z @AI(typewright-v1 TW-11 S1, L1): NEW.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `is_async` and `asynchronous()`: `async function`.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `FunctionDecl` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One function declaration.
 #[derive(Debug, Clone, PartialEq)]

@@ -9,4 +9,4 @@ impl typewright::rust::place::Place for Everywhere {}
 fn main() {}
 
 // Revision History
-// - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): NEW.
+// - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): NEW.

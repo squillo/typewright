@@ -8,9 +8,10 @@
 //! a `Nullable` or an `OrUndefined`.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-26T13:38:59Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "Make it NonNull"): docs only: the two array markers join the list of implementors, and the list of markers that are not `NonNull` names `OrUndefined`, `TsRecord`, `TsMap` and `ClassOf` with why, where it claimed every marker that is never null implements it.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Make it NonNull"): docs only: the two array markers join the list of implementors, and the list of markers that are not `NonNull` names `OrUndefined`, `TsRecord`, `TsMap` and `ClassOf` with why, where it claimed every marker that is never null implements it.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A type that is never `null`.
 pub trait NonNull: crate::rust::ty::Ty {}

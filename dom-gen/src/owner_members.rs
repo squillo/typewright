@@ -15,13 +15,14 @@
 //! one of its keyed ones.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None", "Stop at first unmapped" and "Re-pin the two"): a method with optional or rest parameters is offered, its required parameters mapped as before and its trailing ones taken by `trailing_parameters`; the first test's expected list gains `tail` and `maybe_arg`, and the waiting-shapes test's gains `tail`, by that ruling; the trailing call's test, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) index reads, on Scott's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, a parameter appended LAST; a keyed member is offered before the deprecated check, and the tests pass no lookup but the new one.
-//! - 2026-11-29T03:10:57Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
-//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): dispatch merged methods before singleton deprecation.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Re-pin the two"): a method with optional or rest parameters is offered, its required parameters mapped as before and its trailing ones taken by `trailing_parameters`; the first test's expected list gains `tail` and `maybe_arg`, and the waiting-shapes test's gains `tail`, by that ruling; the trailing call's test, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): a number index signature whose type maps and is not nullable is an index read, after the named members; the first test's match names the variant; the index tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): a method's shape and types, its trailing parameters included, are mapped by `map_call`, where the rule moved whole so the class reads and the globals share it; no rule and no expected value changes.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): the tag maps' `lookup` order, a parameter appended LAST; a keyed member is offered before the deprecated check, and the tests pass no lookup but the new one.
+//! - 2026-11-29T03:10:57Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
+//! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): dispatch merged methods before singleton deprecation.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
@@ -231,7 +232,7 @@ mod tests {
     // getter, which takes its setter with it), a constant, a generic, an optional method, a parameter or
     // a property of a union type, and the excluded call.
     // Justification: each skipped kind waits for a mechanism or a ruling, and an excluded write is a sink; a rest or
-    // optional parameter of a type that maps no longer waits (Scott's ruling "Given or None", re-pinned by "Re-pin
+    // optional parameter of a type that maps no longer waits (the owner's ruling "Given or None", re-pinned by "Re-pin
     // the two").
     let names: std::vec::Vec<(std::string::String, crate::hand_access::HandAccess, u32)> =
       match generated(
@@ -433,7 +434,7 @@ mod tests {
     // Justification: each shape that waits means something a plain member does not (a value that may be absent, a
     // type argument, a receiver type), and the vendored file today gives none of them a type that maps, so only this
     // test holds each guard to its rule until the mechanism for that shape lands. A rest parameter no longer waits
-    // (Scott's ruling "Given or None", re-pinned by "Re-pin the two"); one the call cannot take is left out, and
+    // (the owner's ruling "Given or None", re-pinned by "Re-pin the two"); one the call cannot take is left out, and
     // a call without it is one TypeScript accepts.
     let dom = match crate::parse_declarations::parse_declarations(
       "interface Probe { maybe?: string; same<T>(a: string): void; bound(this: Probe, a: string): void; tail(...rest: string): void; plain(a: string): void; }\n",

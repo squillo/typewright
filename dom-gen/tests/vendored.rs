@@ -1,9 +1,10 @@
 //! The vendored TypeScript 6.0.3 files are the pinned bytes.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the scanner excerpt used by UnicodeIdent.
-//! - 2026-11-29T18:14:33Z @AI(PRD-875-EXT FU take-in, on Scott's ruling "Intersect with TS 6.0.3 (Recommended)"): the scanner excerpt lives in the root crate beside the tables it generates; its digest is still pinned here and recorded in PROVENANCE.md.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-29T17:32:37Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): Pin the scanner excerpt used by UnicodeIdent.
+//! - 2026-11-29T18:14:33Z @AI(typewright-v1 FU take-in, on the owner's ruling "Intersect with TS 6.0.3 (Recommended)"): the scanner excerpt lives in the root crate beside the tables it generates; its digest is still pinned here and recorded in PROVENANCE.md.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate oxc as _;
 extern crate serde as _;

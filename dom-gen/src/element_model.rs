@@ -1,8 +1,9 @@
 //! `ElementModel`: the content model dom-gen gives a concrete element marker, one of the crate's five `ModelKind`s
-//! (Scott's ruling "Typed content model (Recommended)").
+//! (the owner's ruling "Typed content model (Recommended)").
 //!
 //! Revision History
-//! - 2026-12-01T20:02:17Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Typed content model (Recommended)"): NEW.
+//! - 2026-12-01T20:02:17Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One of the five content models, as the generated `ContentModel` impl names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

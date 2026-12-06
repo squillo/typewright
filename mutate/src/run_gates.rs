@@ -9,8 +9,9 @@
 //! declares; (7) the summary, and the run's exit (`run_exit`). The lock is released when this returns.
 //!
 //! Revision History
-//! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): the corpus is regenerated only when a selected gate reads a variable other than the crate root, so a run of `dom-gen` alone pays for no root-crate test run; a gate reading `TYPEWRIGHT_ROOT` gets the crate snapshot, taken after the corpus; both lanes are given the corpora and the snapshot, and `run_lane` hands each gate its own.
+//! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the corpus is regenerated only when a selected gate reads a variable other than the crate root, so a run of `dom-gen` alone pays for no root-crate test run; a gate reading `TYPEWRIGHT_ROOT` gets the crate snapshot, taken after the corpus; both lanes are given the corpora and the snapshot, and `run_lane` hands each gate its own.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `gates` under `settings`, printing progress through `progress`.
 pub fn run_gates(

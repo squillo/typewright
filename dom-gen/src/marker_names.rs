@@ -5,7 +5,8 @@
 //! own mechanism later, and a name that needs a type argument (`NodeListOf`) waits for the generic one.
 //!
 //! Revision History
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The marker names of `dom`, in name order, with the lib names of `hand` (the hand markers) left out.
 pub fn marker_names(

@@ -1,36 +1,37 @@
 //! typewright-dom-gen: the vendored TypeScript DOM library, modelled, and the crate's hand markers checked against it.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
-//! - 2026-11-21T08:21:34Z @AI(PRD-875-EXT TW-7 (c)-1, on Scott's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
-//! - 2026-11-23T00:41:38Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): `buildable_dictionaries`, `dictionary_areas`, `dictionary_line`, `dictionary_members`, `dictionary_reads`, `mentions` and `render_dictionary_doc`, appended LAST.
-//! - 2026-11-23T06:54:45Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): `dictionary_builder`, appended LAST.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "N prefix, Empty"): `literal_aliases`, `literal_enum_line`, `literal_variant`, `render_literal_enum` and `render_literal_enum_doc`, appended LAST.
-//! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings "Read by name" and "Upper-case it"): `constant_line`, `generated_constant`, `owner_constants` and `render_constants`, appended LAST.
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments and index reads, on Scott's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): `trailing`, `trailing_line`, `trailing_parameters` and `index_line` declared, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, class reads and gated globals): `class_members`, `class_read_line`, `global_line`, `global_member`, `global_members`, `map_call`, `promise_line`, `render_class_reads` and `render_globals`, appended LAST.
-//! - 2026-11-25T18:23:38Z @AI(PRD-875-EXT TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `area_closure`, `hand_key_path`, `key_code`, `key_impl`, `key_impls`, `key_ledger`, `key_map_line`, `key_name`, `key_names`, `listen_line`, `listen_target_impl`, `map_entries`, `read_key_ledger`, `render_event_map`, `render_key_code`, `render_keys`, `render_map_doc`, `reserved_names` and `tables`, appended LAST.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `keyed_member`, `render_tag_map`, `tag_line` and `tag_lookup`, appended LAST.
-//! - 2026-11-26T14:54:44Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `array_born_dictionaries`, `array_line`, `map_array` and `names_array`, appended LAST.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `check_sink_names`, appended LAST: the exclusion table's HTML-sink entries against the core's `HTML_SINK_NAMES`.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): `refused_tag_line` and `refused_tags`, appended LAST.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): `html_sink_members` and `sink_member_line`, appended LAST.
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `crate_root`, appended LAST.
-//! - 2026-11-28T21:20:00Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Declare the extra global name table generator.
-//! - 2026-11-29T03:00:49Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): register the collection generator modules.
-//! - 2026-11-29T20:11:12Z @AI(PRD-875-EXT TW-7 overloads, on Scott's ruling "Supplied JS arguments (Recommended)"): expose the finite overload selector and its checks.
-//! - 2026-11-29T21:39:44Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `constructor_selection`, `zero_constructors`, `render_constructors` and `constructor_line`, appended LAST.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT tour gap G3, on Scott's rulings "Typed content model (Recommended)" and "Type Range now"): `element_model`, `content_models`, `element_models`, `content_model_impl`, `content_model_line`, and on "Type Range now" `node_writers` and `node_writer_line`, appended LAST; they replace the text door's earlier four modules.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
-//! - 2026-12-03T20:38:38Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): the generator of the two lib tables, appended last.
+//! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): the areas and the generated markers, appended last.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): the member traits, the exclusions and the prelude, appended last.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): `assignable_line` declared, appended LAST.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `map_function` and `function_line` declared, appended LAST.
+//! - 2026-11-23T00:41:38Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): `buildable_dictionaries`, `dictionary_areas`, `dictionary_line`, `dictionary_members`, `dictionary_reads`, `mentions` and `render_dictionary_doc`, appended LAST.
+//! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): `dictionary_builder`, appended LAST.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): `literal_aliases`, `literal_enum_line`, `literal_variant`, `render_literal_enum` and `render_literal_enum_doc`, appended LAST.
+//! - 2026-11-23T17:45:01Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): `widening_dictionaries`, appended LAST.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): `constant_line`, `generated_constant`, `owner_constants` and `render_constants`, appended LAST.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments and index reads, on the owner's rulings "Given or None", "Stop at first unmapped" and "Plain Ex, like TsArray"): `trailing`, `trailing_line`, `trailing_parameters` and `index_line` declared, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, class reads and gated globals): `class_members`, `class_read_line`, `global_line`, `global_member`, `global_members`, `map_call`, `promise_line`, `render_class_reads` and `render_globals`, appended LAST.
+//! - 2026-11-25T18:23:38Z @AI(typewright-v1 TW-7 (c) class reads): `mapped_call`, in the block appended LAST for this mechanism: `map_call`'s result type.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `area_closure`, `hand_key_path`, `key_code`, `key_impl`, `key_impls`, `key_ledger`, `key_map_line`, `key_name`, `key_names`, `listen_line`, `listen_target_impl`, `map_entries`, `read_key_ledger`, `render_event_map`, `render_key_code`, `render_keys`, `render_map_doc`, `reserved_names` and `tables`, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): `keyed_member`, `render_tag_map`, `tag_line` and `tag_lookup`, appended LAST.
+//! - 2026-11-26T14:54:44Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): `array_born_dictionaries`, `array_line`, `map_array` and `names_array`, appended LAST.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): `check_sink_names`, appended LAST: the exclusion table's HTML-sink entries against the core's `HTML_SINK_NAMES`.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): `refused_tag_line` and `refused_tags`, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): `html_sink_members` and `sink_member_line`, appended LAST.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): `crate_root`, appended LAST.
+//! - 2026-11-28T21:20:00Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Declare the extra global name table generator.
+//! - 2026-11-29T03:00:49Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): share the boolean dictionary arms, union history and finite alias expansion.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): register the collection generator modules.
+//! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): expose the finite overload selector and its checks.
+//! - 2026-11-29T21:39:44Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): `constructor_selection`, `zero_constructors`, `render_constructors` and `constructor_line`, appended LAST.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed content model (Recommended)" and "Type Range now"): `element_model`, `content_models`, `element_models`, `content_model_impl`, `content_model_line`, and on "Type Range now" `node_writers` and `node_writer_line`, appended LAST; they replace the text door's earlier four modules.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
+//! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 #![forbid(unsafe_code)]
 
@@ -131,7 +132,7 @@ pub mod vendored_file;
 pub mod vendored_files;
 pub mod worker_shared;
 
-// TW-7 step (b): the generator of `LibClass` and `LibType` (Scott's ruling "Two tables"), appended last.
+// TW-7 step (b): the generator of `LibClass` and `LibType` (the owner's ruling "Two tables"), appended last.
 pub mod build_lib_tables;
 pub mod declared_lib_names;
 pub mod generated_files;
@@ -141,7 +142,7 @@ pub mod lib_tables;
 pub mod render_lib_enum;
 pub mod render_lib_names;
 
-// TW-7 (c)-1: the areas and the generated markers (Scott's rulings "Whole file, by area" and "Markers first"),
+// TW-7 (c)-1: the areas and the generated markers (the owner's rulings "Whole file, by area" and "Markers first"),
 // appended last.
 pub mod area_dependencies;
 pub mod area_files;
@@ -161,7 +162,7 @@ pub mod render_dom_module;
 pub mod render_marker;
 pub mod render_marker_doc;
 
-// TW-7 (c)-2: the generated member traits and the prelude (Scott's rulings "Traits + prelude", "Exclude them too" and
+// TW-7 (c)-2: the generated member traits and the prelude (the owner's rulings "Traits + prelude", "Exclude them too" and
 // "Generated pub use file"), appended last.
 pub mod exclusion;
 pub mod exclusion_table;
@@ -202,7 +203,7 @@ pub mod literal_enum_line;
 pub mod literal_variant;
 pub mod render_literal_enum;
 pub mod render_literal_enum_doc;
-// TW-7 (c) literal enums, appended LAST on Scott's ruling "Annotate the const": the dictionaries that hold a
+// TW-7 (c) literal enums, appended LAST on the owner's ruling "Annotate the const": the dictionaries that hold a
 // literal type.
 pub mod widening_dictionaries;
 // TW-7 (c) constants, appended LAST: a marker's constants, each one's item, the impl that holds them and the
@@ -262,14 +263,14 @@ pub mod array_born_dictionaries;
 pub mod array_line;
 pub mod map_array;
 pub mod names_array;
-// TW-7 security landing (Scott's ruling "One reductive landing first"), appended LAST: the exclusion table's HTML sinks
+// TW-7 security landing (the owner's ruling "One reductive landing first"), appended LAST: the exclusion table's HTML sinks
 // against the core's one table of HTML-sink names.
 pub mod check_sink_names;
 // The security landing (SEC-2), appended LAST: the tags that get no key (`script`), and the revision line of a tag
 // map that declares one.
 pub mod refused_tag_line;
 pub mod refused_tags;
-// The security landing (SEC-9, Scott's ruling "Exclude in dom-gen"), appended LAST: the HTML-sink members no generated
+// The security landing (SEC-9, the owner's ruling "Exclude in dom-gen"), appended LAST: the HTML-sink members no generated
 // member may be named, and the revision line of a file that lost one.
 pub mod html_sink_members;
 pub mod sink_member_line;

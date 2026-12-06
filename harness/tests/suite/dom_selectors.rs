@@ -8,12 +8,13 @@
 //! `common`); nothing here is hand-written JavaScript.
 //!
 //! Revision History
-//! - 2026-10-24T20:50:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T21:40:00Z @AI(PRD-875-EXT P1): `querySelectorAll` and its static `NodeList` (8 tests), and the
+//! - 2026-10-24T20:50:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T21:40:00Z @AI(typewright-v1 P1): `querySelectorAll` and its static `NodeList` (8 tests), and the
 //!   every-entry-point error test covers both `querySelectorAll`s.
-//! - 2026-10-24T22:20:00Z @AI(PRD-875-EXT P1): the local `refusal` delegates to `common::refusal` (same behaviour).
-//! - 2026-10-24T22:10:00Z @AI(PRD-875-EXT P1): the helpers (`element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true`) moved to `common` (the tree tests share them), bodies unchanged; no test and no expected value changed.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): distinguish a missing item from a missing indexed read in Boa.
+//! - 2026-10-24T22:20:00Z @AI(typewright-v1 P1): the local `refusal` delegates to `common::refusal` (same behaviour).
+//! - 2026-10-24T22:10:00Z @AI(typewright-v1 P1): the helpers (`element`, `nest`, `on_page`, `ask`, `keep`, `is`, `read`, `all_true`) moved to `common` (the tree tests share them), bodies unchanged; no test and no expected value changed.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): distinguish a missing item from a missing indexed read in Boa.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;

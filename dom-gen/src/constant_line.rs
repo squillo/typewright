@@ -4,13 +4,14 @@
 //! derived from the items rather than kept by hand, as `function_line` is.
 //!
 //! Revision History
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): NEW.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's ruling "Read by name"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file holding `items`: the constants line when they name `DomConstant`, else
 /// nothing.
 pub fn constant_line(items: &str) -> &'static str {
   if items.contains("crate::rust::dom_constant::DomConstant<") {
-    "//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's rulings \"Read by name\" and \"Upper-case it\"): its constants, as `DomConstant` associated consts, generated.\n"
+    "//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings \"Read by name\" and \"Upper-case it\"): its constants, as `DomConstant` associated consts, generated.\n"
   } else {
     ""
   }

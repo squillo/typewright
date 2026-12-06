@@ -1,7 +1,7 @@
 //! The ambient declarations for the script's foreign globals and its HTML policy.
 //!
 //! The pinned TypeScript (6.0.3) does not declare `trustedTypes`, so a script whose prelude reads it would not
-//! type-check. On Scott's ruling "One ambient declaration" (2026-11-18) the TypeScript projection declares it
+//! type-check. On the owner's ruling "One ambient declaration" (2026-11-18) the TypeScript projection declares it
 //! once, at the top, and the JavaScript projection prints nothing (a declaration is a type, and erases):
 //!
 //! ```text
@@ -19,10 +19,11 @@
 //! Part of THE ONE PRINTER (`printer`'s `//!` lists the parts).
 //!
 //! Revision History
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "One ambient declaration"): NEW.
-//! - 2026-11-18T20:10:09Z @AI(PRD-875-EXT TW-11, Trusted Types): one test pinning both forms and the empty JavaScript.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "One ambient declaration"): NEW.
+//! - 2026-11-18T20:10:09Z @AI(typewright-v1 TW-11, Trusted Types): one test pinning both forms and the empty JavaScript.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-28T21:06:10Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Prints one augmentation in a module, or one ambient statement per global in a script.
 pub(crate) fn print_declarations(
@@ -103,7 +104,7 @@ mod tests {
   fn the_declaration_is_a_var_or_a_global_block_in_typescript_and_nothing_in_javascript() {
     // Test: the classic form is `declare var trustedTypes: T;` and a line break; the module form holds the same
     // `var` in `declare global { ... }`, indented once; the JavaScript projection prints nothing in either form.
-    // Justification: Scott's ruling "One ambient declaration" (2026-11-18): the pinned TypeScript declares no
+    // Justification: the owner's ruling "One ambient declaration" (2026-11-18): the pinned TypeScript declares no
     // `trustedTypes`, so the TypeScript must, and a declaration is a type, which the JavaScript erases.
     let decl = "trustedTypes: { createPolicy: (name: string, rules: { createHTML: (html: string) => string }) => { createHTML: (html: string) => string } } | undefined;";
     std::assert_eq!(

@@ -7,7 +7,7 @@
 //! is what makes a printed name byte-stable and impossible to confuse with a look-alike. The check
 //! runs once, at construction; a `JsIdent` that exists is valid as a VALUE binding (a variable, a
 //! function, a parameter, a property-path segment) in a classic script and in a module
-//! (SQUILLO_BOOK ch15 §527, `JsIdent` "validated at construction"; ch15 §151, emitted identifiers
+//! (the design book ch15 §527, `JsIdent` "validated at construction"; ch15 §151, emitted identifiers
 //! are a projection contract).
 //!
 //! A `JsIdent` is NOT thereby a valid TypeScript declared-TYPE name. TypeScript also refuses its
@@ -20,21 +20,22 @@
 //! value bindings through this type and type names through M1B's.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `JsIdent::new`, `as_str`, `Display`, `HexValueItem`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): the three restricted globals are refused
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `JsIdent::new`, `as_str`, `Display`, `HexValueItem`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): the three restricted globals are refused
 //!   (`IdentError::RestrictedGlobal`); the contract is narrowed to value bindings, and the TypeScript
 //!   declared-type-name refusal is named as M1B's.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-24T19:50:00Z @AI(PRD-875-EXT P1): crate-private `document()`, the fixed name the typed
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-24T19:50:00Z @AI(typewright-v1 P1): crate-private `document()`, the fixed name the typed
 //!   `document.write` sink prints; a test pins it equal to `new("document")`.
-//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`); `trusted_html_wrapper`, crate-private, builds it for the printer.
-//! - 2026-11-18T19:46:00Z @AI(PRD-875-EXT TW-11, Trusted Types): `fixed`, crate-private, for a name the printer writes itself; a debug build asserts it passes `check`.
-//! - 2026-11-18T20:17:37Z @AI(PRD-875-EXT TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
-//! - 2026-11-28T21:14:17Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
-//! - 2026-12-03T21:27:02Z @AI(PRD-875-EXT G7, on Scott's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
-//! - 2026-12-03T23:17:40Z @AI(PRD-875-EXT 02, on Scott's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
-//! - 2026-12-05T03:20:01Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `held_temporary`, appended last: the private name of a value `Block::json_object_of_keys` reads once per key.
+//! - 2026-11-18T19:20:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Reserve the name"): `typewright$html` refused (`GeneratorName`); `trusted_html_wrapper`, crate-private, builds it for the printer.
+//! - 2026-11-18T19:46:00Z @AI(typewright-v1 TW-11, Trusted Types): `fixed`, crate-private, for a name the printer writes itself; a debug build asserts it passes `check`.
+//! - 2026-11-18T20:17:37Z @AI(typewright-v1 TW-11, Trusted Types): two tests for `fixed`: it holds its text, and a debug build refuses an invalid name.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): crate-private `document()` and its test deleted with the `document.write` sink write, their one user.
+//! - 2026-11-28T21:14:17Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Build a generator binding only from its closed name set.
+//! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
+//! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
+//! - 2026-12-05T03:20:01Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `held_temporary`, appended last: the private name of a value `Block::json_object_of_keys` reads once per key.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.

@@ -1,7 +1,8 @@
 //! The TypeScript union `string | URL`.
 //!
 //! Revision History
-//! - 2026-11-29T18:14:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T18:14:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A string (including a string-literal type) or a URL object.
 #[derive(Debug)]

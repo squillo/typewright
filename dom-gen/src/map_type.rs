@@ -3,28 +3,29 @@
 //! `string`, `number` and `boolean` are the primitives; a name with a marker, hand or generated, is that marker; an
 //! alias with no type parameters is what it names (`DOMHighResTimeStamp` is `number`, `WindowProxy` is `Window`);
 //! and `T | null` is `Nullable<T>` when `T` maps and is not itself nullable. A function type is the `FnN` that
-//! `map_function` gives it, and so is the name of a callback interface, through its one call signature (Scott's
+//! `map_function` gives it, and so is the name of a callback interface, through its one call signature (the owner's
 //! ruling "Map structurally": `FrameRequestCallback` is `Fn1<TsNumber, TsVoid>`). `Promise<T>` is `Promise<V>`, with
-//! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (Scott's ruling "Spell it"). `T[]` is
+//! `T`'s areas, when `T` maps to `V`, and `Promise<void>` is `Promise<TsVoid>` (the owner's ruling "Spell it"). `T[]` is
 //! `TsArray<E>` and `ReadonlyArray<T>` is `TsReadonlyArray<E>`, with `T`'s areas and never nullable, when `T` maps to
-//! `E` and is not itself nullable (Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
+//! `E` and is not itself nullable (the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only"
 //! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`.
 //! `string | number`, `string | boolean`, `number | CSSNumericValue`, `string | URL`, `string | Algorithm` and
 //! `string | URLPatternInit` have structural markers. A boolean and a supported dictionary map to `ValueOrBoolean<T>`.
 //! Named arms retain their area. Types without a marker wait.
 //!
 //! Revision History
-//! - 2026-11-21T14:33:06Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
-//! - 2026-11-22T22:19:00Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
-//! - 2026-11-26T14:56:15Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
-//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
-//! - 2026-11-29T02:58:35Z @AI(PRD-875-EXT TW-7 general unions, on Scott's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
-//! - 2026-11-29T18:15:02Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): carry the checked DOM collection facts through map type.
-//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): recognize the exact string and Algorithm pair after alias expansion.
-//! - 2026-11-29T21:31:12Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): map the exact string and URLPatternInit pair, lib.dom's `URLPatternInput`, with the dictionary marker's area; its test, appended LAST.
+//! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): NEW.
+//! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): a function type, and a callback interface's name, map through `map_function`; a generic alias still maps to nothing, now by its own arm; the callback test, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Spell it"): `Promise<T>` maps by its own arm, before the last; its test, appended LAST.
+//! - 2026-11-26T14:56:15Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only", "Refuse for now" and "Swap to Missing[]"): `T[]` and `ReadonlyArray<T>` (of one argument) map by their own arms, before the last, through `map_array`; the two tests that used `string[]` as a type that does not map use `Missing[]`, and no expected value changed; the arrays test, appended LAST.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-28T22:15:57Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): map a scalar and its mutable array to one marker, including the nullable form.
+//! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): map finite alias-expanded unions of supported primitives and DOM types.
+//! - 2026-11-29T18:15:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): map the exact string and URL pair with the URL marker's area.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through map type.
+//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): recognize the exact string and Algorithm pair after alias expansion.
+//! - 2026-11-29T21:31:12Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): map the exact string and URLPatternInit pair, lib.dom's `URLPatternInput`, with the dictionary marker's area; its test, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -468,8 +469,8 @@ mod tests {
     // `TsArray<TsArray<TsString>>`; `List`, an alias of `Node[]`, to `TsArray<Node>`; and
     // `Promise<ReadonlyArray<string>>` to `Promise<TsReadonlyArray<TsString>>`. `(Node | null)[]`,
     // `ReadonlyArray<Node | null>`, `any[]`, a `ReadonlyArray` of two arguments and `Array<string>` do not map.
-    // Justification: an array is as typed as its element, exactly (Scott's ruling "Exact element only"), so one whose
-    // element does not map must not map; an element that may be null waits (Scott's ruling "Refuse for now"), since
+    // Justification: an array is as typed as its element, exactly (the owner's ruling "Exact element only"), so one whose
+    // element does not map must not map; an element that may be null waits (the owner's ruling "Refuse for now"), since
     // `index` needs a non-null element; an array is never null unless written `| null`; and a look-alike generic, or
     // the `Array<T>` spelling lib.dom.d.ts never writes, is not an array marker.
     let source = "type List = Node[];\ninterface Node { a: string; }\ninterface Probe { a: Node[]; b: ReadonlyArray<Node>; c: Node[] | null; d: string[][]; e: List; f: Promise<ReadonlyArray<string>>; g: (Node | null)[]; h: ReadonlyArray<Node | null>; i: any[]; j: ReadonlyArray<string, number>; k: Array<string>; }\n";

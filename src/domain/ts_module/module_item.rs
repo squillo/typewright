@@ -9,14 +9,15 @@
 //! TypeScript module forms, not in the language-neutral `Stmt`.
 //!
 //! Revision History
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `Import`, `ExportConst`, `ExportLet`, `Run`.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): `ModuleItem::Comment`, appended last: a comment between items.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): `ModuleItem::ExportFunction`, appended last: `export function`.
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `ModuleItem::ExportDefault`, appended last.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `ModuleItem::ExportClass`, appended last: `export class`.
-//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `ModuleItem::ImportType`, appended last: `import type { … } from '…';`, erased whole in the JavaScript projection.
-//! - 2026-11-19T03:57:44Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `ExportInterface` and `ExportTypeAlias`, appended LAST: `export interface` and `export type`, TypeScript only, erased whole from the JavaScript.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `ModuleItem` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): NEW. `Import`, `ExportConst`, `ExportLet`, `Run`.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): `ModuleItem::Comment`, appended last: a comment between items.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): `ModuleItem::ExportFunction`, appended last: `export function`.
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `ModuleItem::ExportDefault`, appended last.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): `ModuleItem::ExportClass`, appended last: `export class`.
+//! - 2026-11-18T13:21:00Z @AI(typewright-v1 TW-11 L9, type imports): `ModuleItem::ImportType`, appended last: `import type { … } from '…';`, erased whole in the JavaScript projection.
+//! - 2026-11-19T03:57:44Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `ExportInterface` and `ExportTypeAlias`, appended LAST: `export interface` and `export type`, TypeScript only, erased whole from the JavaScript.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `ModuleItem` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One top-level item of an ES module.
 #[derive(Debug, Clone, PartialEq)]

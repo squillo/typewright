@@ -1,7 +1,8 @@
 //! `locate_nth`: where the nth occurrence of a literal fragment sits.
 //!
 //! Revision History
-//! - 2026-10-26T04:50:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
+//! - 2026-10-26T04:50:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The place of the `nth` (1-based) occurrence of `needle` in `text`, or `None` if there are fewer than `nth`
 /// (or `nth` is 0, which is not a place).

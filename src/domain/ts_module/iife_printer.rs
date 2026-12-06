@@ -6,9 +6,10 @@
 //! leads it with the script's Trusted Types wrapper when the script writes a sink.
 //!
 //! Revision History
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW leaf, one item per file: the wrapper moved out of
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): NEW leaf, one item per file: the wrapper moved out of
 //!   `print_module` (bytes unchanged, the existing module tests pin them) so `Run` reuses it.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): the body is in any vocabulary, and `lead`, a Page statement, opens it (`block_printer::print_led_block`); no printed byte changes.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): the body is in any vocabulary, and `lead`, a Page statement, opens it (`block_printer::print_led_block`); no printed byte changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `(function () { lead body })();` (no line break after it).
 pub(crate) fn print_iife<V: crate::domain::ts_module::vocabulary::Vocabulary>(

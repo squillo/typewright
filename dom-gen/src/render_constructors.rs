@@ -3,12 +3,13 @@
 //! Each call `constructor_selection` gives is an associated function of the class's marker,
 //! `OfflineAudioContext::new_3(&channels, &length, &rate)`, that takes each argument as an `Ex` `Assignable` to its
 //! parameter, as a member call does, and gives `CtorArgs<'s, Self>`: the operands in declared order with every read of
-//! each, which only `Block::construct` turns into `new OfflineAudioContext(channels, length, rate)` (Scott's ruling
+//! each, which only `Block::construct` turns into `new OfflineAudioContext(channels, length, rate)` (the owner's ruling
 //! "Checked args to Block::construct (Recommended)"). The marker is `Constructed`, its own class, so the block reads
 //! that class. Each function is gated on the areas its types need beyond its class's own.
 //!
 //! Revision History
-//! - 2026-11-29T21:37:10Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-11-29T21:37:10Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The inherent impl of the class `lib`'s `marker` declaring the constructor `calls`, each with the areas its `cfg`
 /// line names, and the marker's `Constructed` impl; nothing when there are none. A member that is not a call renders

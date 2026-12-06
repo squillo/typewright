@@ -8,7 +8,8 @@
 //! | `Worker` | events, network, timers, the global scope, the language | the DOM and any extension API |
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-10 E1): NEW.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-10 E1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The capabilities every environment has, in `Capability`'s declaration order.
 const SHARED: [crate::domain::environment::capability::Capability; 5] = [

@@ -10,7 +10,8 @@
 //! `/**`) and ` */`. Both projections print it: a comment is not a type annotation, so erasure keeps it.
 //!
 //! Revision History
-//! - 2026-11-15T01:55:00Z @AI(PRD-875-EXT TW-11 S1, L11): NEW.
+//! - 2026-11-15T01:55:00Z @AI(typewright-v1 TW-11 S1, L11): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Which comment the text is printed as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

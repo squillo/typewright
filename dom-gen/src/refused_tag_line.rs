@@ -5,7 +5,8 @@
 //! refused tag, and their history is unchanged.
 //!
 //! Revision History
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The line when `tags` (`map` is a tag map of the lookup) and the map `map` of `dom` declares or inherits a refused
 /// tag, and nothing otherwise.
@@ -19,7 +20,7 @@ pub fn refused_tag_line(
       .keys()
       .any(|tag| crate::refused_tags::REFUSED_TAGS.contains(&tag.as_str()))
   {
-    "//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling \"One reductive landing first\"): `script`, which it declares, has no key and so no impl here, so no typed member makes or finds a script element, generated.\n"
+    "//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling \"One reductive landing first\"): `script`, which it declares, has no key and so no impl here, so no typed member makes or finds a script element, generated.\n"
   } else {
     ""
   }

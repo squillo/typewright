@@ -21,5 +21,5 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-21T22:51:49Z @AI(PRD-875-EXT TW-7 (c)-2, on Scott's rulings "Traits + prelude" and "Exclude them too"): NEW.
-// - 2026-11-27T23:17:56Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): docs only: `innerHTML` has no member at all now, read or write; the code and its line numbers are unchanged.
+// - 2026-11-21T22:51:49Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude" and "Exclude them too"): NEW.
+// - 2026-11-27T23:17:56Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): docs only: `innerHTML` has no member at all now, read or write; the code and its line numbers are unchanged.

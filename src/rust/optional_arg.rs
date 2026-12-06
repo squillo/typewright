@@ -1,7 +1,7 @@
 //! `OptionalArg<'s, T>`: what a generated member takes for an optional parameter of type `T`.
 //!
 //! lib.dom.d.ts declares about 1,500 optional and rest parameters (`cloneNode(subtree?: boolean)`). A generated member
-//! takes each optional one as a value of this trait (Scott's ruling "Given or None"), so a script passes `&value` to
+//! takes each optional one as a value of this trait (the owner's ruling "Given or None"), so a script passes `&value` to
 //! give it or `None` to leave it out. A given value is any `Ex` whose type is `Assignable` to `T`, as a required
 //! argument is: a subtype, or a non-null value where `T | null` is wanted. `None` is an `Option<&Ex<'s, T>>`, the one
 //! impl a bare `None` can match, so it needs no annotation; `Some(&value)` passes at `T` itself.
@@ -14,7 +14,8 @@
 //! members take it.
 //!
 //! Revision History
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's ruling "Given or None"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's ruling "Given or None"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A value given for an optional parameter of type `T`, or `None` for one left out.
 pub trait OptionalArg<'s, T: crate::rust::ty::Ty>:

@@ -5,7 +5,7 @@
 //! parse of the PRINTED text (`oracle/src/digest.rs`). If the printer is right, the two are byte-equal. A
 //! printer bug that makes the text parse to a different tree (a missing parenthesis, a wrong precedence, an
 //! ASI hazard, two tokens run together) makes them differ, which neither the erasure check nor a
-//! hand-picked vector can show (SQUILLO_BOOK ch15 §527: a total, injective projection).
+//! hand-picked vector can show (the design book ch15 §527: a total, injective projection).
 //!
 //! GRAMMAR (tokens separated by exactly one space; no other whitespace):
 //!
@@ -76,60 +76,61 @@
 //! check catches a printer that changes a program, not a model that cannot tell two programs apart.
 //!
 //! Revision History
-//! - 2026-10-23T21:40:00Z @AI(PRD-875-EXT P2): NEW.
-//! - 2026-10-24T20:05:00Z @AI(PRD-875-EXT P1): `Stmt::HtmlSink` digests as the expression statement of its
+//! - 2026-10-23T21:40:00Z @AI(typewright-v1 P2): NEW.
+//! - 2026-10-24T20:05:00Z @AI(typewright-v1 P1): `Stmt::HtmlSink` digests as the expression statement of its
 //!   untyped form (no new grammar node, so the oracle's walker is unchanged).
-//! - 2026-11-01T15:17:42Z @AI(PRD-875-EXT P11 step A1): `Expr::Conditional` digests as `(cond TEST CONSEQUENT ALTERNATE)`, a new grammar node the
+//! - 2026-11-01T15:17:42Z @AI(typewright-v1 P11 step A1): `Expr::Conditional` digests as `(cond TEST CONSEQUENT ALTERNATE)`, a new grammar node the
 //!   oracle's walker restates (`oracle/src/digest.rs`); no existing node changed.
-//! - 2026-11-08T20:55:55Z @AI(PRD-875-EXT W6 landing lane E): `Expr::Construct` digests as `(new CALLEE ARG*)`, `Expr::Array` as `(array ITEM*)` and `BinaryOp::GreaterThan` as the OP word
+//! - 2026-11-08T20:55:55Z @AI(typewright-v1 W6 landing lane E): `Expr::Construct` digests as `(new CALLEE ARG*)`, `Expr::Array` as `(array ITEM*)` and `BinaryOp::GreaterThan` as the OP word
 //!   `gt`: three new grammar words the oracle's walker restates (`oracle/src/digest.rs`); no existing node changed.
-//! - 2026-11-14T15:05:00Z @AI(the squillo-com investor calculator seam, Scott 2026-11-14: "Fold it into rung-6"): `BinaryOp::Subtract`,
+//! - 2026-11-14T15:05:00Z @AI(a consumer calculator seam, the owner 2026-11-14: "Fold it into rung-6"): `BinaryOp::Subtract`,
 //!   `Multiply`, `Divide` and `Remainder` digest as the OP words `sub`, `mul`, `div` and `rem`: four new grammar words the oracle's walker
 //!   restates (`oracle/src/digest.rs`); no existing node changed.
-//! - 2026-11-15T02:05:00Z @AI(PRD-875-EXT TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
-//! - 2026-11-15T03:05:00Z @AI(PRD-875-EXT TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
-//! - 2026-11-15T03:40:00Z @AI(PRD-875-EXT TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
-//! - 2026-11-17T17:00:00Z @AI(PRD-875-EXT TW-11 L5): the OP word `coalesce`.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
-//! - 2026-11-17T19:00:00Z @AI(PRD-875-EXT TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
-//! - 2026-11-17T19:40:00Z @AI(PRD-875-EXT TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
-//! - 2026-11-18T00:00:00Z @AI(PRD-875-EXT TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
-//! - 2026-11-18T02:50:00Z @AI(PRD-875-EXT TW-11 L10): `(ty nodelist (ty dom NAME))`.
-//! - 2026-11-18T03:20:00Z @AI(PRD-875-EXT TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
-//! - 2026-11-18T12:55:00Z @AI(PRD-875-EXT TW-11 L10, on Scott's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
-//! - 2026-11-18T13:04:00Z @AI(PRD-875-EXT TW-11 L10, named types, on Scott's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
-//! - 2026-11-18T13:21:00Z @AI(PRD-875-EXT TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
-//! - 2026-11-18T14:03:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
-//! - 2026-11-18T19:53:23Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
-//! - 2026-11-19T04:00:06Z @AI(PRD-875-EXT, declaration slice, on Scott's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
-//! - 2026-11-19T04:42:12Z @AI(PRD-875-EXT, literal types, for the Nimble lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); Scott's word "work this together" via the Nimble lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
-//! - 2026-11-19T23:16:55Z @AI(PRD-875-EXT, Svelte imports, on Scott's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
-//! - 2026-11-20T04:37:25Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
-//! - 2026-11-21T01:14:44Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
-//! - 2026-11-26T13:34:45Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
-//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): digest both switch forms with the same grammar.
-//! - 2026-11-28T21:04:25Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
-//! - 2026-11-28T21:06:10Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): read the expression-bodied async arrow.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
-//! - 2026-11-29T19:27:07Z @AI(PRD-875-EXT TW-7 collections, on Scott's ruling "One tree, checked"): digest the checked collection annotation.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` digests as `(dynimport EXPR)`, inside the `as` assertion of a promise of `unknown` in the TypeScript reading; the grammar line, appended.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` digests as `(regex STR STR)`; the grammar line, appended.
+//! - 2026-11-15T02:05:00Z @AI(typewright-v1 TW-11 S1, L11): the `COMMENT` word, `(comment block|doc STR+)`, for `Stmt::Comment` and `ModuleItem::Comment`: the lines as the model holds them.
+//! - 2026-11-15T03:05:00Z @AI(typewright-v1 TW-11 S1, L6): the OP words `lt`, `le` and `ge` for `BinaryOp::LessThan`, `LessThanOrEqual` and `GreaterThanOrEqual`.
+//! - 2026-11-15T03:40:00Z @AI(typewright-v1 TW-11 S1, L1): the `FUNCTION` word for `Stmt::Function` and, as `(export function ...)`, for `ModuleItem::ExportFunction`; `signature` is shared with the arrow, whose digest is unchanged.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): the words `(asyncarrow ...)`, `(await EXPR)` and `(async function NAME ...)`; `function_digest` takes `(` or `(export ` and writes the keyword itself.
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `(import STR (default NAME))`, `(import STR (namespace NAME))` and `(export default EXPR)`.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): `(template STR (EXPR STR)+)` for `Expr::Template`.
+//! - 2026-11-17T17:00:00Z @AI(typewright-v1 TW-11 L5): the OP word `coalesce`.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): `(optmember EXPR NAME)` and the `(chain EXPR)` wrapper at the end of an optional chain; `expr` wraps, `node` digests one node, `link` digests an object or callee.
+//! - 2026-11-17T19:00:00Z @AI(typewright-v1 TW-11 L7): the words `(throw EXPR)`, `(try (block STMT*) [(catch [NAME] STMT*)] [(finally STMT*)])`, `(forof NAME EXPR (body STMT*))`, `(while EXPR (body STMT*))`, `(break)` and `(continue)`.
+//! - 2026-11-17T19:40:00Z @AI(typewright-v1 TW-11 L10): the types `(ty undefined)`, `(ty unknown)`, `(ty array TYPE)`, `(ty promise TYPE)` and `(ty record TYPE)`.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): a computed member is `(index EXPR (str STR))` or `(index EXPR (num N))`; it continues an optional chain as a member does.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): the unary word `neg` and the binary words `pow` and `in`; a minus on a number printed bare digests as the negative number.
+//! - 2026-11-18T00:00:00Z @AI(typewright-v1 TW-11 L7): `(switch EXPR (case EXPR (body STMT*))* [(default (body STMT*))])`.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): `(ty any)`, `(ty fn (params (bind NAME TYPE)*) (returns TYPE))` and `(ty object ((prop|opt) NAME TYPE)*)`.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): `(as EXPR TYPE)` in the TypeScript reading; the JavaScript reading is the value alone.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `(class …)` with its fields, constructor (a derived one's body opens with `(expr (super …))`) and methods, and `(this)`.
+//! - 2026-11-18T02:50:00Z @AI(typewright-v1 TW-11 L10): `(ty nodelist (ty dom NAME))`.
+//! - 2026-11-18T03:20:00Z @AI(typewright-v1 TW-11 L8): `(export class …)` for `ModuleItem::ExportClass`; `class_digest` takes the opening, as `function_digest` does, and a statement's digest is unchanged.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): an optional call is `(optcall EXPR EXPR*)`, a link of the chain; the grammar block lists it, and also the operator words it lacked (`neg`, `coalesce`, `pow`, `in`).
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread): an argument or array item is `EXPR` or `(spread EXPR)` (`argument`), in a call, a `new`, an optional call and an array.
+//! - 2026-11-18T12:55:00Z @AI(typewright-v1 TW-11 L10, on the owner's ruling (2026-11-18, "One neutral word")): a bare type name digests as `(ty name NAME)`, the word the parse can see, in place of `(ty dom NAME)`.
+//! - 2026-11-18T13:04:00Z @AI(typewright-v1 TW-11 L10, named types, on the owner's ruling (2026-11-18, "One neutral word")): a named type is `(ty name NAME)`, the word a DOM interface has, and a generic `(ty generic NAME TYPE+)`.
+//! - 2026-11-18T13:21:00Z @AI(typewright-v1 TW-11 L9, type imports): `(import type STR (names …))` in the TypeScript reading; the JavaScript reading has no item for a type import. The names list is one function for both imports.
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): `(const (destructure PAT [TYPE]) EXPR)` and its `let` twin: object and array patterns, nested, with defaults, holes and rests; the annotation in the typed reading only.
+//! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): `stmts`, `expr` and `string` are public, so the component digest (`component.rs`) reads a script, a markup expression and a text through this one walker.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): the grammar says a NAME is written raw, a Unicode name included.
+//! - 2026-11-18T19:53:23Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's rulings "Always", "Per-script, closure-held" and "One ambient declaration"): a sink write's markup digests inside the wrapper's call (`sink_digest`; the assignment arm is `assign_digest`, shared); a program that writes a sink has the wrapper's `const` first in its IIFE or after its leading imports, and in the TypeScript reading the declaration before it, `(declare var BIND)` or `(declare global (var BIND))`. The prelude and the binding are spelled by hand (`trusted_types_prelude`, `trusted_types_bind`); `holds_sink` reads whether a digest holds a sink write.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `undefined` digests as oxc reads it, `(name undefined)`; a run-time key (`IndexKeyValue::Computed`) digests as its expression, `(index EXPR EXPR)`.
+//! - 2026-11-19T04:00:06Z @AI(typewright-v1, declaration slice, on the owner's rulings "Both" and "Next, after keyed record"): `(export interface NAME ((prop|opt) NAME TYPE)*)` and `(export type NAME TYPE)`, in the TypeScript reading only; the JavaScript reading has no item for either.
+//! - 2026-11-19T04:42:12Z @AI(typewright-v1, literal types, for the a consumer lane's ports (a `Result` as a tagged union, a closed refusal set as a union of string literals); the owner's word "work this together" via the a consumer lane): `(ty literal STR)`, `(ty literal true)` and `(ty literal false)`.
+//! - 2026-11-19T23:16:55Z @AI(typewright-v1, Svelte imports, on the owner's ruling "Typed imports field"): `item_digest` is public, so the component digest spells a component's imports as a module's.
+//! - 2026-11-20T04:37:25Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): a crossing digests as its value and a crossing function as its declaration, the bytes the printer writes for each; `in_optional_chain` reads through a crossing.
+//! - 2026-11-21T01:14:44Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): a `TsType::Lib` type is `(ty name …)`, the digest of any named type the oracle reads (as `Dom`'s).
+//! - 2026-11-26T13:34:45Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): `TsType::ReadonlyArrayOf` is `(ty readonlyarray TYPE)`, a new grammar node the oracle's walker restates; no existing node changes.
+//! - 2026-11-28T17:33:07Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): `Expr::ValueArrow` digests as `(valuearrow (params BIND*) [(returns TYPE)] EXPR)`, the oracle's reading of an expression-bodied arrow; `parameters` is `signature`'s head, taken out ahead of it.
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): digest both switch forms with the same grammar.
+//! - 2026-11-28T21:04:25Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): digest ordered object properties and static initialization statements.
+//! - 2026-11-28T21:06:10Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): read the expression-bodied async arrow.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` arm is deleted; `switch_digest` reads `Match`.
+//! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): digest the checked collection annotation.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` digests as `(dynimport EXPR)`, inside the `as` assertion of a promise of `unknown` in the TypeScript reading; the grammar line, appended.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` digests as `(regex STR STR)`; the grammar line, appended.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).

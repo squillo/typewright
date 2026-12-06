@@ -7,8 +7,9 @@
 //! changed. So the line is derived from the text rather than kept by hand, as `promise_line` is.
 //!
 //! Revision History
-//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 arrays, on Scott's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
-//! - 2026-11-27T23:05:48Z @AI(PRD-875-EXT, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
+//! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file of `text`: the arrays line when the text names an array, or one of the
 /// paths `born` of the dictionaries and literal types arrays made buildable or moved (a moved file is given its own
@@ -19,7 +20,7 @@ pub fn array_line(text: &str, born: &[std::string::String], widens: bool) -> &'s
     || born.iter().any(|path| text.contains(path.as_str()))
     || widens
   {
-    "//! - 2026-11-26T14:23:42Z @AI(PRD-875-EXT TW-7 (c) arrays, on Scott's rulings \"Make it NonNull\", \"New `TsReadonlyArray<T>`\" and \"Exact element only\"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.\n"
+    "//! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings \"Make it NonNull\", \"New `TsReadonlyArray<T>`\" and \"Exact element only\"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.\n"
   } else {
     ""
   }
@@ -61,7 +62,7 @@ mod tests {
       );
     }
     for text in [
-      "on Scott's ruling \"Plain Ex, like TsArray\"): its index read",
+      "on the owner's ruling \"Plain Ex, like TsArray\"): its index read",
       "crate::rust::dom::core::event_init::EventInit",
       "",
     ] {

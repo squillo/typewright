@@ -4,18 +4,19 @@
 //! way; a value one executor could serve and another could not is refused when it is built, not
 //! discovered as a disagreement later. Chartered with the scripted-fetch row's three rules
 //! (`FetchRow::new`), the document location's one (`HostLocation::new`) and the cookie's one
-//! (`Cookie::new`). No `Other` arm: a new refusal is a LAST-POSITION variant (SQUILLO_BOOK ch15
+//! (`Cookie::new`). No `Other` arm: a new refusal is a LAST-POSITION variant (the design book ch15
 //! §172).
 //!
 //! Revision History
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): NEW. Relative fetch URL, status out of
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): NEW. Relative fetch URL, status out of
 //!   range, body on a null-body status.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): LAST-POSITION `RelativeLocation`
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): LAST-POSITION `RelativeLocation`
 //!   (`HostLocation::new`: the base every fetch URL resolves against must be absolute).
-//! - 2026-10-15T08:45:00Z @AI(PRD-875 W0-A review fix, round 3): LAST-POSITION
+//! - 2026-10-15T08:45:00Z @AI(typewright-v1 W0-A review fix, round 3): LAST-POSITION
 //!   `UnreplayableCookie` (`Cookie::new`: a cookie a `document.cookie` assignment would split, trim
 //!   or drop).
-//! - 2026-11-15T14:50:00Z @AI(PRD-875-EXT D3): `InvalidHeaderName`, `InvalidHeaderValue`, `ForbiddenResponseHeader` and `DuplicateResponseHeader`, appended last, all construction refusals of `HeaderName` and `ResponseHeaders`.
+//! - 2026-11-15T14:50:00Z @AI(typewright-v1 D3): `InvalidHeaderName`, `InvalidHeaderValue`, `ForbiddenResponseHeader` and `DuplicateResponseHeader`, appended last, all construction refusals of `HeaderName` and `ResponseHeaders`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why a vector value was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -80,7 +81,7 @@ pub enum VectorError {
     name: std::string::String,
   },
   /// A response names `Set-Cookie` or `Set-Cookie2`. A browser drops both from a response a script can read,
-  /// so a row that sets one would pass here and read `null` in a browser (Scott's ruling DH-1, 2026-11-01).
+  /// so a row that sets one would pass here and read `null` in a browser (the owner's ruling DH-1, 2026-11-01).
   #[error(
     "header {name:?} is a forbidden response-header name: a browser hides it from scripts, so a row cannot set it"
   )]
@@ -88,7 +89,7 @@ pub enum VectorError {
     /// The header as given, lowercased.
     name: std::string::String,
   },
-  /// A response names the same header twice, compared without case (Scott's ruling DH-2, 2026-11-01): write
+  /// A response names the same header twice, compared without case (the owner's ruling DH-2, 2026-11-01): write
   /// the combined value yourself.
   #[error(
     "header {name:?} is named twice: a row names each header once; write the combined value yourself"

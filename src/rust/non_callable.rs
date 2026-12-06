@@ -1,7 +1,8 @@
 //! Values which cannot supply a callable `then` property in a string-keyed record.
 //!
 //! Revision History
-//! - 2026-11-29T17:50:33Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): NEW.
+//! - 2026-11-29T17:50:33Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A record with these entry values cannot store a function under the key `then`.
 pub(crate) trait NonCallable: crate::rust::ty::Ty {}

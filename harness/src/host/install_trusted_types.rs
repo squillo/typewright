@@ -2,7 +2,7 @@
 //!
 //! The fixture's `trusted_types` decides. `Absent` installs nothing: no global, no registry entry. That is the host
 //! every vector had before Trusted Types, and the printed prelude then passes each string through. `Enforcing`
-//! installs the document Scott's header describes (`require-trusted-types-for 'script'; trusted-types typewright
+//! installs the document the owner's header describes (`require-trusted-types-for 'script'; trusted-types typewright
 //! 'allow-duplicates'`):
 //!
 //! - the registry's `trusted_html` list, which records every value the policies mint and is how a sink knows
@@ -15,8 +15,9 @@
 //! adds anything.
 //!
 //! Revision History
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Installs `trustedTypes` when `fixture`'s document enforces Trusted Types.
 pub fn install_trusted_types(

@@ -8,8 +8,9 @@
 //! reds, so a check that could never fail proves nothing.
 //!
 //! Revision History
-//! - 2026-11-20T15:11:24Z @AI(PRD-875-EXT TW-10 E5, the tripwires): NEW. M1 (the forbidden closure), M2 (no Node or file-system spelling or capability) and M3 (the table cites its consts); M4 is the presence cell in `hex_graph.rs`.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/tripwires.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, and the three `include_str!` paths gain a `../`, as the file is one directory deeper; no test body or expected value changes otherwise.
+//! - 2026-11-20T15:11:24Z @AI(typewright-v1 TW-10 E5, the tripwires): NEW. M1 (the forbidden closure), M2 (no Node or file-system spelling or capability) and M3 (the table cites its consts); M4 is the presence cell in `hex_graph.rs`.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/tripwires.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, and the three `include_str!` paths gain a `../`, as the file is one directory deeper; no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The crates the core's default build may never reach (M1). The web bindings are forbidden by the charter. The
 /// rest were measured from this crate's `Cargo.lock` on 2026-11-20: every crate it holds that reaches the file system
@@ -208,7 +209,7 @@ fn no_host_member_is_spelled_for_node_and_no_capability_is_node_or_the_file_syst
   // `Capability`, by its variant name or by the name a refusal spells, is a Node or file-system capability; while
   // `FileSystem` and `node` would be read as one.
   // Justification: the frontend half never reaches a file system (the plan's negative space): a Node consumer is a
-  // new last-position variant on its own flag and Scott's per-edit word, never a name that slips in. The last two
+  // new last-position variant on its own flag and the owner's per-edit word, never a name that slips in. The last two
   // assertions are the must-fail arm: a predicate that matched nothing would pass anything.
   let names = host_member_names();
   std::assert!(names.len() > 1);

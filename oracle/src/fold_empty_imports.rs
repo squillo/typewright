@@ -9,8 +9,9 @@
 //! apart against the generator's model, so a printer that wrote the wrong one is caught there.
 //!
 //! Revision History
-//! - 2026-10-24T01:15:00Z @AI(PRD-875-EXT P2): NEW. Found by the generated-program corpus: `import {} from
+//! - 2026-10-24T01:15:00Z @AI(typewright-v1 P2): NEW. Found by the generated-program corpus: `import {} from
 //!   "x"` was erased to `import "x"` by oxc and compared against the printer's correct `import {} from "x"`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Folds every empty named import in `program`'s top level to a side-effect import.
 pub fn fold_empty_imports(program: &mut oxc::ast::ast::Program<'_>) {

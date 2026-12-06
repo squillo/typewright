@@ -8,8 +8,9 @@
 //! still be a different program than the one built.
 //!
 //! Revision History
-//! - 2026-10-23T22:35:00Z @AI(PRD-875-EXT P2): NEW.
-//! - 2026-11-29T19:25:07Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): share the structural mismatch diagnostic.
+//! - 2026-10-23T22:35:00Z @AI(typewright-v1 P2): NEW.
+//! - 2026-11-29T19:25:07Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): share the structural mismatch diagnostic.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Ok` when both projections' digests equal the model's.
 pub fn check_digest(

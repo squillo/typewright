@@ -1,4 +1,4 @@
-//! The fixture the mutation orchestrator's tests judge (PRD-875-EXT P14).
+//! The fixture the mutation orchestrator's tests judge (typewright-v1 P14).
 //!
 //! `double` is the code a mutant edits. Its one test uses the argument 2, on purpose: for 2, `x * 2` and `x + 2`
 //! are the same number, so the mutant `x * 2` to `x + 2` SURVIVES this test, which is exactly the kind of
@@ -8,10 +8,11 @@
 //! without editing a file; see Cargo.toml.
 //!
 //! Revision History
-//! - 2026-10-26T04:30:00Z @AI(PRD-875-EXT P14 phase 1): NEW.
-//! - 2026-10-26T10:00:00Z @AI(PRD-875-EXT P14 phase 2): `environment_gate`, a second test that fails only when
+//! - 2026-10-26T04:30:00Z @AI(typewright-v1 P14 phase 1): NEW.
+//! - 2026-10-26T10:00:00Z @AI(typewright-v1 P14 phase 2): `environment_gate`, a second test that fails only when
 //!   `MUTATE_FIXTURE_FAIL` is set; the four logs under `mutate/tests/logs` were captured again from this fixture.
-//! - 2026-10-28T18:00:00Z @AI(PRD-875-EXT P14 phase 4): the `needs_env` feature and its test `needs_environment`, which fails unless `MUTATE_FIXTURE_NEEDS` is set (appended after the other tests, so no earlier line moved and the captured logs still match).
+//! - 2026-10-28T18:00:00Z @AI(typewright-v1 P14 phase 4): the `needs_env` feature and its test `needs_environment`, which fails unless `MUTATE_FIXTURE_NEEDS` is set (appended after the other tests, so no earlier line moved and the captured logs still match).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Twice `x`.
 pub fn double(x: i32) -> i32 {

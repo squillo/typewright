@@ -1,8 +1,9 @@
 //! `CommandRun`: what running a command amounted to.
 //!
 //! Revision History
-//! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-26T12:30:00Z @AI(PRD-875-EXT P14 phase 2): `leader`, the pid of the command's process group, so a test can ask about THAT group instead of searching every process on the machine.
+//! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-26T12:30:00Z @AI(typewright-v1 P14 phase 2): `leader`, the pid of the command's process group, so a test can ask about THAT group instead of searching every process on the machine.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The result of `run_command`.
 #[derive(Debug, Clone, PartialEq, Eq)]

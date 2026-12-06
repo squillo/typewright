@@ -1,7 +1,8 @@
 //! `is_undefined`: whether one of a session's reads came back `undefined`.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether the read `path` of `session` is `undefined` when the run ends. `path` must be one of the
 /// session's reads, spelled as it was added; asking for a path the session does not read is a failure, not

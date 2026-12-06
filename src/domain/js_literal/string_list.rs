@@ -2,12 +2,13 @@
 //!
 //! Prints the items only, `"a", "b"`, without the brackets, because the callers it replaces fill
 //! the inside of an array that a template or the `TsModule` printer already opened (the browser
-//! extension's content-arm act list is the first, PRD-875 W0-EXT). Order is the slice's order and
+//! extension's content-arm act list is the first, typewright-v1 W0-EXT). Order is the slice's order and
 //! nothing else, so the output is deterministic in every cargo root (plan D11).
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `string_list`.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `string_list`.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Prints `values` as the comma-separated body of an array literal, each value a string literal in
 /// `style`.

@@ -5,7 +5,8 @@
 //! other lines are new words that no count reads. This is the only module that knows how a gate's story is worded.
 //!
 //! Revision History
-//! - 2026-10-28T15:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T15:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The lines for `event` (one for most; several for a summary or a red baseline).
 pub fn render_event(event: &crate::gate_event::GateEvent) -> std::vec::Vec<std::string::String> {
@@ -35,7 +36,7 @@ pub fn render_event(event: &crate::gate_event::GateEvent) -> std::vec::Vec<std::
     }
     crate::gate_event::GateEvent::Summary(outcomes) => crate::render_summary::render_summary(outcomes),
     crate::gate_event::GateEvent::TreeChanged(roots) => std::vec![std::format!(
-      "TREE CHANGED: {} changed while the gate ran, so this measurement is torn and nothing more is recorded (SQUILLO_BOOK ch15 §320)",
+      "TREE CHANGED: {} changed while the gate ran, so this measurement is torn and nothing more is recorded (the design book ch15 §320)",
       roots.join(", ")
     )],
     crate::gate_event::GateEvent::ReverifyFailed { label, ran } => std::vec![std::format!(
@@ -100,7 +101,7 @@ mod tests {
     std::assert_eq!(
       super::render_event(&Event::TreeChanged(std::vec![text("."), text("harness")])),
       [
-        "TREE CHANGED: ., harness changed while the gate ran, so this measurement is torn and nothing more is recorded (SQUILLO_BOOK ch15 §320)"
+        "TREE CHANGED: ., harness changed while the gate ran, so this measurement is torn and nothing more is recorded (the design book ch15 §320)"
       ]
     );
     std::assert_eq!(

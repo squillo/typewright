@@ -6,8 +6,9 @@
 //! same rule, so there is one. Every other type prints through `type_printer` unchanged.
 //!
 //! Revision History
-//! - 2026-11-18T01:00:00Z @AI(PRD-875-EXT TW-11 L10): NEW leaf.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `print_return_annotation` writes a type in any vocabulary; no printed byte changes.
+//! - 2026-11-18T01:00:00Z @AI(typewright-v1 TW-11 L10): NEW leaf.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `print_return_annotation` writes a type in any vocabulary; no printed byte changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Writes `: returns` (a function type in parentheses) in the TypeScript projection; nothing in the
 /// JavaScript projection or when there is no return type.

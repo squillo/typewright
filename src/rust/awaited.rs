@@ -1,11 +1,12 @@
 //! The value delivered by promise resolution to an await or a fulfilment handler.
 //!
 //! Revision History
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): NEW.
-//! - 2026-11-29T17:42:34Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Resolve ordinary values, functions, unions and records whose entries cannot be called.
-//! - 2026-11-29T18:45:21Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Settled payloads only (Recommended)"): A string or a URL object is settled data.
-//! - 2026-11-29T20:10:57Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): settle the algorithm identifier and admit it as a non-callable record entry.
-//! - 2026-11-29T21:31:02Z @AI(PRD-875-EXT TW-7 string or URLPatternInit, on Scott's ruling "Structural name (Recommended)"): settle the URL pattern input and admit it as a non-callable record entry.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): NEW.
+//! - 2026-11-29T17:42:34Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Resolve ordinary values, functions, unions and records whose entries cannot be called.
+//! - 2026-11-29T18:45:21Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Settled payloads only (Recommended)"): A string or a URL object is settled data.
+//! - 2026-11-29T20:10:57Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): settle the algorithm identifier and admit it as a non-callable record entry.
+//! - 2026-11-29T21:31:02Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): settle the URL pattern input and admit it as a non-callable record entry.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The value after JavaScript recursively adopts promises. The marker set is sealed by `Ty`.
 pub trait Awaited: crate::rust::ty::Ty {

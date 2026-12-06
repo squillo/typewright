@@ -1,10 +1,11 @@
 //! `unix_now`: the current time in whole seconds since the Unix epoch.
 //!
 //! Used only to stamp a ledger record and to pick the day's re-verification slice; never part of a key (a clock in a
-//! key would make the hit rate structurally zero: SQUILLO_BOOK ch15 §235). A clock set before 1970 reads as 0.
+//! key would make the hit rate structurally zero: the design book ch15 §235). A clock set before 1970 reads as 0.
 //!
 //! Revision History
-//! - 2026-10-28T14:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T14:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Seconds since the Unix epoch.
 pub fn unix_now() -> u64 {

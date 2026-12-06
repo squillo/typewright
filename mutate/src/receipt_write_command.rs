@@ -11,15 +11,16 @@
 //! exists).
 //!
 //! It never runs a judge: the only processes it starts are `rustc -vV` and `cargo -V`, inside the measurement. The
-//! bash output is an input anything may have written (SQUILLO_BOOK ch15 §235), so it is size-limited before it is
+//! bash output is an input anything may have written (the design book ch15 §235), so it is size-limited before it is
 //! read and never trusted past what `bash_summary` accepts. Every exit comes from `GateExit` through `receipt_exit`.
 //!
 //! Revision History
-//! - 2026-11-06T19:49:13Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L6).
-//! - 2026-11-06T20:49:30Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): two tests no row could be killed by before: a symbolic link to a clean bash output is refused and never followed, and a receipt path in a missing directory is refused naming the path with nothing created.
-//! - 2026-11-06T20:53:01Z @AI(PRD-875-EXT P14 phase 5, orchestrator): a directory as the bash output is refused with the words 'not a regular file' (it was refused only with the generic words, so `is_file` to `is_symlink` survived).
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the test gates have no first stage (`first`).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:49:13Z @AI(typewright-v1 P14 phase 5): NEW (lane L6).
+//! - 2026-11-06T20:49:30Z @AI(typewright-v1 P14 phase 5, lane L11-T): two tests no row could be killed by before: a symbolic link to a clean bash output is refused and never followed, and a receipt path in a missing directory is refused naming the path with nothing created.
+//! - 2026-11-06T20:53:01Z @AI(typewright-v1 P14 phase 5, orchestrator): a directory as the bash output is refused with the words 'not a regular file' (it was refused only with the generic words, so `is_file` to `is_symlink` survived).
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The most bytes of the bash tool's output this command reads (the ledger's own limit for one file).
 const OUTPUT_LIMIT: u64 = 1024 * 1024;
@@ -431,7 +432,7 @@ mod tests {
   fn a_pending_journal_is_exit_6_and_nothing_is_written() {
     // Test: with a complete ledger (so a write would otherwise succeed) and a journal entry pending, the write
     // exits 6, writes no receipt, takes no run lock and leaves no target directory.
-    // Justification: a tree that may hold a mutation must not be certified (SQUILLO_BOOK ch15 §119, §320); the
+    // Justification: a tree that may hold a mutation must not be certified (the design book ch15 §119, §320); the
     // complete ledger shows the refusal is the journal's and not a missing record's.
     let (repository, settings) = scratch("pending", ONE_ROW);
     record_kills(&settings, &runner_gate());
@@ -536,7 +537,7 @@ mod tests {
     // Test: the bash output given is a symbolic link to a regular file that holds a clean summary of the right
     // total (which a followed link would accept): the write exits 2, a line says the path is not a regular file,
     // and no file appears; the link and its target are as they were.
-    // Justification: the output is an input anything may have written (SQUILLO_BOOK ch15 §235) and the kind of the
+    // Justification: the output is an input anything may have written (the design book ch15 §235) and the kind of the
     // file is read from the link itself, so a link planted in its place cannot point the tool at another file;
     // before this only a directory was shown to be refused.
     let lines = refused_bash("symlink", &|repository| {

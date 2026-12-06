@@ -1,4 +1,4 @@
-# cargo-deny policy for typewright-mutate (PRD-875-EXT P14). Run from mutate/: `cargo deny --locked check`.
+# cargo-deny policy for typewright-mutate (typewright-v1 P14). Run from mutate/: `cargo deny --locked check`.
 # The licence list is MEASURED from this tree (`cargo deny --locked list`: proc-macro2, quote, syn, thiserror and
 # unicode-ident are `MIT OR Apache-2.0`, and unicode-ident also carries `Unicode-3.0`) and names nothing it does
 # not carry. It is re-measured when a dependency is added, not guessed, so a new licence is a visible decision and

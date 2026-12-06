@@ -1,12 +1,13 @@
 //! `record_html_sink`: record that the script wrote `html` through the HTML sink `api`, at `position` if it has one.
 //!
-//! The markup is kept VERBATIM and never parsed (plan D9; SQUILLO_BOOK ch15 §527: HTML sink writes are
+//! The markup is kept VERBATIM and never parsed (plan D9; the design book ch15 §527: HTML sink writes are
 //! recorded, not parsed): what parsed markup does to a page is not something Boa can certify, so the log
 //! holds the string the script passed and the vector compares it to the typed value the program was built
 //! from. The row is `["html_sink", api, position, html]`, with an empty `position` for an API that has none.
 //!
 //! Revision History
-//! - 2026-10-24T21:00:00Z @AI(PRD-875-EXT P1): NEW.
+//! - 2026-10-24T21:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Appends a sink-write row to the effects log.
 pub fn record_html_sink(

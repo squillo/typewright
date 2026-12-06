@@ -17,12 +17,13 @@
 //! read as it stands and consumed (see `settle`).
 //!
 //! Revision History
-//! - 2026-10-23T19:30:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:05:00Z @AI(PRD-875-EXT P1): the three steps are taken one at a time and each promise
+//! - 2026-10-23T19:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:05:00Z @AI(typewright-v1 P1): the three steps are taken one at a time and each promise
 //!   is read with `settle`. (The first reason given for this, that Boa 0.21.1 reported the chained
 //!   promises of `load_link_evaluate` as unhandled, was Boa's handled-flag bug; the harness moved to Boa
 //!   0.22 for the real fix, and the steps stay separate for the attribution above.)
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `Module::evaluate` returns a `JsResult`.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: `Module::evaluate` returns a `JsResult`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `js` as an ES module whose imports `loader` serves.
 pub fn eval_module(

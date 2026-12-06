@@ -11,10 +11,11 @@
 //! Returns the variables to give the oracle judge, each pointing at its snapshot.
 //!
 //! Revision History
-//! - 2026-11-28T01:06:53Z @AI(PRD-875-EXT gate speed SPD-2, on Scott's ruling "dom-gen to lane A"): `snapshot_tree` takes the names to copy; each corpus passes the empty name, its whole directory, so the snapshot is the same.
-//! - 2026-10-28T18:20:00Z @AI(PRD-875-EXT P14 phase 4): the removal of the old SNAPSHOT directories before the run is gone: `snapshot_tree` already replaces its destination whole, so the line was dead (its mutant `OCP03` survived for exactly that reason); when the generator fails the old snapshot is not read by anything, because the run is refused.
-//! - 2026-10-28T13:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW. The shipped `mutate-all.sh` gave a red generator exit 4; this refuses (exit 2), the one exit-code difference, because the corpus step is not a gate's baseline.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): `snapshot_tree` takes the names to copy; each corpus passes the empty name, its whole directory, so the snapshot is the same.
+//! - 2026-10-28T18:20:00Z @AI(typewright-v1 P14 phase 4): the removal of the old SNAPSHOT directories before the run is gone: `snapshot_tree` already replaces its destination whole, so the line was dead (its mutant `OCP03` survived for exactly that reason); when the generator fails the old snapshot is not read by anything, because the run is refused.
+//! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW. The shipped `mutate-all.sh` gave a red generator exit 4; this refuses (exit 2), the one exit-code difference, because the corpus step is not a gate's baseline.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// For each corpus: the environment variable, where the generator writes it (relative to the repository), and the snapshot's name under the output directory.
 pub const CORPORA: [(&str, &str, &str); 2] = [

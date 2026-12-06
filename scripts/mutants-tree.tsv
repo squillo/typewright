@@ -95,7 +95,7 @@ TXT84-insert-at-unknown-offset	harness/src/dom/range_insert_node.rs	"__retargete
 TXT85-get-stale-container	harness/src/dom/get_start_container.rs	Ok(start.into())	Ok(this.clone())	1	-
 TXT86-misname-live-getter	harness/src/dom/install_node_accessors.rs	"startContainer",	"endContainer",	1	-
 DEC48-prototype-field	src/domain/data_model/decoders.rs	if key == "__proto__"	if key == "prototype"	1	-
-# --- tour retirement, on Scott's ruling "Approve, retire old later (Recommended)": the behaviours rows E22-E25 and E30-E49 of mutants.tsv guarded in the retired L0 tour programs, moved onto the typed programs where no TOUR row already guarded them
+# --- tour retirement, on the owner's ruling "Approve, retire old later (Recommended)": the behaviours rows E22-E25 and E30-E49 of mutants.tsv guarded in the retired L0 tour programs, moved onto the typed programs where no TOUR row already guarded them
 TOUR22-greeting-name-lowercased	src/examples/safe_greeting.rs	b.constant("visitor", &b.string(visitor))	b.constant("visitor", &b.string(&visitor.to_lowercase()))	1	-
 TOUR23-greeting-name-before-hello	src/examples/safe_greeting.rs	&b.string("Hello, ").concat(&visitor)	&visitor.concat(&b.string("Hello, "))	1	-
 TOUR24-greeting-written-to-inner-text	src/rust/text_door.rs	block.assign_member(self, "textContent", value)	block.assign_member(self, "innerText", value)	1	-

@@ -3,7 +3,7 @@
 //! 1. the mutant runs and its file is restored and verified (`run_mutant`); a restore failure is an error, not a verdict;
 //! 2. the gate's roots are measured again: if they are not what they were before the first mutant, a sister (or
 //!    anything else) edited the tree during the run, so the verdict is about a tree that no longer exists and is
-//!    DISCARDED; the gate stops (SQUILLO_BOOK ch15 §320). Nothing is recorded for this row or any later one;
+//!    DISCARDED; the gate stops (the design book ch15 §320). Nothing is recorded for this row or any later one;
 //! 3. a row chosen for re-verification must have died again: if it did not, the ledger held a false claim, so the
 //!    record is REMOVED and the gate stops (a record proven false must not be served again);
 //! 4. only now may a verdict become a record, and `kill_record` is the only thing that decides: a named kill. A
@@ -13,8 +13,9 @@
 //! It reports through `GateEvent`s and builds no text.
 //!
 //! Revision History
-//! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-10-28T15:10:00Z @AI(PRD-875-EXT P14 phase 4): reports `GateEvent`s instead of lines (presentation moved to `render_event`).
+//! - 2026-10-28T11:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): reports `GateEvent`s instead of lines (presentation moved to `render_event`).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Runs `row` (whose key is `key`) in `run`; `reverify` says it was served and is being checked again.
 pub fn run_row(

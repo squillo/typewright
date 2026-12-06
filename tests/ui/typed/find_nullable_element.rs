@@ -2,7 +2,7 @@
 //! Justification: The found element must narrow to a plain value after the undefined guard.
 //!
 //! Revision History
-//! - 2026-11-28T20:40:47Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): NEW.
+//! - 2026-11-28T20:40:47Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): NEW.
 
 type Item = typewright::rust::nullable::Nullable<typewright::rust::ts_number::TsNumber>;
 

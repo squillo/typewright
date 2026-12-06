@@ -1,11 +1,12 @@
 //! `SyntaxFault`: why a script does not parse, for a human to read.
 //!
 //! The `message` is the parser's own wording, so it is a DIAGNOSTIC and not a contract: it may change
-//! with the parser's version, and no consumer may match on its text (SQUILLO_BOOK ch15 §1, data contracts
+//! with the parser's version, and no consumer may match on its text (the design book ch15 §1, data contracts
 //! over string-matching). A consumer that needs to branch uses `SyntaxVerdict` alone.
 //!
 //! Revision History
-//! - 2026-10-23T20:50:00Z @AI(PRD-875-EXT P4): NEW.
+//! - 2026-10-23T20:50:00Z @AI(typewright-v1 P4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A script that does not parse.
 #[derive(Debug, Clone, PartialEq, Eq)]

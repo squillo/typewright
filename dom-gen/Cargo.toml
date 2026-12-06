@@ -1,11 +1,11 @@
-# typewright-dom-gen (PRD-875-EXT TW-7): the generator of the typed layer's DOM surface, in the typewright repository as
+# typewright-dom-gen (typewright-v1 TW-7): the generator of the typed layer's DOM surface, in the typewright repository as
 # its OWN cargo root (the fifth, beside the crate, `oracle/`, `harness/` and `mutate/`), with its own lock and target/.
-# Nothing in the crate depends on it and it is dev-only (Scott's ruling "New dom-gen/ root", 2026-11-20), so oxc
+# Nothing in the crate depends on it and it is dev-only (the owner's ruling "New dom-gen/ root", 2026-11-20), so oxc
 # never enters the crate's lock.
 #
 # STEP (a), this root's first landing (TW7-DOM-GENERATION-PLAN §7): the vendored TypeScript 6.0.3 `lib.dom.d.ts` and
 # `lib.webworker.d.ts` with their SHA-256 pins (`vendor/typescript-6.0.3/PROVENANCE.md`), the oxc parse of them into a
-# typed model of every top-level declaration, and the AGREEMENT CHECK (Scott's ruling "Agreement check"): each hand
+# typed model of every top-level declaration, and the AGREEMENT CHECK (the owner's ruling "Agreement check"): each hand
 # marker of the crate's typed layer, read from the crate's own source with syn, is a sound narrowing of the file, and
 # every place it is not identical is a checked deviation in `tests/deviations.toml`. It generates nothing yet.
 #
@@ -23,7 +23,7 @@
 name = "typewright-dom-gen"
 version = "0.1.0"
 edition = "2024"
-# Apache-2.0, the licence ruled for the open-source cut (PRD-875-EXT TW-9). `publish` stays false: publishing is a
+# Apache-2.0, the licence ruled for the open-source cut (typewright-v1 TW-9). `publish` stays false: publishing is a
 # separate act, and this root is dev-only.
 license = "Apache-2.0"
 publish = false

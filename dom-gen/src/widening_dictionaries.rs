@@ -1,12 +1,13 @@
 //! `widening_dictionaries`: the buildable dictionaries that hold a literal type, whose markers say `Ty::widens`.
 //!
 //! An object literal of a dictionary with a member of a literal type, held in an unannotated `const`, is inferred
-//! with that member widened to `string`, so `Block::constant` annotates it (Scott's ruling "Annotate the const"). A
+//! with that member widened to `string`, so `Block::constant` annotates it (the owner's ruling "Annotate the const"). A
 //! dictionary holds a literal type when its member code names a literal type's path, or the path of a dictionary
 //! that holds one. The set grows from the dictionaries that name a literal type until no more join.
 //!
 //! Revision History
-//! - 2026-11-23T17:45:01Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's rulings "Enum is the marker" and "Annotate the const"): NEW.
+//! - 2026-11-23T17:45:01Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "Annotate the const"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The dictionaries of `dictionaries` whose member code in `items` names one of the literal type paths `literals`,
 /// or the path in `paths` of another such dictionary.
@@ -48,7 +49,7 @@ mod tests {
     // buildable dictionary, so it is not in the set.
     // Justification: an object literal holding a literal type widens, so the `const` that holds it must be annotated;
     // one dictionary nested in another carries the widening with it, at any depth, and a dictionary with no literal
-    // type must not be annotated (Scott's ruling "Annotate the const": no other `const` changes).
+    // type must not be annotated (the owner's ruling "Annotate the const": no other `const` changes).
     let s = std::string::String::from;
     let dictionaries =
       std::collections::BTreeSet::from([s("Init"), s("Outer"), s("Deep"), s("Plain")]);

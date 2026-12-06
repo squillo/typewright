@@ -8,16 +8,17 @@
 //! values the typed node cannot produce are pinned in the natives' own unit tests. Nothing here is
 //! hand-written JavaScript.
 //!
-//! BOTH PATHS RUN (Scott's ruling "Per-script, closure-held"): every vector runs on a document with no Trusted
+//! BOTH PATHS RUN (the owner's ruling "Per-script, closure-held"): every vector runs on a document with no Trusted
 //! Types and again on one that enforces them, and the two runs must end the same way. An enforcing document's sinks
 //! refuse a string (pinned in `trusted_markup` and the sink natives), so an equal record from the second run shows
 //! that the printed prelude made the `typewright` policy and the sink got a `TrustedHTML` minted from the typed value.
 //!
 //! Revision History
-//! - 2026-10-24T21:30:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:10:00Z @AI(PRD-875-EXT P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): both paths run. `effects_of`, `failure_message` and the children read run each body under `TrustedTypesHost::ALL` (`both_paths`, `session_under`) and require the two answers to be equal; no test and no expected value changed.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `document_write_is_absent_and_fails_visibly` deleted with `HtmlSinkWrite::DocumentWrite`, the node it built; no other test and no expected value changed.
+//! - 2026-10-24T21:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:10:00Z @AI(typewright-v1 P1): moved into the one `suite` test binary (one Boa link instead of twelve); `mod common;` and the `extern crate` markers live in `suite/main.rs` and `common::` paths are `crate::common::`. No test and no expected value changed.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): both paths run. `effects_of`, `failure_message` and the children read run each body under `TrustedTypesHost::ALL` (`both_paths`, `session_under`) and require the two answers to be equal; no test and no expected value changed.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): `document_write_is_absent_and_fails_visibly` deleted with `HtmlSinkWrite::DocumentWrite`, the node it built; no other test and no expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.

@@ -21,12 +21,13 @@
 //! carried one of those would make two different receipts the same bytes (or one receipt unreadable).
 //!
 //! Not part of the `mutate` gate's judge (it reads live files outside `mutate/` and runs `rustc -vV` and
-//! `cargo -V`: SQUILLO_BOOK ch15 §320), like `parity_keys.rs`.
+//! `cargo -V`: the design book ch15 §320), like `parity_keys.rs`.
 //!
 //! Revision History
-//! - 2026-11-06T19:45:27Z @AI(PRD-875-EXT P14 phase 5): NEW (RLV1, RLV2).
-//! - 2026-11-06T20:14:52Z @AI(PRD-875-EXT P14 phase 5, orchestrator): RLV3 (the gate names and list names are fit for the receipt's line format; P1 section 3 promised a test over `GATES`).
-//! - 2026-11-06T20:16:18Z @AI(PRD-875-EXT P14 phase 5, orchestrator): the live test was over the 50-line function limit; its encode, decode and verify half is now `round_trip_and_verify`. Every assertion is unchanged.
+//! - 2026-11-06T19:45:27Z @AI(typewright-v1 P14 phase 5): NEW (RLV1, RLV2).
+//! - 2026-11-06T20:14:52Z @AI(typewright-v1 P14 phase 5, orchestrator): RLV3 (the gate names and list names are fit for the receipt's line format; P1 section 3 promised a test over `GATES`).
+//! - 2026-11-06T20:16:18Z @AI(typewright-v1 P14 phase 5, orchestrator): the live test was over the 50-line function limit; its encode, decode and verify half is now `round_trip_and_verify`. Every assertion is unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

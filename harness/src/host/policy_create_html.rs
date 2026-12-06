@@ -10,11 +10,12 @@
 //!
 //! A policy made with no `createHTML` rule is a `TypeError`, and so is a receiver that is not a policy. A rule that
 //! throws passes its error on. `TrustedHTML`'s stringifier has no caller in a printed program (only the sinks take
-//! the value), so it is not bound (scoped by census, SQUILLO_BOOK ch15 §527).
+//! the value), so it is not bound (scoped by census, the design book ch15 §527).
 //!
 //! Revision History
-//! - 2026-11-18T21:07:58Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Per-script, closure-held"): NEW.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-11-18T21:07:58Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Per-script, closure-held"): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `createHTML` of `TrustedTypePolicy.prototype`.
 pub fn policy_create_html(

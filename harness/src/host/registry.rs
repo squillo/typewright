@@ -6,10 +6,11 @@
 //! that goes looking for it can still read it, which is the same convention the DOM host has.
 //!
 //! Revision History
-//! - 2026-10-24T03:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): the `refusals` list (what the host declined: fetches, today).
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): the timer table (`timers`) and its two counters
+//! - 2026-10-24T03:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): the `refusals` list (what the host declined: fetches, today).
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): the timer table (`timers`) and its two counters
 //!   (`next_timer_id`, `next_timer_seq`).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The registry's global name.
 pub const REGISTRY: &str = "__typewright_host";

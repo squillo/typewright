@@ -8,8 +8,9 @@
 //! is not among the names the tag table keys, so it has no key and no impl in any map.
 //!
 //! Revision History
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a refused tag (`script`) is left out of the names the tag table keys, so it has no key and no impl in any map, and the doc of `tags.rs` says so; the existing tests' maps declare no `script`, so no expected value changes; a test, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): a refused tag (`script`) is left out of the names the tag table keys, so it has no key and no impl in any map, and the doc of `tags.rs` says so; the existing tests' maps declare no `script`, so no expected value changes; a test, appended LAST.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The module documentation of `src/rust/dom/events.rs`.
 const EVENTS_HEAD: &str = "//! The event keys of lib.dom.d.ts: one unit struct per event name a generated event map declares, named by\n\
@@ -23,7 +24,7 @@ const EVENTS_HEAD: &str = "//! The event keys of lib.dom.d.ts: one unit struct p
 //! Do not edit: change dom-gen or `dom-gen/keys.toml`, then run `cargo run --locked` in `dom-gen/`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings \"Two new traits\", \"Block::listen + ListenTarget\", \"capture: bool now\", \"Checked ledger\" and \"Skip them\"): NEW, generated.\n";
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings \"Two new traits\", \"Block::listen + ListenTarget\", \"capture: bool now\", \"Checked ledger\" and \"Skip them\"): NEW, generated.\n";
 
 /// The module documentation of `src/rust/dom/tags.rs`.
 const TAGS_HEAD: &str = "//! The tag keys of lib.dom.d.ts: one unit struct per tag name a generated tag map declares but `script`, named\n\
@@ -36,8 +37,8 @@ const TAGS_HEAD: &str = "//! The tag keys of lib.dom.d.ts: one unit struct per t
 //! Do not edit: change dom-gen or `dom-gen/keys.toml`, then run `cargo run --locked` in `dom-gen/`.\n\
 //!\n\
 //! Revision History\n\
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) TagKey, on Scott's rulings \"`TagIn<M>` + first-wins TagKey\", \"Checked ledger\" and \"Required-parameter shapes\"): NEW, generated.\n\
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling \"One reductive landing first\"): no key for `script`, so no typed member makes or finds a script element, generated.\n";
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings \"`TagIn<M>` + first-wins TagKey\", \"Checked ledger\" and \"Required-parameter shapes\"): NEW, generated.\n\
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling \"One reductive landing first\"): no key for `script`, so no typed member makes or finds a script element, generated.\n";
 
 /// The key code for `dom`, given the hand `surface`, the lib-to-Rust name map `rust_names`, the key `ledger`, the
 /// `places` (the maps among them), the areas' direct `dependencies` and the tag maps' `lookup` order.
@@ -384,7 +385,7 @@ mod tests {
     // an impl for `"script"`; a ledger that names `script` is `Keys`, as an entry no map declares.
     // Justification: a `script` key would let `createElement` make a script element and `querySelector` and
     // `closest` find one, and `Range.insertNode` or `surroundContents` can put a text node in a fresh one, which runs
-    // as script once it is connected (SEC-2, Scott's ruling "One reductive landing first").
+    // as script once it is connected (SEC-2, the owner's ruling "One reductive landing first").
     let source = SOURCE
       .replace("{ \"a\": HA; }", "{ \"a\": HA; \"script\": HA; }")
       .replace("\"g\": SG; }", "\"g\": SG; \"script\": SG; }");

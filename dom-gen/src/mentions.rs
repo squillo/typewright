@@ -5,7 +5,8 @@
 //! `MouseEventInit` does not mention `EventInit`.
 //!
 //! Revision History
-//! - 2026-11-23T00:39:17Z @AI(PRD-875-EXT TW-7 (c) dictionaries, on Scott's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW.
+//! - 2026-11-23T00:39:17Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether `line` names `name` as a whole word.
 pub fn mentions(line: &str, name: &str) -> bool {

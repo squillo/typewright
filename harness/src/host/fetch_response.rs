@@ -15,9 +15,10 @@
 //! not, as the Fetch standard serializes it with the fragment excluded.
 //!
 //! Revision History
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): `Response.url` drops the fragment.
-//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): the response is built from the matched row, headers included.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): `Response.url` drops the fragment.
+//! - 2026-11-15T15:20:00Z @AI(typewright-v1 D3): the response is built from the matched row, headers included.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The response for a `fetch` called with `arguments`, or the failure to reject with.
 pub fn fetch_response(

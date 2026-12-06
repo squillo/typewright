@@ -1,5 +1,5 @@
-# mutants-mutate.tsv: the mutation gate's list for the ORCHESTRATOR's own pure core (PRD-875-EXT P14 phase 1; see mutate.sh).
-# Judged by the crate's unit tests, the gate-table parity test and the end-to-end test on a COPY of the fixture crate (NOT parity_lists, which reads live sources a concurrent gate may be editing; SQUILLO_BOOK ch15 §320):
+# mutants-mutate.tsv: the mutation gate's list for the ORCHESTRATOR's own pure core (typewright-v1 P14 phase 1; see mutate.sh).
+# Judged by the crate's unit tests, the gate-table parity test and the end-to-end test on a COPY of the fixture crate (NOT parity_lists, which reads live sources a concurrent gate may be editing; the design book ch15 §320):
 #   bash scripts/mutate.sh scripts/mutants-mutate.tsv mutate "--lib --test parity_gates --test fixture_verdicts"
 # Run by the BASH tool on purpose: the instrument that judges the orchestrator must not be the orchestrator (ch15 §78).
 MR01-the-note-stops-at-a-tab	mutate/src/mutant_row.rs	line.splitn(6, '\t')	line.splitn(7, '\t')	1	-
@@ -108,7 +108,7 @@ RM02-the-judge-runs-in-the-wrong-directory	mutate/src/run_mutant.rs	context.dire
 RM03-the-environment-is-not-passed	mutate/src/run_mutant.rs	context.environment,	&[],	1	-
 RM04-the-note-is-ignored	mutate/src/run_mutant.rs	row.note.as_deref()	std::option::Option::None	1	-
 RM05-a-timeout-is-not-passed-on	mutate/src/run_mutant.rs	run.timed_out	false	1	-
-# --- PHASE 3 (cache key and ledger): the 31 modules added in PRD-875-EXT P14 phase 3. Same judge as above. ---
+# --- PHASE 3 (cache key and ledger): the 31 modules added in typewright-v1 P14 phase 3. Same judge as above. ---
 HX01-one-digit-width	mutate/src/hex_lower.rs	{byte:02x}	{byte:x}	1	-
 HX02-upper-case	mutate/src/hex_lower.rs	{byte:02x}	{byte:02X}	1	-
 DG01-another-hash-function	mutate/src/digest.rs	<sha2::Sha256 as sha2::Digest>::digest(bytes)	<sha2::Sha224 as sha2::Digest>::digest(bytes)	1	-
@@ -800,7 +800,7 @@ RLN05-a-gate-is-given-every-variable	mutate/src/run_lane.rs	.filter(|(name, _)| 
 RLN06-a-gate-is-given-no-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| false)	1	-
 MRF10-the-receipt-takes-no-crate-snapshot	mutate/src/measure_receipt_facts.rs	.find(|gate| gate.reads.contains(&crate::dom_gen_root::DOM_GEN_ROOT.0));	.find(|_| false);	1	-
 MRF11-a-snapshot-error-names-the-list	mutate/src/measure_receipt_facts.rs	gate: reader.name.to_string(),	gate: reader.list.to_string(),	1	-
-# --- SPD-3 (the two-stage judge, Scott's ruling "Two-stage judge"): the first stage, its key and its table check. Same judge as PHASE 4. ---
+# --- SPD-3 (the two-stage judge, the owner's ruling "Two-stage judge"): the first stage, its key and its table check. Same judge as PHASE 4. ---
 SJ01-the-first-stage-never-runs	mutate/src/staged_judge.rs	if !first.is_empty() {	if false {	1	-
 SJ02-a-judge-without-a-first-stage-runs-an-empty-one	mutate/src/staged_judge.rs	if !first.is_empty() {	if true {	1	-
 SJ03-a-first-stage-pass-settles-the-row	mutate/src/staged_judge.rs	if let crate::judged::Judged::Failed { .. } =	if let crate::judged::Judged::Passed =	1	-

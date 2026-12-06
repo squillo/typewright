@@ -1,7 +1,8 @@
 //! Unicode destructuring bindings shared by the corpus and the execution vector.
 //!
 //! Revision History
-//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): NEW.
+//! - 2026-11-28T22:22:43Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,

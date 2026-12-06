@@ -2,7 +2,7 @@
 //! Justification: the required urls member admits a string or an array of strings.
 //!
 //! Revision History
-//! - 2026-11-28T22:15:57Z @AI(PRD-875-EXT TW-7 unions, on Scott's ruling "All of §2, arrays first (Recommended)"): NEW.
+//! - 2026-11-28T22:15:57Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): NEW.
 
 type Server = typewright::rust::dom::webrtc::rtc_ice_server::RtcIceServer;
 

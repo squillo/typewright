@@ -38,19 +38,19 @@
 #
 
 # Revision History
-# - 2026-11-16T02:20:00Z @AI(PRD-875-EXT phase 1): the two comments that named typewright-push.sh (a script that no longer exists) name
+# - 2026-11-16T02:20:00Z @AI(typewright-v1 phase 1): the two comments that named typewright-push.sh (a script that no longer exists) name
 #   scripts/release-gate.sh, which is in this directory.
-# - 2026-11-15T08:45:00Z @AI(PRD-875-EXT TW-12): step 5 builds the docs of EVERY root with warnings denied, not the crate's alone: a broken
+# - 2026-11-15T08:45:00Z @AI(typewright-v1 TW-12): step 5 builds the docs of EVERY root with warnings denied, not the crate's alone: a broken
 #   intra-doc link sat in the harness (dom/get_class_list.rs) because only the core's docs were ever built.
-# - 2026-10-26T05:45:00Z @AI(PRD-875-EXT P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
+# - 2026-10-26T05:45:00Z @AI(typewright-v1 P14 phase 1): the fourth root `mutate/` (fmt, clippy, deny via ROOTS) and step 10, its own tests; the step
 #   requires the printed `mutate parity: N row(s)` line, so a run that compared no list cannot pass.
-# - 2026-10-28T01:40:00Z @AI(PRD-875-EXT P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
-# - 2026-10-28T17:20:00Z @AI(PRD-875-EXT P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
-# - 2026-11-06T19:40:27Z @AI(PRD-875-EXT P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
-# - 2026-11-18T14:11:00Z @AI(PRD-875-EXT TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
-# - 2026-11-18T23:59:11Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
-# - 2026-11-20T21:09:34Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the fifth root `dom-gen/` (fmt, clippy, doc, deny via ROOTS) and step 11, its own tests; like the harness step, it requires a non-empty `test result` line.
-# - 2026-11-25T21:30:36Z @AI(PRD-875-EXT TW-7 step (d), the plan's §6 "feature matrix in verify.sh"): step 6 also builds wasm32 with `dom-all`, and step 12 checks the library with each DOM area alone; an empty area list is a failure.
+# - 2026-10-28T01:40:00Z @AI(typewright-v1 P14 phase 3): step 10 also requires the four lines phase 3's live-file tests print (`mutate digest:`, `keys:`, `reads:`, `instrument:`), each with a count above zero.
+# - 2026-10-28T17:20:00Z @AI(typewright-v1 P14 phase 4): a PRECONDITION before step 1: `typewright-mutate pending` must say no journal entry is pending (a possibly-mutated tree is never verified, and so never pushed); a check that cannot run fails closed.
+# - 2026-11-06T19:40:27Z @AI(typewright-v1 P14 phase 5): step 10 also requires the line the mutation receipt's live test prints (`mutate receipt: N gate(s), M row(s), 0 skipped`, counts above zero), and the header says a push now needs a mutation receipt.
+# - 2026-11-18T14:11:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): step 8 also requires the `svelte corpus: N component(s) verified` line (N above zero): the oracle's reading of every printed Svelte component, which the generator's tests write into the same corpus directory.
+# - 2026-11-18T23:59:11Z @AI(typewright-v1, on the owner's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
+# - 2026-11-20T21:09:34Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the fifth root `dom-gen/` (fmt, clippy, doc, deny via ROOTS) and step 11, its own tests; like the harness step, it requires a non-empty `test result` line.
+# - 2026-11-25T21:30:36Z @AI(typewright-v1 TW-7 step (d), the plan's §6 "feature matrix in verify.sh"): step 6 also builds wasm32 with `dom-all`, and step 12 checks the library with each DOM area alone; an empty area list is a failure.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -79,7 +79,7 @@ done
 # PRECONDITION, before step 1: no mutation may still be live. A mutation run writes a journal entry BEFORE it edits a
 # file and removes it only after the original bytes are verified back, so an entry that is still there means a run
 # was killed in between and a source file may hold a mutant. Verifying (or pushing: scripts/release-gate.sh runs this
-# script, and its tests again in a fresh export) a tree in that state would certify the mutant (Scott's "journal" ruling,
+# script, and its tests again in a fresh export) a tree in that state would certify the mutant (the owner's "journal" ruling,
 # 2026-10-27; plan P14 phase 4, ruling D2). The definition of "pending" lives in ONE place, the orchestrator's
 # `pending` command, and a tool that cannot run fails this closed.
 in_root mutate cargo run --quiet --locked -- pending --repository "$ROOT" || die "a journal entry is pending or the check could not run: a source file may still hold a mutation (run: cargo run --manifest-path mutate/Cargo.toml -- recover)"

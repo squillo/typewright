@@ -5,9 +5,10 @@
 //! node through itself (`a b` needs a PROPER ancestor `a`).
 //!
 //! Revision History
-//! - 2026-10-23T15:32:49Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T16:10:15Z @AI(PRD-875-EXT P1): the tag test is one let-chain condition (clippy::collapsible_if); same behaviour.
-//! - 2026-10-24T20:00:00Z @AI(PRD-875-EXT P1): class tokens in a compound (`Compound::classes`) and `matches_list` for a comma list; the existing tests are unchanged.
+//! - 2026-10-23T15:32:49Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T16:10:15Z @AI(typewright-v1 P1): the tag test is one let-chain condition (clippy::collapsible_if); same behaviour.
+//! - 2026-10-24T20:00:00Z @AI(typewright-v1 P1): class tokens in a compound (`Compound::classes`) and `matches_list` for a comma list; the existing tests are unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether `node` satisfies ANY selector of `list` (a comma list matches what any of its parts matches).
 pub fn matches_list<N: crate::node_view::NodeView>(

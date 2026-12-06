@@ -16,11 +16,12 @@
 //! stub declared for its specifier whatever its attributes.
 //!
 //! Revision History
-//! - 2026-10-23T19:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: the hook takes a `ModuleRequest` (the specifier
+//! - 2026-10-23T19:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: the hook takes a `ModuleRequest` (the specifier
 //!   is read from it). The file-system claim above now names the test that pins it.
-//! - 2026-10-23T20:35:00Z @AI(PRD-875-EXT P1): two unit tests: `register` refuses a second declaration of
+//! - 2026-10-23T20:35:00Z @AI(typewright-v1 P1): two unit tests: `register` refuses a second declaration of
 //!   a specifier (no session test can reach that, `check_stubs` runs first), and a new loader is empty.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Serves declared stub modules by exact specifier and records every request and refusal.
 #[derive(Default)]

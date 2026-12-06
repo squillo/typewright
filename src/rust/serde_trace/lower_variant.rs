@@ -1,7 +1,8 @@
 //! `lower_variant`: one traced enum variant as a variant of the data model, externally tagged.
 //!
 //! Revision History
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): NEW.
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `variant`, of the enum `container`, as a `DataVariant` under its serde name: a unit variant is its name, a
 /// newtype variant its name holding the payload, a struct variant its name holding its fields. A tuple variant of

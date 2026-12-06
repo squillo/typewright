@@ -5,10 +5,11 @@
 //! is required (a missing one is a `TypeError`) and the receiver must be a `Headers` object.
 //!
 //! Revision History
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the brand is the hidden `__is_headers` slot (a `Response` holds a `__headers` slot of its own and used to pass); unit tests.
-//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): answers from the headers the object holds, through the core's `ResponseHeaders`; a name that is not an HTTP token is a `TypeError` (DH-3).
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): the brand is the hidden `__is_headers` slot (a `Response` holds a `__headers` slot of its own and used to pass); unit tests.
+//! - 2026-11-15T15:20:00Z @AI(typewright-v1 D3): answers from the headers the object holds, through the core's `ResponseHeaders`; a name that is not an HTTP token is a `TypeError` (DH-3).
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The native `Headers.prototype.get`.
 pub fn headers_get(
@@ -25,7 +26,7 @@ pub fn headers_get(
     .ok_or_else(|| crate::host::type_error::type_error("Illegal invocation"))?;
   let asked =
     crate::host::required_string::required_string(arguments, 0, 1, "Headers", "get", context)?;
-  // A name that is not an HTTP token is a `TypeError`, as in a browser (Scott's ruling DH-3, 2026-11-01).
+  // A name that is not an HTTP token is a `TypeError`, as in a browser (the owner's ruling DH-3, 2026-11-01).
   let name =
     typewright::domain::vectors::host::header_name::HeaderName::new(&asked).map_err(|_| {
       crate::host::type_error::type_error("Failed to execute 'get' on 'Headers': Invalid name")
@@ -49,7 +50,7 @@ mod tests {
   #[test]
   fn a_name_that_is_not_a_token_is_a_type_error() -> boa_engine::JsResult<()> {
     // Test: the empty name and a name holding a space each throw a `TypeError` that names the method.
-    // Justification: Scott's ruling DH-3 (2026-11-01) and his per-edit word of 2026-11-15: a browser throws
+    // Justification: the owner's ruling DH-3 (2026-11-01) and his per-edit word of 2026-11-15: a browser throws
     // here, so answering as if the header were merely absent would be a false green. The empty name was an
     // element of `every_name_is_absent_from_an_empty_headers` until D3.
     let mut world = crate::test_world::world();

@@ -1,6 +1,6 @@
 //! `foreign_scripts`: the script elements html5ever finds OUTSIDE the HTML namespace in a piece of markup.
 //!
-//! The typed HTML sink refuses markup that holds a `<script` start (plan D10, Scott's ruling D1): inside
+//! The typed HTML sink refuses markup that holds a `<script` start (plan D10, the owner's ruling D1): inside
 //! foreign content a script element runs and entities decode, so the encoder's escapes do not hold, and the
 //! generator cannot see the receiver, so it refuses every script start. That refusal is a deliberate
 //! over-approximation made by one byte search in the generator. This is the INDEPENDENT check of it: the
@@ -15,10 +15,11 @@
 //! `desc`, `title` of an svg) is an HTML element again, and is correctly NOT reported.
 //!
 //! Revision History
-//! - 2026-10-24T22:10:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-25T01:30:00Z @AI(PRD-875-EXT P1): Scott's ruling D1: the generator now refuses every `<script`
+//! - 2026-10-24T22:10:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-25T01:30:00Z @AI(typewright-v1 P1): the owner's ruling D1: the generator now refuses every `<script`
 //!   start, so the claim is receiver-independent. LAST-POSITION `ParseContext::MathMl` and the `ALL` list the
 //!   corpus check iterates; the doc was rewritten to match. No test's expectation changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The element a fragment is parsed as the children of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,7 +158,7 @@ mod tests {
   fn the_target_context_changes_the_answer() {
     // Test: the same bare `<script>` is reported when parsed as the children of an `svg` element and not
     // when parsed as the children of a `div`.
-    // Justification: this is WHY the generator refuses every script start (Scott's ruling D1). Its check
+    // Justification: this is WHY the generator refuses every script start (the owner's ruling D1). Its check
     // reads the markup alone, and `svgElement.innerHTML = '<script>'` parses a markup with no `<svg` in a
     // foreign context; a rule that waited for a foreign tag in the markup would have accepted it.
     std::assert_eq!(

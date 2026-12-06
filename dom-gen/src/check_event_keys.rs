@@ -6,8 +6,9 @@
 //! - `event K delivers`: its `Event` is the map's type for `NAME`; a supertype of it is `event-supertype`.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T00:43:28Z @AI(PRD-875-EXT TW-7 step (a), mutation review): a test that a non-marker for an event the map lacks does not agree (kills DG366).
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T00:43:28Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a non-marker for an event the map lacks does not agree (kills DG366).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The findings for every event key of `surface` against `declarations`.
 pub fn check_event_keys(

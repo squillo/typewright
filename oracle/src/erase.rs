@@ -1,6 +1,6 @@
 //! `erase`: oxc's own TypeScript strip of a TypeScript text, printed by oxc.
 //!
-//! This is the independent half of the erasure invariant (R4, PRD-875-EXT §4). The generator claims its
+//! This is the independent half of the erasure invariant (R4, typewright-v1 §4). The generator claims its
 //! JavaScript is its TypeScript with the type annotations removed; its own tests check that claim by
 //! string replacement, which is the generator vouching for itself. Here a separate implementation of
 //! "remove the types" does the removal, so the claim is checked by something that did not write it.
@@ -14,10 +14,11 @@
 //! `import { c } from 'a'` as a mismatch; with the option on, only a type-only import is removed.
 //!
 //! Revision History
-//! - 2026-10-23T08:30:00Z @AI(PRD-875-EXT TW-5): NEW.
-//! - 2026-10-24T01:05:00Z @AI(PRD-875-EXT P2): `only_remove_type_imports` on. Found by the generated-program
+//! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
+//! - 2026-10-24T01:05:00Z @AI(typewright-v1 P2): `only_remove_type_imports` on. Found by the generated-program
 //!   corpus: the strip dropped unused value imports the printer correctly kept. An empty named import is
 //!   folded to a side-effect import (`fold_empty_imports`), as `normalise_js` does for the JavaScript.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The TypeScript with its types stripped by oxc, printed by oxc. The text must already parse; this
 /// returns the strip's own errors if it does not.

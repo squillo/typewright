@@ -1,8 +1,9 @@
 //! `write_timers`: replace the pending timers with `timers`, in that order.
 //!
 //! Revision History
-//! - 2026-10-24T05:00:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T05:40:00Z @AI(PRD-875-EXT P1): a timeout is written as period 0 (it was -1), see `read_timers`.
+//! - 2026-10-24T05:00:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T05:40:00Z @AI(typewright-v1 P1): a timeout is written as period 0 (it was -1), see `read_timers`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Makes `timers` the registry's table.
 pub fn write_timers(

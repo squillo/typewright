@@ -7,7 +7,7 @@
 #
 # Two kinds of tree, told apart by the tree itself:
 #   a CHECKOUT (a .git here)   the commit is HEAD, git says what is modified, and step 6's export is `git archive HEAD`.
-#   a PLAIN TREE (no .git)     the M1 Max, on Scott's ruling "Plain tree, no git" (2026-11-18): no checkout or clone of a
+#   a PLAIN TREE (no .git)     the M1 Max, on the owner's ruling "Plain tree, no git" (2026-11-18): no checkout or clone of a
 #                              repository lives outside its one main tree. The tree is an export of ONE commit, unpacked
 #                              over the build caches, and two more arguments are required:
 #                                --export DIR   the same export, kept unchanged; "modified" means differs from it
@@ -36,18 +36,18 @@
 # NOT DONE HERE: the push, and the bash judge's own run (hours). This script is not mutation-tested; no list covers it.
 #
 # Revision History
-# - 2026-11-16T01:00:00Z @AI(PRD-875-EXT phase 1): NEW. It replaces the lost typewright-push.sh's checks (verify, receipt
+# - 2026-11-16T01:00:00Z @AI(typewright-v1 phase 1): NEW. It replaces the lost typewright-push.sh's checks (verify, receipt
 #   verify, one re-kill per gate, receipt verify in a fresh clone) and adds the corpus regeneration that the 2026-11-15
 #   re-judge showed the receipt needs. It does not push.
-# - 2026-11-18T23:55:35Z @AI(PRD-875-EXT, on Scott's ruling "Plain tree, no git"): step 6 judges a fresh EXPORT of the
+# - 2026-11-18T23:55:35Z @AI(typewright-v1, on the owner's ruling "Plain tree, no git"): step 6 judges a fresh EXPORT of the
 #   commit instead of a clone (`--clone-only` is now `--export-only`), and a tree with no .git runs the whole gate
 #   against the export it was unpacked from (`--export`, `--label`).
-# - 2026-11-21T00:48:22Z @AI(PRD-875-EXT TW-7 step (a), on Scott's ruling "New dom-gen/ root"): step 3 also runs the `dom-gen` gate, appended
+# - 2026-11-21T00:48:22Z @AI(typewright-v1 TW-7 step (a), on the owner's ruling "New dom-gen/ root"): step 3 also runs the `dom-gen` gate, appended
 #   last as in the table; the receipt covers every gate of the table, so a run without it could not write one.
-# - 2026-11-27T23:49:13Z @AI(PRD-875-EXT audit SPD-1 and REL-11, on Scott's ruling "Gate in the M1's Linux VM"): the bash output's age is read
+# - 2026-11-27T23:49:13Z @AI(typewright-v1 audit SPD-1 and REL-11, on the owner's ruling "Gate in the M1's Linux VM"): the bash output's age is read
 #   with GNU `stat -c %Y` first and BSD `stat -f %m` second. GNU stat takes `-f %m FILE` as a file-system query on two operands:
 #   it prints a dump and fails, so on Linux the old order captured the dump and a number and died with a wrong "older than".
-# - 2026-11-30T04:42:41Z @AI(PRD-875-EXT SPD-1 step R10, on Scott's ruling "Stop it, gate the newest (Recommended)"): step 3 gives
+# - 2026-11-30T04:42:41Z @AI(typewright-v1 SPD-1 step R10, on the owner's ruling "Stop it, gate the newest (Recommended)"): step 3 gives
 #   each judge 3600 s (`--timeout 3600`; the runner's default is 1800). On 3416a20 the macOS gate's printer family crashed 29
 #   judges at 1800 s while new test binaries waited to run, and a family with one crash cannot pass.
 

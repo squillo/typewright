@@ -1,7 +1,7 @@
 //! An interval handle cannot clear a timeout.
 //!
 //! Revision History
-//! - 2026-12-04T03:24:23Z @AI(PRD-875-EXT 12-interval, on Scott's ruling "Later slice, IntervalId (Recommended)"): Pin the crossed handle diagnostic.
+//! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Pin the crossed handle diagnostic.
 
 fn build(b: &mut typewright::rust::block::Block<'_, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>) {
   let delay = b.number(10.0);

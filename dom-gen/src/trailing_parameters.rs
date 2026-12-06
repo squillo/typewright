@@ -1,14 +1,15 @@
 //! `trailing_parameters`: the optional and rest parameters of a method that its generated call takes.
 //!
 //! They follow the required ones, and each may be left out, so a call that stops before any of them is one TypeScript
-//! accepts. The call takes them in order up to the first whose type does not map yet (Scott's ruling "Stop at first
+//! accepts. The call takes them in order up to the first whose type does not map yet (the owner's ruling "Stop at first
 //! unmapped"): an optional parameter at its type, and a rest parameter, which the file writes as an array `T[]`, at its
 //! element type `T`. That one and every one after it are left out, named in the call's doc as waiting, and the call
 //! gains them when their mechanism lands. A rest parameter not written as `T[]` is left out the same way. A required
 //! parameter after an optional one is not TypeScript, and then the method is not offered.
 //!
 //! Revision History
-//! - 2026-11-25T03:53:57Z @AI(PRD-875-EXT TW-7 (c) optional and rest arguments, on Scott's rulings "Given or None" and "Stop at first unmapped"): NEW.
+//! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None" and "Stop at first unmapped"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The optional and rest parameters the call takes, given the `trailing` parameters after the required ones, the
 /// model `dom` and the marker `places` (as `map_type` takes them); `None` when one of `trailing` is required.

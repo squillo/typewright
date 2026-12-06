@@ -5,7 +5,7 @@
 //! `serde_json::Map` iterates in insertion order when `serde_json`'s `preserve_order` feature is on
 //! (this workspace's root row turns it on) and in key order when it is off (an own-root realizer may
 //! leave it off), so converting in iteration order would give one vector two answers in two cargo
-//! roots (PRD-875 plan D11). Every executor (Boa, Chrome over CDP, WebKit) therefore creates an
+//! roots (typewright-v1 plan D11). Every executor (Boa, Chrome over CDP, WebKit) therefore creates an
 //! object's members in THIS order, ascending by key bytes, at every depth; the engine then applies
 //! JavaScript's own rule (integer-like keys first), identically in every executor.
 //!
@@ -13,7 +13,8 @@
 //! iteration order reaches an output.
 //!
 //! Revision History
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): NEW. `json_member_order`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): NEW. `json_member_order`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The members of `object`, ascending by key bytes, whatever the map's own iteration order.
 pub fn json_member_order(

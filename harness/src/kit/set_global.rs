@@ -1,7 +1,8 @@
 //! `set_global`: the statement that makes a value readable by a session's reads.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `publish('<name>', value);`: publishes `value` as the global `name`, which a read of `name` then
 /// returns. `name` is checked here, at build time, by the rule the host applies when it runs, so a name

@@ -4,8 +4,9 @@
 //! literal, .. }`. Each variant gets the value of the first arm that names it, as Rust's match does.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): an arm whose pattern binds a variant's field (`DomInterface::Lib(class) => …`) is skipped: that variant holds a generated table, which `tests/fresh.rs` checks.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): an arm whose pattern binds a variant's field (`DomInterface::Lib(class) => …`) is skipped: that variant holds a generated table, which `tests/fresh.rs` checks.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Each variant named in `function`'s trailing `match` with its arm's literal, or nothing if the body is not such a
 /// match or an arm is not variant paths to a literal `value` reads.

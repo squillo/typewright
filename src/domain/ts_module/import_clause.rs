@@ -6,8 +6,9 @@
 //! are LAST-POSITION variants when a seam needs them.
 //!
 //! Revision History
-//! - 2026-10-23T18:41:00Z @AI(PRD-875-EXT P1): NEW. `SideEffect`, `Named`.
-//! - 2026-11-15T06:20:00Z @AI(PRD-875-EXT TW-11 L9): `Default` and `Namespace`, appended last.
+//! - 2026-10-23T18:41:00Z @AI(typewright-v1 P1): NEW. `SideEffect`, `Named`.
+//! - 2026-11-15T06:20:00Z @AI(typewright-v1 TW-11 L9): `Default` and `Namespace`, appended last.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// What one `import` declaration binds.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

@@ -1,7 +1,7 @@
 //! A hash identifier refuses a number.
 //!
 //! Revision History
-//! - 2026-11-29T20:12:32Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T20:12:32Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): NEW.
 
 // Test: supply a number for the required hash algorithm.
 // Justification: only strings and Algorithm dictionaries may fill this field.

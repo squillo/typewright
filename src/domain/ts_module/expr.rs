@@ -1,6 +1,6 @@
 //! `Expr`: the expression nodes, and the builders a seam composes them with.
 //!
-//! LANGUAGE-NEUTRAL (Scott's F3): no TypeScript-only syntax lives here, so the TypeScript printer
+//! LANGUAGE-NEUTRAL (the owner's F3): no TypeScript-only syntax lives here, so the TypeScript printer
 //! and the Python printer (`domain::py_module`, W5-HERMES) print the same nodes. An arrow's return
 //! annotation is its one type slot, as a `Binding`'s annotation is a declaration's: the TypeScript
 //! projection prints it and the JavaScript projection erases it. There is no type-assertion node:
@@ -12,17 +12,17 @@
 //! Builders are functions, values in and a new value out, so a seam reads as the program it builds.
 //! A method call is a call whose callee is a member reference (`method_call`), not a second node.
 //! M1A's remaining expressions (function expressions, `+=`, `RegexLiteral`) are LAST-POSITION
-//! variants (SQUILLO_BOOK ch15 §172). Computed access needs no variant: an `Index` takes a run-time key
+//! variants (the design book ch15 §172). Computed access needs no variant: an `Index` takes a run-time key
 //! through the crate-private `IndexKey::computed`, which only the typed layer calls. `new`, `typeof`, the ternary and the object and
 //! array literals have landed (`Construct`, `UnaryOp::TypeOf`, `Conditional`, `Object`, `Array`).
 //!
 //! Revision History
-//! - 2026-10-15T02:40:00Z @AI(PRD-875 W0-A): NEW placeholder, no items. Owner: M1A.
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T02:40:00Z @AI(typewright-v1 W0-A): NEW placeholder, no items. Owner: M1A.
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   FILLED. Literals, name and member reads, call, arrow (typed parameters, return annotation, block
 //!   body), assignment, unary, binary and the erasable type assertion; one builder per node plus
 //!   `method_call`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial + W1B-MODEL (arrow, landed ahead of its
 //!   section), review fix): SCOPE: `Expr::Arrow` above is W1B-MODEL's construct (plan W1B-MODEL
 //!   "arrow functions"), landed early for the first generated seam, so W1B-MODEL's census counts it
 //!   as present and does not mint it again. `TypeAssertion` and `type_assertion` DELETED: `as` is
@@ -32,33 +32,34 @@
 //! - 2026-10-20T00:00:00Z @AI(PRD-608-EXT ONS-6, the verify-card seam): `Object(Vec<ObjectEntry>)`
 //!   appended LAST with `object` (the fallible builder: a `__proto__` key is refused with its
 //!   position through `property_key::check_property_key`), and `type_of` (`UnaryOp::TypeOf`).
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-01T15:14:29Z @AI(PRD-875-EXT P11 step A1): `Conditional { test, consequent, alternate }` appended LAST with `conditional`
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-01T15:14:29Z @AI(typewright-v1 P11 step A1): `Conditional { test, consequent, alternate }` appended LAST with `conditional`
 //!   (the ternary this preamble listed as to come); no existing node or builder changed.
-//! - 2026-11-08T20:52:44Z @AI(PRD-875-EXT W6 landing lane E): `Construct { callee, args }` (`new callee(args)`, the SAME field names and types as `Call` so one
+//! - 2026-11-08T20:52:44Z @AI(typewright-v1 W6 landing lane E): `Construct { callee, args }` (`new callee(args)`, the SAME field names and types as `Call` so one
 //!   or-pattern reads both) and `Array(Vec<Expr>)` (`[a, b]`) appended LAST (Array last), with `construct` and `array`; no existing node or builder changed.
-//! - 2026-11-08T21:58:36Z @AI(PRD-875-EXT W6 landing): docs only. The "remaining expressions" sentence no longer lists `new`,
+//! - 2026-11-08T21:58:36Z @AI(typewright-v1 W6 landing): docs only. The "remaining expressions" sentence no longer lists `new`,
 //!   `typeof`, the ternary, the object literal or the array literal: all five have landed.
-//! - 2026-11-15T04:15:00Z @AI(PRD-875-EXT TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
-//! - 2026-11-17T18:00:00Z @AI(PRD-875-EXT TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `Expr::index`, a read of `Reference::Index`.
-//! - 2026-11-17T23:00:00Z @AI(PRD-875-EXT TW-11 L6): `Expr::negate`.
-//! - 2026-11-18T02:00:00Z @AI(PRD-875-EXT TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
-//! - 2026-11-18T02:30:00Z @AI(PRD-875-EXT TW-11 L8): `Expr::This`, appended last.
-//! - 2026-11-18T04:40:00Z @AI(PRD-875-EXT TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
-//! - 2026-11-18T05:06:00Z @AI(PRD-875-EXT TW-11, spread; Scott's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
-//! - 2026-11-20T04:25:56Z @AI(PRD-875-EXT TW-10 E2, the capability audit, on Scott's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
-//! - 2026-11-28T17:33:07Z @AI(PRD-875-EXT iteration landing I1, on Scott's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
-//! - 2026-11-28T21:04:24Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:15:43Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): add the expression-bodied async arrow.
-//! - 2026-12-05T01:48:55Z @AI(PRD-875-EXT 14-stc-consumer, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, appended last, with `dynamic_import`, appended last: `import(specifier)` in a classic script, its specifier sealed and its result a promise of `unknown`.
-//! - 2026-12-05T21:49:13Z @AI(PRD-875-EXT 19-char-class, on Scott's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex`, appended last: a regular-expression literal from a closed character class.
+//! - 2026-11-15T04:15:00Z @AI(typewright-v1 TW-11 S1, L2): `Expr::AsyncArrow` and `Expr::Await`, appended last, with `async_arrow` and `await_of`. `Arrow` is unchanged.
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): `Expr::Template`, appended last, with `template` and `and_hole`.
+//! - 2026-11-17T18:00:00Z @AI(typewright-v1 TW-11 L5): `Expr::OptionalMember`, appended last, with `optional_member`.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): `Expr::index`, a read of `Reference::Index`.
+//! - 2026-11-17T23:00:00Z @AI(typewright-v1 TW-11 L6): `Expr::negate`.
+//! - 2026-11-18T02:00:00Z @AI(typewright-v1 TW-11 L10): `Expr::As`, appended last, and `Expr::as_type`.
+//! - 2026-11-18T02:30:00Z @AI(typewright-v1 TW-11 L8): `Expr::This`, appended last.
+//! - 2026-11-18T04:40:00Z @AI(typewright-v1 TW-11 L5 follow-up): `Expr::OptionalCall`, appended last, with `optional_call`; the `OptionalMember` doc names it as a link.
+//! - 2026-11-18T05:06:00Z @AI(typewright-v1 TW-11, spread; the owner's ruling 2026-11-18 "Argument lists hold Argument"): `Call`, `Construct`, `OptionalCall` and `Array` hold `Argument`s; `call`, `construct`, `optional_call` and `array` still take `Vec<Expr>` (each a value); `call_with`, `construct_with`, `optional_call_with` and `array_with` take `Argument`s. Three in-file tests that spell the nodes directly wrap each item in `Argument::Value`; the programs they expect are unchanged.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): `Expr::ident` takes any `Into<Name>`, so a read of a `UnicodeIdent` binding is built as one of a `JsIdent`.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): `Expr::undefined`; the module doc no longer lists computed access as missing.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `Expr` gains the vocabulary parameter `V` (default `Page`); `DomClass` holds `V::Interface`, and every carried model type is at `V`.
+//! - 2026-11-20T04:25:56Z @AI(typewright-v1 TW-10 E2, the capability audit, on the owner's rulings "Root and chain", "Typed crossing marker", "Stmt marker too" and "Port + two adapters"): `Crossing { environment, value }`, appended last, its builder `Expr::crossing`, and `bare`, the expression with its marks taken off, which the printer reads a child's shape through.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `bare` is at every vocabulary, in its own impl block, for the generic printer; the builders stay Page's.
+//! - 2026-11-28T17:33:07Z @AI(typewright-v1 iteration landing I1, on the owner's ruling "Expression body when it can"): `Expr::ValueArrow`, an arrow whose body is the one value it returns, and `value_arrow`, each appended last.
+//! - 2026-11-28T21:04:24Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build named properties through the checked property constructor.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:15:43Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): add the expression-bodied async arrow.
+//! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, appended last, with `dynamic_import`, appended last: `import(specifier)` in a classic script, its specifier sealed and its result a promise of `unknown`.
+//! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex`, appended last: a regular-expression literal from a closed character class.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -206,7 +207,7 @@ pub enum Expr<
   /// to another environment, such as the `func` an extension's service worker gives `executeScript`, which the
   /// browser serializes and runs in the page. It prints as `value` alone, so the marker changes no byte; the
   /// capability audit (`domain::environment::audit`) reads `value` against `environment`'s profile, in a scope of
-  /// its own. Appended last (TW-10 E2, Scott's ruling "Typed crossing marker").
+  /// its own. Appended last (TW-10 E2, the owner's ruling "Typed crossing marker").
   Crossing {
     /// Where `value` runs.
     environment: crate::domain::environment::target_environment::Environment,
@@ -215,7 +216,7 @@ pub enum Expr<
   },
   /// `(param, param): returns => value`: an arrow whose body is one expression, the value it returns, with no
   /// statement before it. A value whose printed text begins with `{` prints inside parentheses, since `=> {` opens a
-  /// block. The fields are `Arrow`'s, except that the body is the value. Appended last (iteration landing I1, Scott's
+  /// block. The fields are `Arrow`'s, except that the body is the value. Appended last (iteration landing I1, the owner's
   /// ruling "Expression body when it can").
   ValueArrow {
     /// The parameters, in order.

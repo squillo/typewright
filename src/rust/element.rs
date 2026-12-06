@@ -9,10 +9,11 @@
 //! `HTMLVideoElement`) has them without a copy on each subtype: the DOM's inheritance, as Rust's.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `closest` and `getAttribute`.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the members are generic over `Extends<Element>` (a
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `closest` and `getAttribute`.
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): the members are generic over `Extends<Element>` (a
 //!   narrowed `HTMLVideoElement` needs `closest`), and `contains` is added.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The DOM's `Element`.
 #[derive(Debug)]

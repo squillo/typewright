@@ -1,6 +1,6 @@
 //! `Slot<'s, T>`: one element of an array, `a[i]`, proved in bounds by the printed check around it.
 //!
-//! Scott's write contract ("All three") sends an array write to a CHECKED SLOT only, and his ruling "Write only; reads
+//! the owner's write contract ("All three") sends an array write to a CHECKED SLOT only, and his ruling "Write only; reads
 //! guarded" says what a slot offers: the write. `Block::if_slot` prints `if (Number.isInteger(i) && i >= 0 && i <
 //! a.length) { ... }` and hands its body a slot; `Block::set_slot` writes `a[i] = v;` through it. An index that
 //! passed that check names an element the array already has, so a write can neither leave a hole nor add a property
@@ -12,8 +12,9 @@
 //! `slot_escapes_the_check` pins this).
 //!
 //! Revision History
-//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): NEW.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T02:34:36Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Write only; reads guarded"): NEW.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The element `a[i]` of an array of `T`, inside the check that proved `i` in bounds.
 pub struct Slot<'s, T: crate::rust::ty::Ty> {

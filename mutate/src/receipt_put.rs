@@ -12,8 +12,9 @@
 //! writers never share one; there is no global counter.
 //!
 //! Revision History
-//! - 2026-11-06T19:49:19Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L4).
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-11-06T19:49:19Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Creates the temporary file (new, owner-only until it is complete).
 fn create(temporary: &std::path::Path) -> std::io::Result<std::fs::File> {

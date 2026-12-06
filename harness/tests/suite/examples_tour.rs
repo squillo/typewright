@@ -4,7 +4,7 @@
 //! Each vector runs one example's PRINTED program in the one Boa harness against a DOM page, a seeded host
 //! (storage, cookies, scripted `fetch` answers, virtual time) and the events a visitor would cause.
 //!
-//! What a green run proves. Claim (c) of PRD-875 in its Boa half only: the JavaScript an example prints
+//! What a green run proves. Claim (c) of typewright-v1 in its Boa half only: the JavaScript an example prints
 //! behaves, in the one embedded Boa host, exactly as its vector declares. A vector names its page, the events
 //! and virtual time it drives, the host it starts from, and the WHOLE outcome it expects (reads, host,
 //! effects, console, refusals), compared by equality, so a console line, an effect or a refusal nobody
@@ -36,13 +36,14 @@
 //! here builds one session of its own around one page.
 //!
 //! Revision History
-//! - 2026-11-05T14:52:01Z @AI(PRD-875-EXT D0): NEW. Twenty-four vectors in eight tests, one per example, and
+//! - 2026-11-05T14:52:01Z @AI(typewright-v1 D0): NEW. Twenty-four vectors in eight tests, one per example, and
 //!   the negative control `a_wrong_expectation_is_not_accepted`.
-//! - 2026-11-05T15:40:31Z @AI(PRD-875-EXT D0): de-duplication (wave 5). `row`, `found`, `missing`, `expecting`, `click_at`, `advance`, `storage` and `jar` moved to `common::round_trip` (as `found`, `missing`, `expecting`, `click_at`, `advance`, `storage_seed` and `cookie_jar`), `stamp` too (as `clock_stamp`), and `then_probe`, `burst_then`, `theme_vector` and `autosave_vector` to `common::example_pages` (as `clicks_then_probe`, `autosave_burst`, `theme_vector` and `autosave_vector`), because `end_to_end` carried the same helpers; no assertion, expected value, vector label, seed or order of kickoffs changed.
-//! - 2026-12-03T20:58:46Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
-//! - 2026-12-03T21:24:35Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
-//! - 2026-12-03T21:27:44Z @AI(PRD-875-EXT G7, on Scott's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the six tests of the retired L0 originals are gone, each vector of theirs already running on the typed program; their `round_trip::printed` checks move onto the typed programs with the typed annotation spellings; `scan_hazards` erases nothing (only the typed greeting is left); the negative control runs on `typed_theme_toggle`. No vector, label or expected value changes.
+//! - 2026-11-05T15:40:31Z @AI(typewright-v1 D0): de-duplication (wave 5). `row`, `found`, `missing`, `expecting`, `click_at`, `advance`, `storage` and `jar` moved to `common::round_trip` (as `found`, `missing`, `expecting`, `click_at`, `advance`, `storage_seed` and `cookie_jar`), `stamp` too (as `clock_stamp`), and `then_probe`, `burst_then`, `theme_vector` and `autosave_vector` to `common::example_pages` (as `clicks_then_probe`, `autosave_burst`, `theme_vector` and `autosave_vector`), because `end_to_end` carried the same helpers; no assertion, expected value, vector label, seed or order of kickoffs changed.
+//! - 2026-12-03T20:58:46Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Exercise the typed programs against the existing tour pages.
+//! - 2026-12-03T21:24:35Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
+//! - 2026-12-03T21:27:44Z @AI(typewright-v1 G7, on the owner's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the six tests of the retired L0 originals are gone, each vector of theirs already running on the typed program; their `round_trip::printed` checks move onto the typed programs with the typed annotation spellings; `scan_hazards` erases nothing (only the typed greeting is left); the negative control runs on `typed_theme_toggle`. No vector, label or expected value changes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Any failure of a build step or of a test.
 type Failure = crate::common::Failure;

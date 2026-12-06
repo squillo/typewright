@@ -4,10 +4,11 @@
 //! `HTML_SINK_NAMES` (`check_sink_names`, which dom-gen's agreement test runs on the repository's two files), and
 //! `MemberName::new` refuses each of those names, read, written or called. So a generated member of one, of any owner
 //! or dictionary, would compile and then always fail with `HtmlSinkName`: `member_files` leaves every such member out
-//! (Scott's ruling "Exclude in dom-gen", SEC-9), and `check_sink_names` reads the same entries.
+//! (the owner's ruling "Exclude in dom-gen", SEC-9), and `check_sink_names` reads the same entries.
 //!
 //! Revision History
-//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): NEW.
+//! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The members of `table`'s entries whose reason starts `an HTML sink`, in every list.
 pub fn html_sink_members(

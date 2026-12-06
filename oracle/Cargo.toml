@@ -1,4 +1,4 @@
-# typewright-oracle (PRD-875-EXT TW-5): the independent check of the generator's output, living in the
+# typewright-oracle (typewright-v1 TW-5): the independent check of the generator's output, living in the
 # typewright repository as its OWN cargo root (measured 2026-10-23: it builds and runs standalone, with its
 # own lock and target/, and nothing in the root package depends on it, so oxc never enters the root lock).
 #
@@ -16,7 +16,7 @@
 name = "typewright-oracle"
 version = "0.1.0"
 edition = "2024"
-# 2026-11-17 (PRD-875-EXT TW-9): Apache-2.0, the licence ruled for the open-source cut. `publish` stays false:
+# 2026-11-17 (typewright-v1 TW-9): Apache-2.0, the licence ruled for the open-source cut. `publish` stays false:
 # publishing is a separate act.
 license = "Apache-2.0"
 publish = false

@@ -11,7 +11,7 @@
 //! identifier-shaped, such as `accept-language`, is printed quoted.
 //!
 //! Layer and claim. This is an L0 program (`domain::ts_module`), built through the shared kit
-//! `examples::l0`; the typed layer has no object literal, no `console` and no `Object` yet. The PRD-875
+//! `examples::l0`; the typed layer has no object literal, no `console` and no `Object` yet. The typewright-v1
 //! claims "well-typed by construction" and "zero `tsc` diagnostics" cover the typed layer only, so they do
 //! NOT cover this example, and it is not worded as type-checked, `tsc`-clean, or proven in browsers (rungs
 //! R6 and R7 are not run). It IS covered by the refusal being a build-time rule with a negative test (the
@@ -23,12 +23,13 @@
 //! Where it is pinned. Its printed bytes and the `ProtoKey` refusal with its `Display` text:
 //! `tests/suite/examples_tour.rs`. Its behaviour vector, run in Boa against a DOM:
 //! `harness/tests/suite/examples_tour.rs`, which calls this function and never rebuilds the program.
-//! GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//! GENERIC ONLY (the design book ch15 §478).
 //!
 //! Revision History
-//! - 2026-11-05T14:27:33Z @AI(PRD-875-EXT D0): NEW. An L0 example of a typed build-time refusal: `Expr::object`
+//! - 2026-11-05T14:27:33Z @AI(typewright-v1 D0): NEW. An L0 example of a typed build-time refusal: `Expr::object`
 //!   fails with `PrintError::ProtoKey` for a `__proto__` key, and the boxed error stays downcastable.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A page applies per-visitor settings read from the URL, and a key named `__proto__` must not become the
 /// settings object's prototype, so the library refuses it when the program is built.

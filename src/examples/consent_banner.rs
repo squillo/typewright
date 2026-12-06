@@ -13,19 +13,20 @@
 //! TypeScript is pinned byte for byte, with the JavaScript as that pin minus its annotation spellings, in
 //! `tests/suite/examples_tour.rs`, which also writes its labelled corpus pair for the independent oracle;
 //! the Boa vectors that run it are in `harness/tests/suite/examples_tour.rs`. It has not been run in a
-//! browser. The untyped L0 original that this program replaced is retired. GENERIC ONLY (SQUILLO_BOOK ch15
+//! browser. The untyped L0 original that this program replaced is retired. GENERIC ONLY (the design book ch15
 //! §478).
 //!
 //! Revision History
-//! - 2026-11-05T14:25:26Z @AI(PRD-875-EXT D0): NEW.
-//! - 2026-11-05T14:35:49Z @AI(PRD-875-EXT D0): de-duplication. The element lookups are the kit's `by_id`
+//! - 2026-11-05T14:25:26Z @AI(typewright-v1 D0): NEW.
+//! - 2026-11-05T14:35:49Z @AI(typewright-v1 D0): de-duplication. The element lookups are the kit's `by_id`
 //!   and the result alias is the kit's `Made<T>`; the printed program is unchanged.
-//! - 2026-11-06T01:06:03Z @AI(PRD-875-EXT D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
-//! - 2026-12-03T20:55:02Z @AI(PRD-875-EXT tour rebuild, on Scott's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
-//! - 2026-12-03T23:21:47Z @AI(PRD-875-EXT 06, on Scott's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
-//! - 2026-12-04T04:13:16Z @AI(PRD-875-EXT tour retirement, on Scott's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so.
+//! - 2026-11-06T01:06:03Z @AI(typewright-v1 D0): data contracts. The listener is registered by event type (`l0::listen::<Click>`) and the host members are the `host_member` consts; no event or member name is a string literal here.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
+//! - 2026-12-03T23:21:47Z @AI(typewright-v1 06, on the owner's ruling "Approve, retire old later (Recommended)"): Pass the checked element to the Block attribute helper.
+//! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Build the consent banner tour program through the typed layer.
 ///

@@ -1,9 +1,10 @@
 //! The arms of a match. Construction closes every path to the next arm.
 //!
 //! Revision History
-//! - 2026-11-28T20:39:28Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): NEW.
-//! - 2026-11-29T00:23:23Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): the `Switch` arm of `reaches` is deleted (with row X728), and so are the three `Switch` checks of `loops_and_switches_consume_their_own_breaks`; its loop and nested-match checks stay.
-//! - 2026-11-29T02:57:46Z @AI(PRD-875-EXT retiring Switch, on Scott's ruling "Retire it now (Recommended)"): a last test pins a nested match whose fallback finishes, the case only the deleted `Switch` checks covered (row X749 survived the VM judge without it).
+//! - 2026-11-28T20:39:28Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): NEW.
+//! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): the `Switch` arm of `reaches` is deleted (with row X728), and so are the three `Switch` checks of `loops_and_switches_consume_their_own_breaks`; its loop and nested-match checks stay.
+//! - 2026-11-29T02:57:46Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): a last test pins a nested match whose fallback finishes, the case only the deleted `Switch` checks covered (row X749 survived the VM judge without it).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Ordered cases and an optional final fallback. Each body has its own scope.
 #[derive(Debug, Clone, PartialEq)]

@@ -1,7 +1,7 @@
 //! A computed record requires a string key and the base record's value type.
 //!
 //! Revision History
-//! - 2026-11-28T21:08:07Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Run-time computed key"): NEW type refusals.
+//! - 2026-11-28T21:08:07Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Run-time computed key"): NEW type refusals.
 
 // Test: a numeric key and a string update to a numeric record each fail to type-check.
 // Justification: both mistakes must be refused before a program can print.

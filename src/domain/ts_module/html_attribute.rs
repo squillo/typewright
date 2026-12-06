@@ -7,8 +7,9 @@
 //! apart.
 //!
 //! Revision History
-//! - 2026-11-08T20:45:32Z @AI(PRD-875-EXT W6 landing lane BC): NEW.
-//! - 2026-11-09T01:28:59Z @AI(PRD-875-EXT W6 verify L3, applied by the orchestrator): the test const's `&'static str` is `&str` (clippy `redundant_static_lifetimes` under `-D warnings`, the same form `css_property` uses).
+//! - 2026-11-08T20:45:32Z @AI(typewright-v1 W6 landing lane BC): NEW.
+//! - 2026-11-09T01:28:59Z @AI(typewright-v1 W6 verify L3, applied by the orchestrator): the test const's `&'static str` is `&str` (clippy `redundant_static_lifetimes` under `-D warnings`, the same form `css_property` uses).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `aria-hidden`: hides an element from the accessibility tree.
 pub const ARIA_HIDDEN: &str = "aria-hidden";

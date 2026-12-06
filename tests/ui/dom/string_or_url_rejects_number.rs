@@ -1,7 +1,7 @@
 //! The URL parser refuses a number.
 //!
 //! Revision History
-//! - 2026-11-29T18:17:35Z @AI(PRD-875-EXT TW-7 string or URL, on Scott's ruling "Structural name (Recommended)"): NEW.
+//! - 2026-11-29T18:17:35Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): NEW.
 
 // Test: supply a number for the required address.
 // Justification: adding an object arm must preserve the type check on string inputs.

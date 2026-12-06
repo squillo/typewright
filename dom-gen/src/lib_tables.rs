@@ -1,4 +1,4 @@
-//! `LibTables`: the two generated tables, as Scott's ruling "Two tables" splits the lib names.
+//! `LibTables`: the two generated tables, as the owner's ruling "Two tables" splits the lib names.
 //!
 //! `classes` are the names with a global class (a constructor object of the same name), which `DomInterface::Lib`
 //! holds and an `instanceof` may read; `types` are every other name (an interface with no constructor object, or a
@@ -8,7 +8,8 @@
 //! is in two tables.
 //!
 //! Revision History
-//! - 2026-11-21T01:08:15Z @AI(PRD-875-EXT TW-7 step (b), on Scott's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The lib names, split by whether each has a global class, each table in ledger order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

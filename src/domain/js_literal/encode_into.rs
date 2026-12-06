@@ -1,6 +1,6 @@
 //! THE ONE ENCODER, writer form: append one quoted JavaScript string literal to an output buffer.
 //!
-//! PRD-875 plan D5, SQUILLO_BOOK ch15 §527 "The one encoder". Per character, in this order: `\` and
+//! typewright-v1 plan D5, the design book ch15 §527 "The one encoder". Per character, in this order: `\` and
 //! the active style's quote are backslash-escaped; LF, CR, TAB, BS and FF take their short escapes;
 //! every other C0 control (U+0000-U+001F) is `\u00XX` with lowercase hex; U+2028 and U+2029 are
 //! `\u2028` and `\u2029`; a `<` that begins an HTML script-data hazard (`<!--`, `<script`, `</script`,
@@ -9,9 +9,10 @@
 //! separators, so `Double` output on hazard-free text equals `serde_json::to_string`.
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. The one encoder (writer form).
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-17T01:00:00Z @AI(PRD-875-EXT TW-11 L3): `encode_template_text_into`, the `Template` style's encoding with no quote, for the text parts of a template literal with holes.
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. The one encoder (writer form).
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-17T01:00:00Z @AI(typewright-v1 TW-11 L3): `encode_template_text_into`, the `Template` style's encoding with no quote, for the text parts of a template literal with holes.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Lowercase hexadecimal digits, the spelling `serde_json` writes in a `\u00XX` escape.
 const LOWER_HEX_DIGITS: [char; 16] = [

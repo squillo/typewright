@@ -6,8 +6,9 @@
 //! identity: an empty one would give every broken machine the same key.
 //!
 //! Revision History
-//! - 2026-10-27T23:50:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-11-30T19:31:45Z @AI(PRD-875-EXT SPD-1 step R10, the VM gate's survivor RT02): the test also pins the `os:` line; on Linux the OS name, `linux`, is already in rustc's `host:` line, so the bare `contains` let a wrong OS survive.
+//! - 2026-10-27T23:50:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-11-30T19:31:45Z @AI(typewright-v1 SPD-1 step R10, the VM gate's survivor RT02): the test also pins the `os:` line; on Linux the OS name, `linux`, is already in rustc's `host:` line, so the bare `contains` let a wrong OS survive.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// How long either tool may take to answer.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);

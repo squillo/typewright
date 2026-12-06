@@ -1,7 +1,8 @@
 //! The closed list of `Insertable` element markers (see `insertable`), compiled with `dom-html`.
 //!
 //! Revision History
-//! - 2026-12-05T04:10:10Z @AI(PRD-875-EXT 15-r3-elements, on Scott's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 impl crate::rust::insertable::Insertable
   for crate::rust::dom::html::html_div_element::HtmlDivElement

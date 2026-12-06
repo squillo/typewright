@@ -12,15 +12,16 @@
 //! `JsIdent`'s check is the one reader of this list (an exact, case-sensitive match, as
 //! JavaScript's own is), so there is no second predicate to drift from it.
 //!
-//! Not a twin of `squillo_editor`'s `is_reserved_keyword` (`crates/squillo_editor/src/view/
+//! Not a twin of `a consumer editor`'s `is_reserved_keyword` (`a consumer's view code
 //! rename_resolver.rs`): that is a deliberately partial cross-language set for an editor rename
 //! prompt, a different contract with a different consumer.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. 48 words in three groups; `is_reserved`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): one item per file: the predicate
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. 48 words in three groups; `is_reserved`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): one item per file: the predicate
 //!   `is_reserved` is gone (its one caller, `JsIdent`'s check, reads the list directly); the three
 //!   restricted globals live in `restricted_globals`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Every word a generated binding is refused as, in three groups: the ReservedWord keywords and
 /// literals, the strict-mode future reserved words, and the two restricted strict-mode bindings.

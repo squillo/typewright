@@ -5,12 +5,13 @@
 //! `answer` and `label` (as `title`) from `./values.js`, loads `./effects.js` for its effect, and then
 //! publishes what it took on `globalThis`, so a vector can read it back. Its printed bytes are pinned in
 //! `tests/suite/typed_modules.rs`; the Boa harness (`harness/`) runs it against stub modules, where a vector
-//! separates a served specifier from a refused one. GENERIC ONLY (SQUILLO_BOOK ch15 §478).
+//! separates a served specifier from a refused one. GENERIC ONLY (the design book ch15 §478).
 //!
 //! Revision History
-//! - 2026-10-23T19:05:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-10-23T19:05:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The specifier the consumer imports its values from, exactly as it writes it.
 pub const VALUES_SPECIFIER: &str = "./values.js";

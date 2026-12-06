@@ -5,8 +5,9 @@
 //! so the harness never restates a header rule: what the core refuses, this refuses.
 //!
 //! Revision History
-//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): NEW.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-11-15T15:20:00Z @AI(typewright-v1 D3): NEW.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the test world is cited at its new home, `crate::test_world` (it was in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `headers` as an array of `[name, value]` arrays, in order.
 pub fn to_value(

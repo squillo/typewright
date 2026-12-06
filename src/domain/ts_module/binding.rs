@@ -2,7 +2,7 @@
 //!
 //! The name is a `domain::js_literal::name::Name`: a `JsIdent` (the ASCII check, W0-A) or a `UnicodeIdent`
 //! (letters beyond ASCII, chosen by the caller), each validated at construction; this module never validates a
-//! second time (PRD-875 plan M1A; UCE-JOINT question 8). A READ of a name is `reference::Reference::Name`, over
+//! second time (typewright-v1 plan M1A; UCE-JOINT question 8). A READ of a name is `reference::Reference::Name`, over
 //! the same `Name`; the name
 //! after a `.` is `member_name::MemberName`, which asks the same check. `ident` stays W0-A's
 //! placeholder for the model's identifier node.
@@ -13,17 +13,18 @@
 //! pattern, not a `Binding` (`stmt::Stmt::ConstPattern`, `destructuring::Destructuring`).
 //!
 //! Revision History
-//! - 2026-10-15T19:50:00Z @AI(PRD-875 M1A + M1B partial, the subset the first generated seam needs):
+//! - 2026-10-15T19:50:00Z @AI(typewright-v1 M1A + M1B partial, the subset the first generated seam needs):
 //!   NEW in `ident.rs`: `Binding { name, annotation }` with `typed`, `untyped`, `name`, `annotation`.
-//! - 2026-10-15T20:30:00Z @AI(PRD-875 M1A + M1B partial, review fix): MOVED to this LAST-POSITION leaf,
+//! - 2026-10-15T20:30:00Z @AI(typewright-v1 M1A + M1B partial, review fix): MOVED to this LAST-POSITION leaf,
 //!   named for its item; `ident.rs` is W0-A's placeholder again. Code unchanged; fixtures use
 //!   `TsType::Dom`.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-11-18T13:30:00Z @AI(PRD-875-EXT TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
-//! - 2026-11-18T14:32:00Z @AI(PRD-875-EXT TW-11, Unicode names, on Scott's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `Binding` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `name` and `annotation` are at every vocabulary, for the generic printer and audit; the builders stay Page's.
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): retain the derived type once for either TypeScript policy.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-11-18T13:30:00Z @AI(typewright-v1 TW-11 L8, destructuring): the module paragraph points at the destructuring declarations in place of "destructuring patterns are not modelled"; docs only.
+//! - 2026-11-18T14:32:00Z @AI(typewright-v1 TW-11, Unicode names, on the owner's ruling "A name enum per position"): the name is a `js_literal::name::Name` (`Ascii` or `Unicode`); `typed` and `untyped` take any `Into<Name>`, so a `JsIdent` still builds one; `name()` returns the `Name`.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `Binding` gains the vocabulary parameter `V` (default `Page`); the model types it carries are at `V`.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `name` and `annotation` are at every vocabulary, for the generic printer and audit; the builders stay Page's.
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): retain the derived type once for either TypeScript policy.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A declared name and its optional type annotation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

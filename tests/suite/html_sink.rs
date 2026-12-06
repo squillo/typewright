@@ -3,22 +3,23 @@
 //!
 //! The pinned text was derived by hand from the encoder's rules (the house single quote, `<` written as
 //! `<` only where it starts `<!--` or `<script`/`</script`) and not blessed from the output; since Trusted
-//! Types (Scott's ruling "Always", 2026-11-18, whose card re-pinned this crate's sink pins) each write hands its
+//! Types (the owner's ruling "Always", 2026-11-18, whose card re-pinned this crate's sink pins) each write hands its
 //! markup through `typewright$html`, the wrapper the script's first statement declares, and the TypeScript
 //! begins with the ambient declaration of `trustedTypes`, both in the shapes the book states. The oracle
 //! (oxc, `oracle/`) reads the printed text back and its structural digest must equal the model's, which is
 //! what shows the sink prints the ordinary assignment or call a reader expects.
 //!
 //! Revision History
-//! - 2026-10-24T20:30:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-18T19:57:45Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Always", whose card re-pinned this crate's sink pins): the one pin became two, `pinned_js` and `pinned_ts`: each write's markup through `typewright$html`, the wrapper first in the IIFE, and in the TypeScript the ambient declaration before it.
-//! - 2026-11-18T20:03:56Z @AI(PRD-875-EXT TW-11, Trusted Types): two module programs pinned by hand and emitted for the oracle: one with imports (`declare global`, the wrapper after the imports, the type import erased from JavaScript) and one of a run alone (`declare var`, as TypeScript reads such a file as a script).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): a test, appended last, shows from outside the crate that `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` are refused as member names.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-5, on Scott's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted, so the program holds the three sinks (`the_four_sinks_print_as_pinned_in_both_projections` is `the_three_sinks_print_as_pinned_in_both_projections`) and the two module programs' run writes `el.innerHTML`. Pinned text edited with Scott's permission: `WRITES` loses its `document.write` line and `RUN` its statement.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/html_sink.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-10-24T20:30:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-18T19:57:45Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Always", whose card re-pinned this crate's sink pins): the one pin became two, `pinned_js` and `pinned_ts`: each write's markup through `typewright$html`, the wrapper first in the IIFE, and in the TypeScript the ambient declaration before it.
+//! - 2026-11-18T20:03:56Z @AI(typewright-v1 TW-11, Trusted Types): two module programs pinned by hand and emitted for the oracle: one with imports (`declare global`, the wrapper after the imports, the type import erased from JavaScript) and one of a run alone (`declare var`, as TypeScript reads such a file as a script).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): a test, appended last, shows from outside the crate that `setHTMLUnsafe`, `parseHTMLUnsafe`, `createContextualFragment`, `parseFromString`, `srcdoc` and `execCommand` are refused as member names.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): `HtmlSinkWrite::DocumentWrite` is deleted, so the program holds the three sinks (`the_four_sinks_print_as_pinned_in_both_projections` is `the_three_sinks_print_as_pinned_in_both_projections`) and the two module programs' run writes `el.innerHTML`. Pinned text edited with the owner's permission: `WRITES` loses its `document.write` line and `RUN` its statement.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/html_sink.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -165,7 +166,7 @@ fn a_module_that_writes_a_sink_declares_the_global_and_its_wrapper_after_its_imp
   // Test: an ES module of a side-effect import, a type import and a run writing a sink prints, in TypeScript,
   // both imports, then `declare global { var trustedTypes: ...; }`, then the wrapper, then the run; in JavaScript
   // the type import is erased and the wrapper follows the one import left. Both are emitted for the oracle.
-  // Justification: Scott's ruling "One ambient declaration" (2026-11-18): `declare global` in a module, which this
+  // Justification: the owner's ruling "One ambient declaration" (2026-11-18): `declare global` in a module, which this
   // file is by its syntax; the wrapper goes after the imports because an import must stay first in the reading
   // order a reader expects, and the type import, erased from JavaScript, must not leave the wrapper misplaced.
   let module = typewright::domain::ts_module::module::TsModule::module(

@@ -6,7 +6,8 @@
 //! memory, but it is a failure to parse and is reported as one, never as a valid script.
 //!
 //! Revision History
-//! - 2026-10-23T20:50:00Z @AI(PRD-875-EXT P4): NEW.
+//! - 2026-10-23T20:50:00Z @AI(typewright-v1 P4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The fault `error` describes.
 pub(crate) fn fault_of(

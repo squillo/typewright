@@ -12,10 +12,11 @@
 //! - "deepest chain 17": the longest `extends` chain is 8 links; 17 is the largest ancestor closure.
 //!
 //! Revision History
-//! - 2026-11-20T19:13:55Z @AI(PRD-875-EXT TW-7 step (a), on Scott's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT security landing SEC-2, on Scott's ruling "One reductive landing first"): a test that the refused tags are `script` alone, which the HTML and SVG tag maps declare, appended LAST.
-//! - 2026-11-29T18:00:32Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Check the pinned DOM declarations behind identity promise resolution.
-//! - 2026-12-03T20:31:42Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Pin the concrete element model and node exclusions.
+//! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-2, on the owner's ruling "One reductive landing first"): a test that the refused tags are `script` alone, which the HTML and SVG tag maps declare, appended LAST.
+//! - 2026-11-29T18:00:32Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Check the pinned DOM declarations behind identity promise resolution.
+//! - 2026-12-03T20:31:42Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Pin the concrete element model and node exclusions.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -264,7 +265,7 @@ fn the_refused_tags_are_script_which_the_html_and_svg_tag_maps_declare() {
   // Test: `REFUSED_TAGS` is `script` alone, and of lib.dom.d.ts's three tag maps of the lookup, the HTML and the SVG
   // map declare it and the MathML map does not.
   // Justification: a refused tag no map declares would read as a refusal while refusing nothing, as a stale ledger
-  // entry would; and the refusal must reach the script element of both maps that have one (SEC-2, Scott's ruling
+  // entry would; and the refusal must reach the script element of both maps that have one (SEC-2, the owner's ruling
   // "One reductive landing first").
   let dom = model("lib.dom.d.ts");
   let declaring = |tag: &str| -> std::vec::Vec<&'static str> {

@@ -14,10 +14,11 @@
 //! parameter (production passes `GATES`), so a test can use a table of two gates.
 //!
 //! Revision History
-//! - 2026-11-06T19:51:25Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
-//! - 2026-11-06T20:10:20Z @AI(PRD-875-EXT P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
-//! - 2026-11-06T20:14:28Z @AI(PRD-875-EXT P14 phase 5, orchestrator): three tests were over the 50-line function limit (the 30-row gate-column table, and two that spelled the same assertion out sixteen times); the table is now a helper and the two assertions are `assert_missing` and `assert_bad_value`. Every case and every expected value is unchanged.
-//! - 2026-11-06T20:50:08Z @AI(PRD-875-EXT P14 phase 5, lane L11-T): the judge-column table gains two cases (a wrong first word followed by a valid 64-digit key: capital and runner), the only cases that reach the word comparison; no existing case or expected value changed.
+//! - 2026-11-06T19:51:25Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
+//! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
+//! - 2026-11-06T20:14:28Z @AI(typewright-v1 P14 phase 5, orchestrator): three tests were over the 50-line function limit (the 30-row gate-column table, and two that spelled the same assertion out sixteen times); the table is now a helper and the two assertions are `assert_missing` and `assert_bad_value`. Every case and every expected value is unchanged.
+//! - 2026-11-06T20:50:08Z @AI(typewright-v1 P14 phase 5, lane L11-T): the judge-column table gains two cases (a wrong first word followed by a valid 64-digit key: capital and runner), the only cases that reach the word comparison; no existing case or expected value changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The most bytes a receipt may have. A real receipt is a few kilobytes (about 300 bytes a gate, 18 gates).
 pub const MAX_BYTES: usize = 65_536;

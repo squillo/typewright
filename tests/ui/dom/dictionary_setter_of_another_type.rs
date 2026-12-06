@@ -21,4 +21,4 @@ fn main() {
 }
 
 // Revision History
-// - 2026-11-23T07:03:47Z @AI(PRD-875-EXT TW-7 (c) dictionaries, piece 2, on Scott's ruling "Plan's builder"): NEW.
+// - 2026-11-23T07:03:47Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): NEW.

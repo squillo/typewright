@@ -4,13 +4,14 @@
 //! the items rather than kept by hand, as `function_line` is.
 //!
 //! Revision History
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): NEW.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file holding `items`: the class reads' line when they name `ClassOf`, else
 /// nothing.
 pub fn class_read_line(items: &str) -> &'static str {
   if items.contains("crate::rust::class_of::ClassOf<") {
-    "//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.\n"
+    "//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.\n"
   } else {
     ""
   }

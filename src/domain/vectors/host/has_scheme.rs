@@ -6,8 +6,9 @@
 //! scheme through this one function, so the two rules can never drift apart.
 //!
 //! Revision History
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): NEW. Moved out of `fetch_row.rs`
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): NEW. Moved out of `fetch_row.rs`
 //!   (where it was private) so `HostLocation::new` uses the same rule.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Whether `url` starts with a URL scheme and its colon (WHATWG URL: an ASCII letter, then ASCII
 /// letters, digits, `+`, `-` or `.`), which every absolute URL does and no relative one does.

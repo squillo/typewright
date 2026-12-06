@@ -3,20 +3,21 @@
 //! A generated identifier is an ASCII identifier that is not a reserved word and not a restricted
 //! global; every way a candidate can fail that is a variant here, and each `Display` message names
 //! the candidate and the fix, because a refusal a caller cannot act on is a refusal that gets
-//! unwrapped. No `Other` arm: a new refusal is a LAST-POSITION variant (SQUILLO_BOOK ch15 §172).
+//! unwrapped. No `Other` arm: a new refusal is a LAST-POSITION variant (the design book ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-15T01:40:00Z @AI(PRD-875 W0-A): NEW. Empty, invalid start, invalid character, reserved.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): LAST-POSITION `RestrictedGlobal`
+//! - 2026-10-15T01:40:00Z @AI(typewright-v1 W0-A): NEW. Empty, invalid start, invalid character, reserved.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): LAST-POSITION `RestrictedGlobal`
 //!   (`undefined`, `NaN`, `Infinity`).
-//! - 2026-10-24T19:45:00Z @AI(PRD-875-EXT P1): LAST-POSITION `HtmlSinkName` (a member named `innerHTML`,
+//! - 2026-10-24T19:45:00Z @AI(typewright-v1 P1): LAST-POSITION `HtmlSinkName` (a member named `innerHTML`,
 //!   `outerHTML`, `insertAdjacentHTML`, `write` or `writeln`), refused by `MemberName`; `JsIdent` itself
 //!   does not produce it.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
-//! - 2026-11-18T19:20:00Z @AI(PRD-875-EXT TW-11, Trusted Types, on Scott's ruling "Reserve the name"): `GeneratorName` appended, last.
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): `HtmlSinkName`'s doc names the one table, `HTML_SINK_NAMES`, now eleven names; the message is unchanged.
-//! - 2026-11-29T17:32:37Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Name an identifier character the pinned scanner refuses.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): `UnicodeStart`, `UnicodeCharacter`, `HiddenCharacter` and `NotNormalized`, appended last, for `UnicodeIdent`.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): `KeyIsAName`, appended last, for `IndexKey::string`.
+//! - 2026-11-18T19:20:00Z @AI(typewright-v1 TW-11, Trusted Types, on the owner's ruling "Reserve the name"): `GeneratorName` appended, last.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): `HtmlSinkName`'s doc names the one table, `HTML_SINK_NAMES`, now eleven names; the message is unchanged.
+//! - 2026-11-29T17:32:37Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): Name an identifier character the pinned scanner refuses.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Why a candidate name was refused as a [`crate::domain::js_literal::js_ident::JsIdent`].
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]

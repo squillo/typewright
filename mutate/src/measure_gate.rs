@@ -7,10 +7,11 @@
 //! "nothing" for it would key the gate as if the data did not matter.
 //!
 //! Revision History
-//! - 2026-10-28T11:30:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-10-28T18:10:00Z @AI(PRD-875-EXT P14 phase 4): an explicit judge variable that is not a declared data directory is now part of the key BY VALUE (found while writing the test for an `EXPECTED` mutant: the runner never put such a variable in the key, so a caller giving one would have keyed the gate as if it did not matter; `run_gates` only ever passes data directories, so no stored key changes).
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the judge's first stage (`Gate.first`) is part of the base.
-//! - 2026-12-01T17:10:04Z @AI(PRD-875-EXT SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-10-28T11:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-10-28T18:10:00Z @AI(typewright-v1 P14 phase 4): an explicit judge variable that is not a declared data directory is now part of the key BY VALUE (found while writing the test for an `EXPECTED` mutant: the runner never put such a variable in the key, so a caller giving one would have keyed the gate as if it did not matter; `run_gates` only ever passes data directories, so no stored key changes).
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the judge's first stage (`Gate.first`) is part of the base.
+//! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Measures `gate` under `settings`, with `judge_environment` the variables the judge will be given.
 pub fn measure_gate(

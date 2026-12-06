@@ -661,7 +661,7 @@ X665-opener-misspelled	src/domain/ts_module/host_member.rs	pub const OPENER: &st
 X666-frames-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::FRAMES,	      // no FRAMES	1	-
 X667-parent-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::PARENT,	      // no PARENT	1	-
 X668-opener-is-no-dom-root	src/domain/environment/capability_members.rs	      crate::domain::ts_module::host_member::OPENER,	      // no OPENER	1	-
-# --- I1 (iteration landing, Scott's ruling "Expression body when it can"): the value arrow's printer arm, precedence and audit arm.
+# --- I1 (iteration landing, the owner's ruling "Expression body when it can"): the value arrow's printer arm, precedence and audit arm.
 X669-a-value-arrow-body-is-never-wrapped	src/domain/ts_module/expr_printer.rs	if writer.begins_with_since(mark, '{') {	if false {	1	-
 X670-a-value-arrow-body-is-always-wrapped	src/domain/ts_module/expr_printer.rs	if writer.begins_with_since(mark, '{') {	if true {	1	-
 X671-a-value-arrow-has-no-arrow	src/domain/ts_module/expr_printer.rs	writer.spaced(crate::domain::ts_module::token::Token::Arrow);	writer.space();	1	-
@@ -669,7 +669,7 @@ X672-a-value-arrow-drops-its-return-annotation	src/domain/ts_module/expr_printer
 X673-a-value-arrow-binds-tightest	src/domain/ts_module/precedence.rs	Expr::ValueArrow { .. } => Precedence::Assignment,	Expr::ValueArrow { .. } => Precedence::Primary,	1	-
 X674-a-value-arrow-value-is-not-audited	src/domain/environment/audit.rs	std::option::Option::Some((**value).clone()),	std::option::Option::None,	1	-
 X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      params,	      &[],	6	-
-# --- I2+I3 (iteration landing, Scott's rulings "Expression body when it can" and "Full combinator set"): typed value arrows (arrow1, arrow2), the ValueTy bound, and the array combinators of ArrayOf.
+# --- I2+I3 (iteration landing, the owner's rulings "Expression body when it can" and "Full combinator set"): typed value arrows (arrow1, arrow2), the ValueTy bound, and the array combinators of ArrayOf.
 X676-unary-parameter-renamed	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	2	-
 X677-unary-parameter-omitted	src/rust/block.rs	std::vec![binding], value	std::vec![], value	1	-
 X678-arity-1-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	2	-
@@ -700,7 +700,7 @@ X702-reduce-loses-callback-reads	src/rust/array_of.rs	&[callback.refs(), initial
 X703-reduce-loses-seed-reads	src/rust/array_of.rs	&[callback.refs(), initial.refs()].concat()	callback.refs()	1	-
 X704-item-loses-callback	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![], callback.refs()	1	-
 X705-item-loses-callback-reads	src/rust/array_of.rs	std::vec![callback.expr().clone()], callback.refs()	std::vec![callback.expr().clone()], &[]	1	-
-# --- I4 (iteration landing, Scott's ruling "Replace with a match"): Stmt::Match and MatchArms (arms never fall through), their printer, digest and audit arms, and the typed Block::match_literal.
+# --- I4 (iteration landing, the owner's ruling "Replace with a match"): Stmt::Match and MatchArms (arms never fall through), their printer, digest and audit arms, and the typed Block::match_literal.
 X707-match-fallback-falls-through	src/domain/ts_module/match_arms.rs	.chain(&mut otherwise)	.chain(otherwise.iter_mut().take(0))	1	-
 X708-match-leaves-late-cases-open	src/domain/ts_module/match_arms.rs	.iter_mut()	.iter_mut().take(1)	1	-
 X709-match-exits-are-reversed	src/domain/ts_module/match_arms.rs	if Self::reaches(body, true, false, false) {	if !Self::reaches(body, true, false, false) {	1	-
@@ -1088,13 +1088,13 @@ X1068-construct-result-drops-reads	src/rust/block.rs	refs,	std::vec::Vec::new(),
 X1069-construct-without-reservation	src/rust/block.rs	let class = self.read_class::<<C as crate::rust::constructed::Constructed>::Class>()?;	let class = <<C as crate::rust::constructed::Constructed>::Class as crate::rust::instance_class::InstanceClass>::class_read();	1	-
 X1070-construct-gives-the-bare-class	src/rust/block.rs	crate::domain::ts_module::expr::Expr::construct(class, operands),	{ std::mem::drop(operands); class },	1	-
 X1071-exchange-image-size-operands	src/rust/dom/canvas/image_data.rs	std::vec![sw.expr().clone(), sh.expr().clone()],	std::vec![sh.expr().clone(), sw.expr().clone()],	1	-
-# --- tour gap G2: `Ex<TsBoolean>::choose`, on Scott's ruling "Ex<TsBoolean>::choose (Recommended)"
+# --- tour gap G2: `Ex<TsBoolean>::choose`, on the owner's ruling "Ex<TsBoolean>::choose (Recommended)"
 X1072-choose-tests-its-consequent	src/rust/ts_boolean.rs	self.expr().clone(),	consequent.expr().clone(),	2	-
 X1073-choose-gives-the-alternate-twice	src/rust/ts_boolean.rs	consequent.expr().clone(),	alternate.expr().clone(),	1	-
 X1074-choose-drops-the-test-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[consequent.refs(), alternate.refs()]	1	-
 X1075-choose-drops-the-consequent-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[self.refs(), alternate.refs()]	1	-
 X1076-choose-drops-the-alternate-reads	src/rust/ts_boolean.rs	[self.refs(), consequent.refs(), alternate.refs()]	[self.refs(), consequent.refs()]	1	-
-# --- the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)": only `Script` marks a module the typed layer's
+# --- the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)": only `Script` marks a module the typed layer's
 X1077-a-script-is-not-the-typed-layers	src/rust/script.rs	module.from_typed_layer = true;	module.from_typed_layer = false;	1	-
 X1078-an-es-module-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed_layer: false,	from_typed_layer: true,	1	-
 X1079-an-iife-is-the-typed-layers	src/domain/ts_module/module.rs	from_typed_layer: false,	from_typed_layer: true,	2	-
@@ -1134,7 +1134,7 @@ CNV21-an-array-test-drops-the-item-reads	src/rust/array_of.rs	[self.refs(), item
 CNV22-a-string-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::ts_string::TsString {}	1	-
 CNV23-a-nullable-number-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_number::TsNumber {}	impl PlainText for crate::rust::ts_number::TsNumber {} impl PlainText for crate::rust::nullable::Nullable<crate::rust::ts_number::TsNumber> {}	1	-
 CNV24-an-element-is-plain-text	src/rust/plain_text.rs	impl PlainText for crate::rust::ts_boolean::TsBoolean {}	impl PlainText for crate::rust::ts_boolean::TsBoolean {} impl PlainText for crate::rust::element::Element {}	1	-
-# --- tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)": `Block::walk` prints `for (const item of list)`, checks its list first and keeps its reads and its body's; a step prints only as a tail (`break;`, `continue;` or nothing); `when` is an `if` whose arm ends in its own step.
+# --- tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)": `Block::walk` prints `for (const item of list)`, checks its list first and keeps its reads and its body's; a step prints only as a tail (`break;`, `continue;` or nothing); `when` is an `if` whose arm ends in its own step.
 WLK01-a-walk-checks-its-list-only-after-the-body	src/rust/walk.rs	self.scope.check(list.refs())?;	let _ = list.refs();	1	-
 WLK02-a-walk-drops-its-bodys-tail	src/rust/walk.rs	stmts.extend(tail.at_body_end());	let _ = tail;	1	-
 WLK03-a-walk-forgets-its-lists-reads	src/rust/walk.rs	let mut refs = list.refs().to_vec();	let mut refs = std::vec::Vec::new();	1	-
@@ -1158,7 +1158,7 @@ WLK20-when-prints-an-empty-arm	src/rust/when.rs	        consequent,	        cons
 WLK21-when-prints-an-empty-else	src/rust/when.rs	alternate: std::option::Option::None,	alternate: std::option::Option::Some(std::vec::Vec::new()),	1	-
 WLK22-a-walk-body-loses-its-statements	src/rust/walk_body.rs	self.block.into_stmts()	std::vec::Vec::new()	1	-
 WLK23-a-walk-body-is-spelled-void	src/rust/in_walk.rs	std::option::Option::None	std::option::Option::Some(crate::domain::ts_module::types::TsType::Void)	1	-
-# --- tour gaps G5 and G6: the typed timer door (`set_timeout`, `clear_timeout`, the sealed `TimeoutId`) and the sealed timer cell (`timer_cell`, `restart`, `cancel`), on Scott's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"
+# --- tour gaps G5 and G6: the typed timer door (`set_timeout`, `clear_timeout`, the sealed `TimeoutId`) and the sealed timer cell (`timer_cell`, `restart`, `cancel`), on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"
 TMR01-a-timeout-id-is-spelled-string	src/rust/timeout_id.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	1	-
 TMR02-a-stale-delay-is-not-refused-before-the-read	src/rust/set_timer.rs	self.scope.check(delay.refs())?;	self.scope.check(&[])?;	1	-
 TMR03-a-callback-loses-its-body	src/rust/set_timer.rs	let callback = self.void_arrow(body)?;	let callback = self.void_arrow(|_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-

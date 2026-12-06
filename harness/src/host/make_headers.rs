@@ -6,10 +6,11 @@
 //! the methods check (not `__headers`, which a `Response` uses for the `Headers` it holds).
 //!
 //! Revision History
-//! - 2026-10-24T23:20:00Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-24T23:58:00Z @AI(PRD-875-EXT P1): the brand slot is `__is_headers` (was `__headers`, which a `Response` also uses); unit tests.
-//! - 2026-11-15T15:20:00Z @AI(PRD-875-EXT D3): `make_headers_of` holds a `ResponseHeaders` in the hidden `__pairs` slot; `make_headers` is the same with none.
-//! - 2026-11-20T14:06:29Z @AI(PRD-875-EXT TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-10-24T23:20:00Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-24T23:58:00Z @AI(typewright-v1 P1): the brand slot is `__is_headers` (was `__headers`, which a `Response` also uses); unit tests.
+//! - 2026-11-15T15:20:00Z @AI(typewright-v1 D3): `make_headers_of` holds a `ResponseHeaders` in the hidden `__pairs` slot; `make_headers` is the same with none.
+//! - 2026-11-20T14:06:29Z @AI(typewright-v1 TW-10 E4, the neutral binding toolkit): the binding toolkit is cited at its new home, `crate::bind`, and the test world at `crate::test_world` (both were in `crate::dom`); no behaviour changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A new `Headers` object holding no header.
 pub fn make_headers(

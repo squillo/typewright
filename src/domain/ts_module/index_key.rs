@@ -1,6 +1,6 @@
 //! `IndexKey`: the key of a computed member access, `object['data-id']`, `items[0]` or, from the typed layer, `items[i]`.
 //!
-//! Scott's ruling (2026-11-17, "Typed index + Trusted Types"): the untyped model takes LITERAL keys only. A key
+//! the owner's ruling (2026-11-17, "Typed index + Trusted Types"): the untyped model takes LITERAL keys only. A key
 //! computed at run time belongs to the typed layer, on arrays and records, where its type is known. So the third
 //! kind, a key that is an expression (`IndexKey::computed`), is crate-private: only the typed layer builds one, and
 //! only on a receiver whose type says what the read gives (`TsArray::index`, which reads `T | undefined`). The key
@@ -13,13 +13,14 @@
 //! `__proto__`, are IdentifierNames, so an index never reaches a name a member access would refuse or that only
 //! the typed sink node may write. The string may hold any other text; the one encoder prints it.
 //!
-//! Language-neutral (Scott's F3): a Python printer spells the same key `object['data-id']`.
+//! Language-neutral (the owner's F3): a Python printer spells the same key `object['data-id']`.
 //!
 //! Revision History
-//! - 2026-11-17T21:40:00Z @AI(PRD-875-EXT TW-11 L4): NEW. `IndexKey::string`, `IndexKey::position`, `value`.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): the crate-private `IndexKey::computed` and `IndexKeyValue::Computed`, appended last; `Eq` and `Hash` dropped (an expression has neither; nothing relied on them); one test.
-//! - 2026-11-20T03:37:20Z @AI(PRD-875-EXT TW-10 E8, the vocabulary parameter, on Scott's ruling "Generic now, Page in core"): `IndexKey`, its private `Key` and `IndexKeyValue` gain the vocabulary parameter `V` (default `Page`); a run-time key is an `Expr<V>`.
-//! - 2026-11-20T16:21:14Z @AI(PRD-875-EXT TW-10 E8 stage 2, on Scott's ruling "Generic now, Page in core"): `value` is at every vocabulary, for the generic printer and audit; the builders stay Page's.
+//! - 2026-11-17T21:40:00Z @AI(typewright-v1 TW-11 L4): NEW. `IndexKey::string`, `IndexKey::position`, `value`.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index, on the owner's ruling "Typed index + Trusted Types"): the crate-private `IndexKey::computed` and `IndexKeyValue::Computed`, appended last; `Eq` and `Hash` dropped (an expression has neither; nothing relied on them); one test.
+//! - 2026-11-20T03:37:20Z @AI(typewright-v1 TW-10 E8, the vocabulary parameter, on the owner's ruling "Generic now, Page in core"): `IndexKey`, its private `Key` and `IndexKeyValue` gain the vocabulary parameter `V` (default `Page`); a run-time key is an `Expr<V>`.
+//! - 2026-11-20T16:21:14Z @AI(typewright-v1 TW-10 E8 stage 2, on the owner's ruling "Generic now, Page in core"): `value` is at every vocabulary, for the generic printer and audit; the builders stay Page's.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The key of `object[key]`: a checked literal, or a run-time key the typed layer built.
 #[derive(Debug, Clone, PartialEq)]

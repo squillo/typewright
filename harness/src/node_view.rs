@@ -5,9 +5,10 @@
 //! matcher, two implementations, no twin.
 //!
 //! Revision History
-//! - 2026-10-23T15:36:12Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T15:36:12Z @AI(PRD-875-EXT P1): an associated `Cx` the reads take, so the Boa-backed view can read
+//! - 2026-10-23T15:36:12Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T15:36:12Z @AI(typewright-v1 P1): an associated `Cx` the reads take, so the Boa-backed view can read
 //!   properties without the matcher knowing the engine.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A read-only view of one element in a tree.
 pub trait NodeView: Sized {

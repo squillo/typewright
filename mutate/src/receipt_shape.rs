@@ -8,13 +8,14 @@
 //! fault. A name that came from a file is cut to 48 characters before it is put in a problem, so a hostile file
 //! cannot make an error message long; the message prints it escaped.
 //!
-//! The `mutate` gate is judged by the bash tool and every other gate by the runner (SQUILLO_BOOK ch15 §78: an
+//! The `mutate` gate is judged by the bash tool and every other gate by the runner (the design book ch15 §78: an
 //! instrument must not judge its own code), so a receipt that says otherwise is refused here, not later.
 //!
 //! Revision History
-//! - 2026-11-06T19:49:34Z @AI(PRD-875-EXT P14 phase 5): NEW (lane L2).
-//! - 2026-11-06T20:10:20Z @AI(PRD-875-EXT P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
-//! - 2026-11-06T20:43:29Z @AI(PRD-875-EXT P14 phase 5, orchestrator): a test for the three call sites of the name cut that no test saw with a long name (`DuplicateGate`, `WrongOrder.found`, `WrongList.found`); found when the mutation rows were written.
+//! - 2026-11-06T19:49:34Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
+//! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
+//! - 2026-11-06T20:43:29Z @AI(typewright-v1 P14 phase 5, orchestrator): a test for the three call sites of the name cut that no test saw with a long name (`DuplicateGate`, `WrongOrder.found`, `WrongList.found`); found when the mutation rows were written.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The first gate name that repeats an earlier one, in file order.
 fn duplicate(names: &[&str]) -> std::option::Option<crate::receipt_problem::ReceiptProblem> {
@@ -357,7 +358,7 @@ mod tests {
   fn the_mutate_gate_must_be_bash_judged_and_every_other_gate_runner_judged() {
     // Test: `mutate` judged by `Runner` is `WrongJudge` expecting `bash`; `digest` judged by `Bash` is
     // `WrongJudge` expecting `runner`.
-    // Justification: the orchestrator may not judge its own code (SQUILLO_BOOK ch15 §78), and a runner gate with
+    // Justification: the orchestrator may not judge its own code (the design book ch15 §78), and a runner gate with
     // a bash judge would carry a tree it never had; both directions are refused.
     let mut receipt = fixture();
     receipt.gates[1].judged_by = Judged::Runner;

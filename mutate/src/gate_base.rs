@@ -12,12 +12,13 @@
 //! byte of the layout it had (still `v1`).
 //!
 //! NOTHING TIME-DERIVED and nothing machine-specific beyond the toolchain text is in the key: a clock field would
-//! make the hit rate structurally zero (SQUILLO_BOOK ch15 §235, second instance), and a machine-specific one would
+//! make the hit rate structurally zero (the design book ch15 §235, second instance), and a machine-specific one would
 //! make a verdict measured on the M1 useless here.
 //!
 //! Revision History
-//! - 2026-10-27T23:20:00Z @AI(PRD-875-EXT P14 phase 3): NEW.
-//! - 2026-11-28T01:24:59Z @AI(PRD-875-EXT SPD-3, on Scott's ruling "Two-stage judge"): the first stage, after the flags and only when there is one; a test pins its bytes, and the `v1` pin is unchanged.
+//! - 2026-10-27T23:20:00Z @AI(typewright-v1 P14 phase 3): NEW.
+//! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the first stage, after the flags and only when there is one; a test pins its bytes, and the `v1` pin is unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Names the key's layout. Changing the layout means changing this to `v2`, which discards every cached kill.
 const TAG: &str = "typewright-mutate/key/v1/gate";

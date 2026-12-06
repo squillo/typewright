@@ -7,9 +7,10 @@
 //! Which gate names exist is `select_gates`' question, not this one's.
 //!
 //! Revision History
-//! - 2026-10-28T09:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
-//! - 2026-11-06T19:44:36Z @AI(PRD-875-EXT P14 phase 5, lane L5): ADDED the `receipt write` and `receipt verify` commands, every addition LAST in its place so no existing mutation row retargets: the usage text, two `allowed_flags` arms after `prune`, the `--receipt` and `--bash-output` handlers after `--older-than`, one `receipt` arm before the `(other, [])` arm, and `receipt_verb` and `receipt_command` after `parse_arguments`. The flag table is now picked by the verb pair (`receipt verify`), so a bare `receipt`, `receipt bogus` and `receipt --repository /r verify` are unknown commands and can never reach the `prune` default. Extended four tests by added lines and added `PAR1` to `PAR5`.
-//! - 2026-11-06T21:08:48Z @AI(PRD-875-EXT P14 phase 5, orchestrator): `apply` and `every_flag_lands_in_its_own_option` had been pushed past 50 code lines by this landing (53 and 54): the two receipt flag arms' bodies are `set_receipt` and `set_bash_output` (new, LAST before the tests, same lines), and the receipt cases of the flag test are their own test, `every_receipt_flag_lands_in_its_own_option`, with every case and expected value unchanged.
+//! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-11-06T19:44:36Z @AI(typewright-v1 P14 phase 5, lane L5): ADDED the `receipt write` and `receipt verify` commands, every addition LAST in its place so no existing mutation row retargets: the usage text, two `allowed_flags` arms after `prune`, the `--receipt` and `--bash-output` handlers after `--older-than`, one `receipt` arm before the `(other, [])` arm, and `receipt_verb` and `receipt_command` after `parse_arguments`. The flag table is now picked by the verb pair (`receipt verify`), so a bare `receipt`, `receipt bogus` and `receipt --repository /r verify` are unknown commands and can never reach the `prune` default. Extended four tests by added lines and added `PAR1` to `PAR5`.
+//! - 2026-11-06T21:08:48Z @AI(typewright-v1 P14 phase 5, orchestrator): `apply` and `every_flag_lands_in_its_own_option` had been pushed past 50 code lines by this landing (53 and 54): the two receipt flag arms' bodies are `set_receipt` and `set_bash_output` (new, LAST before the tests, same lines), and the receipt cases of the flag test are their own test, `every_receipt_flag_lands_in_its_own_option`, with every case and expected value unchanged.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The usage line.
 pub const USAGE: &str = "usage: typewright-mutate <list | preflight | run | pending | recover | prune | compare FIRST SECOND | receipt write | receipt verify> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes\n  receipt write:  --repository DIR --ledger DIR --receipt FILE --bash-output FILE\n  receipt verify: --repository DIR --receipt FILE\n  (the verb comes straight after `receipt`, before any flag)";
@@ -431,7 +432,7 @@ mod tests {
     // Test: `receipt` alone and `receipt bogus` are errors that say `unknown command`, and neither parses to
     // `Prune` (the `_ => Command::Prune` arm of the final match, which a bare word with no positionals reaches).
     // Justification: an incomplete `receipt` must fail closed; reading it as `prune` would run the ledger's
-    // dry-run listing, and with `--yes` a deletion, for a user who meant to check a receipt (SQUILLO_BOOK ch15 §126).
+    // dry-run listing, and with `--yes` a deletion, for a user who meant to check a receipt (the design book ch15 §126).
     for line in ["receipt", "receipt bogus"] {
       let parsed = parse(line);
       std::assert!(parsed.is_err(), "{line} parsed as {parsed:?}");

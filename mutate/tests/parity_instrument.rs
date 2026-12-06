@@ -1,6 +1,6 @@
 //! The instrument's identity leaves out only modules the verdict path cannot reach.
 //!
-//! `INSTRUMENT_EXCLUDED` lists the orchestrator modules whose edits keep cached kills valid (Scott's ruling D3).
+//! `INSTRUMENT_EXCLUDED` lists the orchestrator modules whose edits keep cached kills valid (the owner's ruling D3).
 //! That is sound only while none of them is part of the code that decides what is served, run and recorded. This test
 //! reads the real `mutate/src`, follows every `crate::name::` path in NON-TEST code from the three entry points that
 //! produce or consume a cached fact (`run_gate`, `instrument_for`, `ambient_from_process`), and fails if:
@@ -11,12 +11,13 @@
 //!
 //! It is a text scan and says so: it follows `crate::name::` paths (this crate uses no `use`), cuts each file at its
 //! first `#[cfg(test)]`, and over-reports. It cannot see a verdict reached by a path it does not parse. It reads live
-//! sources, so it is not part of the `mutate` gate's judge (SQUILLO_BOOK ch15 §320).
+//! sources, so it is not part of the `mutate` gate's judge (the design book ch15 §320).
 //!
 //! Revision History
-//! - 2026-10-28T00:40:00Z @AI(PRD-875-EXT P14 phase 3): NEW (a flat "no included module refers to an excluded one" search).
-//! - 2026-10-28T15:50:00Z @AI(PRD-875-EXT P14 phase 4): computes REACHABILITY from the three entry points, over non-test code and exact `crate::name::` paths (the flat search could not hold once the core, which prints nothing, was separated from a shell of 47 modules that it must not refer to).
-//! - 2026-11-06T19:46:16Z @AI(PRD-875-EXT P14 phase 5): ADDED `editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_included_one_changes_it` and `the_excluded_list_has_no_name_twice` at the end of the file (no existing line changed): the 26 receipt modules must be excluded, and editing ANY excluded module (so every receipt module) must leave the orchestrator identity as it was. This replaces the plan's "identity pinned before and after the phase" test, which cannot hold because the exclusion list and `lib.rs` are themselves hashed (the identity moves once, by design).
+//! - 2026-10-28T00:40:00Z @AI(typewright-v1 P14 phase 3): NEW (a flat "no included module refers to an excluded one" search).
+//! - 2026-10-28T15:50:00Z @AI(typewright-v1 P14 phase 4): computes REACHABILITY from the three entry points, over non-test code and exact `crate::name::` paths (the flat search could not hold once the core, which prints nothing, was separated from a shell of 47 modules that it must not refer to).
+//! - 2026-11-06T19:46:16Z @AI(typewright-v1 P14 phase 5): ADDED `editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_included_one_changes_it` and `the_excluded_list_has_no_name_twice` at the end of the file (no existing line changed): the 26 receipt modules must be excluded, and editing ANY excluded module (so every receipt module) must leave the orchestrator identity as it was. This replaces the plan's "identity pinned before and after the phase" test, which cannot hold because the exclusion list and `lib.rs` are themselves hashed (the identity moves once, by design).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

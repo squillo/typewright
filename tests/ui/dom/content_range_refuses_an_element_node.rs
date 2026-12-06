@@ -1,7 +1,7 @@
 //! Test: `insert_node` on a range over a paragraph does not take an `HTMLSpanElement`.
 //!
 //! Revision History
-//! - 2026-12-03T21:54:32Z @AI(PRD-875-EXT G3, on Scott's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
+//! - 2026-12-03T21:54:32Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Restore this compiler refusal.
 
 fn main() {
   let _ = typewright::rust::script::Script::iife(
@@ -31,4 +31,4 @@ fn main() {
 // span is connected. With one impl, rustc reads the node's type as `Text`, so the span is the mismatched argument.
 
 // Revision History
-// - 2026-12-01T20:29:32Z @AI(PRD-875-EXT tour gap G3, on Scott's ruling "Type Range now"): NEW.
+// - 2026-12-01T20:29:32Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Type Range now"): NEW.

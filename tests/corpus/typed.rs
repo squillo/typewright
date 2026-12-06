@@ -11,8 +11,9 @@
 //! Declared once by the suite's `main.rs`, beside `corpus` and `corpus_environment`.
 //!
 //! Revision History
-//! - 2026-11-29T21:43:48Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): NEW.
-//! - 2026-11-30T18:29:45Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `emit_typed` refuses a module the typed layer did not build.
+//! - 2026-11-29T21:43:48Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): NEW.
+//! - 2026-11-30T18:29:45Z @AI(typewright-v1 the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)"): `emit_typed` refuses a module the typed layer did not build.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Write `module`, a program built through the typed layer, as `corpus::emit` writes a pair, and label it with a
 /// `<name>.<kind>.layer` marker holding `typed` on one line; return the two script paths. A module the typed layer did

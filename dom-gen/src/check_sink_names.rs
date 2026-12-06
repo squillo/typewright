@@ -2,14 +2,15 @@
 //!
 //! The crate's `MemberName::new` refuses every name of `HTML_SINK_NAMES` (`src/domain/ts_module/html_sink_names.rs`),
 //! so an untyped member access cannot parse a string as HTML, and `dom-gen/exclusions.toml` keeps the same members
-//! out of the typed layer. The two name one set (Scott's ruling "One reductive landing first"): the members of the
+//! out of the typed layer. The two name one set (the owner's ruling "One reductive landing first"): the members of the
 //! entries whose reason starts `an HTML sink` are exactly the strings of that const, read from the crate's source
 //! with syn, since this root does not depend on the crate. A sink only the exclusion table names is one the untyped
 //! model can still write; a name only the core refuses is a sink the table does not know to exclude.
 //!
 //! Revision History
-//! - 2026-11-27T21:17:15Z @AI(PRD-875-EXT TW-7 security landing, on Scott's ruling "One reductive landing first"): NEW.
-//! - 2026-11-27T23:08:51Z @AI(PRD-875-EXT security landing SEC-9, on Scott's ruling "Exclude in dom-gen"): the HTML-sink members are read by `html_sink_members`, which the member files read too; no behaviour change.
+//! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): NEW.
+//! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): the HTML-sink members are read by `html_sink_members`, which the member files read too; no behaviour change.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Nothing, if the HTML-sink entries of `table` name exactly the strings of the `HTML_SINK_NAMES` array that `source`
 /// (the text of `src/domain/ts_module/html_sink_names.rs`) declares; otherwise `Exclusions`, naming a name only one

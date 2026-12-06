@@ -4,7 +4,7 @@
 //! Do not edit: change dom-gen or `dom-gen/areas.toml`, then run `cargo run --locked` in `dom-gen/`.
 //!
 //! Revision History
-//! - 2026-11-29T20:10:58Z @AI(PRD-875-EXT TW-7 string or Algorithm, on Scott's ruling "Structural name (Recommended)"): NEW, generated. Its required algorithm identifier maps.
+//! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): NEW, generated. Its required algorithm identifier maps.
 
 /// The DOM's `EcdsaParams`.
 #[derive(Debug)]

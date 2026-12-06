@@ -1,18 +1,19 @@
 //! `Promise<T>`: TypeScript's `Promise<T>`, and its one handled-rejection form.
 //!
-//! `ts_type` is `Promise<T>` when `T` has a spelling and `None` when it has none (Scott's ruling "Spell it"), so a
+//! `ts_type` is `Promise<T>` when `T` has a spelling and `None` when it has none (the owner's ruling "Spell it"), so a
 //! promise is annotated exactly when its value can be. `then` is offered for `Promise<T>` when `T` is already settled, with a
-//! `(value: T) => void` handler only (Scott's ruling "Exact `then`"); its result is exactly `Promise<void>`, the
+//! `(value: T) => void` handler only (the owner's ruling "Exact `then`"); its result is exactly `Promise<void>`, the
 //! promise `catch` is offered on. `catch` is offered for `Promise<void>` with a `() => void` handler only, the form
 //! whose result type is exactly `Promise<void>`. A wider `then` or `catch` needs a value-returning arrow or a union
 //! result and is a later addition. A promise never `widens` (`Ty`'s default): it is never an object or array literal.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. `catch` for `Promise<void>`.
-//! - 2026-10-23T14:25:04Z @AI(PRD-875-EXT production readiness): the same annotation-contract test.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) Promise spelling and `then`, on Scott's rulings "Spell it" and "Exact `then`"): `ts_type` spells `Promise<T>` from `T`'s spelling; `then`, appended LAST; the spelling test is re-pinned by the first ruling and renamed for what it now pins; the `then` tests, appended LAST.
-//! - 2026-11-29T17:38:20Z @AI(PRD-875-EXT typed fixes, on Scott's ruling "Settled payloads only (Recommended)"): Require the fulfilment parameter to equal the adopted value.
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `catch` for `Promise<void>`.
+//! - 2026-10-23T14:25:04Z @AI(typewright-v1 production readiness): the same annotation-contract test.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's rulings "Spell it" and "Exact `then`"): `ts_type` spells `Promise<T>` from `T`'s spelling; `then`, appended LAST; the spelling test is re-pinned by the first ruling and renamed for what it now pins; the `then` tests, appended LAST.
+//! - 2026-11-29T17:38:20Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Require the fulfilment parameter to equal the adopted value.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `Promise<T>`.
 #[derive(Debug)]
@@ -43,7 +44,7 @@ impl<'s> crate::rust::ex::Ex<'s, Promise<crate::rust::ts_void::TsVoid>> {
 
 impl<'s, T: crate::rust::awaited::Awaited<Value = T>> crate::rust::ex::Ex<'s, Promise<T>> {
   /// `self.then(on_fulfilled)`: `on_fulfilled` runs with the promise's value once it is fulfilled. The handler is
-  /// exactly `(value: T) => void` (Scott's ruling "Exact `then`"), so the result is a `Promise<void>`, which `catch`
+  /// exactly `(value: T) => void` (the owner's ruling "Exact `then`"), so the result is a `Promise<void>`, which `catch`
   /// handles. For a nested promise, `AsyncBlock::await_const` binds the settled value.
   pub fn then(
     &self,
@@ -67,7 +68,7 @@ mod tests {
     // Test: `Promise<TsVoid>` spells `Promise<void>` and `Promise<TsNumber>` `Promise<number>`; `Promise<EventTarget>`,
     // whose value has no spelling, reports none.
     // Justification: an annotation is always derived, never guessed. A promise is spelled from its value's spelling
-    // (Scott's ruling "Spell it"), so a promise of a type the model cannot spell must still read `None`, and declaring
+    // (the owner's ruling "Spell it"), so a promise of a type the model cannot spell must still read `None`, and declaring
     // a parameter of it must still fail as `Unannotatable`. A marker that claimed a spelling would print a type
     // TypeScript never checked.
     std::assert_eq!(

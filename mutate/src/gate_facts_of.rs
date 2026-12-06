@@ -8,7 +8,8 @@
 //! cannot use is a typed problem naming the gate, never a panic.
 //!
 //! Revision History
-//! - 2026-11-06T19:46:03Z @AI(PRD-875-EXT P14 phase 5, lane L3): NEW.
+//! - 2026-11-06T19:46:03Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The facts of `gate`, from the raw bytes of its list (`list`) and its `measured` inputs.
 pub fn gate_facts_of(

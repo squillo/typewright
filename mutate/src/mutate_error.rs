@@ -5,8 +5,9 @@
 //! trusted to continue, most of all `RestoreFailed`, which means a source file may still hold a mutation.
 //!
 //! Revision History
-//! - 2026-10-26T08:30:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
-//! - 2026-10-27T23:25:00Z @AI(PRD-875-EXT P14 phase 3): `Refused`, for an input the tool will not guess about (a symlink in a hashed tree, an empty tree, an unwritable record).
+//! - 2026-10-26T08:30:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-10-27T23:25:00Z @AI(typewright-v1 P14 phase 3): `Refused`, for an input the tool will not guess about (a symlink in a hashed tree, an empty tree, an unwritable record).
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A failure of the orchestrator itself.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]

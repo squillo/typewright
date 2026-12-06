@@ -1,7 +1,8 @@
 //! Types a value arrow can return. Its block cannot issue a bare return.
 //!
 //! Revision History
-//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): NEW.
+//! - 2026-11-28T20:38:57Z @AI(typewright-v1 iteration landing I2, on the owner's ruling "Expression body when it can"): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A typed value other than `void`. Only a void block has early-return guards.
 pub trait ValueTy: crate::rust::ty::Ty {}

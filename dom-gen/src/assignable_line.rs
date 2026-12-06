@@ -4,12 +4,13 @@
 //! items rather than kept by hand.
 //!
 //! Revision History
-//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.
+//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The revision line for a generated file holding `items`: the (c)-3 line when they name `Assignable`, else nothing.
 pub fn assignable_line(items: &str) -> &'static str {
   if items.contains("crate::rust::assignable::Assignable<") {
-    "//! - 2026-11-22T00:32:26Z @AI(PRD-875-EXT TW-7 (c)-3, the plan's \"`Assignable` and `T <: T|null`\" mechanism): its members take `Assignable` arguments, generated.\n"
+    "//! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's \"`Assignable` and `T <: T|null`\" mechanism): its members take `Assignable` arguments, generated.\n"
   } else {
     ""
   }

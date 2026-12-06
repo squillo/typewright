@@ -1,7 +1,8 @@
 //! `global_path`: a dotted path of global names as the path a session reads or a kickoff calls.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `"app.state.count"` as the path `app` then `state` then `count`; each segment must be a valid
 /// identifier, so an empty path, an empty segment or a reserved word is refused here and not at run time.

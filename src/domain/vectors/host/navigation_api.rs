@@ -2,15 +2,16 @@
 //!
 //! A host RECORDS a navigation (`HostEffect::Navigation`) and never performs it: what a loaded page does
 //! next is not something a test host can certify, and the document the run was started on stays where it
-//! is. The census of the shipped seams (PRD-875-EXT P1) found `location.replace` (6), `location.assign`
+//! is. The census of the shipped seams (typewright-v1 P1) found `location.replace` (6), `location.assign`
 //! (2) and an assignment to `location.href`; those three are here. `location.reload`, `history.pushState`
 //! and an assignment to `location.hash`, `search` or `pathname` are not bound: a script that uses one
 //! fails loudly instead of being quietly ignored. A new API is a LAST-POSITION variant (ch15 §172).
 //!
 //! Revision History
-//! - 2026-10-24T02:30:00Z @AI(PRD-875-EXT P1): NEW. Three APIs; `js_name`.
-//! - 2026-10-24T02:45:00Z @AI(PRD-875-EXT P1): `ALL` and `from_js_name`, so an executor that keeps an
+//! - 2026-10-24T02:30:00Z @AI(typewright-v1 P1): NEW. Three APIs; `js_name`.
+//! - 2026-10-24T02:45:00Z @AI(typewright-v1 P1): `ALL` and `from_js_name`, so an executor that keeps an
 //!   effect in its own heap can read it back through the closed set and not through its own string match.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// A way a script asks the page to navigate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

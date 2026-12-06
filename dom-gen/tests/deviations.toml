@@ -1,5 +1,5 @@
 # The deviation ledger: every fact where the crate's hand markers differ from the vendored lib.dom.d.ts (TypeScript
-# 6.0.3), each a sound narrowing (Scott's ruling "Agreement check", TW7-DOM-GENERATION-PLAN §9.1).
+# 6.0.3), each a sound narrowing (the owner's ruling "Agreement check", TW7-DOM-GENERATION-PLAN §9.1).
 #
 # `tests/agreement.rs` reads the hand markers from `../src` with syn, compares every fact with the model of the file,
 # and accepts a differing fact ONLY through an entry here that:

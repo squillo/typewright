@@ -11,7 +11,8 @@
 //! `globalThis` is configurable and is not here.
 //!
 //! Revision History
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): NEW. Three names.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): NEW. Three names.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The non-configurable, non-writable value properties of the global object.
 pub const RESTRICTED_GLOBALS: [&str; 3] = ["undefined", "NaN", "Infinity"];

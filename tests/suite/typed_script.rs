@@ -1,11 +1,11 @@
 //! The typed layer end to end: a generic click handler built from typed values, pinned in both
 //! projections, and every build-time refusal the scope check owes.
 //!
-//! PRD-875-EXT TW-3 (the spike). The handler is the shape a real seam has (narrow an event target
+//! typewright-v1 TW-3 (the spike). The handler is the shape a real seam has (narrow an event target
 //! with `instanceof`, narrow a nullable lookup, branch on an attribute, assign to a property, handle
 //! a rejected promise) written ONLY through the typed API: no `Expr` or `Stmt` is named. Its
 //! TypeScript is pinned byte for byte; its JavaScript is the TypeScript with the two erasable
-//! annotations removed. GENERIC FIXTURE ONLY (SQUILLO_BOOK ch15 §478): this crate moves unchanged
+//! annotations removed. GENERIC FIXTURE ONLY (the design book ch15 §478): this crate moves unchanged
 //! to a neutral repository, so nothing here names a product, site or surface. A seam that ships a
 //! script built with this layer pins its OWN bytes in its own test.
 //!
@@ -14,46 +14,47 @@
 //! `BuildError`s. The type errors are in `typed_compile_fail.rs`.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW.
-//! - 2026-10-22T19:50:00Z @AI(PRD-875-EXT TW-3): INERT until the typed layer's first green compile:
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW.
+//! - 2026-10-22T19:50:00Z @AI(typewright-v1 TW-3): INERT until the typed layer's first green compile:
 //!   the crate-level `cfg(any())` below compiles this target to an empty crate, so a workspace
 //!   `cargo test` cannot fail on a typed layer that was never compiled. Deleting that one line, in
 //!   the same edit that declares `pub mod typed;`, re-enables it.
-//! - 2026-10-23T00:05:00Z @AI(PRD-875-EXT TW-3): RE-ENABLED with `pub mod typed;` (the entry above is
+//! - 2026-10-23T00:05:00Z @AI(typewright-v1 TW-3): RE-ENABLED with `pub mod typed;` (the entry above is
 //!   superseded); RED returns this file to its `cfg(any())` form.
-//! - 2026-10-23T08:20:00Z @AI(PRD-875-EXT TW-5): the click handler is also emitted as a corpus pair
+//! - 2026-10-23T08:20:00Z @AI(typewright-v1 TW-5): the click handler is also emitted as a corpus pair
 //!   (`mod corpus;`), so the independent oracle verifies the bytes this file pins. No existing test or
 //!   pin changed.
-//! - 2026-10-23T13:35:21Z @AI(PRD-875-EXT TW-1): the package and every path in this file renamed squillo_tsgen -> typewright (name only; no behaviour change).
-//! - 2026-10-23T13:57:31Z @AI(PRD-875-EXT TW-5): the click handler is also built as a MODULE and emitted as a `module` corpus pair, so the oracle parses the generated code under strict mode too.
-//! - 2026-10-23T15:44:22Z @AI(PRD-875-EXT P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
-//! - 2026-11-15T05:30:00Z @AI(PRD-875-EXT TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
-//! - 2026-11-19T01:09:51Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
-//! - 2026-11-19T02:28:26Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
-//! - 2026-11-19T02:41:32Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): the checked slot and `push` are emitted to the corpus as `typed_slot`, for the oracle; a check, a slot write or a push that reads a name out of scope is `OutOfScope`.
-//! - 2026-11-19T03:18:19Z @AI(PRD-875-EXT TW-11, keyed record, on Scott's rulings "Typed key, no guard", "Object type" and "Read and write"): the keyed record is emitted to the corpus as `typed_keyed_record`, for the oracle; a keyed record's value, a key's record, a choice's test or a written value that reads a name out of scope is `OutOfScope`.
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-19T15:56:14Z @AI(PRD-875-EXT, the Rust front end, on Scott's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
-//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
-//! - 2026-11-20T15:55:39Z @AI(PRD-875-EXT TW-10 E6, on Scott's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-26T13:42:12Z @AI(PRD-875-EXT TW-7 arrays, on Scott's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
-//! - 2026-11-27T23:50:33Z @AI(PRD-875-EXT SPD-4, on Scott's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
-//! - 2026-11-28T20:39:52Z @AI(PRD-875-EXT iteration landing I3, on Scott's ruling "Full combinator set"): pin the iteration program and emit its corpus pair.
-//! - 2026-11-28T20:41:39Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): pin a literal match on a narrowed constant.
-//! - 2026-11-28T22:17:33Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): pin both async projections, scope refusals and the corpus pair.
-//! - 2026-11-28T22:22:43Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): pin typed Unicode reads and spelling collisions.
-//! - 2026-11-29T17:29:05Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): cover reads of omitted dictionary members.
-//! - 2026-11-29T17:29:06Z @AI(PRD-875-EXT FU, on Scott's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
-//! - 2026-11-29T17:29:18Z @AI(PRD-875-EXT typed fixes, astra review finding 4, with Scott's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
-//! - 2026-11-29T19:27:46Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin derived types and corpus bytes at the typed entry points.
-//! - 2026-11-29T21:47:31Z @AI(PRD-875-EXT the typed-layer label, on Scott's ruling "Typed-layer stems (Recommended)"): every pair built through the typed layer is written by `corpus_typed::emit_typed` and passes it to the audited writer, so it carries the `.layer` label; four tests, last, pin the label, the writer's refusal of an unlabelled typed-layer program, the removal of a stale label and an environment-labelled pair's two labels. No existing expected value changes.
-//! - 2026-11-30T18:24:32Z @AI(PRD-875-EXT tour gap G2, on Scott's ruling "`Ex<TsBoolean>::choose` (Recommended)"): a chosen value pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
-//! - 2026-11-30T18:30:56Z @AI(PRD-875-EXT the typed-layer provenance flag, on Scott's ruling "Provenance flag (Recommended)"): `corpus::emit` refuses a typed-layer program with no constant, and `corpus_typed::emit_typed` refuses a model-layer program, each writing nothing; the two tests, appended LAST.
-//! - 2026-12-01T01:40:55Z @AI(PRD-875-EXT SPD-1 step R10, the release gate's printer finding X1053): `corpus::emit` refuses a model-layer program whose body was copied from a typed-layer program declaring a constant, by its audit check (the provenance flag marks only what `Script` built); the test, appended LAST.
-//! - 2026-12-01T01:42:14Z @AI(PRD-875-EXT tour gap G1, on Scott's ruling "`Ex<TsString>::concat` (Recommended)"): a greeting joined from two strings, pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-10-23T13:35:21Z @AI(typewright-v1 TW-1): the package and every path in this file renamed the predecessor generator -> typewright (name only; no behaviour change).
+//! - 2026-10-23T13:57:31Z @AI(typewright-v1 TW-5): the click handler is also built as a MODULE and emitted as a `module` corpus pair, so the oracle parses the generated code under strict mode too.
+//! - 2026-10-23T15:44:22Z @AI(typewright-v1 P1): the fixture builder moved to `typewright::examples` (one program for the pins and the Boa vectors); the pinned bytes are unchanged.
+//! - 2026-11-15T05:30:00Z @AI(typewright-v1 TW-11 S1, L14): the markers for the two new dependencies (`unicode-ident`, `unicode-normalization`).
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index): the typed array read is emitted to the corpus as `typed_index`, for the oracle. A read whose array or index holds a name out of scope is `OutOfScope`.
+//! - 2026-11-19T01:09:51Z @AI(typewright-v1 TW-11, record read, on the owner's rulings "Own-property guard" and "Annotated const"): the typed record read is emitted to the corpus as `typed_record`, for the oracle. A record whose value, or a read whose record or key, holds a name out of scope is `OutOfScope`.
+//! - 2026-11-19T02:28:26Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Annotated const" (the map card)): the typed map is emitted to the corpus as `typed_map`, for the oracle.
+//! - 2026-11-19T02:41:32Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Write only; reads guarded"): the checked slot and `push` are emitted to the corpus as `typed_slot`, for the oracle; a check, a slot write or a push that reads a name out of scope is `OutOfScope`.
+//! - 2026-11-19T03:18:19Z @AI(typewright-v1 TW-11, keyed record, on the owner's rulings "Typed key, no guard", "Object type" and "Read and write"): the keyed record is emitted to the corpus as `typed_keyed_record`, for the oracle; a keyed record's value, a key's record, a choice's test or a written value that reads a name out of scope is `OutOfScope`.
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-19T15:56:14Z @AI(typewright-v1, the Rust front end, on the owner's ruling "Trace its serde impl"): the `serde-trace` feature's two crates marked, present only on an `--all-features` leg.
+//! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): `script_of` names its block's place, `InPage`, which `Script::iife` builds; no expectation changed.
+//! - 2026-11-20T15:55:39Z @AI(typewright-v1 TW-10 E6, on the owner's rulings "Marker file" and "New audited writer"): a script of each environment, built by its own constructor, is emitted through the audited writer with its `.environment` label; a script its environment refuses writes nothing; a pair written again with no environment loses its label. No existing test or pin changed.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-26T13:42:12Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "New TsReadonlyArray<T>"): an arrow taking a `readonly string[]`, read at an index and guarded, is emitted to the corpus as `typed_readonly_index`, for the oracle; and a read of a readonly array, or at an index, that holds a name out of scope is `OutOfScope`; both appended last.
+//! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_script.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`, `crate::corpus_environment`); no test body or expected value changes otherwise.
+//! - 2026-11-28T20:39:52Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): pin the iteration program and emit its corpus pair.
+//! - 2026-11-28T20:41:39Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): pin a literal match on a narrowed constant.
+//! - 2026-11-28T22:17:33Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): pin both async projections, scope refusals and the corpus pair.
+//! - 2026-11-28T22:22:43Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): pin typed Unicode reads and spelling collisions.
+//! - 2026-11-29T17:29:05Z @AI(typewright-v1 FD, on the owner's ruling "as D at construction (Recommended)"): cover reads of omitted dictionary members.
+//! - 2026-11-29T17:29:06Z @AI(typewright-v1 FU, on the owner's ruling "Intersect with TS 6.0.3"): Pin the review's Unicode binding.
+//! - 2026-11-29T17:29:18Z @AI(typewright-v1 typed fixes, astra review finding 4, with the owner's ruling "Predicate takes T | undefined" for the two find lines): Port the fresh-array review regression; the iteration pin's find calls take the hole-aware predicate.
+//! - 2026-11-29T19:27:46Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin derived types and corpus bytes at the typed entry points.
+//! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): every pair built through the typed layer is written by `corpus_typed::emit_typed` and passes it to the audited writer, so it carries the `.layer` label; four tests, last, pin the label, the writer's refusal of an unlabelled typed-layer program, the removal of a stale label and an environment-labelled pair's two labels. No existing expected value changes.
+//! - 2026-11-30T18:24:32Z @AI(typewright-v1 tour gap G2, on the owner's ruling "`Ex<TsBoolean>::choose` (Recommended)"): a chosen value pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
+//! - 2026-11-30T18:30:56Z @AI(typewright-v1 the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)"): `corpus::emit` refuses a typed-layer program with no constant, and `corpus_typed::emit_typed` refuses a model-layer program, each writing nothing; the two tests, appended LAST.
+//! - 2026-12-01T01:40:55Z @AI(typewright-v1 SPD-1 step R10, the release gate's printer finding X1053): `corpus::emit` refuses a model-layer program whose body was copied from a typed-layer program declaring a constant, by its audit check (the provenance flag marks only what `Script` built); the test, appended LAST.
+//! - 2026-12-01T01:42:14Z @AI(typewright-v1 tour gap G1, on the owner's ruling "`Ex<TsString>::concat` (Recommended)"): a greeting joined from two strings, pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -140,7 +141,7 @@ fn the_javascript_is_the_typescript_minus_its_two_annotation_kinds()
 -> std::result::Result<(), typewright::error::build_error::BuildError> {
   // Test: erasing the listener parameter's annotation and the `void` returns of the TypeScript gives
   // exactly the JavaScript projection.
-  // Justification: the erasure invariant (PRD-875 plan M1B), on a program built through the typed
+  // Justification: the erasure invariant (typewright-v1 plan M1B), on a program built through the typed
   // layer.
   let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
   let erased = artifact

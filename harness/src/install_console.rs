@@ -5,8 +5,9 @@
 //! arguments' string forms joined by one space, the way a browser console shows them.
 //!
 //! Revision History
-//! - 2026-10-23T15:02:17Z @AI(PRD-875-EXT P1): NEW.
-//! - 2026-10-23T20:20:00Z @AI(PRD-875-EXT P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
+//! - 2026-10-23T15:02:17Z @AI(typewright-v1 P1): NEW.
+//! - 2026-10-23T20:20:00Z @AI(typewright-v1 P1): Boa 0.22: `JsArray::new` returns a `JsResult`.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The five levels in the order their index names them; `read_console` reads the same table.
 pub const LEVELS: [typewright::domain::vectors::console_level::ConsoleLevel; 5] = [

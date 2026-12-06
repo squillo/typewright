@@ -3,21 +3,22 @@
 //! The values read back (in `reads` order), the host state as the run left it, the effects the
 //! host recorded (HTML sink writes), the import specifiers the scripts requested, the console lines,
 //! and every refusal. Two executors given one session are compared on this value; a Rust vector's
-//! expectation is this value (PRD-875 plan W0-A; SQUILLO_BOOK ch15 §527 "The law").
+//! expectation is this value (typewright-v1 plan W0-A; the design book ch15 §527 "The law").
 //!
 //! Build it through `empty` and set the fields a vector expects: the struct is `#[non_exhaustive]`,
-//! so what W0-C adds LAST-POSITION (SQUILLO_BOOK ch15 §172), such as a module's settled state or an
+//! so what W0-C adds LAST-POSITION (the design book ch15 §172), such as a module's settled state or an
 //! expected throw, changes `empty`, never every vector.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. Six fields; LAST-POSITION thereafter (ch15 §172).
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `empty(host)` and `#[non_exhaustive]`, so a
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. Six fields; LAST-POSITION thereafter (ch15 §172).
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `empty(host)` and `#[non_exhaustive]`, so a
 //!   widening has one construction site.
-//! - 2026-10-15T08:14:00Z @AI(PRD-875 W0-A review fix, round 2): the test builds its location through
+//! - 2026-10-15T08:14:00Z @AI(typewright-v1 W0-A review fix, round 2): the test builds its location through
 //!   the validated `HostLocation::new` (the field is private now); no expectation changed.
-//! - 2026-10-15T09:50:00Z @AI(PRD-875 W0-A review fix, round 3 minor sweep): the `host` field doc
+//! - 2026-10-15T09:50:00Z @AI(typewright-v1 W0-A review fix, round 3 minor sweep): the `host` field doc
 //!   names the `HostEnv::settled()` form, the form every executor reports and every expected host
 //!   is compared through. Docs only; no test or expectation changed.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One run's observations.
 #[derive(Debug, Clone, PartialEq, Eq)]

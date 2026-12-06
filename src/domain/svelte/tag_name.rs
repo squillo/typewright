@@ -5,7 +5,8 @@
 //! markup encoder's escapes do not mean the same thing inside them.
 //!
 //! Revision History
-//! - 2026-11-17T16:00:00Z @AI(PRD-875-EXT TW-11 L12): NEW.
+//! - 2026-11-17T16:00:00Z @AI(typewright-v1 TW-11 L12): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// Elements refused in this slice: script and style, foreign content, and the raw-text elements.
 const REFUSED: [&str; 11] = [

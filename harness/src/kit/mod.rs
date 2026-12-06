@@ -1,5 +1,5 @@
 //! The test kit: what a consumer's test calls, so it never writes a `ScriptSession` literal or a run
-//! helper of its own (PRD-875-EXT TW-12; SQUILLO_BOOK ch15 §527: no surface builds its own harness
+//! helper of its own (typewright-v1 TW-12; the design book ch15 §527: no surface builds its own harness
 //! plumbing).
 //!
 //! Three layers, each one item per file:
@@ -25,8 +25,9 @@
 //! JavaScript text.
 //!
 //! Revision History
-//! - 2026-11-15T07:30:00Z @AI(PRD-875-EXT TW-12): NEW.
-//! - 2026-11-15T08:40:00Z @AI(PRD-875-EXT TW-12): the DOM and event vocabulary, eleven items promoted from the suite.
+//! - 2026-11-15T07:30:00Z @AI(typewright-v1 TW-12): NEW.
+//! - 2026-11-15T08:40:00Z @AI(typewright-v1 TW-12): the DOM and event vocabulary, eleven items promoted from the suite.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 pub mod assert_fails;
 pub mod assert_pins;

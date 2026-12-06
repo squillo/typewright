@@ -10,7 +10,7 @@
 //! A global the script reads by its name holds that name from its first read: a class (`instanceof C`, `class_of`,
 //! `class_constant`, `construct`), `String` (`string_of`) and `Date` (`date_now`) and, with `dom-core`, a generated
 //! global (`innerWidth`). The script cannot declare the name afterwards, and a read while one of the script's own
-//! declarations holds it is `Redeclared`, since the name would read that declaration (Scott's rulings "Reserve read
+//! declarations holds it is `Redeclared`, since the name would read that declaration (the owner's rulings "Reserve read
 //! class names" and "Read holds the name"). The printed bytes are those of a plain read.
 //!
 //! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
@@ -26,51 +26,52 @@
 //! type. That handle is valid only in the block that proved it, so it cannot outlive the proof.
 //!
 //! Revision History
-//! - 2026-10-22T14:50:00Z @AI(PRD-875-EXT TW-3): NEW. Constants, expression statements, `if`,
+//! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. Constants, expression statements, `if`,
 //!   zero-parameter `void` arrows, typed event listeners, member assignment and the two guards.
-//! - 2026-10-23T00:40:00Z @AI(PRD-875-EXT TW-4): the narrowing forms the shipped `ended` and `play`
+//! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): the narrowing forms the shipped `ended` and `play`
 //!   listeners need: `if_instance_of` (narrow inside an `if`), `if_unknown_function` (narrow an
 //!   `unknown` to `Function`), `null_or` (`x === null || <rhs using x narrowed>`) and
 //!   `guard_instance_of_or` (an early-return guard with an extra bail condition on the narrowed
 //!   value); plus `global_this` and `reflect_get` for `Reflect.get(globalThis, key)`.
-//! - 2026-11-06T01:05:04Z @AI(PRD-875-EXT D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
-//! - 2026-11-18T21:50:53Z @AI(PRD-875-EXT TW-11, typed index, on Scott's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
-//! - 2026-11-19T00:03:26Z @AI(PRD-875-EXT TW-11, record read, on Scott's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
-//! - 2026-11-19T02:26:37Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Annotated const" (the map card)): `map` (`const name: Map<string, T> = new Map();`); two tests.
-//! - 2026-11-19T02:34:36Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three" and "Write only; reads guarded"): `if_slot` (`if (Number.isInteger(i) && i >= 0 && i < a.length) { body }`, the body holding a `Slot`) and `set_slot` (`a[i] = v;`); one test (the slot's escape is a compile-fail case, `slot_escapes_the_check`).
-//! - 2026-11-19T03:11:47Z @AI(PRD-875-EXT TW-11, write contract, on Scott's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` (`const name: { a: T; b: T } = { a: …, b: … };`, returning a `KeyedRecord`) and `set_key` (`record[key] = value;`, no run-time check).
-//! - 2026-11-19T14:55:20Z @AI(PRD-875-EXT, the typed layer's move, on Scott's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
-//! - 2026-11-20T06:29:23Z @AI(PRD-875-EXT TW-10 E3, the typed environment typestate): `Block` gains its place `At: Place`, appended last with the field `place`; every nested block keeps it; `document` asks `At: Has<Dom>`.
-//! - 2026-11-20T19:26:22Z @AI(PRD-875-EXT TW-9, on Scott's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
-//! - 2026-11-22T22:13:51Z @AI(PRD-875-EXT TW-7 (c) FnN, on Scott's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `void_arrow1` to `void_arrow5` (`(a: A, ...): void => { body }`, typed `Fn1` to `Fn5`) over one `parameter` helper, appended LAST; `add_event_listener` builds its listener with `void_arrow1`, which replaces `listener_body` (no printed byte changes); their tests, appended LAST.
-//! - 2026-11-22T23:51:45Z @AI(PRD-875-EXT TW-7 (c) FnN, mutant X560): the test that a listener's reads reach the arrow around it, appended LAST.
-//! - 2026-11-23T14:07:39Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Enum is the marker"): `literal`, appended LAST with `dom-core`: a literal type's value as an expression.
-//! - 2026-11-23T17:50:47Z @AI(PRD-875-EXT TW-7 (c) literal enums, on Scott's ruling "Annotate the const"): `constant` annotates a `const` whose value is an object or array literal of a type that `widens`, so TypeScript keeps a literal type it holds; `array`'s doc says so.
-//! - 2026-11-24T16:05:04Z @AI(PRD-875-EXT TW-7 (c) constants, on Scott's ruling "Read by name"): `class_constant`, appended LAST with `dom-core`: a DOM constant read from its owner's class (`Node.ELEMENT_NODE`); its tests are in `dom_constant.rs`, beside the type, as `literal`'s are in `literal_enum.rs`.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) class reads, on Scott's rulings "Class handle", "DOM for now" and "Reserve read class names"): `class_of` (a class as a `ClassOf<C>`, asking `Has<Dom>`, with `dom-core`) and the private `read_class`, appended LAST; `if_instance_of`, `guard_instance_of`, `guard_instance_of_or` and `class_constant` read their class through `read_class`, which holds the class's name (`Scope::ambient`), so the script's own declaration of it, before or after, is `Redeclared`; `class_constant` takes `&mut self` for that; no printed byte changes; the doc says so and the E3 paragraph names the class; their tests, appended LAST.
-//! - 2026-11-25T16:58:35Z @AI(PRD-875-EXT TW-7 (c) gated globals, on Scott's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
-//! - 2026-11-25T20:09:15Z @AI(PRD-875-EXT TW-7 (c) EventIn/listen, on Scott's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
-//! - 2026-11-28T20:38:57Z @AI(PRD-875-EXT iteration landing I2, on Scott's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
-//! - 2026-11-28T20:40:00Z @AI(PRD-875-EXT iteration landing I4, on Scott's ruling "Replace with a match"): build one scoped match arm per literal and retain its free reads.
-//! - 2026-11-28T21:05:33Z @AI(PRD-875-EXT TW-11 L8, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build fresh typed records with a computed string key and an optional same-type spread.
-//! - 2026-11-28T21:05:19Z @AI(PRD-875-EXT CRIT-1, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
-//! - 2026-11-28T22:44:08Z @AI(PRD-875-EXT CRIT-1 take-in, on Scott's ruling "we NEVER hardcord a vendor into typewright"): the three value-arrow tests build their scope for `Environment::Page`, since `Scope::new` now takes the environment its root block runs in.
-//! - 2026-11-28T22:15:44Z @AI(PRD-875-EXT TW-11 typed async, on Scott's ruling "Expression body when it can"): build an async arrow inside its own frame and derive its settled return type.
-//! - 2026-11-28T22:21:01Z @AI(PRD-875-EXT TW-11 Unicode bindings, on Scott's ruling "A name enum per position"): accept checked Unicode names at constant and parameter positions.
-//! - 2026-11-28T23:39:45Z @AI(PRD-875-EXT TW-11 take-in, on Scott's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): `record_with` and its helper `declare_record` take a `BindingName`, as every typed binding does since the Unicode binding landing, so a record update can be named with a checked Unicode name.
-//! - 2026-11-29T01:02:50Z @AI(PRD-875-EXT CRIT-1 integrity, on Scott's ruling "Optional SHA-384 (Recommended)"): `load_script` refuses a malformed `ScriptUrl::INTEGRITY` and passes a digest to the loader.
-//! - 2026-11-29T17:31:17Z @AI(PRD-875-EXT foreign function arity, on Scott's ruling "Fn0 to Fn3 (Recommended)"): Call zero-, two- and three-argument host functions with their declared types.
-//! - 2026-11-29T17:34:37Z @AI(PRD-875-EXT FD, on Scott's ruling "as D at construction (Recommended)"): keep the existing widening-const annotation for an asserted dictionary literal.
-//! - 2026-11-29T17:32:59Z @AI(PRD-875-EXT FS, on Scott's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
-//! - 2026-11-29T19:24:24Z @AI(PRD-875-EXT TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): keep a spellable inferred const type for QA.
-//! - 2026-11-29T21:45:53Z @AI(PRD-875-EXT TW-7 overloads slice 2, on Scott's ruling "Checked args to Block::construct (Recommended)"): `construct`, appended LAST with `dom-core`: `new Class(operands)` from a class marker's checked constructor arguments, reading the class through `read_class` and checking the arguments' scopes; the E3 paragraph and the class reads name it; its tests, appended LAST in a `dom-webaudio` module.
-//! - 2026-12-01T13:35:33Z @AI(PRD-875-EXT G4 ARIA state, on Scott's ruling "Generated ARIA properties (Recommended)"): `null`, appended LAST: the literal `null` as a `P | null`, which a generated setter of a `T | null` property takes (`toggle.ariaPressed = null;`).
-//! - 2026-12-01T15:27:26Z @AI(PRD-875-EXT tour gap G4, on Scott's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
-//! - 2026-12-01T18:10:48Z @AI(PRD-875-EXT tour gap G8, on Scott's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
-//! - 2026-12-01T18:27:45Z @AI(PRD-875-EXT tour gap G9, on Scott's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
-//! - 2026-12-03T20:29:30Z @AI(PRD-875-EXT G5/G6, on Scott's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
-//! - 2026-12-03T20:33:56Z @AI(PRD-875-EXT G8, on Scott's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
-//! - 2026-12-03T21:22:06Z @AI(PRD-875-EXT G7, on Scott's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-11-06T01:05:04Z @AI(typewright-v1 D0): the `addEventListener` member name is the `host_member::ADD_EVENT_LISTENER` const, not a string literal.
+//! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index, on the owner's ruling "Typed index + Trusted Types"): `array` (an array literal of one or more `T`) and `guard_defined` (`if (subject === undefined) { return; }`); two tests.
+//! - 2026-11-19T00:03:26Z @AI(typewright-v1 TW-11, record read, on the owner's rulings "Own-property guard" and "Annotated const"): `record` (`const name: Record<string, T> = { ... };`, the one annotated `const`; a `__proto__` key and a key written twice refused) and `record_get` (`Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined`, `T | undefined`, r and k declared names); three tests.
+//! - 2026-11-19T02:26:37Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Annotated const" (the map card)): `map` (`const name: Map<string, T> = new Map();`); two tests.
+//! - 2026-11-19T02:34:36Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three" and "Write only; reads guarded"): `if_slot` (`if (Number.isInteger(i) && i >= 0 && i < a.length) { body }`, the body holding a `Slot`) and `set_slot` (`a[i] = v;`); one test (the slot's escape is a compile-fail case, `slot_escapes_the_check`).
+//! - 2026-11-19T03:11:47Z @AI(typewright-v1 TW-11, write contract, on the owner's rulings "All three", "Typed key, no guard", "Object type" and "Read and write"): `keyed_record` (`const name: { a: T; b: T } = { a: …, b: … };`, returning a `KeyedRecord`) and `set_key` (`record[key] = value;`, no run-time check).
+//! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
+//! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): `Block` gains its place `At: Place`, appended last with the field `place`; every nested block keeps it; `document` asks `At: Has<Dom>`.
+//! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
+//! - 2026-11-22T22:13:51Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): `void_arrow1` to `void_arrow5` (`(a: A, ...): void => { body }`, typed `Fn1` to `Fn5`) over one `parameter` helper, appended LAST; `add_event_listener` builds its listener with `void_arrow1`, which replaces `listener_body` (no printed byte changes); their tests, appended LAST.
+//! - 2026-11-22T23:51:45Z @AI(typewright-v1 TW-7 (c) FnN, mutant X560): the test that a listener's reads reach the arrow around it, appended LAST.
+//! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Enum is the marker"): `literal`, appended LAST with `dom-core`: a literal type's value as an expression.
+//! - 2026-11-23T17:50:47Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's ruling "Annotate the const"): `constant` annotates a `const` whose value is an object or array literal of a type that `widens`, so TypeScript keeps a literal type it holds; `array`'s doc says so.
+//! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's ruling "Read by name"): `class_constant`, appended LAST with `dom-core`: a DOM constant read from its owner's class (`Node.ELEMENT_NODE`); its tests are in `dom_constant.rs`, beside the type, as `literal`'s are in `literal_enum.rs`.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's rulings "Class handle", "DOM for now" and "Reserve read class names"): `class_of` (a class as a `ClassOf<C>`, asking `Has<Dom>`, with `dom-core`) and the private `read_class`, appended LAST; `if_instance_of`, `guard_instance_of`, `guard_instance_of_or` and `class_constant` read their class through `read_class`, which holds the class's name (`Scope::ambient`), so the script's own declaration of it, before or after, is `Redeclared`; `class_constant` takes `&mut self` for that; no printed byte changes; the doc says so and the E3 paragraph names the class; their tests, appended LAST.
+//! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals, on the owner's rulings "DOM unless shared" and "Read holds the name"): the crate-private `global_read` and `global_call` that the generated globals end in, appended LAST with `dom-core`; the E3 paragraph names the globals; their tests, appended LAST.
+//! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): `listen`, appended LAST with `dom-core`: a listener on any target lib.dom.d.ts keys by an event map, its handler's event derived from the target's map and the key; `add_event_listener` is unchanged; its tests, over probe keys, a probe map and a probe target, appended LAST in a `dom-core` module.
+//! - 2026-11-28T20:38:57Z @AI(typewright-v1 iteration landing I2, on the owner's ruling "Expression body when it can"): derive the signatures of value arrows and check their returned reads in the open frame.
+//! - 2026-11-28T20:40:00Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): build one scoped match arm per literal and retain its free reads.
+//! - 2026-11-28T21:05:33Z @AI(typewright-v1 TW-11 L8, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): build fresh typed records with a computed string key and an optional same-type spread.
+//! - 2026-11-28T21:05:19Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Support consumer-declared globals and constant script URLs.
+//! - 2026-11-28T22:44:08Z @AI(typewright-v1 CRIT-1 take-in, on the owner's ruling "we NEVER hardcord a vendor into typewright"): the three value-arrow tests build their scope for `Environment::Page`, since `Scope::new` now takes the environment its root block runs in.
+//! - 2026-11-28T22:15:44Z @AI(typewright-v1 TW-11 typed async, on the owner's ruling "Expression body when it can"): build an async arrow inside its own frame and derive its settled return type.
+//! - 2026-11-28T22:21:01Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): accept checked Unicode names at constant and parameter positions.
+//! - 2026-11-28T23:39:45Z @AI(typewright-v1 TW-11 take-in, on the owner's ruling "Object spread, Nested rest, Class static blocks, Run-time computed key"): `record_with` and its helper `declare_record` take a `BindingName`, as every typed binding does since the Unicode binding landing, so a record update can be named with a checked Unicode name.
+//! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): `load_script` refuses a malformed `ScriptUrl::INTEGRITY` and passes a digest to the loader.
+//! - 2026-11-29T17:31:17Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): Call zero-, two- and three-argument host functions with their declared types.
+//! - 2026-11-29T17:34:37Z @AI(typewright-v1 FD, on the owner's ruling "as D at construction (Recommended)"): keep the existing widening-const annotation for an asserted dictionary literal.
+//! - 2026-11-29T17:32:59Z @AI(typewright-v1 FS, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Record a successful load in the current frame.
+//! - 2026-11-29T19:24:24Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): keep a spellable inferred const type for QA.
+//! - 2026-11-29T21:45:53Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): `construct`, appended LAST with `dom-core`: `new Class(operands)` from a class marker's checked constructor arguments, reading the class through `read_class` and checking the arguments' scopes; the E3 paragraph and the class reads name it; its tests, appended LAST in a `dom-webaudio` module.
+//! - 2026-12-01T13:35:33Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): `null`, appended LAST: the literal `null` as a `P | null`, which a generated setter of a `T | null` property takes (`toggle.ariaPressed = null;`).
+//! - 2026-12-01T15:27:26Z @AI(typewright-v1 tour gap G4, on the owner's ruling "constant refuses bare null (Recommended)"): `constant` refuses a bare `null` initializer with `BuildError::NullConstant`, before it declares anything; the test, appended LAST.
+//! - 2026-12-01T18:10:48Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `string_of` (`String(value)` of a number or a boolean, holding `String`), `number_of` (`Number(text)` of a string) and `date_now` (`Date.now()`, holding `Date`), appended LAST; the paragraph on globals read by name names `String` and `Date`; their tests, appended LAST.
+//! - 2026-12-01T18:27:45Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): the `scope` field and `push`, `child` and `framed` are `pub(crate)`, so `Block::walk` and `WalkBody::when`, each in its own file, build their bodies as `if_` does; no behaviour changed.
+//! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
+//! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
+//! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -326,7 +327,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `const name: Record<string, T> = { key: value, ... };`: declares a record of `T` holding `entries` in order, and
-  /// returns its handle. This is the one `const` the typed layer annotates (Scott's ruling "Annotated const"):
+  /// returns its handle. This is the one `const` the typed layer annotates (the owner's ruling "Annotated const"):
   /// TypeScript infers a closed object type for the literal, which a run-time string key cannot read, so the
   /// annotation, derived from the marker, says what the record is. A `__proto__` key is refused (it would set the
   /// prototype, `Print`), and so is a key written twice (`DuplicateKey`).
@@ -419,7 +420,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `const name: Map<string, T> = new Map();`: declares an empty map of `T` and returns its handle. Annotated, like a
-  /// record (Scott's ruling "Annotated const"): `new Map()` alone is `Map<any, any>`. A map is where a key from
+  /// record (the owner's ruling "Annotated const"): `new Map()` alone is `Map<any, any>`. A map is where a key from
   /// outside goes (`TsMap`): `set` is safe for every key, `__proto__` included.
   pub fn map<T: crate::rust::ty::Ty>(
     &mut self,
@@ -449,7 +450,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `if (Number.isInteger(index) && index >= 0 && index < array.length) { body }`: `body` gets the slot
-  /// `array[index]`, proved in bounds, in its own scope only (Scott's rulings "All three" and "Write only; reads
+  /// `array[index]`, proved in bounds, in its own scope only (the owner's rulings "All three" and "Write only; reads
   /// guarded"). The array and the index are declared names, because the check reads each of them again.
   pub fn if_slot<T, F>(
     &mut self,
@@ -532,7 +533,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `const name: { key: T; … } = { key: value, … };`: declares a keyed record, an object whose keys are exactly
-  /// `entries`' keys, and returns its handle (Scott's rulings "All three", "Typed key, no guard", "Object type" and
+  /// `entries`' keys, and returns its handle (the owner's rulings "All three", "Typed key, no guard", "Object type" and
   /// "Read and write"). A key is a member name; a `__proto__` key is `BuildError::Print`, a key written twice
   /// `DuplicateKey`, a `T` with no spelling `Unannotatable`. Its keys come from the handle only, so a write
   /// (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
@@ -584,7 +585,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `record[key] = value;`: a write to a keyed record at one of its own keys. The key is typed by the record's
-  /// key set, so the write needs no run-time check (Scott's ruling "Typed key, no guard").
+  /// key set, so the write needs no run-time check (the owner's ruling "Typed key, no guard").
   pub fn set_key<T: crate::rust::ty::Ty>(
     &mut self,
     key: &crate::rust::record_key::RecordKey<'s, T>,
@@ -599,7 +600,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined`: the record's own value at `key`,
-  /// or `undefined` (Scott's ruling "Own-property guard"). A key the record does not hold as its OWN property,
+  /// or `undefined` (the owner's ruling "Own-property guard"). A key the record does not hold as its OWN property,
   /// `toString` or `__proto__` among them, reads `undefined`, never what the prototype holds. The record and the key
   /// are declared names, so reading each twice has no effect.
   pub fn record_get<T: crate::rust::non_null::NonNull>(
@@ -641,7 +642,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// `const name = init;`: declares `name` (refused when already visible) and returns its handle.
   /// A constant is not annotated: TypeScript infers it, which is the shipped convention. The one exception is an
-  /// object or array literal of a type that `widens` (Scott's ruling "Annotate the const"): TypeScript would infer
+  /// object or array literal of a type that `widens` (the owner's ruling "Annotate the const"): TypeScript would infer
   /// `{ mode: string }` for `{ mode: 'open' }`, which a `ShadowRootInit` parameter refuses, so the `const` is
   /// annotated with the type, derived from the marker. A type with no spelling there is `Unannotatable`.
   pub fn constant<T: crate::rust::ty::Ty>(
@@ -1095,7 +1096,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// The literal `value` of a DOM string-literal type, printed as its text: `literal(AudioSampleFormat::F32)` is
-  /// `'f32'`, an `Ex<'s, AudioSampleFormat>` (Scott's ruling "Enum is the marker").
+  /// `'f32'`, an `Ex<'s, AudioSampleFormat>` (the owner's ruling "Enum is the marker").
   #[cfg(feature = "dom-core")]
   pub fn literal<L: crate::rust::literal_enum::LiteralEnum>(
     &self,
@@ -1108,10 +1109,10 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `Owner.NAME`: the constant `constant` read from its owner's global class, as a number:
-  /// `class_constant(Node::ELEMENT_NODE)` is `Node.ELEMENT_NODE` (Scott's ruling "Read by name"). The owner must have
+  /// `class_constant(Node::ELEMENT_NODE)` is `Node.ELEMENT_NODE` (the owner's ruling "Read by name"). The owner must have
   /// a class (`InstanceClass`); a constant of a mixin or a WebGL extension, which has none, is read from a value with
   /// `DomConstant::of`. It reads nothing the script declares, and the class read holds the owner's name
-  /// (`read_class`; Scott's ruling "Reserve read class names").
+  /// (`read_class`; the owner's ruling "Reserve read class names").
   ///
   /// # Errors
   ///
@@ -1133,7 +1134,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// The class `C` itself, printed as its name (`AbortSignal`): the value on which `C`'s generated class reads, its
-  /// statics, are offered (`ClassOf`). A class is a DOM value, so it asks `Has<Dom>`, as `document` does (Scott's
+  /// statics, are offered (`ClassOf`). A class is a DOM value, so it asks `Has<Dom>`, as `document` does (the owner's
   /// rulings "Class handle" and "DOM for now"). The read holds `C`'s name (`read_class`).
   ///
   /// # Errors
@@ -1156,7 +1157,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// The read of `C`'s global class, printed as its DOM name (`instanceof C`, `C.timeout(..)`, `C.NAME`). It holds
-  /// that name as a global's first read holds its own (`Scope::ambient`; Scott's ruling "Reserve read class names"):
+  /// that name as a global's first read holds its own (`Scope::ambient`; the owner's ruling "Reserve read class names"):
   /// afterwards the script cannot declare the name, and a read while one of the script's own declarations holds it
   /// is `Redeclared`, since the name would read that declaration and not the class. The name is declared in the
   /// root frame, which never closes, so the read carries no ref. Every `InstanceClass` reads a DOM interface
@@ -1176,7 +1177,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// The global `name` of lib.dom.d.ts, typed `T`; the generated globals and the timers (`set_timeout`,
   /// `clear_timeout`) call this. The read holds the name as a class read does (`Scope::ambient`): afterwards the
-  /// script cannot declare it, and a read while one of the script's own declarations holds it is `Redeclared` (Scott's
+  /// script cannot declare it, and a read while one of the script's own declarations holds it is `Redeclared` (the owner's
   /// ruling "Read holds the name"). The name lives in the root frame, which never closes, so the read carries no ref.
   pub(crate) fn global_read<T: crate::rust::ty::Ty>(
     &mut self,
@@ -1599,10 +1600,10 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// `new Class(operands)`: the value one constructor overload gives, from its checked arguments. The class marker's
   /// constructor function picks the overload (`OfflineAudioContext::new_3(&channels, &length, &rate)`) and fixes the
-  /// value's type `C`, so `construct(args)` infers it and `construct::<C>(args)` names it (Scott's ruling "Checked
+  /// value's type `C`, so `construct(args)` infers it and `construct::<C>(args)` names it (the owner's ruling "Checked
   /// args to Block::construct (Recommended)"). A class is a DOM value, so it asks `Has<Dom>`, as `class_of` does. The
   /// class `C::Class` is read once, through `read_class`, which holds its name even when the value is never used, so
-  /// the script cannot declare that name afterwards (Scott's ruling "Reserve read class names"). Every declaration
+  /// the script cannot declare that name afterwards (the owner's ruling "Reserve read class names"). Every declaration
   /// the arguments read must still be in scope here, and the value reads them all, in order. The arguments are checked
   /// before the class is read, so a refused construction holds no name.
   ///
@@ -1632,7 +1633,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// a non-null value does. `P` is named at the call (`null::<TsString>()`) where the argument does not fix it.
   /// TypeScript accepts every comparison with `null`, so it compares as any `P | null` does. It is never a constant:
   /// TypeScript would type that `const` as `null` alone, so a guard that narrowed it would leave the rest of its block
-  /// typed `never`; `constant` refuses it (`BuildError::NullConstant`, Scott's ruling "constant refuses bare null
+  /// typed `never`; `constant` refuses it (`BuildError::NullConstant`, the owner's ruling "constant refuses bare null
   /// (Recommended)").
   pub fn null<P: crate::rust::non_null::NonNull>(
     &self,
@@ -1643,7 +1644,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     )
   }
 
-  /// `String(value)`: the text of a number or a boolean, as a `string` (Scott's ruling "Build all three
+  /// `String(value)`: the text of a number or a boolean, as a `string` (the owner's ruling "Build all three
   /// (Recommended)"). lib types `String(value?: any)`; this takes a `PlainText` only, whose text depends on the value
   /// alone: `String(1.5)` is `'1.5'`, `String(NaN)` is `'NaN'`, `String(true)` is `'true'`. A nullable, which would
   /// give `'null'`, an element or another object, which gives `'[object …]'` or its own `toString`, a function, an
@@ -1672,7 +1673,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     ))
   }
 
-  /// `Number(text)`: the number a string spells, as a `number` (Scott's ruling "Build all three (Recommended)"). lib
+  /// `Number(text)`: the number a string spells, as a `number` (the owner's ruling "Build all three (Recommended)"). lib
   /// types `Number(value?: any)`; this takes a `string` only. `Number(null)` is `0` and `Number(undefined)` is `NaN`, so
   /// a `string | null`, as `getAttribute` gives, is narrowed first (`guard_not_null`). Text that spells no number
   /// gives `NaN`: `Number('x')` is `NaN`, and so is `Number('2px')`. `NaN` is a `number` to TypeScript and to the
@@ -1693,7 +1694,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     )
   }
 
-  /// `Date.now()`: the milliseconds since the Unix epoch on the host's clock, as a `number` (Scott's ruling "Build all
+  /// `Date.now()`: the milliseconds since the Unix epoch on the host's clock, as a `number` (the owner's ruling "Build all
   /// three (Recommended)"). It is named for the class it reads: `performance.now()` is another `now`, on another
   /// clock with another origin. The read of `Date` holds the name as `string_of`'s read of `String` does, and every
   /// place has it, so it asks no capability. The value reads nothing the script declares.
@@ -1971,7 +1972,7 @@ mod tests {
     // Test: a record of two numbers, read at a declared string key through `record_get`, guarded with
     // `guard_defined`, and the value declared again, prints the pinned script: the record's `const` is annotated
     // `Record<string, number>` in the TypeScript projection only, and the read is the own-property guard.
-    // Justification: Scott's rulings "Own-property guard" and "Annotated const". Without the annotation TypeScript
+    // Justification: the owner's rulings "Own-property guard" and "Annotated const". Without the annotation TypeScript
     // types the literal `{ a: number; b: number }`, which `scores[key]` cannot read with a `string`; without the guard
     // the key `toString` would read the prototype's function as a `number`.
     let module = crate::rust::script::Script::iife(
@@ -2112,7 +2113,7 @@ mod tests {
     // Test: a map of numbers declared with `map`, set at a declared key and at the key `__proto__`, asked `has`, read
     // with `get`, guarded with `guard_defined`, and the value declared again, prints the pinned script: the `const` is
     // annotated `Map<string, number>` in the TypeScript projection only.
-    // Justification: Scott's write contract ("All three"): an open-ended key goes in a map, where `__proto__` is an
+    // Justification: the owner's write contract ("All three"): an open-ended key goes in a map, where `__proto__` is an
     // ordinary key, so `set` takes it without a refusal; `get` of an absent key is `undefined`, so the read is
     // `T | undefined` and is guarded. Without the annotation `new Map()` would be `Map<any, any>`.
     let module = crate::rust::script::Script::iife(
@@ -2189,7 +2190,7 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: an array of two strings, written at a declared index through `if_slot` and `set_slot`, then grown with
     // `push`, prints the pinned script, the same bytes in both projections.
-    // Justification: Scott's rulings "All three" and "Write only; reads guarded". The write sits inside the check
+    // Justification: the owner's rulings "All three" and "Write only; reads guarded". The write sits inside the check
     // that the index is an integer from 0 to below the length, so it cannot leave a hole or add a property; growth is
     // `push` only.
     let module = crate::rust::script::Script::iife(
@@ -2225,7 +2226,7 @@ mod tests {
     // Test: a keyed record of two numbers, written at a key chosen at run time between its two keys and read at one
     // of them, prints the pinned script: the `const` is annotated with the object type of its keys in the TypeScript
     // projection only, the write has no check around it, and the read has no guard after it.
-    // Justification: Scott's rulings "Typed key, no guard", "Object type" and "Read and write". The key can only be
+    // Justification: the owner's rulings "Typed key, no guard", "Object type" and "Read and write". The key can only be
     // one of the record's own keys, which TypeScript sees as the literal union `'a' | 'b'`, and every key holds a
     // value from the start, so the write and the read are both safe by their types.
     let module = crate::rust::script::Script::iife(
@@ -2563,7 +2564,7 @@ mod tests {
     // of the three class names in the root is `Redeclared` naming it.
     // Justification: `instanceof C` reads whatever `C` names where it runs, so a script `const C` the read can see,
     // declared after it, would make the test read the script's value or throw in its temporal dead zone. Each form
-    // holds its class's name in the root frame (Scott's ruling "Reserve read class names"), which no frame's closing
+    // holds its class's name in the root frame (the owner's ruling "Reserve read class names"), which no frame's closing
     // releases, and the printed bytes are those of a plain class read.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
@@ -2616,7 +2617,7 @@ mod tests {
     // `if_instance_of` to `HTMLElement` and `guard_instance_of_or` to `HTMLVideoElement` are each `Redeclared` naming
     // their class, and none of them prints a statement.
     // Justification: there each class name reads the script's constant, a number, so `found instanceof Element` would
-    // throw a `TypeError` at run time. The read is refused where it is built (Scott's ruling "Reserve read class
+    // throw a `TypeError` at run time. The read is refused where it is built (the owner's ruling "Reserve read class
     // names"), as a declaration of a held name is, and a refused narrowing must leave no half-built test behind.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
@@ -2675,7 +2676,7 @@ mod tests {
     // is `Redeclared`.
     // Justification: `AbortSignal.timeout(..)` reads whatever `AbortSignal` names where it runs, so the script's own
     // `AbortSignal`, before or after the read, would be the receiver instead of the class. The class's name is held
-    // from its first read, and a second read is the same held name, not a clash with the first (Scott's ruling
+    // from its first read, and a second read is the same held name, not a clash with the first (the owner's ruling
     // "Reserve read class names").
     let refused = || {
       std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
@@ -3387,7 +3388,7 @@ mod tests {
       // `Redeclared` too.
       // Justification: `new OfflineAudioContext(..)` reads whatever the name holds where it runs, so the script's
       // own declaration of it, before or after, would be constructed instead of the class; the class read holds the
-      // name whether or not its value is used (Scott's ruling "Reserve read class names").
+      // name whether or not its value is used (the owner's ruling "Reserve read class names").
       let declared_first = crate::rust::script::Script::iife(
         crate::domain::artifact::script_kind::ScriptKind::Classic,
         crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -3610,7 +3611,7 @@ mod tests {
     // Justification: `String(x)` and `Date.now()` read whatever `String` and `Date` name where they run, so a script
     // `const Date` the read can see, declared after it, would make the read throw in its temporal dead zone or call a
     // number. Each read holds its name in the root frame (`Scope::ambient`), which no frame's closing releases, as a
-    // class read does (Scott's ruling "Read holds the name"); `Number` is a root ambient from the start.
+    // class read does (the owner's ruling "Read holds the name"); `Number` is a root ambient from the start.
     let refused = |name: &str| {
       std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
         ident: std::string::String::from(name),

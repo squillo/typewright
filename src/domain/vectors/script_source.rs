@@ -3,9 +3,9 @@
 //! A session's preludes, its stub modules AND its script under test are each either a generated
 //! artifact or LEGACY text: hand JavaScript that already exists in the tree (a test stub, a prelude,
 //! the browser extension's tsc-compiled glue, a HEAD seam's hand script) passed through unchanged
-//! until its owning section replaces it. `Legacy` is counted debt (PRD-875 plan W0-A; the language
+//! until its owning section replaces it. `Legacy` is counted debt (typewright-v1 plan W0-A; the language
 //! census counts it), never a place to put new hand script: a new script is a generated artifact or
-//! it does not exist (the language law, SQUILLO_BOOK ch15 §526). It is also the ONLY door for
+//! it does not exist (the language law, the design book ch15 §526). It is also the ONLY door for
 //! script the generator did not print: `ScriptArtifact` has no public constructor, so hand text
 //! can never pass as `Generated`.
 //!
@@ -16,10 +16,11 @@
 //! loading it.
 //!
 //! Revision History
-//! - 2026-10-15T01:50:00Z @AI(PRD-875 W0-A): NEW. `Generated`, `Legacy`.
-//! - 2026-10-15T05:00:00Z @AI(PRD-875 W0-A review fix): `Legacy` carries its kind (`{ kind, js }`,
+//! - 2026-10-15T01:50:00Z @AI(typewright-v1 W0-A): NEW. `Generated`, `Legacy`.
+//! - 2026-10-15T05:00:00Z @AI(typewright-v1 W0-A review fix): `Legacy` carries its kind (`{ kind, js }`,
 //!   was `Legacy(String)`), because the script under test may now be legacy too
 //!   (`ScriptSession::artifact` is a `ScriptSource`) and a legacy subject is classic or module.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// One script a session loads.
 #[derive(Debug, Clone, PartialEq, Eq)]

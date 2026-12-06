@@ -6,7 +6,8 @@
 //! driver already look).
 //!
 //! Revision History
-//! - 2026-10-28T11:00:00Z @AI(PRD-875-EXT P14 phase 4): NEW.
+//! - 2026-10-28T11:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// The settings for `options` on the repository at the absolute path `repository`.
 pub fn settings_for(

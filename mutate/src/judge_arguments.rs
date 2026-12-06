@@ -4,7 +4,8 @@
 //! the compact one `failing_tests` reads; changing it would change what a kill looks like.
 //!
 //! Revision History
-//! - 2026-10-26T08:45:00Z @AI(PRD-875-EXT P14 phase 2): NEW.
+//! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `["test", "--quiet", <flags>...]`.
 pub fn judge_arguments(flags: &[std::string::String]) -> std::vec::Vec<std::string::String> {

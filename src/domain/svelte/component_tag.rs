@@ -6,7 +6,8 @@
 //! component renders is not known here, so the element rules (`placement_refusal`) cannot read through it.
 //!
 //! Revision History
-//! - 2026-11-20T02:45:46Z @AI(PRD-875-EXT, Svelte component tags for Nimble's Layout-by-route): NEW, with its test.
+//! - 2026-11-20T02:45:46Z @AI(typewright-v1, Svelte component tags for a consumer's Layout-by-route): NEW, with its test.
+//! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 
 /// `<Name />`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
