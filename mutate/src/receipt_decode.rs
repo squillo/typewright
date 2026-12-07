@@ -4,7 +4,8 @@
 //! size limit first, then UTF-8, no NUL, a final line feed, the exact header (another version number is
 //! `UnknownVersion`, anything else `BadHeader`), the `instrument` and `toolchain` lines in their places, a `check`
 //! line that is the last line and is 16 lowercase hex digits, every line between a `gate` line of exactly ten
-//! TAB-separated columns, every column in its one spelling (64 lowercase hex, a canonical decimal number with no
+//! TAB-separated columns up to the first `refusal` line and every line from it on a `refusal` line of exactly seven
+//! (a gate line after a refusal line is an unknown field there), every column in its one spelling (64 lowercase hex, a canonical decimal number with no
 //! sign, space or leading zero, a closed word for the judge), the gate table (`receipt_shape`), and last of all
 //! the check over every byte before the check line. The first problem found is the one returned, in that order,
 //! so a value error outranks a shape error and a shape error outranks a stale check.
@@ -19,6 +20,8 @@
 //! - 2026-11-06T20:14:28Z @AI(typewright-v1 P14 phase 5, orchestrator): three tests were over the 50-line function limit (the 30-row gate-column table, and two that spelled the same assertion out sixteen times); the table is now a helper and the two assertions are `assert_missing` and `assert_bad_value`. Every case and every expected value is unchanged.
 //! - 2026-11-06T20:50:08Z @AI(typewright-v1 P14 phase 5, lane L11-T): the judge-column table gains two cases (a wrong first word followed by a valid 64-digit key: capital and runner), the only cases that reach the word comparison; no existing case or expected value changed.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:35:26Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the `refusal` lines after the gate lines (`starts_a_refusal`, `refusal_entry`, `refusal_lines`, appended last): the gate lines end at the first refusal line, and a receipt with none decodes exactly as before.
+//! - 2026-12-07T21:28:23Z @AI(typewright-v1 receipt v2, on the owner's ruling "v2, test example to v3 (Recommended)"): the unknown-version example is now `v3` (v2 is the current header), and the encoded receipt starts with v2. The golden check its malformed-check variants are cut from is now `f9f4744acebb187d`. The zero-padded example is now `v02`, the current version padded, so RDC10 (`v0` read as `v`) is noticed again.
 
 /// The most bytes a receipt may have. A real receipt is a few kilobytes (about 300 bytes a gate, 18 gates).
 pub const MAX_BYTES: usize = 65_536;
@@ -192,7 +195,8 @@ fn gate_entry(
   })
 }
 
-/// The gate lines (every line after `toolchain` and before `check`): all split first, then all parsed.
+/// The gate lines (every line after `toolchain` and before `check` or the first `refusal` line): all split first,
+/// then all parsed.
 fn gate_lines(
   lines: &[&str],
 ) -> std::result::Result<
@@ -204,6 +208,7 @@ fn gate_lines(
     .enumerate()
     .skip(3)
     .take(lines.len().saturating_sub(4))
+    .take_while(|(_, line)| !starts_a_refusal(line))
     .map(|(index, line)| split_columns(index + 1, line))
     .collect::<std::result::Result<std::vec::Vec<_>, _>>()?
     .into_iter()
@@ -242,6 +247,7 @@ pub fn receipt_decode(
     instrument,
     toolchain,
     gates: gate_lines(&lines)?,
+    refusals: refusal_lines(&lines)?,
   };
   crate::receipt_shape::receipt_shape(&receipt, gates)?;
   let body = rest
@@ -252,6 +258,83 @@ pub fn receipt_decode(
     return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::BadCheck);
   }
   std::result::Result::Ok(receipt)
+}
+
+/// Whether `line` starts a refusal line (`refusal` and a TAB).
+fn starts_a_refusal(line: &str) -> bool {
+  line
+    .strip_prefix(crate::receipt_encode::REFUSAL)
+    .and_then(|rest| rest.strip_prefix('\t'))
+    .is_some()
+}
+
+/// One refusal line (line number `line`) as a refusal entry, each of its seven columns in its exact form.
+fn refusal_entry(
+  line: usize,
+  text: &str,
+) -> std::result::Result<crate::refusal_entry::RefusalEntry, crate::receipt_problem::ReceiptProblem>
+{
+  let columns = crate::receipt_encode::REFUSAL_COLUMNS;
+  if !starts_a_refusal(text) {
+    return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::UnknownField {
+      line,
+      name: first_token(text),
+    });
+  }
+  let pieces: std::vec::Vec<&str> = text.splitn(columns.len() + 1, '\t').collect();
+  if pieces.len() > columns.len() {
+    return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::UnknownField {
+      line,
+      name: std::format!("column {}", columns.len() + 1),
+    });
+  }
+  let bad = |column: usize| crate::receipt_problem::ReceiptProblem::BadValue {
+    line,
+    field: columns[column].into(),
+  };
+  if pieces.len() < columns.len() {
+    return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::MissingField {
+      line,
+      field: columns[pieces.len()].into(),
+    });
+  }
+  let word = |column: usize| {
+    std::option::Option::Some(pieces[column].to_string())
+      .filter(|value| !value.is_empty())
+      .ok_or_else(|| bad(column))
+  };
+  let key = |column: usize| crate::key::Key::parse(pieces[column]).ok_or_else(|| bad(column));
+  let gate = word(1)?;
+  let label = word(2)?;
+  let row_key = key(3)?;
+  let code_ok = crate::refusal::Refusal::parse(&std::format!("refuses {} f", pieces[4])).is_some();
+  let refusal =
+    crate::refusal::Refusal::parse(&std::format!("refuses {} {}", pieces[4], pieces[5]))
+      .ok_or_else(|| bad(if code_ok { 5 } else { 4 }))?;
+  std::result::Result::Ok(crate::refusal_entry::RefusalEntry {
+    gate,
+    label,
+    key: row_key,
+    refusal,
+    evidence: key(6)?,
+  })
+}
+
+/// The refusal lines: every line from the first `refusal` line to the line before `check`.
+fn refusal_lines(
+  lines: &[&str],
+) -> std::result::Result<
+  std::vec::Vec<crate::refusal_entry::RefusalEntry>,
+  crate::receipt_problem::ReceiptProblem,
+> {
+  lines
+    .iter()
+    .enumerate()
+    .skip(3)
+    .take(lines.len().saturating_sub(4))
+    .skip_while(|(_, line)| !starts_a_refusal(line))
+    .map(|(index, line)| refusal_entry(index + 1, line))
+    .collect()
 }
 
 #[cfg(test)]
@@ -302,6 +385,7 @@ mod tests {
           row_digest: key("61ffe42afb79685ccfad7d990575985137bc278789012d82f8d031e137141e27"),
         },
       ],
+      refusals: std::vec::Vec::new(),
     }
   }
 
@@ -470,19 +554,19 @@ mod tests {
 
   #[test]
   fn a_wrong_first_line_is_a_bad_header_and_another_version_is_an_unknown_version() {
-    // Test: `v2`, `v01` and a 20-digit version are `UnknownVersion` carrying the digits; a 21-digit version, no
+    // Test: `v3`, `v02` and a 20-digit version are `UnknownVersion` carrying the digits; a 21-digit version, no
     // digits, `v1 `, `v1x`, a different case, a byte order mark and a JSON line are `BadHeader`.
-    // Justification: a newer format must say it is newer (update the tool) and not be mistaken for damage; `v01`
-    // is not `v1`, so the one spelling holds.
+    // Justification: a newer format must say it is newer (update the tool) and not be mistaken for damage; `v02`
+    // is not `v2`, so the one spelling holds.
     let with_header = |header: &str| edited(|pieces| pieces[0] = header.to_string());
     let version = |digits: &str| with_header(&std::format!("typewright-mutate receipt v{digits}"));
     std::assert_eq!(
-      refused(&version("2")),
-      Problem::UnknownVersion { found: "2".into() }
+      refused(&version("3")),
+      Problem::UnknownVersion { found: "3".into() }
     );
     std::assert_eq!(
-      refused(&version("01")),
-      Problem::UnknownVersion { found: "01".into() }
+      refused(&version("02")),
+      Problem::UnknownVersion { found: "02".into() }
     );
     std::assert_eq!(
       refused(&version(&"9".repeat(20))),
@@ -567,19 +651,19 @@ mod tests {
     );
     assert_missing(&std::format!("{GOLDEN}junk\n"), 7, "check");
     for text in [
-      GOLDEN.replacen("check 38fe", "check38fe", 1),
-      GOLDEN.replacen("check 38fe", "Check 38fe", 1),
+      GOLDEN.replacen("check f9f4", "checkf9f4", 1),
+      GOLDEN.replacen("check f9f4", "Check f9f4", 1),
     ] {
       assert_missing(&text, 6, "check");
     }
     for value in [
-      "38fe1addf8c2a59",
-      "38fe1addf8c2a5980",
-      "38FE1ADDF8C2A598",
-      "38fe1addf8c2a59g",
+      "f9f4744acebb187",
+      "f9f4744acebb187d0",
+      "F9F4744ACEBB187D",
+      "f9f4744acebb187g",
       "",
     ] {
-      let text = GOLDEN.replacen("check 38fe1addf8c2a598", &std::format!("check {value}"), 1);
+      let text = GOLDEN.replacen("check f9f4744acebb187d", &std::format!("check {value}"), 1);
       assert_bad_value(&text, 6, "check");
     }
   }
@@ -601,7 +685,7 @@ mod tests {
     );
     std::assert_eq!(
       refused(&edited(
-        |pieces| pieces.insert(3, "check 38fe1addf8c2a598".to_string())
+        |pieces| pieces.insert(3, "check f9f4744acebb187d".to_string())
       )),
       Problem::UnknownField {
         line: 4,
@@ -820,7 +904,7 @@ mod tests {
       ("\t3b5a07da", "\t4b5a07da"),
       ("bash:8fa1c884", "bash:9fa1c884"),
       ("\t61ffe42a", "\t71ffe42a"),
-      ("check 38fe", "check 48fe"),
+      ("check f9f4", "check 48fe"),
     ] {
       let text = GOLDEN.replacen(from, to, 1);
       std::assert_ne!(text, GOLDEN, "the edit {from:?} did not apply");
@@ -952,6 +1036,96 @@ mod tests {
       refused(&one_gate_text),
       Problem::MissingGate {
         name: "mutate".into()
+      }
+    );
+  }
+  /// The fixture receipt with one refusal line, for the `digest` gate's row `D01`.
+  fn with_a_refusal() -> Receipt {
+    let mut receipt = fixture();
+    receipt.refusals.push(crate::refusal_entry::RefusalEntry {
+      gate: "digest".to_string(),
+      label: "D01".to_string(),
+      key: crate::key::Key::of(b"row"),
+      refusal: crate::refusal::Refusal {
+        code: "E0599".to_string(),
+        file: "src/a.rs".to_string(),
+      },
+      evidence: crate::key::Key::of(b"pair"),
+    });
+    receipt
+  }
+
+  #[test]
+  fn refusal_lines_follow_the_gate_lines_round_trip_and_each_column_must_be_in_its_exact_form() {
+    // Test: a receipt with a refusal encodes it as the line after the gate lines, `refusal`,
+    // gate, label, key, code, file and evidence TAB-separated, and decodes back to itself. On line 6 of that text: a
+    // gate line moved after it is an unknown field `gate`; a bad code, a file with a space, a short key, an empty
+    // label are bad values naming their column; six columns name the missing `evidence`; eight are unknown.
+    // Justification: the refusal line is where the receipt names a refusal's evidence; it must have one spelling, and
+    // a receipt with none keeps the version 1 bytes (the golden test), so old receipts still read.
+    let receipt = with_a_refusal();
+    let text = match crate::receipt_encode::receipt_encode(&receipt, &gates()) {
+      Ok(text) => text,
+      Err(problem) => std::panic!("{problem}"),
+    };
+    let line = std::format!(
+      "refusal\tdigest\tD01\t{}\tE0599\tsrc/a.rs\t{}",
+      crate::key::Key::of(b"row").as_str(),
+      crate::key::Key::of(b"pair").as_str()
+    );
+    std::assert_eq!(text.split('\n').nth(5), Some(line.as_str()));
+    std::assert!(text.starts_with("typewright-mutate receipt v2\n"));
+    std::assert_eq!(decode(&text), Ok(receipt));
+    let with_line = |edit: &dyn Fn(&str) -> std::string::String| {
+      let mut pieces: std::vec::Vec<std::string::String> =
+        text.split('\n').map(str::to_string).collect();
+      pieces[5] = edit(&pieces[5]);
+      rechecked(&pieces.join("\n"))
+    };
+    let mut swapped: std::vec::Vec<&str> = text.split('\n').collect();
+    swapped.swap(4, 5);
+    std::assert_eq!(
+      refused(&rechecked(&swapped.join("\n"))),
+      Problem::UnknownField {
+        line: 6,
+        name: "gate".to_string()
+      }
+    );
+    assert_bad_value(
+      &with_line(&|line| line.replace("\tE0599\t", "\tE599\t")),
+      6,
+      "code",
+    );
+    assert_bad_value(
+      &with_line(&|line| line.replace("\tsrc/a.rs\t", "\tsrc/a b.rs\t")),
+      6,
+      "file",
+    );
+    assert_bad_value(
+      &with_line(&|line| line.replacen(crate::key::Key::of(b"row").as_str(), "abc", 1)),
+      6,
+      "key",
+    );
+    assert_bad_value(
+      &with_line(&|line| line.replace("\tD01\t", "\t\t")),
+      6,
+      "label",
+    );
+    assert_missing(
+      &with_line(&|line| {
+        line
+          .rsplit_once('\t')
+          .map(|(head, _)| head.to_string())
+          .unwrap_or_default()
+      }),
+      6,
+      "evidence",
+    );
+    std::assert_eq!(
+      refused(&with_line(&|line| std::format!("{line}\tmore"))),
+      Problem::UnknownField {
+        line: 6,
+        name: "column 8".to_string()
       }
     );
   }

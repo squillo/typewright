@@ -1,7 +1,7 @@
 //! `row_digest`: the digest that commits a receipt entry to every row of its list.
 //!
 //! For each row in LIST order the bytes are `label TAB key TAB verdict LF` (the key as its 64 lowercase digits, the
-//! verdict as `killed` or `expected`); the digest is the SHA-256 of their concatenation. The layout is plain on
+//! verdict as `killed`, `expected` or `refused`); the digest is the SHA-256 of their concatenation. The layout is plain on
 //! purpose: an auditor recomputes it OUTSIDE this crate with `printf` and `shasum -a 256`, the way the pinned goldens
 //! were made. It is unambiguous because a label holds no TAB (the row is split on TAB) and no LF (the list is split
 //! on LF), a key has a fixed width, and the verdict is a closed word. The label is in the digest though not in the
@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:19:30Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the verdict word may also be `refused` (documentation only; no code changed).
 
 /// The digest of `rows`, each `(label, key, verdict)`, in the order given. No rows digest to `Key::of(b"")`.
 pub fn row_digest(

@@ -2,7 +2,7 @@
 //!
 //! This is the plan's phase 4 check ("equal to the bash result mutant by mutant"), as code. A gate's output is one
 //! line per mutant starting with its verdict class (`KILLED`, `SURVIVED`, `EXPECTED`, `INVALID`, `NOT APPLIED`,
-//! `CRASHED`) and its label. The comparison is by CLASS: the failing tests' names and order are not compared (a
+//! `CRASHED`, `REFUSED`) and its label. The comparison is by CLASS: the failing tests' names and order are not compared (a
 //! kill by a different test is still a kill, and `render_row` prints them for people). A mutant that one output has
 //! and the other lacks differs, and so does a KILLED the other calls CRASHED: that disagreement is the soundness
 //! hole phase 1 closed, and it is a finding, not noise.
@@ -10,15 +10,17 @@
 //! Revision History
 //! - 2026-10-28T10:10:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:38Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): `REFUSED` is a verdict class; a new test, appended last.
 
 /// The verdict classes a row line can start with.
-const CLASSES: [&str; 6] = [
+const CLASSES: [&str; 7] = [
   "KILLED",
   "SURVIVED",
   "EXPECTED",
   "INVALID",
   "NOT APPLIED",
   "CRASHED",
+  "REFUSED",
 ];
 
 /// The label and class of a row line, or `None` if the line is not one.
@@ -189,5 +191,26 @@ mod tests {
         .differences
         .is_empty()
     );
+  }
+  #[test]
+  fn a_refused_line_is_a_row_and_a_refusal_the_other_calls_invalid_differs() {
+    // Test: `REFUSED      R1  by: the compiler, E0599 at src/a.rs` is a row of class REFUSED; against an output that
+    // calls R1 INVALID it is one difference, and against one that calls it REFUSED none.
+    // Justification: `compare` is how the bash tool and the orchestrator are held to the same verdicts; a REFUSED
+    // line it did not read would vanish from that check.
+    let refused = "REFUSED      R1  by: the compiler, E0599 at src/a.rs\n";
+    let invalid = "INVALID      R1: did not compile (it tested nothing)\n";
+    let differs = super::compare_outputs(refused, invalid);
+    std::assert_eq!(differs.compared, 1);
+    std::assert_eq!(
+      differs.differences,
+      std::vec![crate::difference::Difference {
+        label: "R1".to_string(),
+        first: std::option::Option::Some("REFUSED"),
+        second: std::option::Option::Some("INVALID")
+      }]
+    );
+    let same = super::compare_outputs(refused, refused);
+    std::assert_eq!((same.compared, same.differences.len()), (1, 0));
   }
 }

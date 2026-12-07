@@ -3,11 +3,14 @@
 //! Counted the way `mutate.sh` counted: a kill (run, served or re-verified) is KILLED, a kill that carries a stale
 //! note is also flagged, a not-applied mutant is "stale", and every row is in `total`. `crashed` is new. A gate
 //! passes only if nothing survived, nothing was invalid, stale or crashed, and at least one row was judged; a
-//! run that measured nothing has not passed.
+//! run that measured nothing has not passed. A `Refused` row (the compiler refused it as its row declares) is counted
+//! with the kills, and a `RefusalUnmet` row with the invalid ones, so the shape of the counts is unchanged.
 //!
 //! Revision History
 //! - 2026-10-28T10:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:03Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): `Refused` is counted with the kills and `RefusalUnmet` with the invalid rows; a new test, appended last.
+//! - 2026-12-07T17:26:01Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the test's `Refused` verdict carries an evidence key; every expectation is unchanged.
 
 /// The counts of one gate's rows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,6 +82,14 @@ impl GateCounts {
             },
             crate::verdict::Verdict::Crashed { .. } => GateCounts {
               crashed: counts.crashed + 1,
+              ..counts
+            },
+            crate::verdict::Verdict::Refused { .. } => GateCounts {
+              killed: counts.killed + 1,
+              ..counts
+            },
+            crate::verdict::Verdict::RefusalUnmet { .. } => GateCounts {
+              invalid: counts.invalid + 1,
               ..counts
             },
           },
@@ -214,5 +225,42 @@ mod tests {
       std::assert!(!super::GateCounts::of(&outcomes).passed(), "{bad:?}");
     }
     std::assert!(!super::GateCounts::of(&[]).passed());
+  }
+  #[test]
+  fn a_refusal_counts_as_a_kill_and_an_unmet_refusal_as_invalid() {
+    // Test: one Refused row and one RefusalUnmet row give total 2, killed 1, invalid 1, nothing else; the Refused row
+    // alone passes the gate and the RefusalUnmet row fails it, beside a kill.
+    // Justification: the ruling: a refusal is counted with the kills and the gate holds; a declaration that this run
+    // did not show (another compile error, or a stale refusal that compiled) fails the gate.
+    let refused = ran(
+      "r",
+      crate::verdict::Verdict::Refused {
+        code: "E0599".to_string(),
+        file: "src/a.rs".to_string(),
+        evidence: crate::key::Key::of(b"e"),
+      },
+    );
+    let unmet = ran(
+      "u",
+      crate::verdict::Verdict::RefusalUnmet {
+        reason: "r".to_string(),
+        tests: std::vec::Vec::new(),
+      },
+    );
+    std::assert_eq!(
+      super::GateCounts::of(&[refused.clone(), unmet.clone()]),
+      super::GateCounts {
+        total: 2,
+        killed: 1,
+        survived: 0,
+        expected: 0,
+        invalid: 1,
+        not_applied: 0,
+        crashed: 0,
+        flagged: 0
+      }
+    );
+    std::assert!(super::GateCounts::of(std::slice::from_ref(&refused)).passed());
+    std::assert!(!super::GateCounts::of(&[killed("a", std::option::Option::None), unmet]).passed());
   }
 }

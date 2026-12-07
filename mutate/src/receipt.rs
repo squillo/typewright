@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:34:41Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): `refusals`, appended last: the declared refusals a receipt must name evidence for.
 
 /// The receipt's file name, at the repository root. The ONE home of the name: the code and the push script's
 /// allow-list read it from here.
@@ -21,6 +22,8 @@ pub struct Receipt {
   pub toolchain: crate::key::Key,
   /// One entry per gate, in the gate table's order.
   pub gates: std::vec::Vec<crate::gate_entry::GateEntry>,
+  /// One entry per row whose note declares a refusal, in gate-table then list order: the evidence each names.
+  pub refusals: std::vec::Vec<crate::refusal_entry::RefusalEntry>,
 }
 
 #[cfg(test)]

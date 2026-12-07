@@ -17,6 +17,7 @@
 //! - 2026-10-28T15:20:00Z @AI(typewright-v1 P14 phase 4): the gate reports `GateEvent`s; the helpers render them with `render_event` and every assertion on the text is unchanged.
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `GATE` has no first stage; one test, appended last, of a gate with one.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:47:07Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): one test, appended last: a refused row leaves a refusal record (gate, label, code, file, base, evidence) under its own ledger key, and runs again on the next run while the kill beside it is served.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -698,6 +699,73 @@ fn every_mutant_is_judged_through_the_gates_first_stage_and_the_baseline_runs_on
       && line.contains("S1-survives")
       && line.contains("tests::fails_on_purpose")),
     "{lines:#?}"
+  );
+  untouched(&repository, &settings)?;
+  Ok(())
+}
+
+#[test]
+fn a_refused_row_leaves_a_refusal_record_and_runs_again_next_time() -> Result<(), Failure> {
+  // Test: a gate of one refused row (`x * "2"`, declaring `refuses E0277 src/lib.rs`) and one killed row passes; the
+  // REFUSED line ends with its evidence; the ledger holds two records: the kill under the mutant's key and, under
+  // `RefusalRecord::ledger_key` of the refused row's key, a refusal record for gate `fixture`, label `R1-refused`,
+  // E0277 at src/lib.rs, under the gate's base, with the same evidence. A second run serves the kill and RUNS the
+  // refused row again (a refusal is never served), REFUSED with the same evidence.
+  // Justification: the owner's ruling "Add refusal record": a REFUSED row must leave evidence that `receipt write`
+  // can name; this is the run writing it, end to end on a real cargo build.
+  let rows = format!(
+    "R1-refused\tfixture/src/lib.rs\tx * 2\tx * \"2\"\t3\trefuses E0277 src/lib.rs\n{}",
+    row("K1-killed", "x * 3")
+  );
+  let (repository, settings) = setup("refusal-record", &rows)?;
+  let (exit, first) = run(&settings, &GATE)?;
+  std::assert_eq!(exit, Exit::Ok, "{first:#?}");
+  let refused_line = first
+    .iter()
+    .find(|line| {
+      line.starts_with("REFUSED      R1-refused  by: the compiler, E0277 at src/lib.rs (evidence ")
+    })
+    .ok_or_else(|| Failure::from(format!("no REFUSED line: {first:#?}")))?
+    .clone();
+  std::assert_eq!(keys(&settings)?, 2);
+  let measured = typewright_mutate::measure_gate::measure_gate(&settings, &GATE, &[])?;
+  let parsed = typewright_mutate::parse_list::parse_list(&rows)?;
+  let key = typewright_mutate::mutant_key::mutant_key(&measured.base, &parsed[0]);
+  let stored = match typewright_mutate::ledger_get::ledger_get(
+    &settings.ledger,
+    &typewright_mutate::refusal_record::RefusalRecord::ledger_key(&key),
+  ) {
+    typewright_mutate::lookup::Lookup::Hit(record) => record,
+    other => return Err(Failure::from(format!("no refusal record: {other:?}"))),
+  };
+  let record = typewright_mutate::refusal_record::RefusalRecord::from_ledger(&stored, &key)?;
+  std::assert_eq!(
+    (
+      record.gate.as_str(),
+      record.label.as_str(),
+      record.refusal.text(),
+      &record.base
+    ),
+    (
+      "fixture",
+      "R1-refused",
+      "refuses E0277 src/lib.rs".to_string(),
+      &measured.base
+    )
+  );
+  std::assert!(
+    refused_line.ends_with(&format!("(evidence {})", record.evidence.as_str())),
+    "{refused_line}"
+  );
+  let (exit, second) = run(&settings, &GATE)?;
+  std::assert_eq!(exit, Exit::Ok, "{second:#?}");
+  std::assert!(second.contains(&refused_line), "{second:#?}");
+  std::assert!(
+    has(
+      &second,
+      "KILLED       K1-killed  by: tests::doubles_two (served from ledger)"
+    ),
+    "{second:#?}"
   );
   untouched(&repository, &settings)?;
   Ok(())

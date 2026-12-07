@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T21:52:55Z @AI(typewright-v1 receipt v2, on the owner's ruling "v2, test example to v3 (Recommended)"): the golden receipt now starts with the v2 header, so its check is `f9f4744acebb187d`, made outside the crate with `head -c 721 FILE | shasum -a 256 | cut -c1-16`.
 
 /// The check of `body`: sixteen lowercase hex digits.
 pub fn receipt_check(body: &str) -> std::string::String {
@@ -57,14 +58,14 @@ mod tests {
   #[test]
   fn the_golden_body_has_the_check_made_outside_the_crate() {
     // Test: the golden file is 744 bytes; minus its last line it is a 721-byte body whose check is
-    // `38fe1addf8c2a598`, and the golden's last line is `check ` followed by that value.
+    // `f9f4744acebb187d`, and the golden's last line is `check ` followed by that value.
     // Justification: the value was made twice with `shasum -a 256` over the body, outside the crate, and
     // `head -c 721 FILE | shasum -a 256 | cut -c1-16` reproduces it from the file. A check computed over anything
     // but the body (the `check` prefix included, a trimmed body) cannot equal it.
     std::assert_eq!(GOLDEN.len(), 744);
     std::assert_eq!(golden_body().len(), 721);
-    std::assert_eq!(super::receipt_check(golden_body()), "38fe1addf8c2a598");
-    std::assert_eq!(&GOLDEN[721..], "check 38fe1addf8c2a598\n");
+    std::assert_eq!(super::receipt_check(golden_body()), "f9f4744acebb187d");
+    std::assert_eq!(&GOLDEN[721..], "check f9f4744acebb187d\n");
   }
 
   #[test]

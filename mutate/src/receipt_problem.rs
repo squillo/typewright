@@ -15,6 +15,8 @@
 //! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
 //! - 2026-11-06T20:43:29Z @AI(typewright-v1 P14 phase 5, orchestrator): a test of `NAME_CUT` and `cut` themselves (they were pinned only through one caller); found when the mutation rows were written.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:34:42Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): `RefusalRecord` (write: no usable refusal record, exit 2) and `RefusalMismatch` (verify: the receipt's refusal lines and the tree's declarations differ, exit 1), appended last.
+//! - 2026-12-07T21:28:23Z @AI(typewright-v1 receipt v2, on the owner's ruling "v2, test example to v3 (Recommended)"): the unknown-field message names receipt v2, and the unknown-version display example is now `v3`.
 
 /// A reason a receipt cannot be read, trusted, built or written.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -80,7 +82,7 @@ pub enum ReceiptProblem {
     field: std::string::String,
   },
   /// A line or column the format does not have.
-  #[error("line {line}: {name:?} is not a field of receipt v1")]
+  #[error("line {line}: {name:?} is not a field of receipt v2")]
   UnknownField {
     /// The 1-based line.
     line: usize,
@@ -342,6 +344,26 @@ pub enum ReceiptProblem {
     /// Why.
     reason: std::string::String,
   },
+  /// A row declares a refusal and the ledger holds no refusal record that certifies it (appended LAST).
+  #[error("gate `{gate}`: no usable refusal record for `{label}`: {reason}")]
+  RefusalRecord {
+    /// The gate.
+    gate: std::string::String,
+    /// The row's label.
+    label: std::string::String,
+    /// Why.
+    reason: std::string::String,
+  },
+  /// The receipt's `refusal` lines and the tree's declared refusals differ (appended LAST).
+  #[error("gate `{gate}`: the refusal of `{label}` does not match the receipt: {reason}")]
+  RefusalMismatch {
+    /// The gate.
+    gate: std::string::String,
+    /// The row's label.
+    label: std::string::String,
+    /// How.
+    reason: std::string::String,
+  },
 }
 
 impl ReceiptProblem {
@@ -363,7 +385,8 @@ impl ReceiptProblem {
       | Self::RowCountMismatch { .. }
       | Self::RowDigestMismatch { .. }
       | Self::TreeStale { .. }
-      | Self::BashNotClean { .. } => crate::gate_exit::GateExit::Failed,
+      | Self::BashNotClean { .. }
+      | Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Failed,
       Self::Absent { .. }
       | Self::Unreadable { .. }
       | Self::Oversize { .. }
@@ -382,7 +405,8 @@ impl ReceiptProblem {
       | Self::RecordUnreadable { .. }
       | Self::RecordBaseMismatch { .. }
       | Self::BashSummary { .. }
-      | Self::WriteFailed { .. } => crate::gate_exit::GateExit::Refused,
+      | Self::WriteFailed { .. }
+      | Self::RefusalRecord { .. } => crate::gate_exit::GateExit::Refused,
       Self::TreeMoved { .. } => crate::gate_exit::GateExit::TreeChanged,
       Self::Pending { .. } => crate::gate_exit::GateExit::JournalPending,
       Self::Measure { error, .. } => crate::error_exit::error_exit(error),
@@ -478,8 +502,8 @@ mod tests {
       ),
       case(
         2,
-        Problem::UnknownVersion { found: t("2") },
-        &["v\"2\"", "not known to this tool", "update the tool"]
+        Problem::UnknownVersion { found: t("3") },
+        &["v\"3\"", "not known to this tool", "update the tool"]
       ),
     ]
   }
@@ -500,7 +524,7 @@ mod tests {
           line: 9,
           name: t("gatex")
         },
-        &["line 9", "\"gatex\"", "not a field of receipt v1"]
+        &["line 9", "\"gatex\"", "not a field of receipt v2"]
       ),
       case(
         2,
@@ -980,5 +1004,28 @@ mod tests {
     let wide = Problem::cut(&"\u{e9}".repeat(49));
     std::assert_eq!(wide, "\u{e9}".repeat(48));
     std::assert_eq!(wide.len(), 96);
+  }
+  #[test]
+  fn a_refusal_record_problem_is_a_refusal_and_a_refusal_mismatch_is_a_failure() {
+    // Test: `RefusalRecord` exits 2 and names the gate, label and reason; `RefusalMismatch` exits 1 and names them.
+    // Justification: a write that cannot certify a refusal is a refused input (as a missing kill record is); a receipt
+    // whose refusal lines contradict the tree is a failed check (as a count mismatch is).
+    let record = Problem::RefusalRecord {
+      gate: t("printer"),
+      label: t("X862"),
+      reason: t("no record"),
+    };
+    let mismatch = Problem::RefusalMismatch {
+      gate: t("printer"),
+      label: t("X862"),
+      reason: t("not named"),
+    };
+    std::assert_eq!((record.exit().code(), mismatch.exit().code()), (2, 1));
+    for problem in [record, mismatch] {
+      let text = problem.to_string();
+      for phrase in ["printer", "X862"] {
+        std::assert!(text.contains(phrase), "{text}");
+      }
+    }
   }
 }

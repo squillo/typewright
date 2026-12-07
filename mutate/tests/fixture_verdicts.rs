@@ -24,6 +24,8 @@
 //! - 2026-10-26T12:35:00Z @AI(typewright-v1 P14 phase 2): the leftover-process check matches this run's scratch path, not the bare name `mutate_fixture`.
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the two contexts have no first stage (`first`); every expectation is unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:21:36Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a second test, appended last: the REFUSED verdict on `tests/fixture_refusals.tsv`, judged by `run_mutant` and by `scripts/mutate.sh` on one copy, with byte-identical row and summary lines; the first test and its expectations are unchanged.
+//! - 2026-12-07T17:26:02Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the parity test reads R1's evidence and holds both judges to the same `(evidence ...)` digest, byte for byte.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -208,5 +210,134 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
     "a fixture test process survived the time limit: {}",
     String::from_utf8_lossy(&leftover.stdout)
   );
+  Ok(())
+}
+
+/// A scratch repository for the refusal rows: the fixture crate at its tracked path, the bash tool at
+/// `scripts/mutate.sh` and the refusal list at `scripts/refusals.tsv`. Returns the repository and the fixture's bytes.
+fn refusal_repository(scratch: &std::path::Path) -> Result<(std::path::PathBuf, Vec<u8>), Failure> {
+  let _ = std::fs::remove_dir_all(scratch);
+  let root = scratch.join("repository");
+  let directory = root.join("mutate/tests/fixture");
+  std::fs::create_dir_all(directory.join("src"))?;
+  std::fs::create_dir_all(root.join("scripts"))?;
+  let tracked = repository()?;
+  for name in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
+    std::fs::copy(
+      tracked.join("mutate/tests/fixture").join(name),
+      directory.join(name),
+    )?;
+  }
+  std::fs::copy(
+    tracked.join("scripts/mutate.sh"),
+    root.join("scripts/mutate.sh"),
+  )?;
+  std::fs::copy(
+    tracked.join("mutate/tests/fixture_refusals.tsv"),
+    root.join("scripts/refusals.tsv"),
+  )?;
+  let original = std::fs::read(directory.join("src/lib.rs"))?;
+  Ok((root, original))
+}
+
+#[test]
+fn a_declared_refusal_gets_the_same_verdict_from_the_bash_tool_and_the_orchestrator()
+-> Result<(), Failure> {
+  // Test: the five rows of `tests/fixture_refusals.tsv`, run by `run_mutant`, give Refused (E0277 at src/lib.rs) for
+  // the row whose build fails as it declares; INVALID (`RefusalUnmet`) for the same failed build declared with another
+  // code and with another file; and INVALID calling the refusal stale for a mutant that compiles and is killed, and
+  // for one that compiles and survives. The fixture is restored after each. Then `scripts/mutate.sh` judges the same
+  // list on the same copy and prints, byte for byte, the orchestrator's row lines (`render_row`) and summary
+  // (`render_summary`: `1 KILLED`, `4 INVALID`, the `1 REFUSED` line, `MUTATION GATE FAILED`), exiting 1.
+  // Justification: the ruling's three cases (code and file match; code or file differ; the stale-declaration rule)
+  // on a real cargo build, and the parity of the two judges, the bash tool being the independent instrument.
+  let scratch = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("refusal-copy");
+  let (root, original) = refusal_repository(&scratch)?;
+  let directory = root.join("mutate/tests/fixture");
+  let journal = scratch.join("journal");
+  let rows = typewright_mutate::read_list::read_list(&root.join("scripts/refusals.tsv"))?;
+  let context = typewright_mutate::mutant_context::MutantContext {
+    repository: &root,
+    directory: &directory,
+    flags: &[],
+    environment: &[],
+    timeout: ORDINARY,
+    journal: &journal,
+    first: &[],
+  };
+  let mut outcomes = Vec::new();
+  for row in &rows {
+    let verdict = typewright_mutate::run_mutant::run_mutant(&context, row)?;
+    std::assert_eq!(
+      std::fs::read(directory.join("src/lib.rs"))?,
+      original,
+      "{}: the fixture was not restored",
+      row.label
+    );
+    outcomes.push((
+      row.label.clone(),
+      typewright_mutate::row_outcome::RowOutcome::Ran(verdict),
+    ));
+  }
+  let unmet = |reason: &str, tests: &[&str]| Verdict::RefusalUnmet {
+    reason: reason.to_string(),
+    tests: tests.iter().map(|name| name.to_string()).collect(),
+  };
+  // The evidence is the digest of the compiler's two lines; its value is checked against the bash tool's, which
+  // extracts the lines with awk and hashes them with `shasum`, by the byte-for-byte comparison below.
+  let evidence = match outcomes.first() {
+    Some((
+      _,
+      typewright_mutate::row_outcome::RowOutcome::Ran(Verdict::Refused { evidence, .. }),
+    )) => evidence.clone(),
+    other => {
+      return Err(Failure::from(format!(
+        "R1-refused was not refused: {other:?}"
+      )));
+    }
+  };
+  std::assert_eq!(
+    outcomes
+      .iter()
+      .map(|(label, outcome)| (label.as_str(), outcome.clone()))
+      .collect::<Vec<_>>(),
+    [
+      ("R1-refused", Verdict::Refused { code: "E0277".to_string(), file: "src/lib.rs".to_string(), evidence }),
+      ("R2-another-code", unmet("did not compile, but not with E0308 at src/lib.rs as `refuses E0308 src/lib.rs` says (it tested nothing)", &[])),
+      ("R3-another-file", unmet("did not compile, but not with E0277 at src/main.rs as `refuses E0277 src/main.rs` says (it tested nothing)", &[])),
+      ("R4-stale-and-killed", unmet("compiled, so `refuses E0277 src/lib.rs` is a stale refusal; the tests killed it", &["tests::doubles_two"])),
+      ("R5-stale-and-survived", unmet("compiled, so `refuses E0277 src/lib.rs` is a stale refusal; the tests passed", &[])),
+    ]
+    .map(|(label, verdict)| (label, typewright_mutate::row_outcome::RowOutcome::Ran(verdict)))
+  );
+  let expected: String = std::iter::once(String::from(
+    "mutation gate: scripts/refusals.tsv, tests run in mutate/tests/fixture/",
+  ))
+  .chain(std::iter::once(String::from(
+    "baseline: the unmutated tree passes its judge",
+  )))
+  .chain(
+    outcomes
+      .iter()
+      .map(|(label, outcome)| typewright_mutate::render_row::render_row(label, outcome)),
+  )
+  .chain(typewright_mutate::render_summary::render_summary(&outcomes))
+  .map(|line| line + "\n")
+  .collect();
+  std::assert!(
+    expected.contains("== of the 1 kills, 1 REFUSED: "),
+    "{expected}"
+  );
+  let bash = std::process::Command::new("bash")
+    .args([
+      "scripts/mutate.sh",
+      "scripts/refusals.tsv",
+      "mutate/tests/fixture",
+    ])
+    .current_dir(&root)
+    .output()?;
+  std::assert_eq!(String::from_utf8(bash.stdout)?, expected);
+  std::assert_eq!(bash.status.code(), Some(1));
+  std::assert_eq!(std::fs::read(directory.join("src/lib.rs"))?, original);
   Ok(())
 }

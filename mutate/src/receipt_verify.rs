@@ -7,13 +7,18 @@
 //! BY NAME, never by position: one the receipt lacks is `MissingGate`, and one the facts lack comes last as
 //! `ExtraGate`. The tree is compared only for the gate whose facts carry one (the bash-judged `mutate` gate); a
 //! receipt that judges a gate by the other kind than the facts do is `WrongJudge`, so the comparison can never be
-//! skipped by a receipt that simply claims the other judge. An empty answer means the receipt is what `write` would
+//! skipped by a receipt that simply claims the other judge. Last come the refusals (`refusal_problems`): every row
+//! whose note declares a refusal must have exactly one `refusal` line naming its gate, label, key, code and file, and
+//! every `refusal` line must be such a row's, in the facts' order. The evidence on a line is named, not recomputed:
+//! verify runs no compiler. An empty answer means the receipt is what `write` would
 //! produce for this tree. Which problem exits how is the problem's own (`ReceiptProblem::exit`).
 //!
 //! Revision History
 //! - 2026-11-06T19:48:02Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
 //! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:19:15Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the `killed` count includes refused rows, as `receipt_build` writes it; a new test, appended last.
+//! - 2026-12-07T16:36:36Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the refusals are checked last (`refusal_problems`, appended last): a declared refusal with no `refusal` line, a line no row declares or one named twice, and lines out of order are each a `RefusalMismatch`.
 
 /// Every problem in `receipt` against `facts`, in the documented order; empty when they agree.
 pub fn receipt_verify(
@@ -61,6 +66,7 @@ pub fn receipt_verify(
         name: crate::receipt_problem::ReceiptProblem::cut(&entry.name),
       }),
   );
+  problems.extend(refusal_problems(receipt, facts));
   problems
 }
 
@@ -102,7 +108,8 @@ fn gate_problems(
   problems
 }
 
-/// One problem per count that differs: `rows`, then `killed`, then `expected`, derived from the measured rows.
+/// One problem per count that differs: `rows`, then `killed` (refused rows included), then `expected`, derived from the
+/// measured rows.
 fn count_problems(
   entry: &crate::gate_entry::GateEntry,
   measured: &crate::gate_facts::GateFacts,
@@ -114,12 +121,13 @@ fn count_problems(
       .filter(|(_, _, verdict)| *verdict == wanted)
       .count()
   };
+  let refused = count(crate::row_verdict::RowVerdict::Refused);
   [
     ("rows", entry.rows, measured.rows.len()),
     (
       "killed",
       entry.killed,
-      count(crate::row_verdict::RowVerdict::Killed),
+      refused + count(crate::row_verdict::RowVerdict::Killed),
     ),
     (
       "expected",
@@ -166,6 +174,80 @@ fn tree_problem(
   }
 }
 
+/// Every way the receipt's `refusal` lines differ from the declared refusals of `facts`: a declared refusal with no
+/// line, a line that no row declares (or that repeats one), and, when neither, lines out of the facts' order.
+fn refusal_problems(
+  receipt: &crate::receipt::Receipt,
+  facts: &crate::receipt_facts::Facts,
+) -> std::vec::Vec<crate::receipt_problem::ReceiptProblem> {
+  let declared: std::vec::Vec<(&str, &str, &crate::key::Key, &crate::refusal::Refusal)> = facts
+    .gates
+    .iter()
+    .flat_map(|gate| {
+      gate
+        .refusals
+        .iter()
+        .map(|(label, key, refusal)| (gate.name.as_str(), label.as_str(), key, refusal))
+    })
+    .collect();
+  let named: std::vec::Vec<(&str, &str, &crate::key::Key, &crate::refusal::Refusal)> = receipt
+    .refusals
+    .iter()
+    .map(|entry| {
+      (
+        entry.gate.as_str(),
+        entry.label.as_str(),
+        &entry.key,
+        &entry.refusal,
+      )
+    })
+    .collect();
+  let mismatch =
+    |(gate, label, _, refusal): &(&str, &str, &crate::key::Key, &crate::refusal::Refusal),
+     reason: &str| {
+      crate::receipt_problem::ReceiptProblem::RefusalMismatch {
+        gate: crate::receipt_problem::ReceiptProblem::cut(gate),
+        label: crate::receipt_problem::ReceiptProblem::cut(label),
+        reason: std::format!("`{}`: {reason}", refusal.text()),
+      }
+    };
+  let mut problems: std::vec::Vec<crate::receipt_problem::ReceiptProblem> = declared
+    .iter()
+    .filter(|row| !named.contains(row))
+    .map(|row| {
+      mismatch(
+        row,
+        "the row declares it and the receipt names no refusal record for it",
+      )
+    })
+    .collect();
+  problems.extend(named.iter().enumerate().filter_map(|(index, line)| {
+    if !declared.contains(line) {
+      std::option::Option::Some(mismatch(
+        line,
+        "the receipt names a refusal record that no row of this key declares",
+      ))
+    } else if named[..index].contains(line) {
+      std::option::Option::Some(mismatch(line, "the receipt names it twice"))
+    } else {
+      std::option::Option::None
+    }
+  }));
+  if problems.is_empty()
+    && let std::option::Option::Some(line) = named
+      .iter()
+      .zip(&declared)
+      .find(|(a, b)| a != b)
+      .map(|(a, _)| a)
+  {
+    problems.push(mismatch(
+      line,
+      "the refusal lines are not in the list's order",
+    ));
+  }
+  problems
+}
+
 #[cfg(test)]
 mod tests {
   type Problem = crate::receipt_problem::ReceiptProblem;
@@ -195,6 +277,30 @@ mod tests {
     )
   }
 
+  /// The declared refusals of `rows`: each refused row declares `refuses E0599 src/a.rs`.
+  fn declared(
+    rows: &Rows,
+  ) -> std::vec::Vec<(
+    std::string::String,
+    crate::key::Key,
+    crate::refusal::Refusal,
+  )> {
+    rows
+      .iter()
+      .filter(|(_, _, verdict)| *verdict == crate::row_verdict::RowVerdict::Refused)
+      .map(|(label, key, _)| {
+        (
+          label.clone(),
+          key.clone(),
+          crate::refusal::Refusal {
+            code: "E0599".to_string(),
+            file: "src/a.rs".to_string(),
+          },
+        )
+      })
+      .collect()
+  }
+
   fn gate_facts(
     name: &str,
     tree: std::option::Option<crate::key::Key>,
@@ -205,6 +311,7 @@ mod tests {
       list: std::format!("mutants-{name}.tsv"),
       list_digest: key(&std::format!("list {name}")),
       base: key(&std::format!("base {name}")),
+      refusals: declared(&rows),
       rows,
       tree,
     }
@@ -260,6 +367,22 @@ mod tests {
       instrument: facts.instrument.clone(),
       toolchain: facts.toolchain.clone(),
       gates: facts.gates.iter().map(entry_for).collect(),
+      refusals: facts
+        .gates
+        .iter()
+        .flat_map(|gate| {
+          gate
+            .refusals
+            .iter()
+            .map(|(label, key, refusal)| crate::refusal_entry::RefusalEntry {
+              gate: gate.name.clone(),
+              label: label.clone(),
+              key: key.clone(),
+              refusal: refusal.clone(),
+              evidence: crate::key::Key::of(label.as_bytes()),
+            })
+        })
+        .collect(),
     }
   }
 
@@ -272,6 +395,7 @@ mod tests {
       Problem::RowCountMismatch { field, .. } => field.to_string(),
       Problem::RowDigestMismatch { .. } => "row_digest".to_string(),
       Problem::TreeStale { .. } => "tree".to_string(),
+      Problem::RefusalMismatch { .. } => "refusal".to_string(),
       other => std::panic!("unexpected problem {other:?}"),
     }
   }
@@ -579,6 +703,76 @@ mod tests {
         "row_digest",
         "tree",
       ]
+    );
+  }
+  #[test]
+  fn a_refused_row_is_counted_in_killed_and_must_be_named_on_a_refusal_line() {
+    // Test: a gate of one killed and one refused row verifies against an entry with 2 killed and one refusal line;
+    // the same receipt with 1 killed is a `killed` count problem; without its refusal line it is a refusal problem;
+    // with a second copy of the line, a refusal problem; and facts in which the row no longer declares the refusal
+    // (it is a killed row now) give a row digest problem AND a refusal problem.
+    // Justification: the refusal is in `killed`, in the digest's word, and on its own evidence line; each must be
+    // checked, or a refusal could lose its evidence, or keep evidence for a declaration that is gone, unseen.
+    let rows = std::vec![
+      row("P01", KILLED),
+      row("P02", crate::row_verdict::RowVerdict::Refused)
+    ];
+    let measured = crate::receipt_facts::Facts {
+      instrument: key("instrument"),
+      toolchain: key("toolchain"),
+      gates: std::vec![gate_facts("printer", std::option::Option::None, rows)],
+    };
+    let receipt = receipt_for(&measured);
+    std::assert_eq!((receipt.gates[0].killed, receipt.refusals.len()), (1, 1));
+    let mut receipt = receipt;
+    receipt.gates[0].killed = 2;
+    let kinds = |receipt: &crate::receipt::Receipt, facts: &crate::receipt_facts::Facts| {
+      super::receipt_verify(receipt, facts)
+        .iter()
+        .map(kind)
+        .collect::<std::vec::Vec<_>>()
+    };
+    std::assert_eq!(super::receipt_verify(&receipt, &measured), std::vec![]);
+    let mut short = receipt.clone();
+    short.gates[0].killed = 1;
+    std::assert_eq!(kinds(&short, &measured), ["killed"]);
+    let mut unnamed = receipt.clone();
+    unnamed.refusals.clear();
+    std::assert_eq!(kinds(&unnamed, &measured), ["refusal"]);
+    let mut twice = receipt.clone();
+    twice.refusals.push(twice.refusals[0].clone());
+    std::assert_eq!(kinds(&twice, &measured), ["refusal"]);
+    let mut as_killed = measured.clone();
+    as_killed.gates[0].rows[1].2 = KILLED;
+    as_killed.gates[0].refusals.clear();
+    std::assert_eq!(kinds(&receipt, &as_killed), ["row_digest", "refusal"]);
+  }
+  #[test]
+  fn refusal_lines_out_of_the_lists_order_are_a_refusal_problem() {
+    // Test: a gate with two refused rows verifies with its two lines in list order, and the same two lines swapped
+    // give exactly one refusal problem.
+    // Justification: the receipt has one spelling; two orders of the same lines would be two byte strings for one
+    // receipt, and the decoder cannot see the list's order, so verify must.
+    let rows = std::vec![
+      row("P01", crate::row_verdict::RowVerdict::Refused),
+      row("P02", crate::row_verdict::RowVerdict::Refused)
+    ];
+    let measured = crate::receipt_facts::Facts {
+      instrument: key("instrument"),
+      toolchain: key("toolchain"),
+      gates: std::vec![gate_facts("printer", std::option::Option::None, rows)],
+    };
+    let mut receipt = receipt_for(&measured);
+    receipt.gates[0].killed = 2;
+    std::assert_eq!(super::receipt_verify(&receipt, &measured), std::vec![]);
+    let mut swapped = receipt.clone();
+    swapped.refusals.swap(0, 1);
+    std::assert_eq!(
+      super::receipt_verify(&swapped, &measured)
+        .iter()
+        .map(kind)
+        .collect::<std::vec::Vec<_>>(),
+      ["refusal"]
     );
   }
 }

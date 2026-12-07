@@ -5,11 +5,15 @@
 //! test named in libtest's failure list failed. Everything else answers `None` and is re-run every time: a
 //! survivor is a gap to be re-reported, an `Expected` one carries a note a person may change, `Invalid` and
 //! `NotApplied` are about the list, and `Crashed` is "could not measure" (the design book ch15 §78), which must
-//! never be served as if it had been measured.
+//! never be served as if it had been measured. A `Refused` row is not a kill record either: its key does not cover its
+//! note, so a served kill could not say which declaration it proved. A refusal leaves a `RefusalRecord` instead, under
+//! a key of its own, which is never served and is read only by `receipt write`.
 //!
 //! Revision History
 //! - 2026-10-28T00:15:00Z @AI(typewright-v1 P14 phase 3): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:38Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a `Refused` verdict is never a record (documented, and a new test appended last; the code is unchanged).
+//! - 2026-12-07T16:36:14Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the module note points at `RefusalRecord`, the record a refusal leaves (documentation only; no code changed).
 
 /// The record of `verdict` for the mutant keyed `key` in the gate whose base is `base`, if it is a kill.
 pub fn kill_record(
@@ -89,6 +93,25 @@ mod tests {
       crate::verdict::Verdict::Killed {
         tests: std::vec::Vec::new(),
         stale_note: std::option::Option::None,
+      },
+    ] {
+      std::assert_eq!(made(&verdict), std::option::Option::None, "{verdict:?}");
+    }
+  }
+  #[test]
+  fn a_refusal_and_an_unmet_refusal_are_never_records() {
+    // Test: `Refused` and `RefusalUnmet` give `None`.
+    // Justification: a served record is shown as a KILLED line by its tests; a refusal served so would lose the
+    // declaration it proved, and a later edit of the note would be served the old answer.
+    for verdict in [
+      crate::verdict::Verdict::Refused {
+        code: "E0599".to_string(),
+        file: "src/a.rs".to_string(),
+        evidence: crate::key::Key::of(b"e"),
+      },
+      crate::verdict::Verdict::RefusalUnmet {
+        reason: "r".to_string(),
+        tests: std::vec::Vec::new(),
       },
     ] {
       std::assert_eq!(made(&verdict), std::option::Option::None, "{verdict:?}");

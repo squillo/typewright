@@ -10,7 +10,8 @@
 //!    named a failing test); its result is KEPT as a `Result` and the file is restored BEFORE that result is looked
 //!    at, so an error from either stage can never leave a mutation behind;
 //! 4. the restore is verified (`AppliedEdit::restore`), and a failure there is an error, not a verdict;
-//! 5. only then is the run classified and the verdict decided.
+//! 5. only then is the run classified and the verdict decided: by `decide_refusal` when the row's note declares a
+//!    refusal (`Refusal`), which reads the build log, and by `decide_verdict` otherwise.
 //!
 //! Revision History
 //! - 2026-10-26T08:45:00Z @AI(typewright-v1 P14 phase 2): NEW.
@@ -18,6 +19,7 @@
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the judge runs through `staged_judge`.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:17:54Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a row whose note declares a refusal is decided by `decide_refusal` over the judge's log; every other row as before.
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(
@@ -86,10 +88,15 @@ pub fn run_mutant(
   edit.restore()?;
   let run = run?;
   let judged = crate::classify_judge::classify_judge(run.exit_code, run.timed_out, &run.output);
-  std::result::Result::Ok(crate::decide_verdict::decide_verdict(
-    judged,
-    row.note.as_deref(),
-  ))
+  match row.note.as_deref().and_then(crate::refusal::Refusal::parse) {
+    std::option::Option::Some(refusal) => std::result::Result::Ok(
+      crate::decide_refusal::decide_refusal(judged, &refusal, &run.output),
+    ),
+    std::option::Option::None => std::result::Result::Ok(crate::decide_verdict::decide_verdict(
+      judged,
+      row.note.as_deref(),
+    )),
+  }
 }
 
 #[cfg(test)]

@@ -855,11 +855,11 @@ X853-unary-call-drops-argument	src/rust/fn1.rs	std::vec![arg.expr().clone()]	std
 X854-unary-call-forgets-callee	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	arg.refs().to_vec()	1	-
 X855-unary-call-forgets-argument	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	self.refs().to_vec()	1	-
 X857-string-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	3	-
-X858-boolean-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	4	-
-X859-unknown-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	5	-
+X858-boolean-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	4	refuses E0599 src/examples/extension_popup.rs
+X859-unknown-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	5	refuses E0599 src/examples/extension_popup.rs
 X860-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	6	-
 X861-readonly-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	7	-
-X862-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	8	-
+X862-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	8	refuses E0599 src/examples/load_more.rs
 X863-map-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	9	-
 X864-unwrap-only-once	src/rust/awaited.rs	type Value = T::Value;	type Value = T;	1	-
 X865-nullable-loses-alternative	src/rust/awaited.rs	type Value = crate::rust::nullable::Nullable<T::Value>;	type Value = T::Value;	1	-

@@ -8,7 +8,14 @@
 //! is never asked about it (CD-3: a note row leaves no record, and the list alone decides its verdict). For the bash
 //! gate the verdict comes from the evidence, never from the ledger: it must be present, its total must equal the list's
 //! row count, and it must report no survivor, no invalid mutant and no mutant that was not applied. Evidence given for a
-//! table with no bash gate is ignored. `killed` and `expected` are always counted from the list's own verdicts.
+//! table with no bash gate is ignored. `killed` and `expected` are always counted from the list's own verdicts. A row
+//! whose note declares a refusal is `refused`: it is counted in `killed`, and its word in the row digest is what tells it
+//! apart.
+//!
+//! A row whose note declares a refusal needs a REFUSAL RECORD (`RefusalRecord`, stored under its own ledger key), made
+//! under this gate's base, by this gate, for exactly the declared code and file; its evidence is copied into the
+//! receipt's `refusal` line. This holds for every gate, the bash-judged one included: the bash tool keeps no ledger, so
+//! a refusal declared in its list cannot be certified and is refused (fail closed).
 //!
 //! Problems come in table order, then row order; nothing is returned as a receipt when any problem exists.
 //!
@@ -16,6 +23,8 @@
 //! - 2026-11-06T19:47:59Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
 //! - 2026-11-06T20:49:58Z @AI(typewright-v1 P14 phase 5, lane L11-T): one test no row could be killed by before: a bash gate whose facts carry no measured tree is refused naming the gate.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:19:15Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a refused row is counted in `killed` and the ledger is never asked about it; a new test, appended last.
+//! - 2026-12-07T16:35:52Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): a declared refusal needs a refusal record under this gate's base for exactly the declared code and file, and its evidence goes into the receipt (`refusal_entry`, appended last); a refused row was certified by the list alone before.
 
 /// The bash gate's judge, or why its facts cannot give one.
 fn judged_by(
@@ -138,7 +147,8 @@ fn entry(
     list_digest: gate.list_digest.clone(),
     base: gate.base.clone(),
     rows: gate.rows.len(),
-    killed: count(crate::row_verdict::RowVerdict::Killed),
+    killed: count(crate::row_verdict::RowVerdict::Killed)
+      + count(crate::row_verdict::RowVerdict::Refused),
     expected: count(crate::row_verdict::RowVerdict::Expected),
     judged_by,
     row_digest: crate::row_digest::row_digest(&gate.rows),
@@ -157,6 +167,7 @@ pub fn receipt_build(
 > {
   let mut problems = std::vec::Vec::new();
   let mut entries = std::vec::Vec::new();
+  let mut refusals = std::vec::Vec::new();
   for gate in &facts.gates {
     problems.extend(if gate.name == crate::select_gates::BASH_ONLY_GATE {
       bash_problems(gate, evidence)
@@ -167,6 +178,12 @@ pub fn receipt_build(
       std::result::Result::Ok(judged) => entries.push(entry(gate, judged)),
       std::result::Result::Err(problem) => problems.push(problem),
     }
+    for (label, key, refusal) in &gate.refusals {
+      match refusal_entry(gate, label, key, refusal, lookup) {
+        std::result::Result::Ok(entry) => refusals.push(entry),
+        std::result::Result::Err(problem) => problems.push(problem),
+      }
+    }
   }
   if !problems.is_empty() {
     return std::result::Result::Err(problems);
@@ -175,6 +192,59 @@ pub fn receipt_build(
     instrument: facts.instrument.clone(),
     toolchain: facts.toolchain.clone(),
     gates: entries,
+    refusals,
+  })
+}
+
+/// The receipt's entry for the row `label` (key `key`) of `gate`, which declares `refusal`, from its refusal record;
+/// or why the ledger cannot certify it.
+fn refusal_entry(
+  gate: &crate::gate_facts::GateFacts,
+  label: &str,
+  key: &crate::key::Key,
+  refusal: &crate::refusal::Refusal,
+  lookup: &dyn Fn(&crate::key::Key) -> crate::lookup::Lookup,
+) -> std::result::Result<crate::refusal_entry::RefusalEntry, crate::receipt_problem::ReceiptProblem>
+{
+  let problem =
+    |reason: std::string::String| crate::receipt_problem::ReceiptProblem::RefusalRecord {
+      gate: gate.name.clone(),
+      label: label.to_string(),
+      reason,
+    };
+  let record = match lookup(&crate::refusal_record::RefusalRecord::ledger_key(key)) {
+    crate::lookup::Lookup::Hit(record) => {
+      crate::refusal_record::RefusalRecord::from_ledger(&record, key).map_err(problem)?
+    }
+    crate::lookup::Lookup::Miss => {
+      return std::result::Result::Err(problem(std::format!(
+        "the ledger holds no refusal record for key {}: run the gate so the compiler's refusal is recorded",
+        key.as_str()
+      )));
+    }
+    crate::lookup::Lookup::Unreadable(reason) => return std::result::Result::Err(problem(reason)),
+  };
+  if record.base != gate.base {
+    return std::result::Result::Err(problem(std::format!(
+      "it was recorded under base {}, not this gate's {}",
+      record.base.as_str(),
+      gate.base.as_str()
+    )));
+  }
+  if record.gate != gate.name || record.refusal != *refusal {
+    return std::result::Result::Err(problem(std::format!(
+      "it records `{}` in gate `{}`, and the row declares `{}`",
+      record.refusal.text(),
+      record.gate,
+      refusal.text()
+    )));
+  }
+  std::result::Result::Ok(crate::refusal_entry::RefusalEntry {
+    gate: gate.name.clone(),
+    label: label.to_string(),
+    key: key.clone(),
+    refusal: refusal.clone(),
+    evidence: record.evidence,
   })
 }
 
@@ -191,6 +261,14 @@ mod tests {
 
   /// Facts for one gate: its list is `mutants-<name>.tsv`, its row keys are made from the gate and label, and only
   /// the gate named `mutate` has a tree.
+  /// The refusal every refused row of these tests declares.
+  fn declared() -> crate::refusal::Refusal {
+    crate::refusal::Refusal {
+      code: "E0599".to_string(),
+      file: "src/a.rs".to_string(),
+    }
+  }
+
   fn gate(
     name: &str,
     rows: &[(&str, crate::row_verdict::RowVerdict)],
@@ -211,6 +289,17 @@ mod tests {
         })
         .collect(),
       tree: (name == "mutate").then(tree),
+      refusals: rows
+        .iter()
+        .filter(|(_, verdict)| *verdict == crate::row_verdict::RowVerdict::Refused)
+        .map(|(label, _)| {
+          (
+            label.to_string(),
+            key(&std::format!("{name}/{label}")),
+            declared(),
+          )
+        })
+        .collect(),
     }
   }
 
@@ -703,6 +792,91 @@ mod tests {
         );
       }
       other => std::panic!("expected BashSummary, got {other:?}"),
+    }
+  }
+  #[test]
+  fn a_refused_row_is_counted_with_the_kills_and_needs_its_refusal_record() {
+    // Test: a runner gate with one noteless row and one refused row (declaring `refuses E0599 src/a.rs`), and a ledger
+    // holding a kill for the first and a refusal record for the second under its refusal key, gives an entry of 2
+    // rows, 2 killed, 0 expected and one refusal entry carrying the record's evidence. The same ledger with no refusal
+    // record, with one made under another base, or with one for another code each refuses with `RefusalRecord`.
+    // Justification: the owner's ruling: a REFUSED row must leave evidence, and the receipt names it; a refusal the
+    // ledger cannot certify, exactly as declared and for this tree, must not be written.
+    let one = gate(
+      "printer",
+      &[
+        ("A", killed()),
+        ("B", crate::row_verdict::RowVerdict::Refused),
+      ],
+    );
+    let base = one.base.clone();
+    let killed_key = one.rows[0].1.clone();
+    let refused_key = one.rows[1].1.clone();
+    let facts = facts(std::vec![one]);
+    let stored = |base: &crate::key::Key, code: &str| crate::refusal_record::RefusalRecord {
+      key: refused_key.clone(),
+      base: base.clone(),
+      gate: "printer".to_string(),
+      label: "B".to_string(),
+      refusal: crate::refusal::Refusal {
+        code: code.to_string(),
+        file: "src/a.rs".to_string(),
+      },
+      evidence: key("the pair"),
+      unix_seconds: 1,
+    };
+    let with = |refusal: std::option::Option<crate::refusal_record::RefusalRecord>| {
+      super::receipt_build(
+        &facts,
+        &|asked| {
+          if *asked == killed_key {
+            hit(asked, &base)
+          } else {
+            match &refusal {
+              std::option::Option::Some(record)
+                if *asked == crate::refusal_record::RefusalRecord::ledger_key(&refused_key) =>
+              {
+                crate::lookup::Lookup::Hit(record.to_ledger())
+              }
+              _ => crate::lookup::Lookup::Miss,
+            }
+          }
+        },
+        std::option::Option::None,
+      )
+    };
+    let built = receipt(with(std::option::Option::Some(stored(&base, "E0599"))));
+    std::assert_eq!(
+      (
+        built.gates[0].rows,
+        built.gates[0].killed,
+        built.gates[0].expected
+      ),
+      (2, 2, 0)
+    );
+    std::assert_eq!(
+      built.refusals,
+      std::vec![crate::refusal_entry::RefusalEntry {
+        gate: "printer".to_string(),
+        label: "B".to_string(),
+        key: refused_key.clone(),
+        refusal: declared(),
+        evidence: key("the pair"),
+      }]
+    );
+    for refusal in [
+      std::option::Option::None,
+      std::option::Option::Some(stored(&key("another base"), "E0599")),
+      std::option::Option::Some(stored(&base, "E0308")),
+    ] {
+      let found = problems(with(refusal.clone()));
+      std::assert!(
+        matches!(
+          found.as_slice(),
+          [crate::receipt_problem::ReceiptProblem::RefusalRecord { gate, label, .. }] if gate == "printer" && label == "B"
+        ),
+        "{refusal:?}: {found:?}"
+      );
     }
   }
 }

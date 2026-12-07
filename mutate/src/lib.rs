@@ -70,6 +70,8 @@
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): `staged_judge`, the judge's first stage then the full judge, appended last; no dependency added.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:19:52Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): `refusal` and `decide_refusal`, the REFUSED verdict, appended LAST.
+//! - 2026-12-07T16:36:49Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): `refusal_entry` and `refusal_record`, the evidence of a REFUSED row, appended LAST.
 
 #![forbid(unsafe_code)]
 
@@ -233,3 +235,9 @@ pub mod staged_judge;
 // Appended LAST (SPD-1 step R10, the receipt-test race of the VM verify): the checkout's temp folder for test scratch.
 #[cfg(test)]
 mod checkout_temp_dir;
+// Appended LAST (the REFUSED verdict): a row's declared refusal, and the verdict of a row that declares one.
+pub mod decide_refusal;
+pub mod refusal;
+// Appended LAST (the REFUSED record): the ledger record a refusal leaves, and the receipt line that names it.
+pub mod refusal_entry;
+pub mod refusal_record;

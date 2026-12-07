@@ -3,13 +3,15 @@
 //! PURE: it is given the list's RAW bytes (read once by `measure_receipt_facts`), the gate, and what `measure_gate`
 //! found. The digest and the rows come from the SAME bytes, so they cannot describe two versions of the list. Each
 //! row is its label, its key under the gate's base (`mutant_key`) and its verdict as the LIST gives it
-//! (`RowVerdict::of`: a note makes it expected), in list order. Only the gate named `BASH_ONLY_GATE` carries a tree:
-//! the single root `measure_gate` measured for it, which the receipt binds the bash tool's verdict to. Anything it
-//! cannot use is a typed problem naming the gate, never a panic.
+//! (`RowVerdict::of`: a refusal declaration makes it refused, any other note expected), in list order. Only the gate
+//! named `BASH_ONLY_GATE` carries a tree: the single root `measure_gate` measured for it, which the receipt binds the
+//! bash tool's verdict to. Anything it cannot use is a typed problem naming the gate, never a panic.
 //!
 //! Revision History
 //! - 2026-11-06T19:46:03Z @AI(typewright-v1 P14 phase 5, lane L3): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:25:20Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the module note says a refusal declaration makes a row refused (documentation only; no code changed).
+//! - 2026-12-07T16:34:41Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the facts also list every row whose note declares a refusal (`refusals`: label, key, declaration), in list order.
 
 /// The facts of `gate`, from the raw bytes of its list (`list`) and its `measured` inputs.
 pub fn gate_facts_of(
@@ -44,6 +46,22 @@ pub fn gate_facts_of(
       )
     })
     .collect();
+  let refusals = parsed
+    .iter()
+    .filter_map(|row| {
+      row
+        .note
+        .as_deref()
+        .and_then(crate::refusal::Refusal::parse)
+        .map(|refusal| {
+          (
+            row.label.clone(),
+            crate::mutant_key::mutant_key(&measured.base, row),
+            refusal,
+          )
+        })
+    })
+    .collect();
   std::result::Result::Ok(crate::gate_facts::GateFacts {
     name: gate.name.to_string(),
     list: gate.list.to_string(),
@@ -51,6 +69,7 @@ pub fn gate_facts_of(
     base: measured.base.clone(),
     rows,
     tree: tree_of(gate, measured)?,
+    refusals,
   })
 }
 
@@ -283,5 +302,26 @@ mod tests {
       }
       other => std::panic!("expected Measure, got {other:?}"),
     }
+  }
+  #[test]
+  fn the_rows_that_declare_a_refusal_are_listed_with_their_key_and_declaration() {
+    // Test: a list of a noteless row, a refused row (`refuses E0599 src/a.rs`) and a noted row gives one refusal,
+    // the refused row's label, its key (the same as in `rows`) and its declaration; the golden list gives none.
+    // Justification: these are the refusals `receipt write` must find records for and `receipt verify` must find
+    // named; a row left out would let a refusal go unevidenced.
+    let list = "X01-one\tsrc/a.rs\ta + b\ta - b\t1\t-\nX02-two\tsrc/a.rs\ta + b\ta * b\t2\trefuses E0599 src/a.rs\nX03\tsrc/a.rs\ta\tb\t1\twhy\n";
+    let facts = good("digest", list.as_bytes());
+    std::assert_eq!(
+      facts.refusals,
+      std::vec![(
+        "X02-two".to_string(),
+        facts.rows[1].1.clone(),
+        crate::refusal::Refusal {
+          code: "E0599".to_string(),
+          file: "src/a.rs".to_string()
+        }
+      )]
+    );
+    std::assert!(good("digest", LIST.as_bytes()).refusals.is_empty());
   }
 }

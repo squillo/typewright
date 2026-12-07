@@ -11,9 +11,12 @@
 //!   The preamble's "a runaway fails in well under a second" was a claim nobody had measured; for this limit it
 //!   was false (a runaway that creates timers ran for over two hours), and is now true of 1,000.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:32:28Z @AI(typewright-v1 REFUSED verdict lane, on the owner's ruling "1,000 (Recommended)"): `LOOP_ITERATION_LIMIT` 1,000,000 to 1,000.
+//!   A37 (attributes) made the accessible checkbox's fresh-id loop a runaway whose cost grows quadratically, so at
+//!   1,000,000 it hung the judge past its limit; at 1,000 the harness suite passes and the runaway fails fast.
 
 /// The most iterations any one loop may run before Boa raises its runtime-limit error.
-pub const LOOP_ITERATION_LIMIT: u64 = 1_000_000;
+pub const LOOP_ITERATION_LIMIT: u64 = 1_000;
 
 /// The deepest call recursion before Boa raises its runtime-limit error.
 pub const RECURSION_LIMIT: usize = 256;

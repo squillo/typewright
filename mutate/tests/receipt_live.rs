@@ -5,8 +5,8 @@
 //! live tree exactly as `receipt verify` does (`measure_receipt_facts`), builds the receipt those facts describe from
 //! first principles (not through `receipt_build`: no ledger is read here), encodes it, decodes it, measures AGAIN, and
 //! verifies the decoded receipt against the second measurement. It also cross-checks what it can from outside the
-//! crate's own parser: each list's row count and note count from the raw lines, its digest from `sha256_hex` of the
-//! raw bytes, and the bash gate's tree from `tree_files` and `tree_hash`.
+//! crate's own parser: each list's row count, note count and refusal count from the raw lines, its digest from
+//! `sha256_hex` of the raw bytes, and the bash gate's tree from `tree_files` and `tree_hash`.
 //!
 //! It prints `mutate receipt: N gate(s), M row(s), S skipped`; `scripts/verify.sh` requires that line with
 //! `, 0 skipped`. A gate is SKIPPED only when it reads data (the oracle) and the corpus directories the root crate's
@@ -28,6 +28,8 @@
 //! - 2026-11-06T20:14:52Z @AI(typewright-v1 P14 phase 5, orchestrator): RLV3 (the gate names and list names are fit for the receipt's line format; P1 section 3 promised a test over `GATES`).
 //! - 2026-11-06T20:16:18Z @AI(typewright-v1 P14 phase 5, orchestrator): the live test was over the 50-line function limit; its encode, decode and verify half is now `round_trip_and_verify`. Every assertion is unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T14:43:25Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the raw-list cross-check counts refusal declarations (`refuses ` notes) apart from the expected-survivor notes and requires them to be the refused rows, and the first-principles entry counts refused rows in `killed`, as `receipt_build` does: the printer list now declares three refusals. No other expectation changed.
+//! - 2026-12-07T16:42:08Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the first-principles receipt names one `refusal` line per declared refusal of the live tree (with a stand-in evidence, since no ledger is read), so it round-trips and verifies with the printer list's three refusals.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -96,7 +98,8 @@ fn entry_of(
     list_digest: facts.list_digest.clone(),
     base: facts.base.clone(),
     rows: facts.rows.len(),
-    killed: count(typewright_mutate::row_verdict::RowVerdict::Killed),
+    killed: count(typewright_mutate::row_verdict::RowVerdict::Killed)
+      + count(typewright_mutate::row_verdict::RowVerdict::Refused),
     expected: count(typewright_mutate::row_verdict::RowVerdict::Expected),
     judged_by: match &facts.tree {
       Some(tree) => typewright_mutate::judged_by::JudgedBy::Bash { tree: tree.clone() },
@@ -106,9 +109,12 @@ fn entry_of(
   }
 }
 
-/// What the raw list says, counted without `parse_list`: its rows, the rows that carry a note, and the SHA-256 of
-/// its bytes.
-fn raw_list(repository: &std::path::Path, list: &str) -> Result<(usize, usize, String), Failure> {
+/// What the raw list says, counted without `parse_list`: its rows, the rows that carry a note other than a refusal
+/// declaration, the rows whose note is one (it begins `refuses `), and the SHA-256 of its bytes.
+fn raw_list(
+  repository: &std::path::Path,
+  list: &str,
+) -> Result<(usize, usize, usize, String), Failure> {
   let bytes = std::fs::read(repository.join("scripts").join(list))
     .map_err(|error| Failure::from(format!("cannot read scripts/{list}: {error}")))?;
   let text = String::from_utf8(bytes.clone())
@@ -117,13 +123,19 @@ fn raw_list(repository: &std::path::Path, list: &str) -> Result<(usize, usize, S
     .split('\n')
     .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
     .collect();
-  let noted = rows
+  let notes: Vec<&str> = rows
     .iter()
-    .filter(|line| line.splitn(6, '\t').nth(5) != Some("-"))
+    .filter_map(|line| line.splitn(6, '\t').nth(5))
+    .filter(|note| *note != "-")
+    .collect();
+  let refusals = notes
+    .iter()
+    .filter(|note| note.starts_with("refuses "))
     .count();
   Ok((
     rows.len(),
-    noted,
+    notes.len() - refusals,
+    refusals,
     typewright_mutate::digest::sha256_hex(&bytes),
   ))
 }
@@ -133,7 +145,12 @@ fn check_against_the_list(
   repository: &std::path::Path,
   gate: &typewright_mutate::gate_facts::GateFacts,
 ) -> Result<(), Failure> {
-  let (rows, noted, digest) = raw_list(repository, &gate.list)?;
+  let (rows, noted, refusals, digest) = raw_list(repository, &gate.list)?;
+  let refused = gate
+    .rows
+    .iter()
+    .filter(|(_, _, verdict)| *verdict == typewright_mutate::row_verdict::RowVerdict::Refused)
+    .count();
   let expected = gate
     .rows
     .iter()
@@ -145,6 +162,12 @@ fn check_against_the_list(
     expected,
     noted,
     "{}: the rows with a note are the expected ones",
+    gate.name
+  );
+  std::assert_eq!(
+    refused,
+    refusals,
+    "{}: the rows with a refusal declaration are the refused ones",
     gate.name
   );
   std::assert_eq!(
@@ -190,6 +213,22 @@ fn round_trip_and_verify(
     instrument: facts.instrument.clone(),
     toolchain: facts.toolchain.clone(),
     gates: facts.gates.iter().map(entry_of).collect(),
+    refusals: facts
+      .gates
+      .iter()
+      .flat_map(|gate| {
+        gate.refusals.iter().map(|(label, key, refusal)| {
+          typewright_mutate::refusal_entry::RefusalEntry {
+            gate: gate.name.clone(),
+            label: label.clone(),
+            key: key.clone(),
+            refusal: refusal.clone(),
+            // No ledger is read here, so the evidence is a stand-in: verify names evidence, it never recomputes it.
+            evidence: typewright_mutate::key::Key::of(label.as_bytes()),
+          }
+        })
+      })
+      .collect(),
   };
   let text = typewright_mutate::receipt_encode::receipt_encode(&receipt, table)?;
   let decoded = typewright_mutate::receipt_decode::receipt_decode(text.as_bytes(), table)?;

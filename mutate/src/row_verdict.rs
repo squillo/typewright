@@ -3,11 +3,15 @@
 //! A row with a note is EXPECTED to survive (the note says why); a row without one must be KILLED. The verdict is a
 //! function of the list alone, never of the ledger, so a fresh clone (which has no ledger) computes the same word as
 //! the machine that wrote the receipt. A row that has a note leaves no ledger record, so nothing could evidence it
-//! anyway.
+//! anyway. A row whose note DECLARES a refusal (`refuses <CODE> <FILE>`, see `Refusal`) is `refused`: the receipt counts
+//! it with the kills (its `killed` field) and its word in the row digest is `refused`. Its evidence is a refusal record
+//! (`RefusalRecord`), which the receipt names on a `refusal` line.
 //!
 //! Revision History
 //! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:52Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): `Refused`, the verdict of a row whose note declares a refusal, with the word `refused`, appended last; a new test, appended last.
+//! - 2026-12-07T16:36:14Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the module note says a refused row's evidence is a refusal record the receipt names (documentation only; no code changed).
 
 /// The verdict the list gives a row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,12 +20,22 @@ pub enum RowVerdict {
   Killed,
   /// The row has a note saying why it is expected to survive.
   Expected,
+  /// The row's note declares that the compiler refuses the mutant (`Refusal`); counted with the kills.
+  Refused,
 }
 
 impl RowVerdict {
-  /// The verdict of `row`: `Expected` when it has a note, `Killed` when it has none.
+  /// The verdict of `row`: `Refused` when its note declares a refusal, `Expected` when it has another note, `Killed`
+  /// when it has none.
   pub fn of(row: &crate::mutant_row::MutantRow) -> RowVerdict {
-    if row.note.is_some() {
+    if row
+      .note
+      .as_deref()
+      .and_then(crate::refusal::Refusal::parse)
+      .is_some()
+    {
+      RowVerdict::Refused
+    } else if row.note.is_some() {
       RowVerdict::Expected
     } else {
       RowVerdict::Killed
@@ -33,6 +47,7 @@ impl RowVerdict {
     match self {
       RowVerdict::Killed => "killed",
       RowVerdict::Expected => "expected",
+      RowVerdict::Refused => "refused",
     }
   }
 }
@@ -104,6 +119,30 @@ mod tests {
     std::assert_eq!(
       verdict("M1\tf\ta\tb\t1\t--"),
       std::result::Result::Ok(super::RowVerdict::Expected)
+    );
+  }
+  #[test]
+  fn a_row_that_declares_a_refusal_is_refused_and_its_word_is_refused() {
+    // Test: a row noted `refuses E0599 src/a.rs` gives `Refused`, whose word is `refused`, unlike the other two; a
+    // note that only mentions the word later (`it refuses E0599 src/a.rs`) is an ordinary note, `Expected`.
+    // Justification: the word is in the row digest an auditor recomputes, and a refusal must never be read as an
+    // excuse to survive, nor an excuse as a refusal.
+    std::assert_eq!(
+      super::RowVerdict::of(&row(std::option::Option::Some("refuses E0599 src/a.rs"))),
+      super::RowVerdict::Refused
+    );
+    std::assert_eq!(
+      super::RowVerdict::of(&row(std::option::Option::Some("it refuses E0599 src/a.rs"))),
+      super::RowVerdict::Expected
+    );
+    std::assert_eq!(super::RowVerdict::Refused.word(), "refused");
+    std::assert_ne!(
+      super::RowVerdict::Refused.word(),
+      super::RowVerdict::Killed.word()
+    );
+    std::assert_ne!(
+      super::RowVerdict::Refused.word(),
+      super::RowVerdict::Expected.word()
     );
   }
 }

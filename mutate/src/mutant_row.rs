@@ -2,7 +2,9 @@
 //!
 //! Six tab-separated columns: `label  file  old  new  occurrence  note`. `file` is relative to the repository
 //! root. `old` is a LITERAL one-line fragment (no pattern) replaced by `new` at its `occurrence`-th place in the
-//! file (1-based). A `note` other than `-` says why the mutant is EXPECTED to survive. The sixth column takes the
+//! file (1-based). A `note` other than `-` says why the mutant is EXPECTED to survive, unless its first word is
+//! `refuses`: then it declares that the compiler rejects the mutant (`Refusal`), and must be exactly
+//! `refuses <CODE> <FILE>` or the row is refused (`ListError::BadRefusal`). The sixth column takes the
 //! rest of the line, as the bash tool's `read` did, so a note may contain a tab.
 //!
 //! Stricter than the bash tool in three ways, each a mutant that would have tested nothing: an empty column is a
@@ -12,6 +14,7 @@
 //! Revision History
 //! - 2026-10-26T04:40:00Z @AI(typewright-v1 P14 phase 1): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:19:30Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a note whose first word is `refuses` must be a well-formed refusal (`ListError::BadRefusal` otherwise); a new test, appended last.
 
 /// The names of the six columns, in order.
 const COLUMN_NAMES: [&str; 6] = ["label", "file", "old", "new", "occurrence", "note"];
@@ -71,6 +74,14 @@ impl MutantRow {
         });
       }
     };
+    if crate::refusal::Refusal::is_declared(columns[5])
+      && crate::refusal::Refusal::parse(columns[5]).is_none()
+    {
+      return std::result::Result::Err(crate::list_error::ListError::BadRefusal {
+        line: line_number,
+        text: std::string::String::from(columns[5]),
+      });
+    }
     std::result::Result::Ok(MutantRow {
       label: std::string::String::from(columns[0]),
       file: std::string::String::from(columns[1]),
@@ -191,5 +202,33 @@ mod tests {
         std::result::Result::Ok(good.1)
       );
     }
+  }
+  #[test]
+  fn a_note_that_begins_with_refuses_must_be_a_well_formed_refusal() {
+    // Test: `refuses E0599 src/a.rs` parses and keeps the note; `refuses`, `refuses E599 src/a.rs` and
+    // `refuses\tE0599 src/a.rs` are refused as BadRefusal naming the line and the note; `it refuses x` is an ordinary
+    // note.
+    // Justification: a malformed declaration must never be read as an excuse to survive (an EXPECTED note).
+    std::assert_eq!(
+      super::MutantRow::parse(3, "K\tf\ta\tb\t1\trefuses E0599 src/a.rs").map(|row| row.note),
+      std::result::Result::Ok(std::option::Option::Some(
+        "refuses E0599 src/a.rs".to_string()
+      ))
+    );
+    for bad in [
+      "refuses",
+      "refuses E599 src/a.rs",
+      "refuses\tE0599 src/a.rs",
+    ] {
+      std::assert_eq!(
+        super::MutantRow::parse(3, &std::format!("K\tf\ta\tb\t1\t{bad}")),
+        std::result::Result::Err(Error::BadRefusal {
+          line: 3,
+          text: bad.to_string()
+        }),
+        "{bad:?}"
+      );
+    }
+    std::assert!(super::MutantRow::parse(3, "K\tf\ta\tb\t1\tit refuses x").is_ok());
   }
 }

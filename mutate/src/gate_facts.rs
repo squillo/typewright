@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-06T19:42:55Z @AI(typewright-v1 P14 phase 5): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:34:41Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): `refusals`, appended last: the declared refusals a receipt must name evidence for.
 
 /// The measured facts of one gate.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,4 +28,10 @@ pub struct GateFacts {
   )>,
   /// The hash of the single measured root, for the bash-judged gate only; `None` for every other gate.
   pub tree: std::option::Option<crate::key::Key>,
+  /// The rows whose note declares a refusal, in list order: label, key under `base`, and the declared refusal.
+  pub refusals: std::vec::Vec<(
+    std::string::String,
+    crate::key::Key,
+    crate::refusal::Refusal,
+  )>,
 }

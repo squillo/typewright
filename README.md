@@ -148,7 +148,7 @@ cargo run --manifest-path mutate/Cargo.toml --locked -- receipt verify --reposit
 - `receipt verify` needs no ledger. It recomputes the orchestrator's identity, the toolchain and, per gate, the base
   key, the list digest, the row counts and a digest of every row's key and verdict, and compares them with the file.
   It holds the run lock and refuses while a journal entry says a mutation may be live.
-- The file is sealed plain lines, not JSON: the header `typewright-mutate receipt v1`, an `instrument` line, a
+- The file is sealed plain lines, not JSON: the header `typewright-mutate receipt v2`, an `instrument` line, a
   `toolchain` line, one tab-separated `gate` line per gate in the gate table's order (name, list, list digest, base,
   rows, killed, expected, `judged_by` as `runner` or `bash:` plus the hash of `mutate/`, row digest) and a final
   `check` line, a checksum of every byte before it. The field set is closed and each receipt has one spelling: an

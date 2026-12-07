@@ -1,7 +1,9 @@
 //! `receipt_encode`: a receipt as the plain text that is the mutation receipt file, or why it cannot be one.
 //!
 //! The format is plain lines, closed and canonical: a header, `instrument`, `toolchain`, one TAB-separated `gate`
-//! line per gate in the table's order, and a final `check` line (the first 16 digits of the SHA-256 of every byte
+//! line per gate in the table's order, one TAB-separated `refusal` line per declared refusal (gate-table then list
+//! order; none at all for a tree that declares none, so such a receipt is byte for byte what version 1 always was),
+//! and a final `check` line (the first 16 digits of the SHA-256 of every byte
 //! before it, as a ledger record carries). There is ONE spelling of every value (lower-case hex, plain decimal, a
 //! closed word for the judge), so one byte string is one receipt and the decoder can demand exactly what this
 //! encoder writes. The encoder refuses what the decoder would refuse: the shape check runs first (the gates are
@@ -14,9 +16,11 @@
 //! - 2026-11-06T19:48:17Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:34:51Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): one `refusal` line per declared refusal after the gate lines (`REFUSAL`, `REFUSAL_COLUMNS`, `refusal_line`, appended last); a receipt with none is unchanged, byte for byte.
+//! - 2026-12-07T21:28:23Z @AI(typewright-v1 receipt v2, on the owner's ruling "v2, test example to v3 (Recommended)"): the header is `typewright-mutate receipt v2`: the refusal line is a new field, and the book says a new field means a new version; its constant test now reads v2.
 
 /// The first line of every receipt; the number is the format version (only version 1 exists).
-pub const HEADER: &str = "typewright-mutate receipt v1";
+pub const HEADER: &str = "typewright-mutate receipt v2";
 
 /// The word that starts every gate line, and is the first column name.
 pub const GATE: &str = "gate";
@@ -87,6 +91,7 @@ pub fn receipt_encode(
       std::format!("{TOOLCHAIN} {}", receipt.toolchain.as_str()),
     ])
     .chain(receipt.gates.iter().map(gate_line))
+    .chain(receipt.refusals.iter().map(refusal_line))
     .map(|line| std::format!("{line}\n"))
     .collect::<std::string::String>();
   let text = std::format!(
@@ -100,6 +105,27 @@ pub fn receipt_encode(
     });
   }
   std::result::Result::Ok(text)
+}
+
+/// The word that starts every refusal line, and is the first refusal column name.
+pub const REFUSAL: &str = "refusal";
+
+/// The seven columns of a refusal line, in order; the first is the word that starts the line.
+pub const REFUSAL_COLUMNS: [&str; 7] =
+  [REFUSAL, "gate", "label", "key", "code", "file", "evidence"];
+
+/// One refusal line, without its line feed.
+fn refusal_line(entry: &crate::refusal_entry::RefusalEntry) -> std::string::String {
+  [
+    REFUSAL.to_string(),
+    entry.gate.clone(),
+    entry.label.clone(),
+    entry.key.as_str().to_string(),
+    entry.refusal.code.clone(),
+    entry.refusal.file.clone(),
+    entry.evidence.as_str().to_string(),
+  ]
+  .join("\t")
 }
 
 #[cfg(test)]
@@ -149,6 +175,7 @@ mod tests {
           row_digest: key("61ffe42afb79685ccfad7d990575985137bc278789012d82f8d031e137141e27"),
         },
       ],
+      refusals: std::vec::Vec::new(),
     }
   }
 
@@ -185,6 +212,7 @@ mod tests {
         judged_by: Judged::Runner,
         row_digest: key(&hex),
       }],
+      refusals: std::vec::Vec::new(),
     };
     ([gate], receipt)
   }
@@ -204,11 +232,11 @@ mod tests {
 
   #[test]
   fn the_header_and_the_ten_column_names_are_the_documented_constants() {
-    // Test: `HEADER` is `typewright-mutate receipt v1` and `COLUMNS` holds the ten column names in the documented
+    // Test: `HEADER` is `typewright-mutate receipt v2` and `COLUMNS` holds the ten column names in the documented
     // order, each written out here.
     // Justification: these two constants are the format; the decoder reads the same ones, so only an independent
     // spelling can notice a wrong word.
-    std::assert_eq!(super::HEADER, "typewright-mutate receipt v1");
+    std::assert_eq!(super::HEADER, "typewright-mutate receipt v2");
     std::assert_eq!(
       super::COLUMNS,
       [

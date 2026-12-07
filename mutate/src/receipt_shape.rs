@@ -16,6 +16,7 @@
 //! - 2026-11-06T20:10:20Z @AI(typewright-v1 P14 phase 5, orchestrator): the 48-character name cut had three homes (a private const in receipt_shape, receipt_decode and receipt_verify); it is now `ReceiptProblem::NAME_CUT` and `ReceiptProblem::cut`, ONE home.
 //! - 2026-11-06T20:43:29Z @AI(typewright-v1 P14 phase 5, orchestrator): a test for the three call sites of the name cut that no test saw with a long name (`DuplicateGate`, `WrongOrder.found`, `WrongList.found`); found when the mutation rows were written.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T17:26:00Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the test fixture receipt names no refusal (`refusals` is empty); no code changed.
 
 /// The first gate name that repeats an earlier one, in file order.
 fn duplicate(names: &[&str]) -> std::option::Option<crate::receipt_problem::ReceiptProblem> {
@@ -204,6 +205,7 @@ mod tests {
       instrument: key("7d2f3bcf86abc468621088a259a303935d2a6c1dc6729df093a953c04d421370"),
       toolchain: key("7fad610104550c015cca06bb43664aafdb4c04ae7456f7a1b46fe1661f2a827e"),
       gates: std::vec![digest_entry(), mutate_entry()],
+      refusals: std::vec::Vec::new(),
     }
   }
 

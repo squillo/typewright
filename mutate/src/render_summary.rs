@@ -3,11 +3,15 @@
 //! A blank line, `== N mutants: K KILLED, S SURVIVED, E EXPECTED, I INVALID, A NOT APPLIED, F stale note(s)`, the kill
 //! rate when anything counted, the survivors when there are any, and `MUTATION GATE OK` or `MUTATION GATE FAILED`.
 //! The count line gains `, C CRASHED` and a `== CRASHED:` line ONLY when something crashed, so a gate with no crash
-//! prints byte for byte what `mutate.sh` printed. (The M1 driver reads `MUTATION GATE (OK|FAILED)`.)
+//! prints byte for byte what `mutate.sh` printed. (The M1 driver reads `MUTATION GATE (OK|FAILED)`.) A refusal is counted
+//! in `KILLED`, and ONLY when there is one a line after the count line says how many of the kills were refusals
+//! (`== of the K kills, R REFUSED: ...`), so the count line keeps its one shape and `bash_summary` reads it unchanged.
 //!
 //! Revision History
 //! - 2026-10-28T10:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:24Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a refusal is counted in `KILLED`, and a line after the count line, printed only when there is one, says how many; a new test, appended last.
+//! - 2026-12-07T17:26:01Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the test's `Refused` verdicts carry an evidence key; every expectation is unchanged.
 
 /// The summary lines for `outcomes`.
 pub fn render_summary(
@@ -40,6 +44,21 @@ pub fn render_summary(
       counts.flagged
     ),
   ];
+  let refused = outcomes
+    .iter()
+    .filter(|(_, outcome)| {
+      matches!(
+        outcome,
+        crate::row_outcome::RowOutcome::Ran(crate::verdict::Verdict::Refused { .. })
+      )
+    })
+    .count();
+  if refused > 0 {
+    lines.push(std::format!(
+      "== of the {} kills, {refused} REFUSED: the compiler rejected the mutant with the error, and in the file, its row declares",
+      counts.killed
+    ));
+  }
   if counted > 0 {
     lines.push(std::format!(
       "== kill rate over the mutants that count (killed / (killed + survived)): {} of {counted}",
@@ -201,6 +220,33 @@ mod tests {
     std::assert_eq!(
       lines.last().map(String::as_str),
       std::option::Option::Some("MUTATION GATE OK")
+    );
+  }
+  #[test]
+  fn refusals_are_counted_with_the_kills_and_named_on_a_line_of_their_own() {
+    // Test: one kill and two refusals give the count line `3 KILLED`, then `== of the 3 kills, 2 REFUSED: ...`, the
+    // kill rate `3 of 3`, and `MUTATION GATE OK`.
+    // Justification: the ruling counts a refusal with the kills; the extra line keeps the count line's shape (which
+    // `bash_summary` parses) while saying how many of the kills the compiler made.
+    let refused = |label: &str| {
+      ran(
+        label,
+        crate::verdict::Verdict::Refused {
+          code: "E0599".to_string(),
+          file: "src/a.rs".to_string(),
+          evidence: crate::key::Key::of(b"e"),
+        },
+      )
+    };
+    std::assert_eq!(
+      super::render_summary(&[killed("a"), refused("b"), refused("c")]),
+      [
+        "",
+        "== 3 mutants: 3 KILLED, 0 SURVIVED, 0 EXPECTED, 0 INVALID, 0 NOT APPLIED, 0 stale note(s)",
+        "== of the 3 kills, 2 REFUSED: the compiler rejected the mutant with the error, and in the file, its row declares",
+        "== kill rate over the mutants that count (killed / (killed + survived)): 3 of 3",
+        "MUTATION GATE OK",
+      ]
     );
   }
 }

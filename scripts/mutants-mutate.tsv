@@ -609,7 +609,7 @@ RSH11-a-short-sum-is-all-killed	mutate/src/receipt_shape.rs	if sum == entry.rows
 RSH12-an-over-sum-is-all-killed	mutate/src/receipt_shape.rs	if sum == entry.rows	if sum >= entry.rows	1	-
 RSH13-a-wrapped-sum-is-all-killed	mutate/src/receipt_shape.rs	entry.killed.checked_add(entry.expected)	std::option::Option::Some(entry.killed.wrapping_add(entry.expected))	1	-
 RSH14-the-empty-check-outranks-the-judge-check	mutate/src/receipt_shape.rs	if bash != std::matches!(	if entry.rows != 0 && bash != std::matches!(	1	-
-REN01-the-header-version-is-zero	mutate/src/receipt_encode.rs	"typewright-mutate receipt v1"	"typewright-mutate receipt v0"	1	-
+REN01-the-header-version-is-zero	mutate/src/receipt_encode.rs	"typewright-mutate receipt v2"	"typewright-mutate receipt v0"	1	-
 REN02-the-list-digest-column-is-misspelled	mutate/src/receipt_encode.rs	"list_digest",	"list_dige",	1	-
 REN03-the-gate-line-joins-on-a-space	mutate/src/receipt_encode.rs	.join("\t")	.join(" ")	1	-
 REN04-the-check-line-has-no-final-line-feed	mutate/src/receipt_encode.rs	{CHECK} {}\n	{CHECK} {}	1	-
@@ -817,3 +817,60 @@ GB17-a-gate-without-a-first-stage-is-keyed-as-staged	mutate/src/gate_base.rs	if 
 GT09-the-syntax-first-stage-drops-its-features	mutate/src/gates.rs	"--all-features",	"--no-default-features",	2	-
 GT10-the-printer-first-stage-runs-a-module-its-judge-skips	mutate/src/gates.rs	"typed_compile_fail::",	"typed_compile_fail::x",	7	-
 GT11-dom-gen-has-no-first-stage	mutate/src/gates.rs	first: &["--lib"],	first: &[],	5	-
+RFU01-a-bare-refuses-is-no-declaration	mutate/src/refusal.rs	note == "refuses" ||	note == "refusesX" ||	1	-
+RFU02-refuses-and-a-space-is-no-declaration	mutate/src/refusal.rs	note.starts_with("refuses ")	note.starts_with("refusesX")	1	-
+RFU03-refuses-and-a-tab-is-no-declaration	mutate/src/refusal.rs	note.starts_with("refuses\t")	false	1	-
+RFU04-a-code-of-five-digits-parses	mutate/src/refusal.rs	digits.len() == 4	digits.len() >= 4	1	-
+RFU05-a-code-of-letters-parses	mutate/src/refusal.rs	byte.is_ascii_digit()	byte.is_ascii_alphanumeric()	1	-
+RFU06-an-empty-file-parses	mutate/src/refusal.rs	!file.is_empty() &&	true &&	1	-
+RFU07-a-file-with-a-space-parses	mutate/src/refusal.rs	!file.chars().any(char::is_whitespace)	true	1	-
+RFU08-the-span-is-two-lines-down	mutate/src/refusal.rs	.zip(log.lines().skip(1))	.zip(log.lines().skip(2))	1	-
+RFU09-any-header-line-will-do	mutate/src/refusal.rs	line.starts_with(&header) &&	true &&	1	-
+RFU10-a-tab-indented-span-is-primary	mutate/src/refusal.rs	line.trim_start_matches(' ')	line.trim_start()	1	-
+RFU11-the-arrow-is-misspelled	mutate/src/refusal.rs	strip_prefix("--> ")	strip_prefix("-> ")	1	-
+RFU12-the-span-line-is-not-a-number	mutate/src/refusal.rs	(number(column) && number(row))	(number(column))	1	-
+RFU13-an-empty-number-is-a-number	mutate/src/refusal.rs	!text.is_empty() &&	true &&	1	-
+RFU14-the-build-log-is-never-read	mutate/src/decide_refusal.rs	match refusal.evidence(log) {	match refusal.evidence("") {	1	-
+RFU15-a-crash-is-an-unmet-refusal	mutate/src/decide_refusal.rs	crate::judged::Judged::Crashed { reason } => crate::verdict::Verdict::Crashed { reason },	crate::judged::Judged::Crashed { reason } => crate::verdict::Verdict::RefusalUnmet { reason, tests: std::vec::Vec::new() },	1	-
+RFU16-the-runner-never-reads-a-refusal	mutate/src/run_mutant.rs	.and_then(crate::refusal::Refusal::parse)	.and_then(|_| std::option::Option::<crate::refusal::Refusal>::None)	1	-
+RFU17-a-refusal-counts-as-expected	mutate/src/gate_counts.rs	killed: counts.killed + 1,	expected: counts.expected + 1,	3	-
+RFU18-an-unmet-refusal-counts-as-expected	mutate/src/gate_counts.rs	invalid: counts.invalid + 1,	expected: counts.expected + 1,	2	-
+RFU19-a-refusal-prints-as-killed	mutate/src/render_row.rs	"REFUSED      {label}  by: the compiler, {code} at {file} (evidence {})"	"KILLED       {label}  by: the compiler, {code} at {file} (evidence {})"	1	-
+RFU20-an-unmet-refusal-prints-as-expected	mutate/src/render_row.rs	"INVALID      {label}: {reason}"	"EXPECTED     {label}: {reason}"	1	-
+RFU21-the-summary-counts-survivors-as-refusals	mutate/src/render_summary.rs	RowOutcome::Ran(crate::verdict::Verdict::Refused { .. })	RowOutcome::Ran(crate::verdict::Verdict::Survived)	1	-
+RFU22-one-refusal-gets-no-summary-line	mutate/src/render_summary.rs	if refused > 0 {	if refused > 1 {	1	-
+RFU23-compare-cannot-read-a-refused-line	mutate/src/compare_outputs.rs	"REFUSED",	"REFUSEDX",	1	-
+RFU24-the-refused-word-is-killed	mutate/src/row_verdict.rs	RowVerdict::Refused => "refused",	RowVerdict::Refused => "killed",	1	-
+RFU25-the-list-never-declares-a-refusal	mutate/src/row_verdict.rs	.and_then(crate::refusal::Refusal::parse)	.and_then(|_| std::option::Option::<crate::refusal::Refusal>::None)	1	-
+RFU26-the-receipt-leaves-refusals-out-of-killed	mutate/src/receipt_build.rs	+ count(crate::row_verdict::RowVerdict::Refused),	+ 0,	1	-
+RFU27-verify-leaves-refusals-out-of-killed	mutate/src/receipt_verify.rs	let refused = count(crate::row_verdict::RowVerdict::Refused);	let refused = 0;	1	-
+RFU28-a-malformed-refusal-is-a-note	mutate/src/mutant_row.rs	if crate::refusal::Refusal::is_declared(columns[5])	if false	1	-
+RFU29-a-well-formed-refusal-is-refused	mutate/src/mutant_row.rs	&& crate::refusal::Refusal::parse(columns[5]).is_none()	&& crate::refusal::Refusal::parse(columns[5]).is_some()	1	-
+RFU30-a-refusal-row-is-served	mutate/src/partition.rs	.is_some_and(crate::refusal::Refusal::is_declared)	.is_some_and(|_| false)	1	-
+RFU31-a-stale-refusal-hides-its-killers	mutate/src/render_row.rs	if tests.is_empty() {	if true {	1	-
+RFU32-a-stale-refusal-forgets-its-killers	mutate/src/decide_refusal.rs	tests,	tests: std::vec::Vec::new(),	1	-
+RFU33-the-evidence-loses-its-last-line-feed	mutate/src/refusal.rs	std::format!("{line}\n{next}\n")	std::format!("{line}\n{next}")	1	-
+RFU34-the-evidence-lines-are-swapped	mutate/src/refusal.rs	std::format!("{line}\n{next}\n")	std::format!("{next}\n{line}\n")	1	-
+RFU35-every-refusal-record-shares-one-key	mutate/src/refusal_record.rs	std::format!("typewright-mutate refusal record\n{}", key.as_str()).as_bytes(),	"x".as_bytes(),	1	-
+RFU36-the-record-forgets-the-evidence	mutate/src/refusal_record.rs	evidence: evidence.clone(),	evidence: crate::key::Key::of(b""),	1	-
+RFU37-the-record-is-stored-under-the-mutants-key	mutate/src/refusal_record.rs	key: RefusalRecord::ledger_key(&self.key),	key: self.key.clone(),	1	-
+RFU38-another-mutants-record-is-believed	mutate/src/refusal_record.rs	if record.key != RefusalRecord::ledger_key(key) {	if false {	1	-
+RFU39-the-evidence-word-is-not-compared	mutate/src/refusal_record.rs	*word == WORD && 	/* */	1	-
+RFU40-an-empty-gate-is-believed	mutate/src/refusal_record.rs	!gate.is_empty()	true	1	-
+RFU41-a-second-evidence-line-is-ignored	mutate/src/refusal_record.rs	let [line] = record.tests.as_slice() else {	let [line] = &record.tests[..record.tests.len().min(1)] else {	1	-
+RFU42-the-receipt-writes-no-refusal-line	mutate/src/receipt_encode.rs	.chain(receipt.refusals.iter().map(refusal_line))	.chain(receipt.refusals.iter().take(0).map(refusal_line))	1	-
+RFU43-the-file-column-carries-the-code	mutate/src/receipt_encode.rs	entry.refusal.file.clone(),	entry.refusal.code.clone(),	1	-
+RFU44-a-refusal-line-reads-as-a-gate-line	mutate/src/receipt_decode.rs	.take_while(|(_, line)| !starts_a_refusal(line))	.take_while(|_| true)	1	-
+RFU45-refusal-lines-are-never-read	mutate/src/receipt_decode.rs	.skip_while(|(_, line)| !starts_a_refusal(line))	.skip_while(|_| true)	1	-
+RFU46-a-bad-file-is-blamed-on-the-code	mutate/src/receipt_decode.rs	bad(if code_ok { 5 } else { 4 })	bad(4)	1	-
+RFU47-an-eighth-refusal-column-is-not-split-off	mutate/src/receipt_decode.rs	if pieces.len() > columns.len() {	if false {	1	-
+RFU48-a-refusal-record-of-another-base-is-certified	mutate/src/receipt_build.rs	if record.base != gate.base {	if false {	1	-
+RFU49-a-refusal-record-of-another-code-is-certified	mutate/src/receipt_build.rs	if record.gate != gate.name || record.refusal != *refusal {	if record.gate != gate.name {	1	-
+RFU50-a-certified-refusal-is-left-out-of-the-receipt	mutate/src/receipt_build.rs	std::result::Result::Ok(entry) => refusals.push(entry),	std::result::Result::Ok(_) => {}	1	-
+RFU51-verify-skips-the-refusals	mutate/src/receipt_verify.rs	problems.extend(refusal_problems(receipt, facts));	problems.extend(std::vec::Vec::<crate::receipt_problem::ReceiptProblem>::new());	1	-
+RFU52-an-unnamed-refusal-passes	mutate/src/receipt_verify.rs	.filter(|row| !named.contains(row))	.filter(|_| false)	1	-
+RFU53-a-refusal-named-twice-passes	mutate/src/receipt_verify.rs	} else if named[..index].contains(line) {	} else if false {	1	-
+RFU54-refusal-lines-in-any-order-pass	mutate/src/receipt_verify.rs	if problems.is_empty()	if false	1	-
+RFU55-the-refusal-record-is-written-to-the-journal	mutate/src/run_row.rs	crate::ledger_put::ledger_put(&run.settings.ledger, &record.to_ledger())	crate::ledger_put::ledger_put(&run.settings.journal, &record.to_ledger())	1	-
+RFU56-the-facts-list-no-refusal	mutate/src/gate_facts_of.rs	.and_then(crate::refusal::Refusal::parse)	.and_then(|_| std::option::Option::<crate::refusal::Refusal>::None)	1	-
+RFU57-a-refusal-mismatch-is-a-refusal-not-a-failure	mutate/src/receipt_problem.rs	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Failed,	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Refused,	1	-

@@ -3,11 +3,15 @@
 //! The M1 driver counts these lines by their first word (`KILLED`, `SURVIVED`, `EXPECTED`, `INVALID`), so every
 //! shape the shipped `mutate.sh` printed is kept exactly, and the new outcomes extend it without disturbing it:
 //! a kill served from the ledger or re-verified is still a `KILLED` line (with a suffix saying which), and a
-//! crashed judge is a new `CRASHED` line that the driver's counts do not include (it is not a kill).
+//! crashed judge is a new `CRASHED` line that the driver's counts do not include (it is not a kill). A refusal is a
+//! `REFUSED` line naming the code and file, and a declared refusal this run did not show is an `INVALID` line saying
+//! what happened instead (the bash tool prints the same two shapes).
 //!
 //! Revision History
 //! - 2026-10-28T10:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T13:18:13Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the `REFUSED` line, and the `INVALID` line of a declared refusal this run did not show; a new test, appended last.
+//! - 2026-12-07T17:26:01Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the `REFUSED` line ends `(evidence <64 hex>)`, as the bash tool's does.
 
 /// The line for the mutant `label` with `outcome`.
 pub fn render_row(label: &str, outcome: &crate::row_outcome::RowOutcome) -> std::string::String {
@@ -44,6 +48,24 @@ pub fn render_row(label: &str, outcome: &crate::row_outcome::RowOutcome) -> std:
         std::format!("NOT APPLIED  {label}: {reason}")
       }
       crate::verdict::Verdict::Crashed { reason } => std::format!("CRASHED      {label}: {reason}"),
+      crate::verdict::Verdict::Refused {
+        code,
+        file,
+        evidence,
+      } => std::format!(
+        "REFUSED      {label}  by: the compiler, {code} at {file} (evidence {})",
+        evidence.as_str()
+      ),
+      crate::verdict::Verdict::RefusalUnmet { reason, tests } => {
+        if tests.is_empty() {
+          std::format!("INVALID      {label}: {reason}")
+        } else {
+          std::format!(
+            "INVALID      {label}: {reason} by: {}",
+            crate::killers_text::killers_text(tests)
+          )
+        }
+      }
     },
   }
 }
@@ -144,6 +166,48 @@ mod tests {
         &crate::row_outcome::RowOutcome::Reverified(tests(&["tests::doubles_two"]))
       ),
       "KILLED       F01  by: tests::doubles_two (re-verified)"
+    );
+  }
+  #[test]
+  fn a_refusal_is_a_refused_line_and_an_unmet_refusal_an_invalid_one() {
+    // Test: Refused renders `REFUSED      <label>  by: the compiler, <code> at <file> (evidence <64 hex>)` (13
+    // columns, like `KILLED`);
+    // RefusalUnmet renders `INVALID      <label>: <reason>`, then ` by: <tests>` when the tests killed it.
+    // Justification: `compare` and a reader classify a line by its first word; the bash tool prints these shapes, so
+    // the two judges' outputs compare row by row.
+    std::assert_eq!(
+      super::render_row(
+        "X858",
+        &ran(crate::verdict::Verdict::Refused {
+          code: "E0599".to_string(),
+          file: "src/examples/extension_popup.rs".to_string(),
+          evidence: crate::key::Key::of(b"e")
+        })
+      ),
+      std::format!(
+        "REFUSED      X858  by: the compiler, E0599 at src/examples/extension_popup.rs (evidence {})",
+        crate::key::Key::of(b"e").as_str()
+      )
+    );
+    std::assert_eq!(
+      super::render_row(
+        "X859",
+        &ran(crate::verdict::Verdict::RefusalUnmet {
+          reason: "compiled".to_string(),
+          tests: std::vec::Vec::new()
+        })
+      ),
+      "INVALID      X859: compiled"
+    );
+    std::assert_eq!(
+      super::render_row(
+        "X859",
+        &ran(crate::verdict::Verdict::RefusalUnmet {
+          reason: "compiled".to_string(),
+          tests: tests(&["a::t"])
+        })
+      ),
+      "INVALID      X859: compiled by: a::t "
     );
   }
 }

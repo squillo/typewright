@@ -7,8 +7,9 @@
 //! 3. a row chosen for re-verification must have died again: if it did not, the ledger held a false claim, so the
 //!    record is REMOVED and the gate stops (a record proven false must not be served again);
 //! 4. only now may a verdict become a record, and `kill_record` is the only thing that decides: a named kill. A
-//!    failure to WRITE the record is reported and the run goes on (the ledger is a cache; losing a write costs a
-//!    re-run, never a wrong answer).
+//!    refusal becomes a refusal record instead (`RefusalRecord`, under its own key, never served), the evidence
+//!    `receipt write` names. A failure to WRITE a record is reported and the run goes on (the ledger is a cache;
+//!    losing a write costs a re-run, never a wrong answer).
 //!
 //! It reports through `GateEvent`s and builds no text.
 //!
@@ -16,6 +17,7 @@
 //! - 2026-10-28T11:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): reports `GateEvent`s instead of lines (presentation moved to `render_event`).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-07T16:36:49Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): a REFUSED verdict writes its refusal record (`RefusalRecord::to_ledger`) the way a kill writes its record; a failure to write it is reported and the run goes on.
 
 /// Runs `row` (whose key is `key`) in `run`; `reverify` says it was served and is being checked again.
 pub fn run_row(
@@ -59,6 +61,21 @@ pub fn run_row(
     run.settings.now_seconds,
   ) && let std::result::Result::Err(error) =
     crate::ledger_put::ledger_put(&run.settings.ledger, &record)
+  {
+    sink(&crate::gate_event::GateEvent::RecordFailed {
+      label: row.label.clone(),
+      reason: std::format!("{error}"),
+    });
+  }
+  if let std::option::Option::Some(record) = crate::refusal_record::RefusalRecord::of(
+    key,
+    &run.measured.base,
+    run.gate.name,
+    &row.label,
+    &verdict,
+    run.settings.now_seconds,
+  ) && let std::result::Result::Err(error) =
+    crate::ledger_put::ledger_put(&run.settings.ledger, &record.to_ledger())
   {
     sink(&crate::gate_event::GateEvent::RecordFailed {
       label: row.label.clone(),
