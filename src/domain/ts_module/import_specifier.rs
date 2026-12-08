@@ -2,11 +2,14 @@
 //!
 //! SEALED: a specifier is a `StaticPath` constant printed as a string literal (`ImportSpecifier::literal`), or an
 //! `ExtensionUrl` printed as `chrome.runtime.getURL('<constant>')` (`ImportSpecifier::extension_url`). Its fields
-//! are private and nothing else makes one, so no string the program computes at run time reaches `import()`.
+//! are private and nothing else makes one, so no string the program computes at run time reaches `import()` through
+//! an `ImportSpecifier`. A specifier computed at run time is the separate, visibly distinct arm
+//! `Expr::DynamicImportComputed` (`Expr::dynamic_import_computed`), which carries an `Expr` and is never one of these.
 //!
 //! Revision History
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the module documentation scopes the seal to this type and names its run-time sibling, `Expr::DynamicImportComputed`; no code changed.
 
 /// The specifier of a dynamic import.
 #[derive(Debug, Clone, PartialEq, Eq)]

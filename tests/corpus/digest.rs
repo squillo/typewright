@@ -40,6 +40,7 @@
 //!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
 //!             or (optcall EXPR ARG*)
 //!           | (dynimport EXPR)   a dynamic import, inside (as ... (ty promise (ty unknown))) in the TypeScript reading
+//!             (a sealed specifier and one computed at run time digest alike: EXPR is the specifier expression)
 //!           | (regex STR STR)   a regular-expression literal: its body and its flags
 //! PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
 //! ARG      := EXPR | (spread EXPR)                           an argument, or an item of an array
@@ -131,6 +132,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` digests as `(dynimport EXPR)`, inside the `as` assertion of a promise of `unknown` in the TypeScript reading; the grammar line, appended.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` digests as `(regex STR STR)`; the grammar line, appended.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `DynamicImport` arm's body moves, byte for byte, into `dynamic_import_digest`, and `Expr::DynamicImportComputed`, its arm appended last, digests through it as `(dynimport EXPR)` over its specifier expression; the grammar line gains a note.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1143,22 +1145,7 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     }
     // Printed as `(import(X) as Promise<unknown>)`, the assertion erased in the JavaScript reading.
     typewright::domain::ts_module::expr::Expr::DynamicImport(specifier) => {
-      if typed {
-        out.push_str("(as ");
-      }
-      out.push_str("(dynimport ");
-      expr(&specifier.expr(), typed, out);
-      out.push(')');
-      if typed {
-        out.push(' ');
-        ty(
-          &typewright::domain::ts_module::types::TsType::promise(
-            typewright::domain::ts_module::types::TsType::Unknown,
-          ),
-          out,
-        );
-        out.push(')');
-      }
+      dynamic_import_digest(&specifier.expr(), typed, out)
     }
     // `/body/flags`: `(regex STR STR)`, the body and the flags quoted.
     typewright::domain::ts_module::expr::Expr::Regex(literal) => {
@@ -1168,6 +1155,35 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
       out.push_str(&string(literal.flags()));
       out.push(')');
     }
+    // Printed through the same import call as a sealed specifier, so it digests the same way, over its expression.
+    typewright::domain::ts_module::expr::Expr::DynamicImportComputed(specifier) => {
+      dynamic_import_digest(specifier, typed, out)
+    }
+  }
+}
+
+/// `(dynimport EXPR)` over `specifier`, inside `(as ... (ty promise (ty unknown)))` in the TypeScript reading: the
+/// digest of the one import call `Expr::DynamicImport` and `Expr::DynamicImportComputed` both print through.
+fn dynamic_import_digest(
+  specifier: &typewright::domain::ts_module::expr::Expr,
+  typed: bool,
+  out: &mut String,
+) {
+  if typed {
+    out.push_str("(as ");
+  }
+  out.push_str("(dynimport ");
+  expr(specifier, typed, out);
+  out.push(')');
+  if typed {
+    out.push(' ');
+    ty(
+      &typewright::domain::ts_module::types::TsType::promise(
+        typewright::domain::ts_module::types::TsType::Unknown,
+      ),
+      out,
+    );
+    out.push(')');
   }
 }
 

@@ -60,6 +60,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, appended last, with `dynamic_import`, appended last: `import(specifier)` in a classic script, its specifier sealed and its result a promise of `unknown`.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex`, appended last: a regular-expression literal from a closed character class.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `Expr::DynamicImportComputed`, appended last, with `dynamic_import_computed`, appended last: `import(specifier)` whose specifier is an expression the program evaluates when it runs, printed and typed as `DynamicImport` is. `DynamicImport` and its sealed `ImportSpecifier` are unchanged.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -247,6 +248,15 @@ pub enum Expr<
   /// `/body/flags`: a regular-expression literal from a closed `CharClass` (`RegexLiteral`). Both projections print
   /// it as it is; it reads nothing. Appended last.
   Regex(crate::domain::ts_module::regex_literal::RegexLiteral),
+  /// `import(specifier)` whose specifier is an expression the program evaluates when it runs (a path built from
+  /// data, say), typed as a promise of `unknown` and printed exactly as `DynamicImport` is: the TypeScript
+  /// projection prints `(import(specifier) as Promise< unknown>)` and the JavaScript projection
+  /// `(import(specifier))`, each in its own parentheses. The specifier is printed whole and never grouped (the
+  /// argument of `import(…)` is an assignment expression, and the model has no comma operator); a string in it
+  /// reaches the output only through the one encoder, as every string does. A compile-time path stays
+  /// `DynamicImport` and its sealed `ImportSpecifier`; this arm is the one, visibly distinct, place a run-time value
+  /// reaches `import()`. Appended last.
+  DynamicImportComputed(std::boxed::Box<Expr<V>>),
 }
 
 impl Expr {
@@ -737,6 +747,35 @@ impl Expr {
     specifier: crate::domain::ts_module::import_specifier::ImportSpecifier,
   ) -> Expr {
     Expr::DynamicImport(specifier)
+  }
+
+  /// `import(specifier)` of a specifier the program computes when it runs, typed as a promise of `unknown`
+  /// (`Expr::DynamicImportComputed`). A compile-time path is `dynamic_import`, whose specifier is sealed.
+  ///
+  /// ```
+  /// type Expr = typewright::domain::ts_module::expr::Expr;
+  /// let base = Expr::ident(typewright::domain::js_literal::js_ident::JsIdent::new("base")?);
+  /// let load = Expr::dynamic_import_computed(Expr::binary(
+  ///   typewright::domain::ts_module::binary_op::BinaryOp::Add,
+  ///   base,
+  ///   Expr::string("shim.js"),
+  /// ));
+  /// std::assert!(std::matches!(load, Expr::DynamicImportComputed(_)));
+  /// let module = typewright::domain::ts_module::module::TsModule::iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  ///   std::vec![typewright::domain::ts_module::stmt::Stmt::Expression(load)],
+  /// );
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
+  /// std::assert_eq!(
+  ///   artifact.ts(),
+  ///   "(function () {\n  (import(base + 'shim.js') as Promise< unknown>);\n})();\n"
+  /// );
+  /// std::assert_eq!(artifact.js(), "(function () {\n  (import(base + 'shim.js'));\n})();\n");
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
+  /// ```
+  pub fn dynamic_import_computed(specifier: Expr) -> Expr {
+    Expr::DynamicImportComputed(std::boxed::Box::new(specifier))
   }
 }
 

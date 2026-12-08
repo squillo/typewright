@@ -63,6 +63,7 @@
 //! - 2026-12-05T02:40:16Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests its specifier, and one with import options stays marked; the test, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as its pattern text and flags; the test, appended last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a dynamic import of a computed specifier (a sum, a conditional, an encoded hazard string) digests the specifier expression; the test, appended last.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -2351,6 +2352,36 @@ fn a_regex_literal_digests_its_pattern_and_its_flags() {
   for (source, expected) in [
     ("/[^a-zA-Z0-9]/g", "(regex \"[^a-zA-Z0-9]\" \"g\")"),
     ("/[a-z]/gi", "(regex \"[a-z]\" \"gi\")"),
+  ] {
+    match typewright_oracle::digest::expression_digest(source, js) {
+      std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),
+      std::result::Result::Err(error) => std::panic!("{source}: {error:?}"),
+    }
+  }
+}
+
+#[test]
+fn a_dynamic_import_of_a_computed_specifier_digests_the_specifier_expression() {
+  // Test: `import(base + 'a.js')` digests as `(dynimport (binary add …))`, `import(flag ? 'a.js' : 'b.js')` as
+  // `(dynimport (cond …))`, and a specifier string holding a quote, a double quote and an encoded `</script>` digests
+  // the decoded text.
+  // Justification: the model prints a specifier computed at run time inside the same import call as a sealed one,
+  // so the oracle must read whatever expression the call holds, never only a string literal; the decoded string is
+  // what the model holds, so an encoding the parser read differently would not match the model's digest.
+  let js = typewright_oracle::language::Language::JavaScript;
+  for (source, expected) in [
+    (
+      "import(base + 'a.js')",
+      "(dynimport (binary add (name base) (str \"a.js\")))",
+    ),
+    (
+      "import(flag ? 'a.js' : 'b.js')",
+      "(dynimport (cond (name flag) (str \"a.js\") (str \"b.js\")))",
+    ),
+    (
+      "import(base + 'it\\'s \"q\" \\u003c/script>')",
+      "(dynimport (binary add (name base) (str \"it's \\\"q\\\" </script>\")))",
+    ),
   ] {
     match typewright_oracle::digest::expression_digest(source, js) {
       std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),

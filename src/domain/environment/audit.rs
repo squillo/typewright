@@ -73,6 +73,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: a closed-class literal reads nothing.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `Expr::DynamicImportComputed` arm, appended last: the specifier is audited as the expression it is, and one that is a string literal naming a Node.js built-in is `NodeModule`; a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -784,7 +785,35 @@ fn expr<
     }
     // A regular-expression literal from a closed class reads no name and calls nothing.
     crate::domain::ts_module::expr::Expr::Regex(_) => std::result::Result::Ok(()),
+    crate::domain::ts_module::expr::Expr::DynamicImportComputed(specifier) => {
+      computed_import(specifier, environment, port, bound)
+    }
   }
+}
+
+/// A run-time specifier, audited as the expression it is; one that is a string literal naming a Node.js built-in is
+/// refused as a sealed path naming it is. What a computed string names is decided when the program runs, so the
+/// audit cannot judge it.
+fn computed_import<
+  V: crate::domain::ts_module::vocabulary::Vocabulary,
+  P: crate::ports::crossing_port::CrossingPort + ?Sized,
+>(
+  specifier: &crate::domain::ts_module::expr::Expr<V>,
+  environment: Environment,
+  port: &super::audit_context::AuditContext<'_, P>,
+  bound: &mut std::vec::Vec<std::string::String>,
+) -> Audited {
+  if let crate::domain::ts_module::expr::Expr::Literal(
+    crate::domain::ts_module::literal::Literal::String(path),
+  ) = specifier
+    && crate::domain::environment::node_surface::NodeSurface::module(path)
+  {
+    return std::result::Result::Err(Refusal::NodeModule {
+      environment,
+      specifier: path.clone(),
+    });
+  }
+  expr(specifier, environment, port, bound)
 }
 
 /// Each argument's value, in order.
@@ -2350,5 +2379,45 @@ mod tests {
       refused_member(content, Capability::ExtensionScripting, "scripting")
     );
     std::assert_eq!(read(chain("Math", &["random"]), Environment::Worker), OK);
+  }
+
+  #[test]
+  fn a_computed_dynamic_import_is_audited_as_its_specifier_expression() {
+    // Test: in each of the four environments, the import of the run-time specifier `'./a.js'` is `Ok` and of
+    // `'node:fs'` is `NodeModule`; the import of the specifier `chrome.runtime.getURL('a.js')` is `Ok` where there is
+    // an extension runtime (a content script, a service worker) and refuses its `chrome` as a `Global` where there is
+    // none (a page, a worker), as the sealed extension URL's import is.
+    // Justification: a run-time specifier must not load a Node.js built-in a sealed one may not when it is spelled
+    // as a literal, and every name it reads is read where the program runs, so it is judged as that expression.
+    let import = Expr::dynamic_import_computed;
+    let get_url = || {
+      Expr::call(
+        member(member(free("chrome"), "runtime"), "getURL"),
+        std::vec![Expr::string("a.js")],
+      )
+    };
+    for environment in Environment::ALL {
+      std::assert_eq!(read(import(Expr::string("./a.js")), environment), OK);
+      std::assert_eq!(
+        read(import(Expr::string("node:fs")), environment),
+        std::result::Result::Err(Refusal::NodeModule {
+          environment,
+          specifier: std::string::String::from("node:fs"),
+        })
+      );
+      let runtime = std::matches!(
+        environment,
+        Environment::ContentScript | Environment::ServiceWorker
+      );
+      std::assert_eq!(
+        read(import(get_url()), environment),
+        if runtime {
+          OK
+        } else {
+          global(environment, Capability::ExtensionRuntime, "chrome")
+        },
+        "{environment}"
+      );
+    }
   }
 }

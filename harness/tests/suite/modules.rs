@@ -18,6 +18,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the site key over an ASCII origin, a non-ASCII one and an empty one.
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the verb dispatch over a listed verb, an unlisted one, one in another case and `__proto__`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `dynamic_import_session` delegates to `import_session`, which takes the import call of either form, and its script's parts are `load_arrow` and `run_load` (the printed script is byte for byte what it was; no existing test or expected value changes); appended last: a specifier computed at run time from `base` is served by what it evaluates to and refused into the catch otherwise, one printed import run twice asks for what `base` holds at each call, a specifier holding a quote, a double quote and `</script>` reaches the loader exactly while the printed script holds only the encoded text, and a specifier that throws is caught before any module is requested.
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -570,7 +571,41 @@ fn dynamic_import_session(
   specifier: typewright::domain::ts_module::import_specifier::ImportSpecifier,
   stubs: std::vec::Vec<typewright::domain::vectors::stub_module::StubModule>,
 ) -> std::result::Result<typewright::domain::vectors::script_session::ScriptSession, Failure> {
-  let loaded = crate::common::Expr::await_of(crate::common::Expr::dynamic_import(specifier));
+  import_session(
+    prelude,
+    crate::common::Expr::dynamic_import(specifier),
+    stubs,
+  )
+}
+
+/// The script of `dynamic_import_session`, awaiting `import_call`, a dynamic import of either form.
+fn import_session(
+  prelude: std::vec::Vec<typewright::domain::ts_module::stmt::Stmt>,
+  import_call: typewright::domain::ts_module::expr::Expr,
+  stubs: std::vec::Vec<typewright::domain::vectors::stub_module::StubModule>,
+) -> std::result::Result<typewright::domain::vectors::script_session::ScriptSession, Failure> {
+  let mut body = prelude;
+  body.push(crate::common::bind("load", load_arrow(import_call)?)?);
+  body.push(run_load()?);
+  let mut session = crate::common::session(body, std::vec![], &["answer"])?;
+  session.stub_modules = stubs;
+  std::result::Result::Ok(session)
+}
+
+/// `load();` as a statement.
+fn run_load() -> std::result::Result<typewright::domain::ts_module::stmt::Stmt, Failure> {
+  std::result::Result::Ok(crate::common::run(crate::common::Expr::call(
+    crate::common::name("load")?,
+    std::vec![],
+  )))
+}
+
+/// `async () => { try { const ns = await import_call; publish('answer', Reflect.get(ns, 'answer')) } catch {
+/// publish('answer', 'caught') } }`.
+fn load_arrow(
+  import_call: typewright::domain::ts_module::expr::Expr,
+) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  let loaded = crate::common::Expr::await_of(import_call);
   let tried = std::vec![
     crate::common::bind("ns", loaded)?,
     crate::common::set_global(
@@ -589,23 +624,14 @@ fn dynamic_import_session(
       crate::common::text("caught")
     )?],
   };
-  let load = crate::common::Expr::async_arrow(
+  std::result::Result::Ok(crate::common::Expr::async_arrow(
     std::vec![],
     std::option::Option::None,
     std::vec![crate::common::Stmt::Try {
       block: tried,
       rest: typewright::domain::ts_module::try_rest::TryRest::Catch(caught),
     }],
-  );
-  let mut body = prelude;
-  body.push(crate::common::bind("load", load)?);
-  body.push(crate::common::run(crate::common::Expr::call(
-    crate::common::name("load")?,
-    std::vec![],
-  )));
-  let mut session = crate::common::session(body, std::vec![], &["answer"])?;
-  session.stub_modules = stubs;
-  std::result::Result::Ok(session)
+  ))
 }
 
 #[test]
@@ -1413,5 +1439,176 @@ fn the_verb_dispatch_runs_a_listed_verb_and_returns_on_any_other_string()
     let values = crate::common::values(body, &["verb"])?;
     std::assert_eq!(values, std::vec![serde_json::json!("unset")], "{refused}");
   }
+  std::result::Result::Ok(())
+}
+
+/// `base + tail`: a specifier the script computes, when it runs, from the global `base`.
+fn joined_specifier(
+  tail: &str,
+) -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
+  std::result::Result::Ok(crate::common::Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Add,
+    crate::common::name("base")?,
+    crate::common::text(tail),
+  ))
+}
+
+/// A session that publishes `base` first, then awaits the import of `base + tail`.
+fn computed_import_session(
+  base: &str,
+  tail: &str,
+  stubs: std::vec::Vec<typewright::domain::vectors::stub_module::StubModule>,
+) -> std::result::Result<typewright::domain::vectors::script_session::ScriptSession, Failure> {
+  import_session(
+    std::vec![crate::common::set_global(
+      "base",
+      crate::common::text(base)
+    )?],
+    crate::common::Expr::dynamic_import_computed(joined_specifier(tail)?),
+    stubs,
+  )
+}
+
+/// The `./values.js` stub, declared for `specifier`.
+fn values_stub_at(
+  specifier: &str,
+) -> std::result::Result<typewright::domain::vectors::stub_module::StubModule, Failure> {
+  std::result::Result::Ok(stub(
+    specifier,
+    &typewright::examples::es_module_pair::values()?,
+  ))
+}
+
+/// The JavaScript of the script a session runs, which the generator printed.
+fn printed_js(
+  session: &typewright::domain::vectors::script_session::ScriptSession,
+) -> std::result::Result<std::string::String, Failure> {
+  match &session.artifact {
+    typewright::domain::vectors::script_source::ScriptSource::Generated(artifact) => {
+      std::result::Result::Ok(std::string::String::from(artifact.js()))
+    }
+    typewright::domain::vectors::script_source::ScriptSource::Legacy { .. } => {
+      std::result::Result::Err(Failure::from("the script under test is not generated"))
+    }
+  }
+}
+
+#[test]
+fn a_computed_specifier_is_served_by_what_it_evaluates_to_and_refused_into_the_catch_otherwise()
+-> std::result::Result<(), Failure> {
+  // Test: with `base` published as `./`, the import of `base + 'values.js'` asks the loader for `./values.js`, is
+  // served the stub and publishes its `answer`, 42, though the printed script never spells `./values.js`; with
+  // `base` published as `./elsewhere/` and the same stub declared, the same import asks for `./elsewhere/values.js`,
+  // is refused and recorded, its promise rejects, and the catch publishes `caught`.
+  // Justification: the specifier is an expression the program evaluates when it runs, so the loader must see the
+  // string it evaluated to, never a constant the printer wrote; a consumer degrades on a failed load, so a
+  // rejection that escaped the catch would fail the session.
+  let specifier = typewright::examples::es_module_pair::VALUES_SPECIFIER;
+  let served_session =
+    computed_import_session("./", "values.js", std::vec![values_stub_at(specifier)?])?;
+  std::assert!(!printed_js(&served_session)?.contains(specifier));
+  let served = typewright_boa::run_session::run_session(&served_session)?;
+  std::assert_eq!(json_at(&served, 0)?, serde_json::json!(42));
+  std::assert_eq!(served.requested_specifiers, std::vec![specifier]);
+  std::assert!(served.refusals.is_empty(), "{:?}", served.refusals);
+  let refused = typewright_boa::run_session::run_session(&computed_import_session(
+    "./elsewhere/",
+    "values.js",
+    std::vec![values_stub_at(specifier)?],
+  )?)?;
+  std::assert_eq!(json_at(&refused, 0)?, serde_json::json!("caught"));
+  std::assert_eq!(
+    refused.requested_specifiers,
+    std::vec!["./elsewhere/values.js"]
+  );
+  std::assert_eq!(
+    refused.refusals,
+    std::vec![
+      typewright::domain::vectors::refusal::Refusal::UnknownSpecifier {
+        specifier: std::string::String::from("./elsewhere/values.js")
+      }
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn one_computed_import_run_twice_asks_for_what_its_specifier_holds_each_time()
+-> std::result::Result<(), Failure> {
+  // Test: one script publishes `base` as `./`, calls `load()`, publishes `base` as `./elsewhere/` and calls `load()`
+  // again; the one printed import of `base + 'values.js'` asks the loader for `./values.js` and then for
+  // `./elsewhere/values.js`, in that order, and only the second is refused.
+  // Justification: the same expression, evaluated twice in one program, must reach the loader with the value it
+  // holds at each call; a specifier fixed when the program was printed, or read once, would ask twice for one path.
+  let body = std::vec![
+    crate::common::set_global("base", crate::common::text("./"))?,
+    crate::common::bind(
+      "load",
+      load_arrow(crate::common::Expr::dynamic_import_computed(
+        joined_specifier("values.js")?
+      ))?,
+    )?,
+    run_load()?,
+    crate::common::set_global("base", crate::common::text("./elsewhere/"))?,
+    run_load()?,
+  ];
+  let mut session = crate::common::session(body, std::vec![], &["answer"])?;
+  session.stub_modules = std::vec![values_stub_at(
+    typewright::examples::es_module_pair::VALUES_SPECIFIER
+  )?];
+  let outcome = typewright_boa::run_session::run_session(&session)?;
+  std::assert_eq!(
+    outcome.requested_specifiers,
+    std::vec!["./values.js", "./elsewhere/values.js"]
+  );
+  std::assert_eq!(
+    outcome.refusals,
+    std::vec![
+      typewright::domain::vectors::refusal::Refusal::UnknownSpecifier {
+        specifier: std::string::String::from("./elsewhere/values.js")
+      }
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_computed_specifier_holding_quotes_and_a_script_close_reaches_the_loader_as_written()
+-> std::result::Result<(), Failure> {
+  // Test: the import of `base + 'it\'s "q" </script>.js'`, `base` published as `./`, asks the loader for exactly
+  // `./it's "q" </script>.js` and is served the stub declared for it (42); the printed script holds the text only
+  // as the one encoder writes it (`it\'s`, `\u003c/script>`), never a raw `</script`.
+  // Justification: a string in a run-time specifier reaches the output through the one encoder like every string,
+  // so it can neither end the literal nor close an enclosing script element, and it must still evaluate to exactly
+  // the text the model holds, or the loader would ask for another module.
+  let tail = "it's \"q\" </script>.js";
+  let specifier = std::format!("./{tail}");
+  let session = computed_import_session("./", tail, std::vec![values_stub_at(&specifier)?])?;
+  let js = printed_js(&session)?;
+  std::assert!(!js.contains("</script"), "{js}");
+  std::assert!(js.contains("'it\\'s \"q\" \\u003c/script>.js'"), "{js}");
+  let outcome = typewright_boa::run_session::run_session(&session)?;
+  std::assert_eq!(json_at(&outcome, 0)?, serde_json::json!(42));
+  std::assert_eq!(outcome.requested_specifiers, std::vec![specifier]);
+  std::assert!(outcome.refusals.is_empty(), "{:?}", outcome.refusals);
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_computed_specifier_that_throws_is_caught_before_any_module_is_asked_for()
+-> std::result::Result<(), Failure> {
+  // Test: with no `base` published, evaluating `base + 'values.js'` throws inside the try, the catch publishes
+  // `caught`, and the loader is asked for nothing, though a stub for `./values.js` is declared.
+  // Justification: the specifier is evaluated when the import runs, before any module is requested, so a failure
+  // to compute it is the program's own error, caught where the program catches it, and never a request.
+  let outcome = typewright_boa::run_session::run_session(&import_session(
+    std::vec![],
+    crate::common::Expr::dynamic_import_computed(joined_specifier("values.js")?),
+    std::vec![values_stub_at(
+      typewright::examples::es_module_pair::VALUES_SPECIFIER
+    )?],
+  )?)?;
+  std::assert_eq!(json_at(&outcome, 0)?, serde_json::json!("caught"));
+  std::assert!(outcome.requested_specifiers.is_empty());
   std::result::Result::Ok(())
 }

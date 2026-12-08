@@ -78,6 +78,7 @@
 //! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's test hooks (`examples::extension_popup::hook_exports`), pinned TS and JS and written to the typed corpus as `typed_extension_hook_exports`; the test, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's site key, toggle listener and verb dispatch (`examples::extension_popup::{site_key, toggle_listener, verb_dispatch}`), pinned TS and JS and written to the typed corpus; the verb dispatch's audit projection holds the literal union; three tests, appended last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a test, appended last: a classic script awaiting two dynamic imports whose specifiers are computed at run time (a sum holding a quote, a double quote and `</script>`, and a conditional) inside a `try`, pinned in both projections and by its digest, and written to the corpus as `dynamic_import_computed`.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4722,5 +4723,112 @@ declare var report: (a: string, b: string) => void;
     artifact.audit_ts()
   );
   crate::corpus_typed::emit_typed("typed_extension_verb_dispatch", &module)?;
+  Ok(())
+}
+
+/// `name: ty` as a parameter or declaration binding.
+fn typed_binding(
+  name: &str,
+  ty: typewright::domain::ts_module::types::TsType,
+) -> Result<typewright::domain::ts_module::binding::Binding, Failure> {
+  Ok(typewright::domain::ts_module::binding::Binding::typed(
+    typewright::domain::js_literal::js_ident::JsIdent::new(name)?,
+    ty,
+  ))
+}
+
+/// A read of `name`.
+fn read_name(name: &str) -> Result<Expr, Failure> {
+  Ok(Expr::ident(
+    typewright::domain::js_literal::js_ident::JsIdent::new(name)?,
+  ))
+}
+
+/// `const joined: unknown = await import(base + 'it\'s "q" </script>.js');` and `const picked: unknown = await
+/// import(flag ? 'a.js' : 'b.js');`, each specifier computed when the program runs.
+fn computed_import_constants() -> Result<std::vec::Vec<Stmt>, Failure> {
+  let unknown = typewright::domain::ts_module::types::TsType::Unknown;
+  let joined = Expr::await_of(Expr::dynamic_import_computed(Expr::binary(
+    typewright::domain::ts_module::binary_op::BinaryOp::Add,
+    read_name("base")?,
+    Expr::string("it's \"q\" </script>.js"),
+  )));
+  let picked = Expr::await_of(Expr::dynamic_import_computed(Expr::conditional(
+    read_name("flag")?,
+    Expr::string("a.js"),
+    Expr::string("b.js"),
+  )));
+  Ok(std::vec![
+    Stmt::Const {
+      binding: typed_binding("joined", unknown.clone())?,
+      init: joined,
+    },
+    Stmt::Const {
+      binding: typed_binding("picked", unknown)?,
+      init: picked,
+    },
+  ])
+}
+
+/// A classic script: `const load = async (base: string, flag: boolean): Promise<void> => { try { <the two
+/// computed imports> } catch {} };`.
+fn computed_import_program() -> Result<typewright::domain::ts_module::module::TsModule, Failure> {
+  let load = Expr::async_arrow(
+    std::vec![
+      typed_binding("base", typewright::domain::ts_module::types::TsType::String)?,
+      typed_binding(
+        "flag",
+        typewright::domain::ts_module::types::TsType::Boolean
+      )?,
+    ],
+    Some(typewright::domain::ts_module::types::TsType::promise(
+      typewright::domain::ts_module::types::TsType::Void,
+    )),
+    std::vec![Stmt::Try {
+      block: computed_import_constants()?,
+      rest: typewright::domain::ts_module::try_rest::TryRest::Catch(
+        typewright::domain::ts_module::try_rest::CatchClause {
+          param: None,
+          body: std::vec![],
+        },
+      ),
+    }],
+  );
+  Ok(typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    std::vec![Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(
+        typewright::domain::js_literal::js_ident::JsIdent::new("load")?,
+      ),
+      init: load,
+    }],
+  ))
+}
+
+#[test]
+fn a_classic_script_awaits_two_computed_dynamic_imports_inside_a_try() -> Result<(), Failure> {
+  // Test: a classic script whose async arrow takes `base` and `flag` and awaits the import of `base + 'it\'s "q"
+  // </script>.js'` and of `flag ? 'a.js' : 'b.js'` inside a `try` prints each import in its own group, the specifier
+  // whole and its string through the one encoder, asserted `Promise<unknown>` in TypeScript and bare in JavaScript;
+  // the model's digest pins the same tree; the pair joins the corpus the oracle parses.
+  // Justification: a specifier computed at run time is printed text the oracle must parse back to the model's tree,
+  // in both projections, with no group added inside the call and the hazard string unable to close a script element.
+  let module = computed_import_program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const load = async (base: string, flag: boolean): Promise< void> => {\n    try {\n      const joined: unknown = await (import(base + 'it\\'s \"q\" \\u003c/script>.js') as Promise< unknown>);\n      const picked: unknown = await (import(flag ? 'a.js' : 'b.js') as Promise< unknown>);\n    } catch {}\n  };\n})();\n"
+  );
+  assert_eq!(
+    artifact.js(),
+    "(function () {\n  const load = async (base, flag) => {\n    try {\n      const joined = await (import(base + 'it\\'s \"q\" \\u003c/script>.js'));\n      const picked = await (import(flag ? 'a.js' : 'b.js'));\n    } catch {}\n  };\n})();\n"
+  );
+  assert!(!artifact.js().contains("</script"), "{}", artifact.js());
+  assert_eq!(
+    crate::corpus::digest::digest(&module, false),
+    "(program (iife (const (bind load) (asyncarrow (params (bind base) (bind flag)) (body (try (block (const (bind joined) (await (dynimport (binary add (name base) (str \"it's \\\"q\\\" </script>.js\"))))) (const (bind picked) (await (dynimport (cond (name flag) (str \"a.js\") (str \"b.js\")))))) (catch)))))))"
+  );
+  crate::corpus::emit("dynamic_import_computed", &module)?;
   Ok(())
 }

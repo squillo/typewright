@@ -51,6 +51,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport` is `Primary`: it prints inside its own parentheses.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` is Primary.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `Expr::DynamicImportComputed` is `Primary`, appended last: it prints inside its own parentheses, as `DynamicImport` does, whatever its specifier binds as; a test, appended last. No level added or moved; no existing assertion changed.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -129,6 +130,9 @@ impl Precedence {
       // A dynamic import prints inside its own parentheses (see `Expr::DynamicImport`), as an assertion does.
       crate::domain::ts_module::expr::Expr::DynamicImport(_) => Precedence::Primary,
       crate::domain::ts_module::expr::Expr::Regex(_) => Precedence::Primary,
+      // A run-time specifier's import prints inside the same parentheses as a sealed one's (see
+      // `Expr::DynamicImportComputed`), whatever its specifier binds as.
+      crate::domain::ts_module::expr::Expr::DynamicImportComputed(_) => Precedence::Primary,
     }
   }
 
@@ -354,5 +358,32 @@ mod tests {
     std::assert_eq!(divide, multiply);
     std::assert_eq!(remainder, multiply);
     std::assert!(add < multiply && multiply < super::Precedence::Unary);
+  }
+
+  #[test]
+  fn a_computed_dynamic_import_binds_as_a_primary_whatever_its_specifier_binds_as() {
+    // Test: the import of `a + b` (additive) and of `a = b` (an assignment, the loosest level) are both `Primary`.
+    // Justification: the import prints inside its own parentheses, so an `await` or a member access on it adds no
+    // second group; ranked by its specifier instead, `await (import(a + b))` would print a redundant pair.
+    type Expr = crate::domain::ts_module::expr::Expr;
+    let ident = |text: &str| match crate::domain::js_literal::js_ident::JsIdent::new(text) {
+      std::result::Result::Ok(ident) => ident,
+      std::result::Result::Err(refusal) => std::panic!("fixture name {text:?}: {refusal}"),
+    };
+    let sum = Expr::binary(
+      crate::domain::ts_module::binary_op::BinaryOp::Add,
+      Expr::ident(ident("a")),
+      Expr::ident(ident("b")),
+    );
+    let assigned = Expr::assign(
+      crate::domain::ts_module::reference::Reference::name(ident("a")),
+      Expr::ident(ident("b")),
+    );
+    for specifier in [sum, assigned] {
+      std::assert_eq!(
+        super::Precedence::of(&Expr::dynamic_import_computed(specifier)),
+        super::Precedence::Primary
+      );
+    }
   }
 }

@@ -1475,3 +1475,7 @@ G8L04-literal-text-first	src/rust/literal.rs	L::TEXTS[self.0.position()]	L::TEXT
 G8L05-duplicate-never	src/rust/literal_decl.rs	if same {	if false {	1	-
 G8L06-duplicate-by-length	src/rust/literal_decl.rs	same = left[k] == right[k];	same = true;	1	-
 G8L03-union-left-nested	src/rust/literal.rs	.rev()	.skip(0)	1	-
+DIC1-computed-import-not-primary	src/domain/ts_module/precedence.rs	Expr::DynamicImportComputed(_) => Precedence::Primary	Expr::DynamicImportComputed(_) => Precedence::Assignment	1	-
+DIC2-computed-import-prints-no-import-call	src/domain/ts_module/expr_printer.rs	print_import_call(writer, specifier, projection)	print_expr(writer, specifier, projection)	1	-
+DIC3-computed-import-specifier-not-audited	src/domain/environment/audit.rs	expr(specifier, environment, port, bound)	std::result::Result::Ok(())	1	-
+DIC4-computed-import-literal-node-module-allowed	src/domain/environment/audit.rs	    && crate::domain::environment::node_surface::NodeSurface::module(path)	    && false	2	-

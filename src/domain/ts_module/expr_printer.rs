@@ -86,6 +86,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `DynamicImport` arm, appended last: `(import(specifier) as Promise< unknown>)` in TypeScript, `(import(specifier))` in JavaScript; a test, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: `/body/flags` as it is.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `DynamicImport` arm's body moves, byte for byte, into `print_import_call`, and the `Expr::DynamicImportComputed` arm, appended last, prints through it, so a run-time specifier prints exactly as a sealed one does; no printed byte of an existing node changes; a test, appended last.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -262,21 +263,7 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     // Its own group in both projections, as an assertion is; the TypeScript projection asserts the promise of
     // `unknown` the dynamic import resolves to, so the program must narrow the namespace before using it.
     crate::domain::ts_module::expr::Expr::DynamicImport(specifier) => {
-      writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      writer.token(crate::domain::ts_module::token::Token::Import);
-      writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      print_expr(writer, &specifier.expr::<V>(), projection);
-      writer.token(crate::domain::ts_module::token::Token::CloseParen);
-      if crate::domain::ts_module::projection::Projection::prints_types(projection) {
-        writer.spaced(crate::domain::ts_module::token::Token::As);
-        crate::domain::ts_module::type_printer::print_type(
-          writer,
-          &crate::domain::ts_module::types::TsType::<V>::PromiseOf(std::boxed::Box::new(
-            crate::domain::ts_module::types::TsType::Unknown,
-          )),
-        );
-      }
-      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      print_import_call(writer, &specifier.expr::<V>(), projection)
     }
     // A regular-expression literal from a closed class: its body and flags are compile-time constants, printed as
     // they are in both projections.
@@ -286,7 +273,38 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.fixed("/");
       writer.fixed(literal.flags());
     }
+    // A specifier the program computes prints through the same import call as a sealed one, so the two forms
+    // differ only in where the specifier came from.
+    crate::domain::ts_module::expr::Expr::DynamicImportComputed(specifier) => {
+      print_import_call(writer, specifier, projection)
+    }
   }
+}
+
+/// Writes `(import(specifier) as Promise< unknown>)` in TypeScript and `(import(specifier))` in JavaScript: the
+/// one import call both `Expr::DynamicImport` and `Expr::DynamicImportComputed` print through. The specifier is the
+/// call's one argument, an assignment expression, so it is written whole and never grouped (the model has no comma
+/// operator); the outer group keeps the `as` from reaching past the call it asserts.
+fn print_import_call<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  specifier: &crate::domain::ts_module::expr::Expr<V>,
+  projection: crate::domain::ts_module::projection::Projection,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  writer.token(crate::domain::ts_module::token::Token::Import);
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  print_expr(writer, specifier, projection);
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  if crate::domain::ts_module::projection::Projection::prints_types(projection) {
+    writer.spaced(crate::domain::ts_module::token::Token::As);
+    crate::domain::ts_module::type_printer::print_type(
+      writer,
+      &crate::domain::ts_module::types::TsType::<V>::PromiseOf(std::boxed::Box::new(
+        crate::domain::ts_module::types::TsType::Unknown,
+      )),
+    );
+  }
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
 }
 
 /// Writes `{ key: value, … }` (`{}` when empty): one space inside each brace, entries joined by the
@@ -2649,6 +2667,50 @@ mod tests {
       &dot(literal, "then"),
       "(import('./a.js') as Promise< unknown>).then",
       "(import('./a.js')).then",
+    );
+  }
+
+  #[test]
+  fn a_computed_specifier_prints_whole_inside_the_one_import_call() {
+    // Test: the import of `base + 'a.js'` prints `(import(base + 'a.js') as Promise< unknown>)` in TypeScript and
+    // `(import(base + 'a.js'))` in JavaScript; a conditional specifier, the loosest the model makes, is not grouped;
+    // a string holding a quote, `</script>` and `<!--` prints through the one encoder; as an `await` operand and as
+    // a member object the import adds no second group.
+    // Justification: the argument of `import(…)` is an assignment expression, so a group there would be a second
+    // spelling of one tree, and a missing outer group would let the `as` reach past the call; the specifier's text
+    // is evaluated when the program runs, so the only guard on a string in it is the encoder.
+    type Expr = crate::domain::ts_module::expr::Expr;
+    let add = crate::domain::ts_module::binary_op::BinaryOp::Add;
+    let joined = Expr::dynamic_import_computed(bin(add, name("base"), Expr::string("a.js")));
+    pins(
+      &joined,
+      "(import(base + 'a.js') as Promise< unknown>)",
+      "(import(base + 'a.js'))",
+    );
+    pins(
+      &Expr::dynamic_import_computed(cond(
+        name("flag"),
+        Expr::string("a.js"),
+        Expr::string("b.js"),
+      )),
+      "(import(flag ? 'a.js' : 'b.js') as Promise< unknown>)",
+      "(import(flag ? 'a.js' : 'b.js'))",
+    );
+    let hazard = Expr::dynamic_import_computed(bin(add, name("base"), Expr::string(HAZARD)));
+    pins(
+      &hazard,
+      &std::format!("(import(base + {ENCODED}) as Promise< unknown>)"),
+      &std::format!("(import(base + {ENCODED}))"),
+    );
+    pins(
+      &Expr::await_of(joined.clone()),
+      "await (import(base + 'a.js') as Promise< unknown>)",
+      "await (import(base + 'a.js'))",
+    );
+    pins(
+      &dot(joined, "then"),
+      "(import(base + 'a.js') as Promise< unknown>).then",
+      "(import(base + 'a.js')).then",
     );
   }
 }
