@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/typewright-logo-dark.svg">
+    <img src="assets/logo/typewright-logo-light.svg" alt="typewright: the t:w seal, a name with its type" width="200">
+  </picture>
+</p>
+
 # typewright
 
 Typed Rust builders that print TypeScript, and the JavaScript that TypeScript erases to.
@@ -8,8 +15,8 @@ check that a name is declared once or before it is used, so a program built ther
 syntax error; the book's Body Model chapter says which gaps the typed layer closes. No script in this
 repository is hand-written JavaScript.
 
-> **Status:** private and unpublished. The licence is Apache-2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
-> manifest); the manifests still say `publish = false`, and publishing is a separate step. This is an interim README: it describes
+> **Status:** open source under the Apache License 2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
+> manifest). The crates are not on crates.io yet: the manifests still say `publish = false`, and publishing is a separate step. This README describes
 > what the repository does today and, separately and plainly marked, where it is going. The full statement of
 > the guarantee and its known limits is written when the project is prepared for release.
 
