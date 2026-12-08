@@ -5,52 +5,50 @@
   </picture>
 </p>
 
-# typewright
+<h3 align="center">TypeScript tells you your code <em>looks</em> like it works.<br>typewright makes it <em>prove</em> it.</h3>
 
-Typed Rust builders that print TypeScript, and the JavaScript that TypeScript erases to.
+<p align="center">Write the program in Rust. If it compiles, typewright prints the TypeScript, and the JavaScript it erases to,<br>and then checks the printed program with tools that are not the printer.</p>
 
-If the Rust compiles, every identifier in the script it prints is a validated name, every string is encoded by
-one encoder, and the program is a value you build, never a string you concatenate. The model layer does not
-check that a name is declared once or before it is used, so a program built there can still print an early
-syntax error; the book's Body Model chapter says which gaps the typed layer closes. No script in this
-repository is hand-written JavaScript.
+---
 
-> **Status:** open source under the Apache License 2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
-> manifest). The crates are not on crates.io yet: the manifests still say `publish = false`, and publishing is a separate step. This README describes
-> what the repository does today and, separately and plainly marked, where it is going. The full statement of
-> the guarantee and its known limits is written when the project is prepared for release.
+## The problem: a type check is a promise nobody keeps
 
-## Why it is built the way it is
+TypeScript's types are erased before a single line runs. A green `tsc` proves the program *agrees with
+itself*. It says nothing about the JSON the server actually sent, the element the page actually has, or the
+string a visitor actually typed. Every one of these type-checks today:
 
-TypeScript's types are erased before anything runs, so a type that checks says nothing about what the
-emitted program does. typewright therefore does not stop at "it type-checks". Every claim is checked by
-something that can fail, by a tool that is not the one making the claim.
+```ts
+const page = (await res.json()) as Page;              // `as` is a promise. Nobody checks it.
+document.querySelector('video')!.muted = false;       // `!` silences the null that crashes it.
+greeting.innerHTML = 'Hello, ' + visitorName;         // An XSS sink, accepted as a string.
+setTimeout("document.title = 'late'", 300);           // A string handler is `eval` with extra steps.
+```
 
-| Question | Checked by |
-|---|---|
-| Is the printed program well formed? | An independent parser (`oxc`) compares a structural digest of what the printer meant with what the parser sees, over a generated corpus. |
-| Is the JavaScript the real erasure of the TypeScript? | The same oracle erases the TypeScript and compares. |
-| Does the program do what it should? | The program runs in an embedded JavaScript engine (Boa) against a small host (DOM, events, Web Storage, cookies, `location`, `window`, `fetch` answered from scripted responses, timers on virtual time, `publish`), and the test reads back what happened. |
-| Can the tests fail at all? | Mutation gates: the code is broken on purpose, one edit at a time, and the run fails if the tests stay green. |
+`tsc` is happy with all four. All four can fail in production. TypeScript is a very good linter for code that
+*looks* right; it was never designed to prove that what runs is what you meant.
 
-Anything the host does not implement is absent, not faked: a script that uses it fails with a visible error,
-and a `fetch` nobody scripted is refused and recorded, never sent anywhere. (The few `fetch` options that
-cannot change a scripted answer are accepted and ignored; the module documentation of
-`harness/src/host/mod.rs` lists them.) A green run never claims an API the host does not have.
+## The idea: let a compiler that cannot be talked out of it hold the line
 
-`publish(name, value)` is a capability of the TEST host only and is never shipped: it sets one named global (a
-string that is a valid identifier, never `__proto__`) and throws a `TypeError` when the engine refuses the write.
-Every executor that runs these programs must realize it before a program that uses it can run there. "Never
-shipped" is checked for the programs in this repository: every corpus pair is marked as shipped, and the oracle
-refuses a shipped pair in which either projection names `publish`. A consumer's own scripts are checked only if the
-consumer runs the same scan over them.
+With typewright you do not write TypeScript. You write a Rust program that *builds* one, through typed
+builders, and the Rust compiler becomes the gate: no `as`, no `!`, no `any`, no string that turns into code.
+What the types cannot make safe is simply not offered.
 
-## Quick start
+This Rust (`src/examples/unmute.rs`): the first click turns on a muted hero video's sound, and a page without
+the video must not throw.
 
-The smallest example is `unmute` (`src/examples/unmute.rs`). A page autoplays a muted hero video, and
-browsers generally refuse to play sound before a gesture, so the visitor's first click must turn the sound
-on; a page whose `video` is missing, or is not a video, must not throw. The program is built only through the
-typed layer and prints this TypeScript:
+```rust
+typewright::rust::script::Script::iife(ScriptKind::Classic, PrintStyle::SingleQuote, |b| {
+  let document = b.document();
+  b.add_event_listener(&document, typewright::rust::click::Click, "event", true, |h, _event| {
+    let found = document.query_selector(&h.string("video"))?;   // Ex<Nullable<Element>>: maybe nothing
+    let film = h.constant("film", &found)?;
+    let film = h.guard_instance_of::<_, typewright::rust::html_video_element::HtmlVideoElement>(&film)?;
+    film.set_muted(h, &h.boolean(false))                       // only a proven <video> has `muted`
+  })
+})
+```
+
+prints exactly this TypeScript (and the JavaScript is the same text without the two annotations):
 
 ```typescript
 (function () {
@@ -64,14 +62,60 @@ typed layer and prints this TypeScript:
 })();
 ```
 
-The JavaScript is the same text with `: MouseEvent` and `: void` removed. The builder calls that produce this
-text are in `src/examples/unmute.rs`. A test reads this file and fails if the block above stops being the
-program that example prints, so the quick start cannot drift from the code.
+Skip the guard and the program does not compile; there is no `!` to reach for. The other three lines from the
+problem fare the same way:
+
+| What TypeScript accepts | What typewright does instead |
+|---|---|
+| `(await res.json()) as Page` | `then_decode::<Page>` prints a decoder generated from your Rust data model, and the page renders only after the whole response is validated. A wrong shape takes the failure path; it never becomes a `Page`. |
+| `document.querySelector(...)!.muted = false` | A lookup is `Nullable`; calling through it is a compile error (`tests/ui/typed/method_through_nullable.rs`). You narrow it first, and the narrowing is printed. |
+| `el.innerHTML = name` | The HTML-parsing sinks are not generated at all. Text goes through one encoder, so a visitor named `</script><script>` stays text (`safe_greeting`). |
+| `setTimeout("code", 300)` | A timer takes a Rust closure; a string is a compile error (`tests/ui/typed/timeout_string_handler.rs`). `clearTimeout` takes only a timeout id, `clearInterval` only an interval id. |
+
+## Proven, not believed
+
+A guarantee that is only stated is just another `as`. So typewright does not stop at "it compiles" either.
+Every claim is checked by something that can fail, run by a tool that is not the one making the claim.
+
+| Question | Checked by |
+|---|---|
+| Is the printed program well formed? | An independent parser (`oxc`) compares a structural digest of what the printer meant with what the parser sees, over a generated corpus. |
+| Is the JavaScript the real erasure of the TypeScript? | The same oracle erases the TypeScript and compares. |
+| Does the program do what it should? | The program runs in an embedded JavaScript engine (Boa) against a small host (DOM, events, Web Storage, cookies, `location`, `window`, `fetch` answered from scripted responses, timers on virtual time, `publish`), and the test reads back what happened. |
+| Is the TypeScript strict-clean? | The typed tour programs pass strict checking with TypeScript 6.0.3, ES2022 and the DOM library (a recorded check, not yet a gate). |
+| Can the tests fail at all? | Mutation gates: the code is broken on purpose, one edit at a time, and the run fails if the tests stay green. A mutant the *compiler* rejects, in exactly the way its row declares, counts as a kill with recorded evidence (`REFUSED`). |
+| Did all of that happen on *this* tree? | `mutation-receipt.txt` binds every gate's verdicts to the exact sources and mutant lists; `receipt verify` fails on any drift. |
+
+Anything the host does not implement is absent, not faked: a script that uses it fails with a visible error,
+and a `fetch` nobody scripted is refused and recorded, never sent anywhere. (The few `fetch` options that
+cannot change a scripted answer are accepted and ignored; the module documentation of
+`harness/src/host/mod.rs` lists them.) A green run never claims an API the host does not have.
+
+`publish(name, value)` is a capability of the TEST host only and is never shipped: it sets one named global (a
+string that is a valid identifier, never `__proto__`) and throws a `TypeError` when the engine refuses the write.
+"Never shipped" is checked for the programs in this repository: every corpus pair is marked as shipped, and the
+oracle refuses a shipped pair in which either projection names `publish`.
+
+**What it does not claim.** The model layer under the typed builders does not check that a name is declared
+once or before it is used, so a program built there can still print an early syntax error; the book's Body
+Model chapter says which gaps the typed layer closes. TypeScript cannot prove a call is pure, and typewright
+does not pretend to. The host is small on purpose, and keyboard behaviour and screen-reader output need their
+own evidence. No script in this repository is hand-written JavaScript.
+
+> **Status:** open source under the Apache License 2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
+> manifest). The crates are not on crates.io yet: the manifests still say `publish = false`, and publishing is
+> a separate step.
+
+## Quick start
 
 ```sh
 cargo test --test suite -- examples_tour::   # the byte pins of every example, and the check on the block above
 cargo test --doc unmute                      # the doctests on the example
+bash scripts/verify.sh                       # everything a tree must pass: fmt, lints, tests, docs, wasm, audit, oracle, harness
 ```
+
+The TypeScript block above is checked by a test: if `unmute` ever prints something else, the test fails, so
+this README cannot drift from the code.
 
 ## Examples
 
