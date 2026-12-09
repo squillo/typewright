@@ -24,6 +24,7 @@
 //! - 2026-11-29T19:28:12Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin audit parse, erasure, annotation-only comparison and inventory.
 //! - 2026-12-03T23:21:48Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Exercise field and decoder disagreement on a two-field interface.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:45:40Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `a_decoder_may_return_a_type_the_module_imports_with_import_type`, appended last: a decoder returns a type imported with `import type`, and a value import or no import is refused.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -643,6 +644,43 @@ fn every_interface_field_must_decode_its_own_wire_value_at_its_declared_type() {
       "count: typewright$decode$string",
     ),
     ("const typewright$decode$string", "const removed"),
+  ] {
+    assert!(
+      matches!(
+        check(&source.replace(before, after)),
+        Err(typewright_oracle::oracle_error::OracleError::Decoder { .. })
+      ),
+      "{before}"
+    );
+  }
+}
+
+#[test]
+fn a_decoder_may_return_a_type_the_module_imports_with_import_type() {
+  // Test: a module whose decoder returns `Page`, imported with `import type` from ts-rs's bindings, is clean; the
+  // same module with a value import, or with no import, is a decoder disagreement.
+  // Justification: the ts-rs integration (the owner's ruling "Build option A (Recommended)") imports shared
+  // declarations instead of declaring them; the shape is ts-rs's, checked against the serde trace by the generator,
+  // so the oracle checks the name, and only a type import declares a type.
+  let source = r#"import type { Page } from './bindings/Page';
+(function () {
+  const typewright$fail = (at: string) => {
+    throw new TypeError(at);
+  };
+  const typewright$decode$Page = (value: unknown): Page => typeof value === 'object' && value !== null ? { items: [] } : typewright$fail('Page');
+})();
+"#;
+  let check = |text: &str| {
+    typewright_oracle::parse_clean::parse_clean(
+      text,
+      typewright_oracle::language::Language::TypeScript,
+      typewright_oracle::source_kind::SourceKind::Module,
+    )
+  };
+  assert!(check(source).is_ok(), "{:?}", check(source));
+  for (before, after) in [
+    ("import type { Page }", "import { Page }"),
+    ("import type { Page } from './bindings/Page';\n", ""),
   ] {
     assert!(
       matches!(

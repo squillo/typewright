@@ -8,6 +8,7 @@
 //! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
 //! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Check decoder agreement on parsed TypeScript.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:32:22Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): the names a TypeScript module imports with `import type` are handed to the decoder check.
 
 /// `Ok` when `source` parses under `language` and `kind` and oxc's semantic pass (with its syntax-error
 /// checks on: redeclarations, duplicate labels, and the other early errors) reports no error.
@@ -52,12 +53,24 @@ pub fn parse_clean(
         });
       }
     }
-    crate::decoder_agreement::check(&parsed.program.body)?;
+    let mut imported = std::vec::Vec::new();
+    for statement in &parsed.program.body {
+      if let oxc::ast::ast::Statement::ImportDeclaration(import) = statement
+        && import.import_kind.is_type()
+      {
+        for specifier in import.specifiers.iter().flatten() {
+          if let oxc::ast::ast::ImportDeclarationSpecifier::ImportSpecifier(specifier) = specifier {
+            imported.push(specifier.local.name.as_str());
+          }
+        }
+      }
+    }
+    crate::decoder_agreement::check(&parsed.program.body, &imported)?;
     for statement in &parsed.program.body {
       if let oxc::ast::ast::Statement::ExpressionStatement(statement) = statement
         && let Some(body) = crate::digest::house_iife(&statement.expression)
       {
-        crate::decoder_agreement::check(&body.statements)?;
+        crate::decoder_agreement::check(&body.statements, &imported)?;
       }
     }
   }

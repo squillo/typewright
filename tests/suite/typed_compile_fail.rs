@@ -27,6 +27,7 @@
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_compile_fail.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise.
 //! - 2026-12-03T21:27:44Z @AI(typewright-v1 G7, on the owner's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:32:22Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): the `ts-rs` cases under `tests/ui/ts_rs/`, run with that feature on.
 
 #[test]
 fn ill_typed_scripts_do_not_compile() {
@@ -40,4 +41,6 @@ fn ill_typed_scripts_do_not_compile() {
   cases.compile_fail("tests/ui/dom/*.rs");
   #[cfg(feature = "serde-trace")]
   cases.compile_fail("tests/ui/serde/*.rs");
+  #[cfg(feature = "ts-rs")]
+  cases.compile_fail("tests/ui/ts_rs/*.rs");
 }

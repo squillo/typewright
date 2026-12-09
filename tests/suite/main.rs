@@ -37,6 +37,7 @@
 //! - 2026-12-03T23:16:00Z @AI(typewright-v1 10, on the owner's ruling "Move to the consumer (Recommended)"): Drop the consumer-owned guard link.
 //! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_rs_bindings`, appended last with `ts-rs`.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -139,3 +140,7 @@ mod accessible_controls;
 // Repeating timers and sealed interval cells.
 #[cfg(all(feature = "dom-window", feature = "dom-files-storage"))]
 mod typed_interval;
+
+// ts-rs's shared declarations, imported after the agreement check.
+#[cfg(feature = "ts-rs")]
+mod ts_rs_bindings;

@@ -1479,3 +1479,61 @@ DIC1-computed-import-not-primary	src/domain/ts_module/precedence.rs	Expr::Dynami
 DIC2-computed-import-prints-no-import-call	src/domain/ts_module/expr_printer.rs	print_import_call(writer, specifier, projection)	print_expr(writer, specifier, projection)	1	-
 DIC3-computed-import-specifier-not-audited	src/domain/environment/audit.rs	expr(specifier, environment, port, bound)	std::result::Result::Ok(())	1	-
 DIC4-computed-import-literal-node-module-allowed	src/domain/environment/audit.rs	    && crate::domain::environment::node_surface::NodeSurface::module(path)	    && false	2	-
+# --- the ts-rs integration, on the owner's ruling "Build option A (Recommended)": the checked bindings specifier, ts-rs's spelling read back, the agreement check with the serde trace, and the shared import of a module script. Judged with --all-features (the code is behind `ts-rs`).
+TSR01-an-empty-root-is-a-root	src/domain/data_model/ts_bindings.rs	if path.is_empty() {	if false {	1	-
+TSR02-any-character-is-admitted	src/domain/data_model/ts_bindings.rs	.all(|c| c.is_ascii_alphanumeric() || matches!(	.all(|c| true || matches!(	1	-
+TSR03-an-empty-segment-is-admitted	src/domain/data_model/ts_bindings.rs	if segment.is_empty() {	if false {	1	-
+TSR04-a-parent-segment-escapes	src/domain/data_model/ts_bindings.rs	if segment == ".." {	if false {	1	-
+TSR05-a-second-dot-segment-is-admitted	src/domain/data_model/ts_bindings.rs	if segment == "." && index > 0 {	if segment == "." && index > 1 {	1	-
+TSR06-an-output-path-needs-no-ts-ending	src/domain/data_model/ts_bindings.rs	.strip_suffix(".ts")	.strip_suffix("")	1	-
+TSR07-an-empty-extension-is-admitted	src/domain/data_model/ts_bindings.rs	if extension.is_empty() ||	if false ||	1	-
+TSR08-the-extension-is-a-path-segment	src/domain/data_model/ts_bindings.rs	specifier.push('.');	specifier.push('/');	1	-
+TSR09-the-specifier-is-not-checked	src/domain/data_model/ts_bindings.rs	TsBindings::check(&specifier)?;	let _ = &specifier;	1	-
+TSR10-the-root-is-not-checked	src/domain/data_model/ts_bindings.rs	TsBindings::check(root)?;	let _ = root;	1	-
+TSR11-any-keyword-opens-a-declaration	src/domain/data_model/ts_rs_type.rs	if TsRsType::ident(text, &mut at)? != "type" {	if TsRsType::ident(text, &mut at)?.is_empty() {	1	-
+TSR12-text-after-the-semicolon-is-ignored	src/domain/data_model/ts_rs_type.rs	if TsRsType::peek(text, &mut at).is_some() {	if false {	1	-
+TSR13-a-comment-end-is-kept	src/domain/data_model/ts_rs_type.rs	std::option::Option::Some(end) => *at += end + 4,	std::option::Option::Some(end) => *at += end + 2,	1	-
+TSR14-a-name-takes-letters-for-digits	src/domain/data_model/ts_rs_type.rs	(*index > 0 && c.is_ascii_digit())	(*index > 0 && c.is_ascii_alphabetic())	1	-
+TSR15-an-empty-name-is-read	src/domain/data_model/ts_rs_type.rs	if length == 0 {	if false {	1	-
+TSR16-an-escape-reads-another-character	src/domain/data_model/ts_rs_type.rs	value.push(escaped)	value.push('?')	1	-
+TSR17-a-literal-ends-before-its-quote	src/domain/data_model/ts_rs_type.rs	*at += index + 1;	*at += index;	1	-
+TSR18-a-one-member-union-is-a-union	src/domain/data_model/ts_rs_type.rs	1 => members.remove(0),	5 => members.remove(0),	1	-
+TSR19-no-name-takes-arguments	src/domain/data_model/ts_rs_type.rs	if TsRsType::peek(text, at) != std::option::Option::Some('<') {	if true {	1	-
+TSR20-a-generic-takes-one-argument	src/domain/data_model/ts_rs_type.rs	while TsRsType::peek(text, at) == std::option::Option::Some(',') {	while false {	1	-
+TSR21-an-index-needs-no-in	src/domain/data_model/ts_rs_type.rs	if TsRsType::ident(text, at)? != "in" {	if false {	1	-
+TSR22-an-index-is-never-optional	src/domain/data_model/ts_rs_type.rs	let optional = TsRsType::optional(text, at);	let optional = false;	1	-
+TSR23-a-member-is-never-optional	src/domain/data_model/ts_rs_type.rs	let optional = TsRsType::optional(text, at);	let optional = false;	2	-
+TSR24-optional-is-told-by-another-mark	src/domain/data_model/ts_rs_type.rs	let found = TsRsType::peek(text, at) == std::option::Option::Some('?');	let found = TsRsType::peek(text, at) == std::option::Option::Some('!');	1	-
+TSR25-members-need-no-comma	src/domain/data_model/ts_rs_type.rs	break;	continue;	1	-
+TSR26-a-literal-is-written-unquoted	src/domain/data_model/ts_rs_type.rs	TsRsType::Literal(text) => f.write_str(&quoted(text)),	TsRsType::Literal(text) => f.write_str(text),	1	-
+TSR27-an-optional-member-is-written-required	src/domain/data_model/ts_rs_type.rs	std::format!("{key}{}: {ty}", if *optional { "?" } else { "" })	std::format!("{key}{}: {ty}", if false { "?" } else { "" })	1	-
+TSR28-a-key-is-never-quoted	src/domain/data_model/ts_rs_type.rs	let key = if plain { key.clone() } else { quoted(key) };	let key = key.clone();	1	-
+TSR29-a-union-is-written-without-spaces	src/domain/data_model/ts_rs_type.rs	f.write_str(&members.join(" | "))	f.write_str(&members.join("|"))	1	-
+TSR30-a-bool-is-spelled-bool	src/domain/data_model/ts_rs_agreement.rs	=> name("boolean"),	=> name("bool"),	1	-
+TSR31-every-number-is-a-bigint	src/domain/data_model/ts_rs_agreement.rs	D::Scalar(_) => name("number"),	D::Scalar(_) => name("bigint"),	1	-
+TSR32-an-option-is-undefined	src/domain/data_model/ts_rs_agreement.rs	name("null")	name("undefined")	1	-
+TSR33-a-map-is-keyed-by-numbers	src/domain/data_model/ts_rs_agreement.rs	std::boxed::Box::new(name("string")),	std::boxed::Box::new(name("number")),	1	-
+TSR34-a-result-ok-is-lowercased	src/domain/data_model/ts_rs_agreement.rs	TsRsAgreement::tagged("Ok",	TsRsAgreement::tagged("ok",	1	-
+TSR35-a-named-type-is-unknown	src/domain/data_model/ts_rs_agreement.rs	D::Named(named) => name(named.ident().as_str()),	D::Named(_) => name("unknown"),	1	-
+TSR36-an-empty-record-is-an-empty-object	src/domain/data_model/ts_rs_agreement.rs	if fields.is_empty() {	if false {	1	-
+TSR37-a-nested-union-is-kept-nested	src/domain/data_model/ts_rs_agreement.rs	T::Union(inner) => flat.extend(inner),	T::Union(inner) => flat.push(T::Union(inner)),	1	-
+TSR38-a-one-member-union-is-a-union	src/domain/data_model/ts_rs_agreement.rs	1 => flat.remove(0),	7 => flat.remove(0),	1	-
+TSR39-equal-types-are-not-short-cut	src/domain/data_model/ts_rs_agreement.rs	_ if written == needed => std::result::Result::Ok(()),	_ if false => std::result::Result::Ok(()),	1	-
+TSR40-optionality-is-not-compared	src/domain/data_model/ts_rs_agreement.rs	if key != wanted || optional != wanted_optional {	if key != wanted {	1	-
+TSR41-a-field-is-not-named-in-the-place	src/domain/data_model/ts_rs_agreement.rs	let place = std::format!("{at}.{wanted}");	let place = std::format!("{at}");	1	-
+TSR42-a-union-member-is-not-named-in-the-place	src/domain/data_model/ts_rs_agreement.rs	std::format!("{at}|{index}")	std::format!("{at}")	1	-
+TSR43-a-generic-name-is-not-compared	src/domain/data_model/ts_rs_agreement.rs	if name == wanted && left.len() == right.len() =>	if left.len() == right.len() =>	1	-
+TSR44-index-optionality-is-not-compared	src/domain/data_model/ts_rs_agreement.rs	if optional == wanted_optional && key == wanted_key =>	if key == wanted_key =>	1	-
+TSR45-the-wrong-declaration-is-compared	src/domain/data_model/ts_rs_agreement.rs	.find(|(declared, _)| declared == name)	.find(|(declared, _)| declared != name)	1	-
+TSR46-a-ts-rs-only-type-is-shared	src/domain/data_model/ts_rs_agreement.rs	.any(|decl| decl.name.ident().as_str() == declared)	.any(|decl| decl.name.ident().as_str() != declared)	1	-
+TSR47-a-declaration-is-never-compared	src/domain/data_model/ts_rs_agreement.rs	TsRsAgreement::compare(name, name, written, &TsRsAgreement::shape(&decl.shape))?;	let _ = written;	1	-
+TSR48-a-unit-variant-is-a-name	src/domain/data_model/ts_rs_agreement.rs	V::Unit(text) => T::Literal(text.clone()),	V::Unit(text) => T::Name(text.clone()),	1	-
+TSR49-a-struct-variant-loses-its-tag	src/domain/data_model/ts_rs_agreement.rs	TsRsAgreement::tagged(tag.as_str(), TsRsAgreement::record(fields))	TsRsAgreement::record(fields)	1	-
+TSR50-dependencies-are-not-visited	src/rust/serde_trace/ts_rs_closure.rs	T::visit_dependencies(self);	();	1	-
+TSR51-the-agreement-check-is-skipped	src/rust/serde_trace/ts_rs_bindings.rs	crate::domain::data_model::ts_rs_agreement::TsRsAgreement::check(decls, &texts)?;	let _ = (decls, &texts);	1	-
+TSR52-the-import-extension-is-forced	src/rust/serde_trace/ts_rs_bindings.rs	self.config.import_extension()	std::option::Option::Some("js")	1	-
+TSR53-a-parent-component-is-dropped	src/rust/serde_trace/ts_rs_bindings.rs	std::path::Component::ParentDir => std::string::String::from(".."),	std::path::Component::ParentDir => std::string::String::new(),	1	-
+TSR54-the-shared-types-are-not-registered	src/rust/serde_trace/then_decode_shared.rs	b.scope.data.share(imports)?;	let _ = imports;	1	-
+TSR55-a-shared-declaration-is-declared-again	src/rust/serde_trace/data_registry.rs	if self.shared.contains_key(decl.name.ident().as_str()) {	if false {	1	-
+TSR56-a-second-share-of-one-specifier-conflicts	src/rust/serde_trace/data_registry.rs	&& known != specifier	&& known == specifier	1	-
+TSR57-a-module-script-imports-nothing	src/rust/script.rs	let mut items = scope.data.imports()?;	let mut items = std::vec::Vec::new();	1	-

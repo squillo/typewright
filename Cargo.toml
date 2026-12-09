@@ -43,6 +43,11 @@ syntax = [
 # The Rust front end of the data model (`rust::serde_trace`), on the owner's ruling "Trace its serde impl"
 # (2026-11-19): serde-reflection traces a type's own serde impl. Off by default, so the default build gains nothing.
 serde-trace = ["dep:serde", "dep:serde-reflection"]
+# The shared TypeScript declarations of ts-rs (on the owner's ruling "Build option A (Recommended)", 2026-12-08): a
+# data model whose Rust type derives `ts_rs::TS` and serde is IMPORTED from ts-rs's bindings instead of declared
+# again, after an agreement check of ts-rs's declaration against the serde trace. The decoder is still built from
+# the serde trace. Off by default.
+ts-rs = ["serde-trace", "dep:ts-rs"]
 # The generated areas of lib.dom.d.ts (TW-7, on the owner's rulings "Whole file, by area" and "Markers first"), one
 # feature per area of dom-gen/areas.toml, in its order. No area is on by default. Each turns on the core and the
 # area of every type its markers extend; `dom-all` turns on every area. dom-gen's freshness test checks this list
@@ -120,6 +125,9 @@ boa_parser = { version = "0.22", optional = true }
 # is for the tests' own types; serde-reflection enables it already, so it builds nothing more.
 serde = { version = "1", optional = true, features = ["derive"] }
 serde-reflection = { version = "0.7", optional = true, default-features = false }
+# The `ts-rs` feature. ts-rs 12 (MIT) with its default `serde-compat`, so its declarations read the same serde
+# attributes the trace reads; the agreement check refuses any place where the two still differ.
+ts-rs = { version = "12", optional = true }
 
 [dev-dependencies]
 proptest = "1"

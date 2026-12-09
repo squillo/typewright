@@ -1,0 +1,345 @@
+//! ts-rs's shared declarations, imported: the printed program, the agreement check's refusals, and the bindings
+//! rules, through the public API.
+//!
+//! Revision History
+//! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
+
+/// The error a build fails with.
+type Failure = std::boxed::Box<dyn std::error::Error>;
+
+/// `shared_load()`'s TypeScript, the approved pin.
+#[cfg(all(feature = "dom-net", feature = "dom-html", feature = "dom-ui-events"))]
+const SHARED_LOAD_TS: &str = r#"import type { SharedItem } from './bindings/SharedItem';
+import type { SharedPage } from './bindings/SharedPage';
+(function () {
+  const typewright$fail = (at: string) => {
+    throw new TypeError(at);
+  };
+  const typewright$elements = (value: readonly unknown[]): readonly unknown[] => value;
+  const typewright$decode$SharedItem = (value: unknown): SharedItem => typeof value === 'object' && value !== null && !Array.isArray(value) ? { name: typewright$decode$string(Object.prototype.hasOwnProperty.call(value, 'name') && 'name' in value ? value.name : undefined, 'SharedItem.name') } : typewright$fail('SharedItem');
+  const typewright$decode$SharedPage = (value: unknown): SharedPage => typeof value === 'object' && value !== null && !Array.isArray(value) ? { items: typewright$decode$list$SharedItem(Object.prototype.hasOwnProperty.call(value, 'items') && 'items' in value ? value.items : undefined, 'SharedPage.items'), totalCount: typewright$decode$u64(Object.prototype.hasOwnProperty.call(value, 'totalCount') && 'totalCount' in value ? value.totalCount : undefined, 'SharedPage.totalCount') } : typewright$fail('SharedPage');
+  const typewright$decode$list$SharedItem = (value: unknown, at: string): SharedItem[] => Array.isArray(value) ? typewright$elements(value).map((item: unknown): SharedItem => typewright$decode$SharedItem(item)) : typewright$fail(at);
+  const typewright$decode$string = (value: unknown, at: string): string => typeof value === 'string' ? value : typewright$fail(at);
+  const typewright$decode$u64 = (value: unknown, at: string): number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : typewright$fail(at);
+  const more = document.getElementById('more');
+  if (more === null) {
+    return;
+  }
+  const list = document.getElementById('results');
+  if (!(list instanceof HTMLUListElement)) {
+    return;
+  }
+  const note = document.getElementById('note');
+  if (!(note instanceof HTMLParagraphElement)) {
+    return;
+  }
+  more.addEventListener('click', (event: PointerEvent): void => {
+    note.textContent = 'Loading';
+    fetch('/v1/shared').then((response: Response): Promise< unknown> => response.ok ? response.json() : Promise.reject(response.status)).then(typewright$decode$SharedPage).then((body: SharedPage): void => {
+      for (const item of body.items) {
+        const entry = document.createElement('li');
+        entry.textContent = item.name;
+        list.appendChild(entry);
+      }
+      note.textContent = String(body.totalCount);
+    }).catch((): void => {
+      note.textContent = 'Refused';
+    });
+  }, false);
+})();
+"#;
+
+/// `shared_load()`'s JavaScript, the approved pin.
+#[cfg(all(feature = "dom-net", feature = "dom-html", feature = "dom-ui-events"))]
+const SHARED_LOAD_JS: &str = r#"(function () {
+  const typewright$fail = (at) => {
+    throw new TypeError(at);
+  };
+  const typewright$elements = (value) => value;
+  const typewright$decode$SharedItem = (value) => typeof value === 'object' && value !== null && !Array.isArray(value) ? { name: typewright$decode$string(Object.prototype.hasOwnProperty.call(value, 'name') && 'name' in value ? value.name : undefined, 'SharedItem.name') } : typewright$fail('SharedItem');
+  const typewright$decode$SharedPage = (value) => typeof value === 'object' && value !== null && !Array.isArray(value) ? { items: typewright$decode$list$SharedItem(Object.prototype.hasOwnProperty.call(value, 'items') && 'items' in value ? value.items : undefined, 'SharedPage.items'), totalCount: typewright$decode$u64(Object.prototype.hasOwnProperty.call(value, 'totalCount') && 'totalCount' in value ? value.totalCount : undefined, 'SharedPage.totalCount') } : typewright$fail('SharedPage');
+  const typewright$decode$list$SharedItem = (value, at) => Array.isArray(value) ? typewright$elements(value).map((item) => typewright$decode$SharedItem(item)) : typewright$fail(at);
+  const typewright$decode$string = (value, at) => typeof value === 'string' ? value : typewright$fail(at);
+  const typewright$decode$u64 = (value, at) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : typewright$fail(at);
+  const more = document.getElementById('more');
+  if (more === null) {
+    return;
+  }
+  const list = document.getElementById('results');
+  if (!(list instanceof HTMLUListElement)) {
+    return;
+  }
+  const note = document.getElementById('note');
+  if (!(note instanceof HTMLParagraphElement)) {
+    return;
+  }
+  more.addEventListener('click', (event) => {
+    note.textContent = 'Loading';
+    fetch('/v1/shared').then((response) => response.ok ? response.json() : Promise.reject(response.status)).then(typewright$decode$SharedPage).then((body) => {
+      for (const item of body.items) {
+        const entry = document.createElement('li');
+        entry.textContent = item.name;
+        list.appendChild(entry);
+      }
+      note.textContent = String(body.totalCount);
+    }).catch(() => {
+      note.textContent = 'Refused';
+    });
+  }, false);
+})();
+export {};
+"#;
+
+/// The file ts-rs exports for `SharedPage` under the example's configuration.
+const SHARED_PAGE_BINDING: &str = r#"// This file was generated by [ts-rs](https://github.com/Aleph-Alpha/ts-rs). Do not edit this file manually.
+import type { SharedItem } from "./SharedItem";
+
+/**
+ * A page of shared items and the total count: ts-rs declares it, and the serde trace checks it on the wire.
+ */
+export type SharedPage = { items: Array<SharedItem>, totalCount: number, };
+"#;
+
+/// The file ts-rs exports for `SharedItem`.
+const SHARED_ITEM_BINDING: &str = r#"// This file was generated by [ts-rs](https://github.com/Aleph-Alpha/ts-rs). Do not edit this file manually.
+
+/**
+ * One entry of a shared page: ts-rs declares it, and the serde trace checks it on the wire.
+ */
+export type SharedItem = { name: string, };
+"#;
+
+typewright::data_record! {
+  /// A field ts-rs renames and serde does not.
+  #[derive(serde::Deserialize, serde::Serialize, ts_rs::TS)]
+  pub struct FieldRenamed { #[ts(rename = "count")] pub total: u32 }
+}
+
+typewright::data_record! {
+  /// A field ts-rs makes optional, which serde writes as `null`.
+  #[derive(serde::Deserialize, serde::Serialize, ts_rs::TS)]
+  pub struct FieldOptional { #[ts(optional)] pub next: Option<u8> }
+}
+
+typewright::data_record! {
+  /// A field whose type ts-rs is told is a string.
+  #[derive(serde::Deserialize, serde::Serialize, ts_rs::TS)]
+  pub struct FieldRetyped { #[ts(type = "string")] pub id: u32 }
+}
+
+typewright::data_record! {
+  /// A type ts-rs names differently from serde.
+  #[derive(serde::Deserialize, serde::Serialize, ts_rs::TS)]
+  #[ts(rename = "WireDto")]
+  pub struct TypeRenamed { pub id: u32 }
+}
+
+typewright::data_record! {
+  /// A type ts-rs and serde both rename, the same way.
+  #[derive(serde::Deserialize, serde::Serialize, ts_rs::TS)]
+  #[serde(rename = "Wire")]
+  #[serde(rename_all = "camelCase")]
+  pub struct BothRenamed { pub wire_id: u32 }
+}
+
+/// A module script, bound to `./bindings` under `config`, that decodes a rejected promise as `T` with
+/// `then_decode_shared`, twice.
+fn shared_decode<T: typewright::rust::serde_trace::schema::Schema + ts_rs::TS>(
+  config: ts_rs::Config,
+) -> std::result::Result<
+  typewright::domain::ts_module::module::TsModule,
+  typewright::error::build_error::BuildError,
+> {
+  let shared =
+    typewright::rust::serde_trace::ts_rs_bindings::TsRsBindings::new("./bindings", config)?;
+  typewright::rust::script::Script::module_iife(
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    shared,
+    |b| {
+      let input = b.reject::<typewright::rust::unknown::Unknown, _>(&b.string("fixture"))?;
+      let decoded = input.then_decode_shared::<T>(b)?;
+      let again = input.then_decode_shared::<T>(b)?;
+      let handler = b
+        .void_arrow1::<typewright::rust::serde_trace::data::Data<T>, _>("body", |_, _| {
+          std::result::Result::Ok(())
+        })?;
+      let done = b.void_arrow(|_| std::result::Result::Ok(()))?;
+      b.run(&decoded.then(&handler)?.catch(&done)?)?;
+      b.run(&again.then(&handler)?.catch(&done)?)
+    },
+  )
+}
+
+/// The configuration of the example's bindings.
+fn number_config() -> ts_rs::Config {
+  ts_rs::Config::new().with_large_int("number")
+}
+
+/// `BuildError::TsRs(Disagrees { … })` for `rust` at `at`.
+fn disagrees(
+  rust: &str,
+  at: &str,
+  ts_rs: &str,
+  serde: &str,
+) -> typewright::error::build_error::BuildError {
+  typewright::error::build_error::BuildError::TsRs(
+    typewright::error::ts_rs_error::TsRsError::Disagrees {
+      rust: std::string::String::from(rust),
+      at: std::string::String::from(at),
+      ts_rs: std::string::String::from(ts_rs),
+      serde: std::string::String::from(serde),
+    },
+  )
+}
+
+/// Test: `shared_load` prints its approved TypeScript and JavaScript: two `import type`s from `./bindings`, no
+/// `interface` of its own, and the decoders of the serde trace; its corpus pair is written and labelled.
+/// Justification: the owner's ruling: ts-rs owns the declarations and typewright adds the run-time proof, so the
+/// program imports the types and still prints the decoder; a byte that moved would be a change of either.
+#[cfg(all(feature = "dom-net", feature = "dom-html", feature = "dom-ui-events"))]
+#[test]
+fn shared_load_imports_its_declarations_and_prints_its_pins() -> std::result::Result<(), Failure> {
+  let module = typewright::examples::shared_load::shared_load()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(artifact.ts(), SHARED_LOAD_TS);
+  std::assert_eq!(artifact.js(), SHARED_LOAD_JS);
+  std::assert_eq!(module, typewright::examples::shared_load::shared_load()?);
+  crate::corpus_typed::emit_typed("typed_shared_load", &module)?;
+  std::result::Result::Ok(())
+}
+
+/// Test: ts-rs's own files for the example's types, exported under its configuration, are the approved text.
+/// Justification: the strict TypeScript check of the printed program ran beside exactly these files; a ts-rs that
+/// wrote other text would need that check again.
+#[test]
+fn ts_rs_writes_the_bindings_the_program_imports() -> std::result::Result<(), Failure> {
+  let config = number_config();
+  let page =
+    <typewright::examples::shared_page::SharedPage as ts_rs::TS>::export_to_string(&config)?;
+  let item =
+    <typewright::examples::shared_item::SharedItem as ts_rs::TS>::export_to_string(&config)?;
+  std::assert_eq!(page, SHARED_PAGE_BINDING);
+  std::assert_eq!(item, SHARED_ITEM_BINDING);
+  std::result::Result::Ok(())
+}
+
+/// Test: a field ts-rs renames, a field it makes optional, a field it retypes, a type it renames, and the example's
+/// page under ts-rs's default large integer (`bigint`) are each refused with `BuildError::TsRs`, naming the place.
+/// Justification: the owner's ruling: a ts-rs type that disagrees with the serde trace (field names, optionality,
+/// element and number types) is a build error, so no program imports a ts-rs type that lies about the wire.
+#[test]
+fn a_ts_rs_type_that_disagrees_with_its_serde_trace_is_refused() {
+  std::assert_eq!(
+    shared_decode::<FieldRenamed>(number_config()).err(),
+    std::option::Option::Some(disagrees(
+      "FieldRenamed",
+      "FieldRenamed.total",
+      "{ count: number }",
+      "{ total: number }"
+    ))
+  );
+  std::assert_eq!(
+    shared_decode::<FieldOptional>(number_config()).err(),
+    std::option::Option::Some(disagrees(
+      "FieldOptional",
+      "FieldOptional.next",
+      "{ next?: number }",
+      "{ next: number | null }"
+    ))
+  );
+  std::assert_eq!(
+    shared_decode::<FieldRetyped>(number_config()).err(),
+    std::option::Option::Some(disagrees(
+      "FieldRetyped",
+      "FieldRetyped.id",
+      "string",
+      "number"
+    ))
+  );
+  std::assert_eq!(
+    shared_decode::<TypeRenamed>(number_config()).err(),
+    std::option::Option::Some(typewright::error::build_error::BuildError::TsRs(
+      typewright::error::ts_rs_error::TsRsError::Missing {
+        rust: std::string::String::from("TypeRenamed")
+      }
+    ))
+  );
+  std::assert_eq!(
+    shared_decode::<typewright::examples::shared_page::SharedPage>(ts_rs::Config::new()).err(),
+    std::option::Option::Some(disagrees(
+      "SharedPage",
+      "SharedPage.totalCount",
+      "bigint",
+      "number"
+    ))
+  );
+}
+
+/// Test: a type serde and ts-rs rename alike agrees and is imported under its wire name; the printed module, which
+/// decodes it twice, imports it once from `./bindings/Wire` and declares no interface.
+/// Justification: ts-rs reads serde's attributes (its `serde-compat`), so a serde rename is not a disagreement;
+/// refusing it would refuse the integration's ordinary case.
+#[test]
+fn a_type_renamed_alike_by_both_is_imported_under_its_wire_name() -> std::result::Result<(), Failure>
+{
+  let module = shared_decode::<BothRenamed>(number_config())?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert!(
+    artifact
+      .ts()
+      .starts_with("import type { Wire } from './bindings/Wire';\n(function () {\n"),
+    "{}",
+    artifact.ts()
+  );
+  std::assert_eq!(
+    artifact.ts().matches("import type").count(),
+    1,
+    "{}",
+    artifact.ts()
+  );
+  std::assert!(!artifact.ts().contains("interface"), "{}", artifact.ts());
+  std::assert!(
+    artifact
+      .ts()
+      .contains("const typewright$decode$Wire = (value: unknown): Wire =>"),
+    "{}",
+    artifact.ts()
+  );
+  std::assert!(!artifact.js().contains("import"), "{}", artifact.js());
+  std::result::Result::Ok(())
+}
+
+/// Test: `then_decode_shared` in a classic IIFE is refused with `NoBindings`, and a bindings root with a `..`
+/// segment is refused before any script is built.
+/// Justification: a classic script cannot import, so a shared type there would be declared nowhere; and the owner's
+/// ruling: the bindings path is validated, with no `..` escape.
+#[test]
+fn a_shared_decode_needs_a_module_script_and_a_checked_root() {
+  let classic = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let input = b.reject::<typewright::rust::unknown::Unknown, _>(&b.string("fixture"))?;
+      input.then_decode_shared::<BothRenamed>(b).map(|_| ())
+    },
+  );
+  std::assert_eq!(
+    classic.err(),
+    std::option::Option::Some(typewright::error::build_error::BuildError::TsRs(
+      typewright::error::ts_rs_error::TsRsError::NoBindings
+    ))
+  );
+  std::assert_eq!(
+    typewright::rust::serde_trace::ts_rs_bindings::TsRsBindings::new(
+      "../bindings",
+      number_config()
+    )
+    .err(),
+    std::option::Option::Some(typewright::error::build_error::BuildError::TsRs(
+      typewright::error::ts_rs_error::TsRsError::Bindings {
+        path: std::string::String::from("../bindings"),
+        reason: "a `..` segment escapes the bindings",
+      }
+    ))
+  );
+}

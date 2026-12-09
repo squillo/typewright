@@ -51,7 +51,9 @@ serde = { version = "1", features = ["derive"] }
 # 2026-12-01 (typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): and `dom-ui-events`,
 # for the typed walk over a page's buttons (`tests/suite/dom_walk.rs`), whose click listener on an `HTMLElement` gets
 # the `PointerEvent` that feature compiles.
-typewright = { path = "..", version = "0.1.0", features = ["dom-core", "dom-ui-events", "dom-window", "dom-files-storage", "dom-html", "serde-trace", "dom-net"] }
+# 2026-12-08 (typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): and `ts-rs`, for
+# the program that imports ts-rs's declarations and decodes with the serde trace (`tests/suite/ts_rs_bindings.rs`).
+typewright = { path = "..", version = "0.1.0", features = ["dom-core", "dom-ui-events", "dom-window", "dom-files-storage", "dom-html", "serde-trace", "dom-net", "ts-rs"] }
 
 [lints.rust]
 unused_crate_dependencies = "warn"

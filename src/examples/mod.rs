@@ -44,6 +44,7 @@
 //! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `popup_hooks`, appended last: the popup's consumer-declared test hook contract.
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `verb`, appended last: the example's literal set, declared with `literal_enum!`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:31:17Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared_item`, `shared_page` and `shared_load`, appended last with `ts-rs`: a data model that ts-rs declares and the serde trace decodes, and a program that imports its declarations.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -95,3 +96,17 @@ pub mod popup_module;
 pub mod popup_hooks;
 // `Verb`: the example's closed set of request verbs (`literal_enum!`).
 pub mod verb;
+// One entry of the shared page: serde and ts-rs, with `ts-rs`.
+#[cfg(feature = "ts-rs")]
+pub mod shared_item;
+// The shared page: serde and ts-rs, with `ts-rs`.
+#[cfg(feature = "ts-rs")]
+pub mod shared_page;
+// A program that imports ts-rs's declarations and decodes with the serde trace's decoder.
+#[cfg(all(
+  feature = "ts-rs",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+pub mod shared_load;

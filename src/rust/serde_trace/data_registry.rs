@@ -3,12 +3,16 @@
 //! Revision History
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared`, `share` and `imports`, appended last behind the `ts-rs` feature: declarations imported from ts-rs's bindings are not declared again, and print as `import type`.
 
 /// Declarations and decoder roots used in one script.
 #[derive(Default, Clone)]
 pub(crate) struct DataRegistry {
   decls: std::collections::BTreeMap<String, crate::domain::data_model::data_decl::DataDecl>,
   roots: std::collections::BTreeMap<String, crate::domain::ts_module::type_name::TypeName>,
+  /// The declarations imported from ts-rs's bindings instead of declared here: each name's specifier.
+  #[cfg(feature = "ts-rs")]
+  shared: std::collections::BTreeMap<String, String>,
 }
 impl DataRegistry {
   pub(crate) fn add(
@@ -51,6 +55,10 @@ impl DataRegistry {
       }
     };
     for decl in self.decls.values() {
+      #[cfg(feature = "ts-rs")]
+      if self.shared.contains_key(decl.name.ident().as_str()) {
+        continue;
+      }
       stmts.push(match decl.module_item().map_err(fail)? {
         I::ExportInterface(i) => S::LocalInterface(i),
         I::ExportTypeAlias(a) => S::LocalAlias(a),
@@ -73,5 +81,50 @@ impl DataRegistry {
     }
     stmts.extend(helpers.statements());
     Ok(stmts)
+  }
+
+  /// Imports each name of `imports` from its specifier instead of declaring it; refused when a name is already
+  /// imported from another specifier.
+  #[cfg(feature = "ts-rs")]
+  pub(crate) fn share(
+    &mut self,
+    imports: std::collections::BTreeMap<String, String>,
+  ) -> Result<(), crate::error::build_error::BuildError> {
+    for (name, specifier) in &imports {
+      if let Some(known) = self.shared.get(name)
+        && known != specifier
+      {
+        return Err(crate::error::build_error::BuildError::Data {
+          rust: name.clone(),
+          reason: format!("imported from both {known:?} and {specifier:?}"),
+        });
+      }
+    }
+    self.shared.extend(imports);
+    Ok(())
+  }
+
+  /// `import type { N } from 'specifier';` for each imported declaration, in the order of their names.
+  #[cfg(feature = "ts-rs")]
+  pub(crate) fn imports(
+    &self,
+  ) -> Result<
+    Vec<crate::domain::ts_module::module_item::ModuleItem>,
+    crate::error::build_error::BuildError,
+  > {
+    let mut items = Vec::with_capacity(self.shared.len());
+    for (name, specifier) in &self.shared {
+      let ident = crate::domain::js_literal::js_ident::JsIdent::new(name)?;
+      items.push(
+        crate::domain::ts_module::module_item::ModuleItem::ImportType {
+          specifier: specifier.clone(),
+          names: vec![crate::domain::ts_module::import_name::ImportName::new(
+            ident.clone(),
+            ident,
+          )],
+        },
+      );
+    }
+    Ok(items)
   }
 }

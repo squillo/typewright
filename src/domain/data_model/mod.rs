@@ -38,6 +38,7 @@
 //! - 2026-11-19T15:37:44Z @AI(typewright-v1, the data model, for the Rust front end on the owner's ruling "Trace its serde impl"): struct variants (`DataVariant::Struct`) in the table and the tagging paragraph.
 //! - 2026-12-03T21:09:14Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Derive checking expressions from the data declarations.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:30:30Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_bindings`, `ts_rs_type` and `ts_rs_agreement`, appended last behind the `ts-rs` feature: the checked bindings specifier, ts-rs's spelling read back, and the agreement check of ts-rs's declarations with the serde trace.
 
 pub mod data_decl;
 pub mod data_field;
@@ -49,3 +50,13 @@ pub(crate) mod union_of;
 
 // Checking expressions for data declarations.
 pub mod decoders;
+
+// The checked specifier a program imports ts-rs's declarations under.
+#[cfg(feature = "ts-rs")]
+pub mod ts_bindings;
+// A type as ts-rs spells it, read back from its declaration text.
+#[cfg(feature = "ts-rs")]
+pub mod ts_rs_type;
+// The agreement check of ts-rs's declarations with a serde trace.
+#[cfg(feature = "ts-rs")]
+pub mod ts_rs_agreement;

@@ -21,6 +21,7 @@
 //! - 2026-11-30T18:29:45Z @AI(typewright-v1 the typed-layer provenance flag, on the owner's ruling "Provenance flag (Recommended)"): the module it builds is marked as the typed layer's (`TsModule::from_typed_layer`); its test, appended LAST.
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `module_iife` (behind the `ts-rs` feature) and the private `finished`, appended last: `built` hands its new scope to `finished`, which holds the body it held (no printed byte changes); with ts-rs bindings the script is an ES module of their `import type`s and the house IIFE.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -219,7 +220,84 @@ impl Script {
       &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let mut scope = crate::rust::scope::Scope::new(environment)?;
+    let scope = crate::rust::scope::Scope::new(environment)?;
+    Script::finished(kind, style, build, scope)
+  }
+
+  /// An ES module that imports shared declarations from ts-rs's `shared` bindings, then the house IIFE around the
+  /// statements `build` writes, for a page. A `then_decode_shared::<R>` in it imports `R` and every type `R`
+  /// reaches (`import type { R } from './bindings/R';`) instead of declaring them, once ts-rs's declarations agree
+  /// with `R`'s serde trace; everything else prints as `iife` prints it.
+  ///
+  /// ```
+  /// let shared = typewright::rust::serde_trace::ts_rs_bindings::TsRsBindings::new(
+  ///   "./bindings",
+  ///   ts_rs::Config::new().with_large_int("number"),
+  /// )?;
+  /// let module = typewright::rust::script::Script::module_iife(
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  ///   shared,
+  ///   |block| {
+  ///     block.constant("ready", &block.boolean(true))?;
+  ///     std::result::Result::Ok(())
+  ///   },
+  /// )?;
+  /// let artifact = typewright::domain::compile_native::compile_native(&module);
+  /// std::assert_eq!(artifact.ts(), "(function () {\n  const ready = true;\n})();\n");
+  /// std::assert_eq!(
+  ///   artifact.kind(),
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Module
+  /// );
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+  /// ```
+  #[cfg(feature = "ts-rs")]
+  pub fn module_iife<F>(
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    shared: crate::rust::serde_trace::ts_rs_bindings::TsRsBindings,
+    build: F,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    F: for<'s> FnOnce(
+      &mut crate::rust::block::Block<
+        's,
+        '_,
+        crate::rust::ts_void::TsVoid,
+        crate::rust::in_page::InPage,
+      >,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let mut scope = crate::rust::scope::Scope::new(
+      crate::domain::environment::target_environment::Environment::Page,
+    )?;
+    scope.shared = std::option::Option::Some(shared);
+    Script::finished(
+      crate::domain::artifact::script_kind::ScriptKind::Module,
+      style,
+      build,
+      scope,
+    )
+  }
+
+  /// The root block of `scope` at `At`, then the house IIFE around it; with ts-rs bindings, the ES module of their
+  /// imports and that IIFE.
+  fn finished<'s, At, F>(
+    kind: crate::domain::artifact::script_kind::ScriptKind,
+    style: crate::domain::ts_module::print_style::PrintStyle,
+    build: F,
+    mut scope: crate::rust::scope::Scope<'s>,
+  ) -> std::result::Result<
+    crate::domain::ts_module::module::TsModule,
+    crate::error::build_error::BuildError,
+  >
+  where
+    At: crate::rust::place::Place,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
     let mut root = crate::rust::block::Block::root(&mut scope);
     build(&mut root)?;
     let mut body = root.into_stmts();
@@ -246,6 +324,18 @@ impl Script {
         crate::rust::script_loader::ScriptLoader::policy(&urls),
       );
     }
+    #[cfg(feature = "ts-rs")]
+    let mut module = match scope.shared {
+      std::option::Option::Some(_) => {
+        let mut items = scope.data.imports()?;
+        items.push(crate::domain::ts_module::module_item::ModuleItem::Run(body));
+        crate::domain::ts_module::module::TsModule::module(style, items)
+      }
+      std::option::Option::None => {
+        crate::domain::ts_module::module::TsModule::iife(kind, style, body)
+      }
+    };
+    #[cfg(not(feature = "ts-rs"))]
     let mut module = crate::domain::ts_module::module::TsModule::iife(kind, style, body);
     module.foreign = scope.foreign;
     module.from_typed_layer = true;

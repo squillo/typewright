@@ -135,6 +135,19 @@ Boa harness runs. `src/examples/mod.rs` lists them all. The practical ones, by t
 
 Only `unmute` is typed among the eight original entry points. The six model-layer programs other than `settings` are retired, on the owner's ruling "Approve, retire old later (Recommended)". Their typed replacements are the examples now. They live in the same example modules, their names start with `typed_`, and each builds through `typewright::rust`. Each needs the DOM features it uses, and `typed_load_more` also needs `serde-trace`. `settings` is the one model-layer program left. The six typed programs pass every behaviour vector the originals ran, in Boa. Their shipped and audit TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library. The disclosure vectors check attribute state. Browser keyboard behavior and assistive-technology output require separate evidence.
 
+**Sharing types with ts-rs.** The optional `ts-rs` feature (it turns on `serde-trace`) lets a data model whose Rust
+type derives both serde and `ts_rs::TS` import ts-rs's declaration instead of declaring it again. ts-rs owns the
+shared TypeScript declarations; typewright adds the run-time proof. A script built with `Script::module_iife` and a
+checked bindings root (`TsRsBindings::new("./bindings", config)`) prints
+`import type { Page } from './bindings/Page';`, and `then_decode_shared::<Page>` still decodes with the decoder
+built from serde's own `Deserialize`. Before anything is printed, ts-rs's declaration of every type the root
+reaches is compared with the serde trace: field names, optionality, enum tags, element and number types. Any
+disagreement, such as a `#[ts(rename)]` serde does not see or ts-rs's default `bigint` for a `u64` that the wire
+carries as a JSON number, is a build error. The `shared_load` example, its byte pins
+(`tests/suite/ts_rs_bindings.rs`) and its Boa vectors (`harness/tests/suite/ts_rs_bindings.rs`) show it end to end.
+Its printed TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library, beside the files
+ts-rs exported. The book's Data Model chapter lists the closed mapping of spellings.
+
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
 `tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's
 behaviour vectors run in the Boa harness (`harness/tests/suite/examples_tour.rs`). The pins of the six typed

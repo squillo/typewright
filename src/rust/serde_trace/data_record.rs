@@ -5,6 +5,7 @@
 //! - 2026-12-03T21:41:58Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
 //! - 2026-12-03T23:18:12Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Visit each declared field when tracing a decoder.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): a `#[ts(…)]` attribute is admitted, as ts-rs's derive reads it; what it changes is held to the serde trace by the agreement check.
 
 /// Writes the struct, its view and its `Record` implementation; see the module documentation.
 #[macro_export]
@@ -84,6 +85,7 @@ macro_rules! data_record {
   (@check doc = $text:literal) => {};
   (@check serde(rename = $name:literal)) => {};
   (@check serde(rename_all = $rule:literal)) => {};
+  (@check ts($($ts:tt)*)) => {};
   (@check $($other:tt)*) => { compile_error!("data_record! supports derive, documentation, serde rename and rename_all attributes"); };
 
 }

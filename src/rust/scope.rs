@@ -32,6 +32,7 @@
 //! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Name the range operand from the next declaration id.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared`, appended last behind the `ts-rs` feature: the ts-rs bindings of a module script.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -51,6 +52,10 @@ pub(crate) struct Scope<'s> {
   pub(crate) data: crate::rust::serde_trace::data_registry::DataRegistry,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
   pub(crate) environment: crate::domain::environment::target_environment::Environment,
+  /// The ts-rs bindings a module script imports shared declarations from (`Script::module_iife`); `None` for a
+  /// classic IIFE, which cannot import. Appended last.
+  #[cfg(feature = "ts-rs")]
+  pub(crate) shared: std::option::Option<crate::rust::serde_trace::ts_rs_bindings::TsRsBindings>,
 }
 
 impl<'s> Scope<'s> {
@@ -104,6 +109,8 @@ impl<'s> Scope<'s> {
       data: Default::default(),
       foreign: std::vec::Vec::new(),
       environment,
+      #[cfg(feature = "ts-rs")]
+      shared: std::option::Option::None,
     })
   }
 

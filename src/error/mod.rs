@@ -20,6 +20,7 @@
 //!   area, `serde_trace_error`: why a Rust type traced through its serde impl has no declaration. Not behind the
 //!   `serde-trace` feature, so no area differs by feature.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:27:37Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_rs_error`, appended last: why a ts-rs declaration was not imported. Not behind the `ts-rs` feature.
 
 pub mod build_error;
 pub mod ident_error;
@@ -30,3 +31,5 @@ pub mod vector_error;
 pub mod data_model_error;
 // typewright-v1, the Rust front end (2026-11-19), appended last.
 pub mod serde_trace_error;
+// typewright-v1, the ts-rs integration (2026-12-08), appended last.
+pub mod ts_rs_error;

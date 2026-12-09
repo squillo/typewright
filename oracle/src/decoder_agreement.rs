@@ -3,11 +3,15 @@
 //! Revision History
 //! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Verify field reads and helper types against each local interface.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-09T03:32:22Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): a decoder may return a type the module imports with `import type` (ts-rs's bindings); only its name is checked, since its shape is declared elsewhere.
 
 /// Compare every local record decoder's output keys, own reads and called helper return types
-/// with its interface. Annotation-only interfaces have no decoder.
+/// with its interface. Annotation-only interfaces have no decoder. A decoder may also return a type the module
+/// imports with `import type` (`imported`): its shape is declared elsewhere (ts-rs's bindings), so only its name is
+/// checked here.
 pub(crate) fn check(
   statements: &[oxc::ast::ast::Statement<'_>],
+  imported: &[&str],
 ) -> Result<(), crate::oracle_error::OracleError> {
   type S<'a> = oxc::ast::ast::Statement<'a>;
   type E<'a> = oxc::ast::ast::Expression<'a>;
@@ -31,11 +35,12 @@ pub(crate) fn check(
   }
   for (name, arrow) in &decoders {
     if arrow.params.items.len() == 1 {
-      let declared = statements.iter().any(|statement| match statement {
-        S::TSInterfaceDeclaration(interface) => interface.id.name == *name,
-        S::TSTypeAliasDeclaration(alias) => alias.id.name == *name,
-        _ => false,
-      });
+      let declared = imported.contains(name)
+        || statements.iter().any(|statement| match statement {
+          S::TSInterfaceDeclaration(interface) => interface.id.name == *name,
+          S::TSTypeAliasDeclaration(alias) => alias.id.name == *name,
+          _ => false,
+        });
       let returns = arrow
         .return_type
         .as_ref()

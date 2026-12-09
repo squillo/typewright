@@ -344,3 +344,6 @@ STC-O1-dynamic-import-digest-renamed	oracle/src/digest.rs	out.push_str("(dynimpo
 STC-O2-dynamic-import-options-unmarked	oracle/src/digest.rs	if load.options.is_none() && load.phase.is_none() =>	if load.phase.is_none() =>	1	-
 G6O1-regex-digest-renamed	oracle/src/digest.rs	out.push_str("(regex ");	out.push_str("(re ");	1	-
 G6O2-regex-flags-dropped	oracle/src/digest.rs	out.push_str(&string(&literal.regex.flags.to_string()));	out.push_str(&string(""));	1	-
+# --- the ts-rs integration, on the owner's ruling "Build option A (Recommended)": a decoder may return a type the module imports with `import type`.
+TSRO1-an-imported-type-is-not-declared	oracle/src/decoder_agreement.rs	let declared = imported.contains(name)	let declared = false	1	-
+TSRO2-a-value-import-declares-the-type	oracle/src/parse_clean.rs	&& import.import_kind.is_type()	&& import.import_kind.is_value()	1	-
