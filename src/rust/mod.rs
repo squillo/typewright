@@ -74,6 +74,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `widen`, appended last: a zero-cost typed upcast.
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `literal_decl`, `literal` and `guard_literal`, appended last: a consumer's literal set and the guard that narrows a string to one.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:17:49Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `unnarrowed`, `guard_boolean` and `json_field_at`, appended last (G15): a run-time-key own-field read of JSON data and its boolean guard.
 
 pub mod any_function;
 pub mod block;
@@ -532,3 +533,9 @@ pub mod literal;
 // `Block::guard_literal`: a string narrowed to a closed literal set.
 #[cfg(feature = "dom-core")]
 mod guard_literal;
+// `Unnarrowed`: the types spelled `unknown`, which a `typeof` guard narrows.
+pub mod unnarrowed;
+// `Block::guard_boolean`: an unknown value narrowed to a boolean.
+mod guard_boolean;
+// `Block::json_field_at`: an own field of JSON data, named by a run-time key.
+mod json_field_at;

@@ -2,7 +2,8 @@
 //!
 //! `ts_type` is `boolean` (`TsType::Boolean`); see `ts_string` for why it once had none. `or` and
 //! `and` take and return booleans only, so `1 || 2` has no constructor. `choose` is the one value conditional: its test
-//! is a boolean, so a truthiness test (`name ? a : b` on a string) has no constructor either.
+//! is a boolean, so a truthiness test (`name ? a : b` on a string) has no constructor either. `not` negates a boolean
+//! only, so `!name` on a string has none.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `or` and `and`.
@@ -13,6 +14,7 @@
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-30T18:23:01Z @AI(typewright-v1 tour gap G2, on the owner's ruling "`Ex<TsBoolean>::choose` (Recommended)"): `choose`, the value conditional `test ? consequent : alternate`, appended LAST; its tests, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:52:11Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `not`, appended LAST: `!x` through `Expr::logical_not`, a compound operand kept in its group; its two tests, appended LAST.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -74,6 +76,15 @@ impl<'s> crate::rust::ex::Ex<'s, TsBoolean> {
         alternate.expr().clone(),
       ),
       [self.refs(), consequent.refs(), alternate.refs()].concat(),
+    )
+  }
+
+  /// `!self`: the other boolean. The operand keeps its group where `!` binds tighter than it (`!(a && b)`), and
+  /// the value keeps the operand's reads.
+  pub fn not(&self) -> crate::rust::ex::Ex<'s, TsBoolean> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::logical_not(self.expr().clone()),
+      self.refs().to_vec(),
     )
   }
 }
@@ -214,5 +225,60 @@ mod tests {
         "place {place}"
       );
     }
+  }
+
+  #[test]
+  fn not_prints_a_bang_and_groups_a_compound_operand()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `not` of a literal prints `!true`; of an `and` prints `!(true && false)`; of an `or` prints
+    // `!(false || true)`; of a declared name prints `!flag`; twice prints `!!flag`; and a negation used as an operand
+    // of `and` is not grouped (`!flag && true`).
+    // Justification: `!` binds tighter than `&&` and `||`, so a compound operand printed without its parentheses
+    // would negate only its first operand, and a different program would run; a bare operand needs no group.
+    let js = printed(|b| {
+      let yes = b.boolean(true);
+      let no = b.boolean(false);
+      b.constant("plain", &yes.not())?;
+      b.constant("both", &yes.and(&no).not())?;
+      b.constant("either", &no.or(&yes).not())?;
+      let flag = b.constant("flag", &b.boolean(true))?;
+      b.constant("named", &flag.not())?;
+      b.constant("twice", &flag.not().not())?;
+      b.constant("operand", &flag.not().and(&yes))?;
+      std::result::Result::Ok(())
+    })?;
+    std::assert_eq!(
+      js,
+      "(function () {\n  const plain = !true;\n  const both = !(true && false);\n  const either = !(false || true);\n  const flag = true;\n  const named = !flag;\n  const twice = !!flag;\n  const operand = !flag && true;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_negated_value_keeps_the_reads_of_its_operand() {
+    // Test: the negation of a name declared in an `if` body, kept and declared after the body closed, is
+    // `OutOfScope` naming that name.
+    // Justification: `!inner` prints the name, so the value must carry its read to every statement it reaches; a
+    // negation that dropped it would let a statement outside the body print a name it cannot see.
+    let built = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let mut kept = std::option::Option::None;
+        b.if_(&b.boolean(true), |inner| {
+          let read = inner.constant("inner", &inner.boolean(false))?;
+          kept = std::option::Option::Some(read.not());
+          std::result::Result::Ok(())
+        })?;
+        b.constant("negated", &kept.expect("the body runs once"))?;
+        std::result::Result::Ok(())
+      },
+    );
+    std::assert_eq!(
+      built.err(),
+      std::option::Option::Some(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("inner"),
+      })
+    );
   }
 }

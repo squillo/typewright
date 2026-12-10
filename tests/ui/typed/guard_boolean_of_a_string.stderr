@@ -1,0 +1,21 @@
+error[E0277]: the trait bound `TsString: Unnarrowed` is not satisfied
+  --> tests/ui/typed/guard_boolean_of_a_string.rs:12:27
+   |
+12 |   let _ = b.guard_boolean(text);
+   |             ------------- ^^^^ the trait `Unnarrowed` is not implemented for `TsString`
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the following other types implement trait `Unnarrowed`
+  --> src/rust/unnarrowed.rs
+   |
+   | impl Unnarrowed for crate::rust::unknown::Unknown {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `typewright::rust::unknown::Unknown`
+   |
+   | impl Unnarrowed for crate::rust::json_value::JsonValue {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `JsonValue`
+note: required by a bound in `rust::guard_boolean::<impl typewright::rust::block::Block<'s, '_, TsVoid, At>>::guard_boolean`
+  --> src/rust/guard_boolean.rs
+   |
+   |   pub fn guard_boolean<T: crate::rust::unnarrowed::Unnarrowed>(
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::guard_boolean::<impl Block<'s, '_, TsVoid, At>>::guard_boolean`

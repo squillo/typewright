@@ -7,6 +7,7 @@
 //! - 2026-11-29T20:10:57Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): settle the algorithm identifier and admit it as a non-callable record entry.
 //! - 2026-11-29T21:31:02Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): settle the URL pattern input and admit it as a non-callable record entry.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:22:02Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `JsonValue` is settled data, appended last (G15): `chrome.storage.local.get`'s promise of JSON data takes a `then` handler of exactly a `JsonValue`; a test, appended last.
 
 /// The value after JavaScript recursively adopts promises. The marker set is sealed by `Ty`.
 pub trait Awaited: crate::rust::ty::Ty {
@@ -136,6 +137,10 @@ impl<T: crate::rust::boolean_dictionary::BooleanDictionary> Awaited
 {
   type Value = Self;
 }
+
+// JSON data: JSON has no function, so a parsed value (or what `chrome.storage` resolves to) is never a thenable and
+// settles as itself, and is never called as a record entry.
+settled_data!(crate::rust::json_value::JsonValue);
 
 #[cfg(test)]
 mod tests {
@@ -304,5 +309,19 @@ mod tests {
           .is_err()
       );
     }
+  }
+
+  #[test]
+  fn json_data_settles_as_itself() {
+    // Test: `JsonValue` and a record of it resolve to themselves.
+    // Justification: `chrome.storage.local.get` resolves to JSON data, so its `then` handler must take exactly a
+    // `JsonValue`; JSON holds no function, so no value of it is a thenable that promise resolution would adopt.
+    fn identity<T: super::Awaited>() -> bool {
+      std::any::TypeId::of::<T>() == std::any::TypeId::of::<T::Value>()
+    }
+    assert!(identity::<crate::rust::json_value::JsonValue>());
+    assert!(identity::<
+      crate::rust::ts_record::TsRecord<crate::rust::json_value::JsonValue>,
+    >());
   }
 }

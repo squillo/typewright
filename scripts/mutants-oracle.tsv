@@ -347,3 +347,9 @@ G6O2-regex-flags-dropped	oracle/src/digest.rs	out.push_str(&string(&literal.rege
 # --- the ts-rs integration, on the owner's ruling "Build option A (Recommended)": a decoder may return a type the module imports with `import type`.
 TSRO1-an-imported-type-is-not-declared	oracle/src/decoder_agreement.rs	let declared = imported.contains(name)	let declared = false	1	-
 TSRO2-a-value-import-declares-the-type	oracle/src/parse_clean.rs	&& import.import_kind.is_type()	&& import.import_kind.is_value()	1	-
+# --- G11-G15 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!": the oracle's digest of a qualified type name (G14).
+G14O01-qualified-reads-as-a-bare-name	oracle/src/digest.rs	out.push_str("(ty qualified");	out.push_str("(ty name");	1	-
+G14O02-qualified-with-type-arguments-is-read	oracle/src/digest.rs	QualifiedName(name) if reference.type_arguments.is_none() =>	QualifiedName(name) =>	1	-
+G14O03-qualified-loses-its-inner-members	oracle/src/digest.rs	oxc::ast::ast::TSTypeName::QualifiedName(left) => qualified_name(left, out),	oxc::ast::ast::TSTypeName::QualifiedName(_) => {}	1	-
+G14O04-qualified-loses-its-last-member	oracle/src/digest.rs	out.push_str(name.right.name.as_str());	let _ = &name.right;	1	-
+G14O05-qualified-loses-its-leftmost-name	oracle/src/digest.rs	out.push_str(left.name.as_str());	let _ = left;	1	-

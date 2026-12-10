@@ -1,11 +1,15 @@
 //! `RuntimePort`: a `chrome.runtime.Port`, made only by `Block::runtime_connect`, and what can be done with it.
 //!
 //! A message in either direction is JSON data: a handler gets a `JsonValue`, and `post_message` takes a `JsonText`
-//! value only. It has no spelling in the model (lib.dom has no `chrome`), so a constant of it is not annotated.
+//! value only. lib.dom has no `chrome`, so it is spelled by its qualified name in the ambient `chrome` namespace
+//! (`@types/chrome`'s), `chrome.runtime.Port` (`TsType::Qualified`): an arrow can take one as a parameter and a map,
+//! array or record can hold one. A port is an object, never `null`, so it is `NonNull`, and a map's `get` of one is
+//! guarded by `Block::guard_defined`.
 //!
 //! Revision History
 //! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:53:42Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `ts_type` spells `chrome.runtime.Port` (`TsType::Qualified`), so a port can be an arrow parameter and sit in a map, array or record; `NonNull`, appended last, so a map's `get` of one is guarded; a test, appended last.
 
 /// A long-lived connection to another part of the extension.
 #[derive(Debug)]
@@ -15,7 +19,17 @@ impl crate::rust::seal::Seal for RuntimePort {}
 
 impl crate::rust::ty::Ty for RuntimePort {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::None
+    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).ok();
+    let chrome = crate::domain::ts_module::type_name::TypeName::new(ident(
+      crate::domain::ts_module::host_member::CHROME,
+    )?)
+    .ok()?;
+    let runtime = ident(crate::domain::ts_module::host_member::RUNTIME)?;
+    let port = ident("Port")?;
+    std::option::Option::Some(crate::domain::ts_module::types::TsType::Qualified(
+      crate::domain::ts_module::qualified_type_name::QualifiedTypeName::new(chrome, runtime)
+        .member(port),
+    ))
   }
 }
 
@@ -78,5 +92,29 @@ impl<'s> crate::rust::ex::Ex<'s, RuntimePort> {
       ),
       [self.refs(), message.refs()].concat(),
     )
+  }
+}
+
+impl crate::rust::non_null::NonNull for RuntimePort {}
+
+#[cfg(test)]
+mod tests {
+  #[test]
+  fn a_port_is_spelled_by_its_qualified_name_in_the_chrome_namespace() {
+    // Test: the marker spells the qualified type `chrome.runtime.Port`.
+    // Justification: every annotation of a port (a parameter, a map's value type) is derived from here, and
+    // `@types/chrome` declares the interface under exactly that path; another path would name no type.
+    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap();
+    let chrome = crate::domain::ts_module::type_name::TypeName::new(ident("chrome")).unwrap();
+    std::assert_eq!(
+      <super::RuntimePort as crate::rust::ty::Ty>::ts_type(),
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::Qualified(
+        crate::domain::ts_module::qualified_type_name::QualifiedTypeName::new(
+          chrome,
+          ident("runtime")
+        )
+        .member(ident("Port"))
+      ))
+    );
   }
 }

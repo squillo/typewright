@@ -55,6 +55,7 @@
 //! - 2026-12-01T01:42:14Z @AI(typewright-v1 tour gap G1, on the owner's ruling "`Ex<TsString>::concat` (Recommended)"): a greeting joined from two strings, pinned in both projections and the audit projection, written to the corpus as a typed-layer stem; the test, appended LAST.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:23:38Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): six tests, appended last: the calls of two to five arguments (G11) and their reads, the negation (G12), a `chrome.runtime.Port` as an arrow parameter and a map value (G14), and the run-time-key own-field read and boolean guard (G15) and their reads; four typed-layer corpus stems.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1892,4 +1893,230 @@ fn a_joined_string_prints_a_plus_in_both_projections_and_the_corpus()
   }
   crate::corpus_typed::emit_typed("typed_concat", &module)?;
   std::result::Result::Ok(())
+}
+
+#[test]
+fn calls_of_two_to_five_arguments_print_each_argument_in_its_place()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `examples::fn_calls` prints `join('a', 'b')`, `three('x', 'y', 'z')`, `four('w', 'x', 'y', 'z')` and
+  // `five('v', 'w', 'x', 'y', 'z')`, each callee and every argument in the order given, in both projections, and the
+  // pair is a typed-layer corpus stem.
+  // Justification: each call is a callee and its arguments in order; an argument dropped, repeated or moved would
+  // print another call, and the oracle digests the printed calls against the model's tree.
+  let module = typewright::examples::fn_calls::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "declare var report: (a: string, b: string) => void;\n(function () {\n  const join = (head: string, tail: string): string => head + tail;\n  const joined = join('a', 'b');\n  report('two', joined);\n  const three = (first: string, second: string, third: string): void => {\n    report('three', first + second + third);\n  };\n  three('x', 'y', 'z');\n  const four = (first: string, second: string, third: string, fourth: string): void => {\n    report('four', first + second + third + fourth);\n  };\n  four('w', 'x', 'y', 'z');\n  const five = (first: string, second: string, third: string, fourth: string, fifth: string): void => {\n    report('five', first + second + third + fourth + fifth);\n  };\n  five('v', 'w', 'x', 'y', 'z');\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const join = (head, tail) => head + tail;\n  const joined = join('a', 'b');\n  report('two', joined);\n  const three = (first, second, third) => {\n    report('three', first + second + third);\n  };\n  three('x', 'y', 'z');\n  const four = (first, second, third, fourth) => {\n    report('four', first + second + third + fourth);\n  };\n  four('w', 'x', 'y', 'z');\n  const five = (first, second, third, fourth, fifth) => {\n    report('five', first + second + third + fourth + fifth);\n  };\n  five('v', 'w', 'x', 'y', 'z');\n})();\n"
+  );
+  crate::corpus_typed::emit_typed("typed_fn_calls", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_call_of_two_to_five_arguments_keeps_the_reads_of_its_callee_and_every_argument() {
+  // Test: for each arity from two to five and each place (the callee, then each argument), a call whose value at that
+  // place reads a name declared in an `if` body, kept and run after the body closed, is `OutOfScope` naming it.
+  // Justification: the call prints the callee and every argument, so it must carry each one's reads to the statement
+  // it reaches; a call that dropped the reads of one place would print a name that statement cannot see.
+  type Text = typewright::rust::ts_string::TsString;
+  for arity in 2..=5usize {
+    for place in 0..=arity {
+      let result = script_of(|b| {
+        let f2 = b.void_arrow2::<Text, Text, _>(["a", "b"], |_, _, _| Ok(()))?;
+        let f2 = b.constant("f2", &f2)?;
+        let f3 = b.void_arrow3::<Text, Text, Text, _>(["a", "b", "c"], |_, _, _, _| Ok(()))?;
+        let f3 = b.constant("f3", &f3)?;
+        let f4 =
+          b.void_arrow4::<Text, Text, Text, Text, _>(["a", "b", "c", "d"], |_, _, _, _, _| Ok(()))?;
+        let f4 = b.constant("f4", &f4)?;
+        let f5 = b.void_arrow5::<Text, Text, Text, Text, Text, _>(
+          ["a", "b", "c", "d", "e"],
+          |_, _, _, _, _, _| Ok(()),
+        )?;
+        let f5 = b.constant("f5", &f5)?;
+        let mut escaped = None;
+        b.if_(&b.boolean(true), |child| {
+          let inner = child.constant("inner", &child.string("i"))?;
+          let plain = child.string("p");
+          let arg = |at: usize| {
+            if at == place {
+              (*inner).clone()
+            } else {
+              plain.clone()
+            }
+          };
+          let value = match arity {
+            2 => {
+              let callee = match place {
+                0 => (*child.constant("callee", &f2)?).clone(),
+                _ => (*f2).clone(),
+              };
+              callee.call2(&arg(1), &arg(2))
+            }
+            3 => {
+              let callee = match place {
+                0 => (*child.constant("callee", &f3)?).clone(),
+                _ => (*f3).clone(),
+              };
+              callee.call3(&arg(1), &arg(2), &arg(3))
+            }
+            4 => {
+              let callee = match place {
+                0 => (*child.constant("callee", &f4)?).clone(),
+                _ => (*f4).clone(),
+              };
+              callee.call4(&arg(1), &arg(2), &arg(3), &arg(4))
+            }
+            _ => {
+              let callee = match place {
+                0 => (*child.constant("callee", &f5)?).clone(),
+                _ => (*f5).clone(),
+              };
+              callee.call5(&arg(1), &arg(2), &arg(3), &arg(4), &arg(5))
+            }
+          };
+          escaped = Some(value);
+          Ok(())
+        })?;
+        b.run(&escaped.unwrap())
+      });
+      let name = if place == 0 { "callee" } else { "inner" };
+      std::assert_eq!(
+        result,
+        Err(typewright::error::build_error::BuildError::OutOfScope { ident: name.into() }),
+        "arity {arity}, place {place}"
+      );
+    }
+  }
+}
+
+#[test]
+fn a_negation_prints_a_bang_and_keeps_a_compound_operand_grouped_in_the_corpus()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `examples::negation` prints `!yes`, `!(yes && no)`, `!(no || yes)` and `!!no` in both projections, and the
+  // pair is a typed-layer corpus stem.
+  // Justification: `!` binds tighter than `&&` and `||`, so a group dropped from a compound operand would negate only
+  // its first operand; the oracle digests the printed negations against the model's tree.
+  let module = typewright::examples::negation::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "declare var report: (a: string, b: string) => void;\n(function () {\n  const yes = true;\n  const no = false;\n  report('plain', String(!yes));\n  report('both', String(!(yes && no)));\n  report('either', String(!(no || yes)));\n  report('twice', String(!!no));\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const yes = true;\n  const no = false;\n  report('plain', String(!yes));\n  report('both', String(!(yes && no)));\n  report('either', String(!(no || yes)));\n  report('twice', String(!!no));\n})();\n"
+  );
+  crate::corpus_typed::emit_typed("typed_negation", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_runtime_port_is_an_arrow_parameter_and_a_map_value_spelled_chrome_runtime_port()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `examples::port_map` prints the map annotated `Map< string, chrome.runtime.Port>` and the arrow's parameter
+  // annotated `chrome.runtime.Port` in TypeScript, neither in JavaScript; the audit projection types the read-back
+  // `held` as `chrome.runtime.Port | undefined`; and the pair is a typed-layer corpus stem.
+  // Justification: a port had no spelling, so it could be neither; the annotations are derived from the marker's one
+  // qualified name, which `@types/chrome` declares, and the oracle digests them against the model's tree.
+  let module = typewright::examples::port_map::program()?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  const ports: Map< string, chrome.runtime.Port> = new Map();\n  const remember = (port: chrome.runtime.Port): void => {\n    ports.set('popup', port);\n  };\n  remember(chrome.runtime.connect({ name: 'popup' }));\n  const held = ports.get('popup');\n  if (held === undefined) {\n    return;\n  }\n  held.postMessage('ready');\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const ports = new Map();\n  const remember = (port) => {\n    ports.set('popup', port);\n  };\n  remember(chrome.runtime.connect({ name: 'popup' }));\n  const held = ports.get('popup');\n  if (held === undefined) {\n    return;\n  }\n  held.postMessage('ready');\n})();\n"
+  );
+  let audit = artifact.audit_ts();
+  std::assert!(
+    audit.contains("  const held: chrome.runtime.Port | undefined = ports.get('popup');\n"),
+    "{audit}"
+  );
+  crate::corpus_typed::emit_typed("typed_port_map", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_run_time_key_reads_an_own_json_field_and_a_guard_narrows_it_to_a_boolean()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: `examples::toggle_read` prints the stored items' field at the run-time `key` behind the same own-property
+  // test `json_field` writes, `null` when it is absent, then `if (typeof raw !== "boolean") { return; }`, in both
+  // projections, and the pair is a typed-layer corpus stem.
+  // Justification: a key from outside could name `__proto__` or `constructor`, so the read must take only an own
+  // property, and the guard must return on anything that is not a boolean; the oracle digests both.
+  let module = typewright::examples::toggle_read::program("stc.toggle.", "https://a.test")?;
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "declare var report: (a: string, b: string) => void;\n(function () {\n  const origin = \"https://a.test\";\n  const key = \"stc.toggle.\" + origin;\n  (chrome.storage.local.get([key]) as Promise< unknown>).then((items: unknown): void => {\n    const raw = ((typeof items === \"object\" && items !== null && Object.prototype.hasOwnProperty.call(items, key) ? Reflect.get(items, key) : null) as unknown);\n    report(\"seen\", JSON.stringify(raw));\n    if (typeof raw !== \"boolean\") {\n      return;\n    }\n    report(\"enabled\", String(raw));\n  });\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  const origin = \"https://a.test\";\n  const key = \"stc.toggle.\" + origin;\n  (chrome.storage.local.get([key])).then((items) => {\n    const raw = ((typeof items === \"object\" && items !== null && Object.prototype.hasOwnProperty.call(items, key) ? Reflect.get(items, key) : null));\n    report(\"seen\", JSON.stringify(raw));\n    if (typeof raw !== \"boolean\") {\n      return;\n    }\n    report(\"enabled\", String(raw));\n  });\n})();\n"
+  );
+  crate::corpus_typed::emit_typed("typed_toggle_read", &module)?;
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_run_time_key_read_and_a_boolean_guard_keep_and_check_their_reads() {
+  // Test: a read of an own field whose JSON value (place 0) or key (place 1) is declared in an `if` body, kept and
+  // declared after the body closed, is `OutOfScope` naming it; a read given a value (place 2) or a key (place 3) from a
+  // closed body, and a boolean guard of a value from one (place 4), are refused at once, naming it.
+  // Justification: the read prints the value and the key, so it carries both reads to every statement it reaches; and a
+  // read or a guard of a name no longer in scope must be refused where it is asked for, not printed.
+  type Json = typewright::rust::json_value::JsonValue;
+  type Text = typewright::rust::ts_string::TsString;
+  for place in 0..5 {
+    let mut refused = None;
+    let result = script_of(|b| {
+      let text = b.string("{}");
+      let parsed = b.json_parse(&text)?;
+      let data = b.constant("data", &parsed)?;
+      let name = b.constant("name", &b.string("k"))?;
+      let mut kept_read = None;
+      let mut kept_value: Option<typewright::rust::var::Var<'_, Json>> = None;
+      let mut kept_key: Option<typewright::rust::var::Var<'_, Text>> = None;
+      b.if_(&b.boolean(true), |child| {
+        let text = child.string("{}");
+        let parsed = child.json_parse(&text)?;
+        match place {
+          0 => {
+            let inner = child.constant("inner", &parsed)?;
+            kept_read = Some(child.json_field_at(&inner, &name)?);
+          }
+          1 => {
+            let inner = child.constant("inner", &child.string("k"))?;
+            kept_read = Some(child.json_field_at(&data, &inner)?);
+          }
+          3 => kept_key = Some(child.constant("inner", &child.string("k"))?),
+          _ => kept_value = Some(child.constant("inner", &parsed)?),
+        }
+        Ok(())
+      })?;
+      match place {
+        0 | 1 => {
+          b.constant("read", &kept_read.unwrap())?;
+        }
+        2 => refused = b.json_field_at(&kept_value.unwrap(), &name).err(),
+        3 => refused = b.json_field_at(&data, &kept_key.unwrap()).err(),
+        _ => refused = b.guard_boolean(&kept_value.unwrap()).err(),
+      }
+      Ok(())
+    });
+    let out_of_scope = typewright::error::build_error::BuildError::OutOfScope {
+      ident: "inner".into(),
+    };
+    match place {
+      0 | 1 => std::assert_eq!(result.err(), Some(out_of_scope), "place {place}"),
+      _ => std::assert_eq!(refused, Some(out_of_scope), "place {place}"),
+    }
+  }
 }

@@ -43,6 +43,7 @@
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): choose the canonical checked collection tree.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `Qualified`, appended last: a type reached through a namespace, `chrome.runtime.Port`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -109,6 +110,9 @@ pub enum TsType<
   ReadonlyArrayOf(std::boxed::Box<TsType<V>>),
   /// A checked generic DOM annotation.
   DomOf(crate::domain::ts_module::dom_generic::DomGeneric<V>),
+  /// `chrome.runtime.Port`: a type reached through a namespace the program does not declare (an ambient one, such as
+  /// `@types/chrome`'s), by its checked qualified name (`qualified_type_name::QualifiedTypeName`). Appended last.
+  Qualified(crate::domain::ts_module::qualified_type_name::QualifiedTypeName),
 }
 
 impl TsType {

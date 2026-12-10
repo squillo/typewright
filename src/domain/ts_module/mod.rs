@@ -58,6 +58,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `extension_url`, `import_specifier` and `static_path`, appended last, for the dynamic import.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `char_class`, appended last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:53:08Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `qualified_type_name`, appended last.
 
 pub mod decl;
 pub mod expr;
@@ -189,3 +190,5 @@ pub mod import_specifier;
 pub mod static_path;
 // `CharClass`: the closed regular-expression character classes.
 pub mod char_class;
+// `QualifiedTypeName`: a type reached through a namespace the program does not declare, `chrome.runtime.Port`.
+pub mod qualified_type_name;

@@ -53,6 +53,7 @@
 //!           | (ty nodelist (ty name NAME)) | (ty generic NAME TYPE+)
 //!           | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
 //!           | (ty readonlyarray TYPE)                             `readonly T[]`
+//!           | (ty qualified NAME NAME+)                           `a.b.C`: the namespace, then each member in order
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -133,6 +134,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` digests as `(regex STR STR)`; the grammar line, appended.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `DynamicImport` arm's body moves, byte for byte, into `dynamic_import_digest`, and `Expr::DynamicImportComputed`, its arm appended last, digests through it as `(dynimport EXPR)` over its specifier expression; the grammar line gains a note.
+//! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is `(ty qualified NAME NAME+)`, the namespace then each member, a new grammar node the oracle's walker restates; no existing node changes.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1438,6 +1440,15 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
       for member in members {
         out.push(' ');
         ty(member, out);
+      }
+      out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::Qualified(name) => {
+      out.push_str("(ty qualified ");
+      out.push_str(name.namespace().ident().as_str());
+      for member in name.members() {
+        out.push(' ');
+        out.push_str(member.as_str());
       }
       out.push(')');
     }

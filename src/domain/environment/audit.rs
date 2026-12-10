@@ -73,6 +73,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::DynamicImport`, its arm appended last: a constant path naming a Node.js built-in is `NodeModule`, and an extension URL is audited as its `chrome.runtime.getURL` chain, so it is refused where there is no extension runtime; tests, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: a closed-class literal reads nothing.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is judged as `Named` is: a name the program's reader declares (an ambient namespace's type), erased from the JavaScript, needs no capability.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `Expr::DynamicImportComputed` arm, appended last: the specifier is audited as the expression it is, and one that is a string literal naming a Node.js built-in is `NodeModule`; a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
@@ -1004,6 +1005,7 @@ pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     | crate::domain::ts_module::types::TsType::Unknown
     | crate::domain::ts_module::types::TsType::Any
     | crate::domain::ts_module::types::TsType::Named(_)
+    | crate::domain::ts_module::types::TsType::Qualified(_)
     | crate::domain::ts_module::types::TsType::StringLiteral(_)
     | crate::domain::ts_module::types::TsType::BooleanLiteral(_) => std::result::Result::Ok(()),
     crate::domain::ts_module::types::TsType::DomOf(of) => {

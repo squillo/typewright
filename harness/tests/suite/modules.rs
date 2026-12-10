@@ -19,6 +19,7 @@
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): appended last: the verb dispatch over a listed verb, an unlisted one, one in another case and `__proto__`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `dynamic_import_session` delegates to `import_session`, which takes the import call of either form, and its script's parts are `load_arrow` and `run_load` (the printed script is byte for byte what it was; no existing test or expected value changes); appended last: a specifier computed at run time from `base` is served by what it evaluates to and refused into the catch otherwise, one printed import run twice asks for what `base` holds at each call, a specifier holding a quote, a double quote and `</script>` reaches the loader exactly while the printed script holds only the encoded text, and a specifier that throws is caught before any module is requested.
+//! - 2026-12-10T13:27:12Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): appended last: the calls of two to five arguments (G11), the negation (G12), a `chrome.runtime.Port` through an arrow and a map against the stand-in `chrome` (G14), and the toggle read by a computed key with its boolean guard over a true, a false, a missing, a non-boolean, a `__proto__` and a `constructor` read (G15, `toggle_values`).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -1610,5 +1611,167 @@ fn a_computed_specifier_that_throws_is_caught_before_any_module_is_asked_for()
   )?)?;
   std::assert_eq!(json_at(&outcome, 0)?, serde_json::json!("caught"));
   std::assert!(outcome.requested_specifiers.is_empty());
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn calls_of_two_to_five_arguments_reach_each_parameter_in_order() -> std::result::Result<(), Failure>
+{
+  // Test: `examples::fn_calls`, run after a `report` that publishes, reports `ab` from the joining arrow of two
+  // strings called with `'a'` and `'b'`, and `xyz`, `wxyz` and `vwxyz` from the arrows of three, four and five strings
+  // that report their arguments joined in order.
+  // Justification: each letter can reach only the parameter in its own place, so an argument dropped, repeated or
+  // moved, or a two-argument result not given back, would report another text.
+  let values = crate::common::values(
+    reported(&typewright::examples::fn_calls::program()?)?,
+    &["two", "three", "four", "five"],
+  )?;
+  std::assert_eq!(
+    values,
+    std::vec![
+      serde_json::json!("ab"),
+      serde_json::json!("xyz"),
+      serde_json::json!("wxyz"),
+      serde_json::json!("vwxyz")
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_negation_runs_as_the_other_boolean_of_its_whole_operand() -> std::result::Result<(), Failure> {
+  // Test: `examples::negation`, with `yes` true and `no` false, reports `!yes` as `false`, `!(yes && no)` as `true`,
+  // `!(no || yes)` as `false` and `!!no` as `false`.
+  // Justification: the values are the language's: a group dropped from `!(yes && no)` would run `!yes && no`, `false`,
+  // and from `!(no || yes)` would run `!no || yes`, `true`, so the engine shows the group was kept.
+  let values = crate::common::values(
+    reported(&typewright::examples::negation::program()?)?,
+    &["plain", "both", "either", "twice"],
+  )?;
+  std::assert_eq!(
+    values,
+    std::vec![
+      serde_json::json!("false"),
+      serde_json::json!("true"),
+      serde_json::json!("false"),
+      serde_json::json!("false")
+    ]
+  );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_runtime_port_passes_through_an_arrow_and_a_map_to_its_post() -> std::result::Result<(), Failure>
+{
+  // Test: `examples::port_map`, run after the stand-in `chrome`, hands the port it opens to an arrow that keeps it in a
+  // map, reads it back and posts `'ready'`: the stand-in port records `"ready"` as posted.
+  // Justification: the post reaches the stand-in only if the very port `connect` gave went through the arrow's
+  // parameter into the map and back out under the same key.
+  let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
+  body.extend(
+    typewright::examples::port_map::program()?
+      .body()
+      .iter()
+      .cloned(),
+  );
+  let values = crate::common::values(body, &["posted"])?;
+  std::assert_eq!(values, std::vec![serde_json::json!("\"ready\"")]);
+  std::result::Result::Ok(())
+}
+
+/// `examples::toggle_read` of the key `prefix + origin`, run after a stand-in `chrome` whose `storage.local.get`
+/// resolves to `JSON.parse(stored)`, a `report` that publishes, and `seen` and `enabled` published as `unset`: what it
+/// reports under `seen` and `enabled`, in that order.
+fn toggle_values(
+  prefix: &str,
+  origin: &str,
+  stored: &str,
+) -> std::result::Result<std::vec::Vec<serde_json::Value>, Failure> {
+  type Expr = typewright::domain::ts_module::expr::Expr;
+  let parsed = crate::common::call(
+    crate::common::name("JSON")?,
+    "parse",
+    std::vec![crate::common::text(stored)],
+  )?;
+  let resolved = crate::common::call(
+    crate::common::name("Promise")?,
+    "resolve",
+    std::vec![parsed],
+  )?;
+  let get = Expr::value_arrow(
+    std::vec![typewright::domain::ts_module::binding::Binding::untyped(
+      crate::common::ident("keys")?
+    )],
+    std::option::Option::None,
+    resolved,
+  );
+  let local = Expr::object(std::vec![("get", get)])?;
+  let chrome = Expr::object(std::vec![(
+    "storage",
+    Expr::object(std::vec![("local", local)])?
+  )])?;
+  let mut body = std::vec![
+    crate::common::set_global("chrome", chrome)?,
+    crate::common::set_global("seen", crate::common::text("unset"))?,
+    crate::common::set_global("enabled", crate::common::text("unset"))?,
+  ];
+  body.extend(reported(&typewright::examples::toggle_read::program(
+    prefix, origin,
+  )?)?);
+  crate::common::values(body, &["seen", "enabled"])
+}
+
+#[test]
+fn a_toggle_read_by_a_computed_key_reports_a_stored_boolean_and_returns_on_anything_else()
+-> std::result::Result<(), Failure> {
+  // Test: the toggle at `stc.toggle.https://a.test` stored `true` reports `true` and stored `false` reports `false`;
+  // a missing key reads `null`, a stored string `"true"` reads as that string, and the key `__proto__` (`'__pro' +
+  // 'to__'`) and the key `constructor` each read `null`; each of those four returns early, leaving `enabled` unset.
+  // Justification: the key is computed at run time, so only the own-property test stands between it and the stored
+  // object's prototype: without it `__proto__` would read `Object.prototype` (`{}`) and `constructor` the `Object`
+  // function (which `JSON.stringify` cannot write); and only a boolean may pass the guard, `"true"` included as text.
+  let toggle = "{\"stc.toggle.https://a.test\": true}";
+  for (label, prefix, origin, stored, seen, enabled) in [
+    (
+      "true",
+      "stc.toggle.",
+      "https://a.test",
+      toggle,
+      "true",
+      "true",
+    ),
+    (
+      "false",
+      "stc.toggle.",
+      "https://a.test",
+      "{\"stc.toggle.https://a.test\": false}",
+      "false",
+      "false",
+    ),
+    (
+      "missing",
+      "stc.toggle.",
+      "https://b.test",
+      toggle,
+      "null",
+      "unset",
+    ),
+    (
+      "not a boolean",
+      "stc.toggle.",
+      "https://a.test",
+      "{\"stc.toggle.https://a.test\": \"true\"}",
+      "\"true\"",
+      "unset",
+    ),
+    ("__proto__", "__pro", "to__", toggle, "null", "unset"),
+    ("constructor", "constru", "ctor", toggle, "null", "unset"),
+  ] {
+    std::assert_eq!(
+      toggle_values(prefix, origin, stored)?,
+      std::vec![serde_json::json!(seen), serde_json::json!(enabled)],
+      "{label}"
+    );
+  }
   std::result::Result::Ok(())
 }

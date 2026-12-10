@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-22T22:10:42Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:51:32Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `call2`, appended last: call a function of two parameters with its exact parameter types.
 
 /// A function of two parameters of types `A` and `B`, returning `R`.
 #[derive(Debug)]
@@ -28,6 +29,26 @@ impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty> cra
 impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
   crate::rust::non_null::NonNull for Fn2<A, B, R>
 {
+}
+
+impl<'s, A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
+  crate::rust::ex::Ex<'s, Fn2<A, B, R>>
+{
+  /// `self(a, b)`, typed `R`: each argument has exactly its parameter's type, and the call keeps
+  /// every read, the function's first and then each argument's in order.
+  pub fn call2(
+    &self,
+    a: &crate::rust::ex::Ex<'s, A>,
+    b: &crate::rust::ex::Ex<'s, B>,
+  ) -> crate::rust::ex::Ex<'s, R> {
+    crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::call(
+        self.expr().clone(),
+        std::vec![a.expr().clone(), b.expr().clone()],
+      ),
+      [self.refs(), a.refs(), b.refs()].concat(),
+    )
+  }
 }
 
 #[cfg(test)]

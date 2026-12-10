@@ -34,6 +34,7 @@
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): print the checked head and reuse the type argument printer.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` prints its namespace and each member joined by `.` (`chrome.runtime.Port`), never grouped; a byte pin, appended last; no existing byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -171,6 +172,13 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     crate::domain::ts_module::types::TsType::DomOf(generic) => {
       writer.fixed(V::lib_generic_text(generic.name()));
       print_arguments(writer, generic.arguments());
+    }
+    crate::domain::ts_module::types::TsType::Qualified(name) => {
+      writer.ident(name.namespace().ident());
+      for member in name.members() {
+        writer.token(crate::domain::ts_module::token::Token::Dot);
+        writer.ident(member);
+      }
     }
   }
 }
@@ -635,5 +643,41 @@ mod tests {
         std::format!("readonly {text}[]")
       );
     }
+  }
+
+  #[test]
+  fn a_qualified_type_prints_its_namespace_and_members_joined_by_dots() {
+    // Test: `chrome` with `runtime` prints `chrome.runtime`; with `Port` added, `chrome.runtime.Port`; that type
+    // prints ungrouped as a union member, an array element, a parameter and a type argument.
+    // Justification: TypeScript resolves the reference segment by segment, so a dropped or reordered member, or a
+    // missing dot, names another type or none; a qualified name binds as tightly as a bare name, so it needs no group.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap();
+    let chrome = crate::domain::ts_module::type_name::TypeName::new(ident("chrome")).unwrap();
+    let runtime = crate::domain::ts_module::qualified_type_name::QualifiedTypeName::new(
+      chrome,
+      ident("runtime"),
+    );
+    assert_eq!(typed(&Ty::Qualified(runtime.clone())), "chrome.runtime");
+    let port = Ty::Qualified(runtime.member(ident("Port")));
+    assert_eq!(typed(&port), "chrome.runtime.Port");
+    assert_eq!(typed(&port.clone().or_null()), "chrome.runtime.Port | null");
+    assert_eq!(typed(&Ty::array(port.clone())), "chrome.runtime.Port[]");
+    assert_eq!(
+      typed(&Ty::function(
+        std::vec![(ident("port"), port.clone())],
+        Ty::Void
+      )),
+      "(port: chrome.runtime.Port) => void"
+    );
+    let map = crate::domain::ts_module::generic_type::GenericType::new(
+      crate::domain::ts_module::type_name::TypeName::new(ident("Map")).unwrap(),
+      std::vec![Ty::String, port],
+    )
+    .unwrap();
+    assert_eq!(
+      typed(&Ty::Generic(map)),
+      "Map< string, chrome.runtime.Port>"
+    );
   }
 }

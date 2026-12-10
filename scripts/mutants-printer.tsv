@@ -1537,3 +1537,46 @@ TSR54-the-shared-types-are-not-registered	src/rust/serde_trace/then_decode_share
 TSR55-a-shared-declaration-is-declared-again	src/rust/serde_trace/data_registry.rs	if self.shared.contains_key(decl.name.ident().as_str()) {	if false {	1	-
 TSR56-a-second-share-of-one-specifier-conflicts	src/rust/serde_trace/data_registry.rs	&& known != specifier	&& known == specifier	1	-
 TSR57-a-module-script-imports-nothing	src/rust/script.rs	let mut items = scope.data.imports()?;	let mut items = std::vec::Vec::new();	1	-
+# --- G11-G15 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!": calls of two to five arguments (G11), `not` (G12), the qualified type and the port's spelling (G14), the run-time-key own-field read and the boolean guard (G15).
+G11C01-call2-swaps-its-arguments	src/rust/fn2.rs	std::vec![a.expr().clone(), b.expr().clone()],	std::vec![b.expr().clone(), a.expr().clone()],	1	-
+G11C02-call2-drops-its-last-argument	src/rust/fn2.rs	std::vec![a.expr().clone(), b.expr().clone()],	std::vec![a.expr().clone()],	1	-
+G11C03-call2-forgets-the-callee	src/rust/fn2.rs	[self.refs(), a.refs(), b.refs()].concat(),	[a.refs(), b.refs()].concat(),	1	-
+G11C04-call2-forgets-its-first-argument	src/rust/fn2.rs	[self.refs(), a.refs(), b.refs()].concat(),	[self.refs(), b.refs()].concat(),	1	-
+G11C05-call2-forgets-its-last-argument	src/rust/fn2.rs	[self.refs(), a.refs(), b.refs()].concat(),	[self.refs(), a.refs()].concat(),	1	-
+G11C06-call3-drops-its-last-argument	src/rust/export_calls.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()],	std::vec![a.expr().clone(), b.expr().clone()],	1	-
+G11C07-call3-forgets-the-callee	src/rust/export_calls.rs	[self.refs(), a.refs(), b.refs(), c.refs()].concat(),	[a.refs(), b.refs(), c.refs()].concat(),	1	-
+G11C08-call3-forgets-its-middle-argument	src/rust/export_calls.rs	[self.refs(), a.refs(), b.refs(), c.refs()].concat(),	[self.refs(), a.refs(), c.refs()].concat(),	1	-
+G11C09-call3-forgets-its-last-argument	src/rust/export_calls.rs	[self.refs(), a.refs(), b.refs(), c.refs()].concat(),	[self.refs(), a.refs(), b.refs()].concat(),	1	-
+G11C10-call4-moves-its-last-argument-up	src/rust/fn4.rs	c.expr().clone(),	d.expr().clone(),	1	-
+G11C11-call4-drops-its-first-argument	src/rust/fn4.rs	a.expr().clone(),	/* the first argument dropped */	1	-
+G11C12-call4-drops-its-last-argument	src/rust/fn4.rs	d.expr().clone()	/* the last argument dropped */	1	-
+G11C13-call4-forgets-the-callee	src/rust/fn4.rs	[self.refs(), a.refs(), b.refs(), c.refs(), d.refs()].concat(),	[a.refs(), b.refs(), c.refs(), d.refs()].concat(),	1	-
+G11C14-call4-forgets-its-second-argument	src/rust/fn4.rs	[self.refs(), a.refs(), b.refs(), c.refs(), d.refs()].concat(),	[self.refs(), a.refs(), c.refs(), d.refs()].concat(),	1	-
+G11C15-call4-forgets-its-last-argument	src/rust/fn4.rs	[self.refs(), a.refs(), b.refs(), c.refs(), d.refs()].concat(),	[self.refs(), a.refs(), b.refs(), c.refs()].concat(),	1	-
+G11C16-call5-moves-its-last-argument-up	src/rust/fn5.rs	d.expr().clone(),	e.expr().clone(),	1	-
+G11C17-call5-drops-its-first-argument	src/rust/fn5.rs	a.expr().clone(),	/* the first argument dropped */	1	-
+G11C18-call5-drops-its-last-argument	src/rust/fn5.rs	e.expr().clone()	/* the last argument dropped */	1	-
+G11C19-call5-forgets-the-callee	src/rust/fn5.rs	self.refs(),	/* the callee's reads dropped */	1	-
+G11C20-call5-forgets-its-third-argument	src/rust/fn5.rs	c.refs(),	/* the third argument's reads dropped */	1	-
+G11C21-call5-forgets-its-last-argument	src/rust/fn5.rs	e.refs(),	/* the last argument's reads dropped */	1	-
+G12N01-not-prints-its-operand-plain	src/rust/ts_boolean.rs	crate::domain::ts_module::expr::Expr::logical_not(self.expr().clone()),	self.expr().clone(),	1	-
+G12N02-not-forgets-its-operand	src/rust/ts_boolean.rs	self.refs().to_vec(),	std::vec::Vec::new(),	1	-
+G14Q01-qualified-type-loses-its-dots	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Dot);	writer.space();	1	-
+G14Q02-qualified-type-loses-its-namespace	src/domain/ts_module/type_printer.rs	writer.ident(name.namespace().ident());	let _ = name.namespace();	1	-
+G14Q03-qualified-type-repeats-its-namespace	src/domain/ts_module/type_printer.rs	writer.ident(member);	writer.ident(name.namespace().ident());	1	-
+G14Q04-qualified-name-keeps-no-first-member	src/domain/ts_module/qualified_type_name.rs	members: std::vec![member],	members: std::vec::Vec::new(),	1	-
+G14Q05-qualified-name-adds-no-member	src/domain/ts_module/qualified_type_name.rs	self.members.push(member);	let _ = member;	1	-
+G14Q06-port-spelled-in-another-namespace	src/rust/runtime_port.rs	let runtime = ident(crate::domain::ts_module::host_member::RUNTIME)?;	let runtime = ident(crate::domain::ts_module::host_member::SCRIPTING)?;	1	-
+G14Q07-port-spelled-as-another-member	src/rust/runtime_port.rs	.member(port),	.member(ident("Socket")?),	1	-
+G15J01-own-read-tests-another-type	src/rust/json_field_at.rs	Expr::string("object"),	Expr::string("function"),	1	-
+G15J02-own-read-drops-its-own-property-test	src/rust/json_field_at.rs	let test = Expr::binary(Op::And, Expr::binary(Op::And, is_object, not_null), has_own);	let test = Expr::binary(Op::And, is_object, not_null);	1	-
+G15J03-own-test-checks-another-key	src/rust/json_field_at.rs	std::vec![read(), key.expr().clone()],	std::vec![read(), Expr::string("key")],	1	-
+G15J04-own-read-reads-another-key	src/rust/json_field_at.rs	std::vec![read(), key.expr().clone()],	std::vec![read(), Expr::string("key")],	2	-
+G15J05-own-read-forgets-its-key	src/rust/json_field_at.rs	let refs = [value.refs(), key.refs(), &[object, reflect]].concat();	let refs = [value.refs(), &[object, reflect]].concat();	1	-
+G15J06-own-read-forgets-its-value	src/rust/json_field_at.rs	let refs = [value.refs(), key.refs(), &[object, reflect]].concat();	let refs = [key.refs(), &[object, reflect]].concat();	1	-
+G15J07-own-read-skips-the-key-check	src/rust/json_field_at.rs	self.scope.check(key.refs())?;	let _ = key.refs();	1	-
+G15J08-own-read-skips-the-value-check	src/rust/json_field_at.rs	self.scope.check(value.refs())?;	let _ = value.refs();	1	-
+G15J09-own-read-misses-as-undefined	src/rust/json_field_at.rs	Expr::conditional(test, field, Expr::null()),	Expr::conditional(test, field, Expr::undefined()),	1	-
+G15B01-boolean-guard-returns-on-a-boolean	src/rust/guard_boolean.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	1	-
+G15B02-boolean-guard-tests-another-type	src/rust/guard_boolean.rs	crate::domain::ts_module::expr::Expr::string("boolean"),	crate::domain::ts_module::expr::Expr::string("string"),	1	-
+G15B03-boolean-guard-never-returns	src/rust/guard_boolean.rs	self.push_early_return(test, subject.refs())?;	let _ = test;	1	-

@@ -1,0 +1,7 @@
+error[E0599]: no method named `not` found for struct `Ex<'_, TsString>` in the current scope
+  --> tests/ui/typed/not_of_a_string.rs:11:27
+   |
+11 |   let _ = b.string("yes").not();
+   |                           ^^^ method not found in `Ex<'_, TsString>`
+   |
+   = note: the method was found for `Ex<'s, TsBoolean>`

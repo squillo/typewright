@@ -63,6 +63,7 @@
 //! - 2026-11-29T19:27:46Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): pin both audit script tags when a component writes a sink.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a hand pin for `(ty qualified NAME NAME+)`, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2664,6 +2665,35 @@ fn audit_component_keeps_the_typescript_prelude() -> Result<(), Failure> {
       ]
       .concat()
     )
+  );
+  Ok(())
+}
+
+#[test]
+fn a_qualified_type_digests_with_its_namespace_and_every_member() -> Result<(), Failure> {
+  // Test: a `let` typed `chrome.runtime.Port` and one typed `chrome.runtime`, in the TypeScript reading.
+  // Justification: written by hand from the grammar, `(ty qualified NAME NAME+)`: the namespace, then each member in
+  // order. A digest that dropped a member or wrote the bare word `name` would let a printer that lost a segment agree
+  // with the model.
+  let ident = |text: &str| typewright::domain::js_literal::js_ident::JsIdent::new(text);
+  let chrome = typewright::domain::ts_module::type_name::TypeName::new(ident("chrome")?)?;
+  let runtime = typewright::domain::ts_module::qualified_type_name::QualifiedTypeName::new(
+    chrome,
+    ident("runtime")?,
+  );
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typed(text, ty)?,
+      init: None,
+    })
+  };
+  let body = vec![
+    declare("a", Ty::Qualified(runtime.clone().member(ident("Port")?)))?,
+    declare("b", Ty::Qualified(runtime))?,
+  ];
+  std::assert_eq!(
+    of_body(body, true),
+    "(program (iife (let (bind a (ty qualified chrome runtime Port))) (let (bind b (ty qualified chrome runtime)))))"
   );
   Ok(())
 }

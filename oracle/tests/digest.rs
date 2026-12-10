@@ -64,6 +64,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as its pattern text and flags; the test, appended last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a dynamic import of a computed specifier (a sum, a conditional, an encoded hazard string) digests the specifier expression; the test, appended last.
+//! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): four type rows, appended last: a qualified type name (`chrome.runtime.Port`, `a.B`, `a.b.C`) is `(ty qualified NAME NAME+)`, and one with type arguments is outside the grammar.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1748,6 +1749,34 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (unsupported type-reference)))",
       "ReadonlyArray<string>",
       "readonly string[]"
+    ),
+    ts(
+      "a qualified type name keeps its namespace and every member",
+      "let u: chrome.runtime.Port;",
+      "(let (bind u (ty qualified chrome runtime Port)))",
+      "chrome.runtime.Port",
+      "chrome.Port"
+    ),
+    ts(
+      "a two-part qualified type name",
+      "let u: a.B;",
+      "(let (bind u (ty qualified a B)))",
+      "a.B",
+      "B"
+    ),
+    ts(
+      "a qualified type name keeps its members in order",
+      "let u: a.b.C;",
+      "(let (bind u (ty qualified a b C)))",
+      "a.b.C",
+      "b.a.C"
+    ),
+    ts(
+      "a qualified type name with type arguments is outside the grammar",
+      "let u: a.B<string>;",
+      "(let (bind u (unsupported type-reference)))",
+      "a.B<string>",
+      "a.B"
     ),
   ]
 }

@@ -51,6 +51,8 @@
 //!            ReadonlyArray
 //!          | (ty literal STR) | (ty literal true) | (ty literal false)   a string or a boolean literal type
 //!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
+//!          | (ty qualified NAME NAME+)   a qualified name with no type arguments, `a.b.C`: the leftmost name, then each
+//!            member in order; one WITH type arguments stays `(unsupported type-reference)`
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
 //!
@@ -119,6 +121,7 @@
 //! - 2026-12-05T01:48:55Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a dynamic import digests as `(dynimport EXPR)`; one with import options or a phase is marked unsupported.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as `(regex STR STR)`, its pattern text and its flags.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a qualified type name with no type arguments (`chrome.runtime.Port`) is `(ty qualified NAME NAME+)`, the leftmost name then each member, as the model's digest writes `TsType::Qualified` (`qualified_name`, NEW, appended last); one with type arguments stays `(unsupported type-reference)`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1574,6 +1577,11 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
           }
         }
       }
+      oxc::ast::ast::TSTypeName::QualifiedName(name) if reference.type_arguments.is_none() => {
+        out.push_str("(ty qualified");
+        qualified_name(name, out);
+        out.push(')');
+      }
       _ => out.push_str("(unsupported type-reference)"),
     },
     oxc::ast::ast::TSType::TSUnionType(_) | oxc::ast::ast::TSType::TSParenthesizedType(_) => {
@@ -1720,4 +1728,20 @@ pub(crate) fn string(text: &str) -> std::string::String {
   }
   quoted.push('"');
   quoted
+}
+
+/// ` NAME NAME+` for the qualified type name `a.b.C`: the leftmost name, then each member in order, each after one
+/// space. oxc nests it to the left (`(a.b).C`), so the left side is walked first. A `this` at the left is not a name
+/// the printer writes: it is `(unsupported this-type)`.
+fn qualified_name(name: &oxc::ast::ast::TSQualifiedName, out: &mut Sink<'_>) {
+  match &name.left {
+    oxc::ast::ast::TSTypeName::IdentifierReference(left) => {
+      out.push(' ');
+      out.push_str(left.name.as_str());
+    }
+    oxc::ast::ast::TSTypeName::QualifiedName(left) => qualified_name(left, out),
+    oxc::ast::ast::TSTypeName::ThisExpression(_) => out.push_str(" (unsupported this-type)"),
+  }
+  out.push(' ');
+  out.push_str(name.right.name.as_str());
 }
