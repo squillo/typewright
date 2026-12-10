@@ -998,7 +998,7 @@ X985-empty-receiver	src/rust/array_of.rs	as_type(self.expr().clone(), ty)	as_typ
 X986-drop-receiver-reads	src/rust/array_of.rs	self.refs().to_vec(),	vec![],	1	-
 X987-unnamed-refusal	src/rust/array_of.rs	String::from("array receiver")	String::from("value")	1	-
 X988-forge-unspellable	src/rust/array_of.rs	A::ts_type().ok_or_else	A::ts_type().or(Some(crate::domain::ts_module::types::TsType::Number)).ok_or_else	1	-
-X989-data-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	10	-
+X989-data-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	10	refuses E0599 src/examples/toggle_read.rs
 X990-record-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	11	-
 X991-function-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	12	-
 X992-arrow-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	13	-
@@ -1021,7 +1021,7 @@ X1008-reject-callable-elements-TsReadonlyArray	src/rust/non_callable.rs	impl<T: 
 X1009-reject-callable-elements-TsMap	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_map::TsMap	impl<T: NonCallable> NonCallable for crate::rust::ts_map::TsMap	1	-
 X1010-reject-callable-elements-TsRecord	src/rust/non_callable.rs	impl<T: crate::rust::ty::Ty> NonCallable for crate::rust::ts_record::TsRecord	impl<T: NonCallable> NonCallable for crate::rust::ts_record::TsRecord	1	-
 X1011-lose-boolean-dictionary-entry	src/rust/non_callable.rs	impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	#[cfg(any())] impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	1	-
-X1012-lose-data-entry	src/rust/awaited.rs	impl crate::rust::non_callable::NonCallable for $ty {}	#[cfg(any())] impl crate::rust::non_callable::NonCallable for $ty {}	1	-
+X1012-lose-data-entry	src/rust/awaited.rs	impl crate::rust::non_callable::NonCallable for $ty {}	#[cfg(any())] impl crate::rust::non_callable::NonCallable for $ty {}	1	refuses E0277 src/rust/awaited.rs
 X1013-readonly-widens-by-container	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if A::widens()	1	-
 X1014-readonly-cast-as-mutable	src/rust/array_of.rs	A::ts_type().ok_or_else	<crate::rust::ts_array::TsArray<A::Item> as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
 # --- TW-7 string or URL: exact arms, feature placement and destination exclusions.
