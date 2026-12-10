@@ -20,10 +20,8 @@
 //! - 2026-11-15T08:40:00Z @AI(typewright-v1 TW-12): eleven more helpers forward to the kit (`call_method`, `instance_of`, `listener_of`, `node`, `attach`, `nest`, `on_page`, `element`, `dispatch`, `log_label`, `listen`); signatures and call sites unchanged.
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T00:22:50Z @AI(typewright-v1 house rules, on the owner's word "fix it please"): `#![allow(dead_code)]` removed: the harness tests are one `suite` binary, so every helper here is used and nothing needs the allowance (clippy -D warnings is clean without it); no test or expected value changed.
 
-// This module is compiled separately into every test target, and each target uses only some of the helpers:
-// an unused one is expected here, so this is the one place `dead_code` is allowed.
-#![allow(dead_code)]
 pub mod example_pages;
 pub mod round_trip;
 
