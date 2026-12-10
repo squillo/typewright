@@ -75,6 +75,7 @@
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `literal_decl`, `literal` and `guard_literal`, appended last: a consumer's literal set and the guard that narrows a string to one.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:17:49Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `unnarrowed`, `guard_boolean` and `json_field_at`, appended last (G15): a run-time-key own-field read of JSON data and its boolean guard.
+//! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `whitespace_ops`, appended last: collapse, strip and split white space, each with a pattern the library owns.
 
 pub mod any_function;
 pub mod block;
@@ -539,3 +540,5 @@ pub mod unnarrowed;
 mod guard_boolean;
 // `Block::json_field_at`: an own field of JSON data, named by a run-time key.
 mod json_field_at;
+// Collapse, strip and split white space on a typed string, each with a fixed pattern.
+mod whitespace_ops;

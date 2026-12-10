@@ -1580,3 +1580,32 @@ G15J09-own-read-misses-as-undefined	src/rust/json_field_at.rs	Expr::conditional(
 G15B01-boolean-guard-returns-on-a-boolean	src/rust/guard_boolean.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	1	-
 G15B02-boolean-guard-tests-another-type	src/rust/guard_boolean.rs	crate::domain::ts_module::expr::Expr::string("boolean"),	crate::domain::ts_module::expr::Expr::string("string"),	1	-
 G15B03-boolean-guard-never-returns	src/rust/guard_boolean.rs	self.push_early_return(test, subject.refs())?;	let _ = test;	1	-
+G16S01-trim-is-trim-start	src/rust/string_ops.rs	MemberName::fixed("trim")	MemberName::fixed("trimStart")	1	-
+G16S02-trim-drops-the-reads	src/rust/string_ops.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	1	-
+G16S03-starts-with-is-ends-with	src/rust/string_ops.rs	MemberName::fixed("startsWith")	MemberName::fixed("endsWith")	1	-
+G16S04-starts-with-tests-its-receiver	src/rust/string_ops.rs	std::vec![prefix.expr().clone()]	std::vec![self.expr().clone()]	1	-
+G16S05-starts-with-drops-the-prefix-reads	src/rust/string_ops.rs	[self.refs(), prefix.refs()].concat()	self.refs().to_vec()	1	-
+G16S06-starts-with-drops-the-receiver-reads	src/rust/string_ops.rs	[self.refs(), prefix.refs()].concat()	prefix.refs().to_vec()	1	-
+G16S07-split-is-match	src/rust/string_ops.rs	MemberName::fixed("split")	MemberName::fixed("match")	1	-
+G16S08-split-on-its-receiver	src/rust/string_ops.rs	std::vec![separator.expr().clone()]	std::vec![self.expr().clone()]	1	-
+G16S09-split-drops-the-separator-reads	src/rust/string_ops.rs	[self.refs(), separator.refs()].concat()	self.refs().to_vec()	1	-
+G16S10-split-drops-the-receiver-reads	src/rust/string_ops.rs	[self.refs(), separator.refs()].concat()	separator.refs().to_vec()	1	-
+G16W01-collapse-strips	src/rust/whitespace_ops.rs	self.replace_whitespace(" ")	self.replace_whitespace("")	1	-
+G16W02-strip-collapses	src/rust/whitespace_ops.rs	self.replace_whitespace("")	self.replace_whitespace(" ")	1	-
+G16W03-words-are-not-trimmed	src/rust/whitespace_ops.rs	self.trim().expr().clone(),	self.expr().clone(),	1	-
+G16W04-words-split-on-a-global-pattern	src/rust/whitespace_ops.rs	RegexLiteral::whitespace_run(),	RegexLiteral::every_whitespace_run(),	1	-
+G16W05-words-are-replaced	src/rust/whitespace_ops.rs	MemberName::fixed("split")	MemberName::fixed("replace")	1	-
+G16W06-replace-is-split	src/rust/whitespace_ops.rs	MemberName::fixed("replace")	MemberName::fixed("split")	1	-
+G16W07-replace-pattern-not-global	src/rust/whitespace_ops.rs	RegexLiteral::every_whitespace_run(),	RegexLiteral::whitespace_run(),	1	-
+G16W08-replacement-dropped	src/rust/whitespace_ops.rs	crate::domain::ts_module::expr::Expr::string(replacement),	crate::domain::ts_module::expr::Expr::undefined(),	1	-
+G16W09-words-drop-the-reads	src/rust/whitespace_ops.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	1	-
+G16W10-replace-drops-the-reads	src/rust/whitespace_ops.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	2	-
+G16R01-a-run-is-one-space	src/domain/ts_module/regex_literal.rs	const WHITESPACE_RUN: &'static str = r"\s+";	const WHITESPACE_RUN: &'static str = r"\s";	1	-
+G16R02-a-run-is-not-white-space	src/domain/ts_module/regex_literal.rs	const WHITESPACE_RUN: &'static str = r"\s+";	const WHITESPACE_RUN: &'static str = r"\S+";	1	-
+G16R03-every-run-not-global	src/domain/ts_module/regex_literal.rs	flags: "g",	flags: "",	2	-
+G16R04-the-separator-is-global	src/domain/ts_module/regex_literal.rs	flags: "",	flags: "g",	1	-
+G17C01-on-changed-misspelled	src/rust/chrome_storage.rs	const ON_CHANGED: &'static str = "onChanged";	const ON_CHANGED: &'static str = "onChange";	1	-
+G17C02-on-changed-is-the-local-area	src/rust/chrome_storage.rs	        Self::ON_CHANGED,	        Self::LOCAL_AREA,	1	-
+G17C03-on-changed-removes	src/rust/chrome_storage.rs	        crate::domain::ts_module::host_member::ADD_LISTENER,	        crate::domain::ts_module::host_member::REMOVE,	1	-
+G17C04-on-changed-drops-the-listener	src/rust/chrome_storage.rs	std::option::Option::Some(std::vec![handler.expr().clone()]),	std::option::Option::Some(std::vec::Vec::new()),	1	-
+G17C05-on-changed-drops-the-listener-reads	src/rust/chrome_storage.rs	      handler.refs(),	      &[],	1	-

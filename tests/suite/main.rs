@@ -38,6 +38,7 @@
 //! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Register the interval tests.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_rs_bindings`, appended last with `ts-rs`.
+//! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_content_text`, appended last: a content script's string operations and its storage-change listener.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -144,3 +145,6 @@ mod typed_interval;
 // ts-rs's shared declarations, imported after the agreement check.
 #[cfg(feature = "ts-rs")]
 mod ts_rs_bindings;
+
+// A content script's string operations and its storage-change listener (G16-G17).
+mod typed_content_text;

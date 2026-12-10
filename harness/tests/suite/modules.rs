@@ -20,6 +20,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `dynamic_import_session` delegates to `import_session`, which takes the import call of either form, and its script's parts are `load_arrow` and `run_load` (the printed script is byte for byte what it was; no existing test or expected value changes); appended last: a specifier computed at run time from `base` is served by what it evaluates to and refused into the catch otherwise, one printed import run twice asks for what `base` holds at each call, a specifier holding a quote, a double quote and `</script>` reaches the loader exactly while the printed script holds only the encoded text, and a specifier that throws is caught before any module is requested.
 //! - 2026-12-10T13:27:12Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): appended last: the calls of two to five arguments (G11), the negation (G12), a `chrome.runtime.Port` through an arrow and a map against the stand-in `chrome` (G14), and the toggle read by a computed key with its boolean guard over a true, a false, a missing, a non-boolean, a `__proto__` and a `constructor` read (G15, `toggle_values`).
+//! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the stand-in `chrome` also has `storage.onChanged`, whose `addListener` calls the listener at once with a fixed change and the area `sync` (the popup calls no `onChanged`, so its test is unchanged); appended last: the typed storage-change listener of `tests/suite/typed_content_text.rs` run against it.
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -747,8 +748,10 @@ fn recorded(key: &str) -> std::result::Result<typewright::domain::ts_module::exp
 }
 
 /// A stand-in `chrome`: `runtime` (a URL under `chrome-extension://id/`, a manifest named `popup`, a port that
-/// delivers `{ hello: name }`, disconnects at once and publishes what it is sent, no last error), and `storage.local`,
-/// `permissions` and `scripting` calls that each publish their argument (`recorded`).
+/// delivers `{ hello: name }`, disconnects at once and publishes what it is sent, no last error), `storage.local`,
+/// `permissions` and `scripting` calls that each publish their argument (`recorded`), and `storage.onChanged`, whose
+/// `addListener` calls the listener at once with `{ grant: { oldValue: false, newValue: true }, gone: { oldValue: [1] } }`
+/// and the area `sync`.
 fn chrome_stand_in() -> std::result::Result<typewright::domain::ts_module::expr::Expr, Failure> {
   type Expr = typewright::domain::ts_module::expr::Expr;
   let one =
@@ -819,9 +822,42 @@ fn chrome_stand_in() -> std::result::Result<typewright::domain::ts_module::expr:
     ("registerContentScripts", recorded("registered")?),
     ("unregisterContentScripts", recorded("unregistered")?),
   ])?;
+  let changed = Expr::object(std::vec![
+    (
+      "grant",
+      Expr::object(std::vec![
+        ("oldValue", Expr::boolean(false)),
+        ("newValue", Expr::boolean(true)),
+      ])?,
+    ),
+    (
+      "gone",
+      Expr::object(std::vec![(
+        "oldValue",
+        Expr::array(std::vec![Expr::number(1.0)])
+      )])?,
+    ),
+  ])?;
+  let on_changed = Expr::value_arrow(
+    std::vec![one("listener")?],
+    std::option::Option::None,
+    Expr::call(
+      crate::common::name("listener")?,
+      std::vec![changed, crate::common::text("sync")],
+    ),
+  );
   std::result::Result::Ok(Expr::object(std::vec![
     ("runtime", runtime),
-    ("storage", Expr::object(std::vec![("local", local)])?),
+    (
+      "storage",
+      Expr::object(std::vec![
+        ("local", local),
+        (
+          "onChanged",
+          Expr::object(std::vec![("addListener", on_changed)])?
+        ),
+      ])?,
+    ),
     ("permissions", permissions),
     ("scripting", scripting),
   ])?)
@@ -1773,5 +1809,66 @@ fn a_toggle_read_by_a_computed_key_reports_a_stored_boolean_and_returns_on_anyth
       "{label}"
     );
   }
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn the_typed_storage_change_listener_gets_the_changes_as_json_and_the_area_from_the_stand_in_chrome()
+-> std::result::Result<(), Failure> {
+  // Test: the storage program of `tests/suite/typed_content_text.rs`, built here through the same typed-layer calls
+  // and pinned to the same JavaScript, run after the stand-in `chrome` and a `report` that publishes, reports the
+  // changes the stand-in delivers as the JSON text `{"grant":{"oldValue":false,"newValue":true},"gone":{"oldValue":[1]}}`
+  // and the area as `sync`.
+  // Justification: the listener is registered on `chrome.storage.onChanged` and gets the changes first and the area
+  // second; a door that registered on another event, swapped the two parameters or dropped the listener would report
+  // something else or nothing; and the changes are JSON data, so `JSON.stringify` gives them back whole, a key whose
+  // old or new value is absent without that member.
+  let report = typewright::rust::foreign_global::ForeignGlobal::<
+    typewright::rust::fn2::Fn2<
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_void::TsVoid,
+    >,
+  >::function2(
+    "report",
+    &[typewright::domain::environment::target_environment::Environment::ContentScript],
+  )?;
+  let program = typewright::rust::script::Script::content_script_iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let listener = b.void_arrow2::<
+        typewright::rust::json_value::JsonValue,
+        typewright::rust::ts_string::TsString,
+        _,
+      >(["changes", "area"], |b, changes, area| {
+        let text = b.json_stringify(changes)?;
+        let key = b.string("changes");
+        let call = b.foreign_call2(&report, &key, &text)?;
+        b.run(&call)?;
+        let key = b.string("area");
+        let call = b.foreign_call2(&report, &key, area)?;
+        b.run(&call)
+      })?;
+      let call = b.storage_on_changed(&listener)?;
+      b.run(&call)
+    },
+  )?;
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&program).js(),
+    "(function () {\n  chrome.storage.onChanged.addListener((changes, area) => {\n    report('changes', JSON.stringify(changes));\n    report('area', area);\n  });\n})();\n"
+  );
+  let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
+  body.extend(reported(&program)?);
+  let values = crate::common::values(body, &["changes", "area"])?;
+  std::assert_eq!(
+    values,
+    std::vec![
+      serde_json::json!(
+        "{\"grant\":{\"oldValue\":false,\"newValue\":true},\"gone\":{\"oldValue\":[1]}}"
+      ),
+      serde_json::json!("sync"),
+    ]
+  );
   std::result::Result::Ok(())
 }

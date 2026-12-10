@@ -65,6 +65,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a dynamic import of a computed specifier (a sum, a conditional, an encoded hazard string) digests the specifier expression; the test, appended last.
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): four type rows, appended last: a qualified type name (`chrome.runtime.Port`, `a.B`, `a.b.C`) is `(ty qualified NAME NAME+)`, and one with type arguments is outside the grammar.
+//! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the white-space literals `/\s+/g` and `/\s+/` digest their escaped pattern and their flags, none for the second, and a call's regex argument digests in place; the test, appended last.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -2415,6 +2416,38 @@ fn a_dynamic_import_of_a_computed_specifier_digests_the_specifier_expression() {
     match typewright_oracle::digest::expression_digest(source, js) {
       std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),
       std::result::Result::Err(error) => std::panic!("{source}: {error:?}"),
+    }
+  }
+}
+
+#[test]
+fn a_whitespace_regex_literal_digests_its_escaped_pattern_and_its_flags_even_none() {
+  // Test: `/\s+/g` digests as `(regex "\\s+" "g")` and `/\s+/`, with no flag, as `(regex "\\s+" "")`, the
+  // backslash of the pattern escaped as the digest escapes every backslash; in TypeScript too; and the white-space
+  // calls `text.replace(/\s+/g, ' ')` and `text.trim().split(/\s+/)` digest the literal as the call's argument.
+  // Justification: the model prints these two literals for the white-space operations, the second with empty flags,
+  // so the oracle must read the pattern's backslash and an absent flag exactly as the model's digest writes them, or
+  // a printed literal that lost its backslash or gained a flag would still match.
+  for language in [
+    typewright_oracle::language::Language::JavaScript,
+    typewright_oracle::language::Language::TypeScript,
+  ] {
+    for (source, expected) in [
+      ("/\\s+/g", "(regex \"\\\\s+\" \"g\")"),
+      ("/\\s+/", "(regex \"\\\\s+\" \"\")"),
+      (
+        "text.replace(/\\s+/g, ' ')",
+        "(call (member (name text) replace) (regex \"\\\\s+\" \"g\") (str \" \"))",
+      ),
+      (
+        "text.trim().split(/\\s+/)",
+        "(call (member (call (member (name text) trim)) split) (regex \"\\\\s+\" \"\"))",
+      ),
+    ] {
+      match typewright_oracle::digest::expression_digest(source, language) {
+        std::result::Result::Ok(digest) => std::assert_eq!(digest, expected, "{source}"),
+        std::result::Result::Err(error) => std::panic!("{source}: {error:?}"),
+      }
     }
   }
 }
