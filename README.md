@@ -103,8 +103,9 @@ does not pretend to. The host is small on purpose, and keyboard behaviour and sc
 own evidence. No script in this repository is hand-written JavaScript.
 
 > **Status:** open source under the Apache License 2.0 (`LICENSE`, and `license = "Apache-2.0"` in each
-> manifest). The crates are not on crates.io yet: the manifests still say `publish = false`, and publishing is
-> a separate step.
+> manifest), and on crates.io as [`typewright`](https://crates.io/crates/typewright): add it with `cargo add typewright`.
+> Only the library is published; the four verification roots (`harness/`, `oracle/`, `mutate/`, `dom-gen/`) stay
+> in the repository with `publish = false`.
 
 ## Quick start
 

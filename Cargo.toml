@@ -24,11 +24,17 @@ edition = "2024"
 # minimum is claimed.
 rust-version = "1.98"
 repository = "https://github.com/squillo/typewright"
-# 2026-11-17 (typewright-v1 TW-9): Apache-2.0, the licence ruled for the open-source cut. `publish` stays false:
-# publishing is a separate act.
+# 2026-11-17 (typewright-v1 TW-9): Apache-2.0, the licence ruled for the open-source cut.
+# 2026-12-09: published to crates.io as 0.1.0, on the owner's ruling "Go: typewright 0.1.0 (Recommended)". Only this crate is
+# published; the four verification roots (harness, oracle, mutate, dom-gen) keep `publish = false`.
 license = "Apache-2.0"
-publish = false
-description = "The pure core of the one script generator: the one JavaScript literal encoder, validated identifiers, the script artifact, and the round-trip vector and host data every executor runs. Kernel-free, I/O-free, wasm32-clean by default."
+publish = true
+description = "Write the program in Rust; get TypeScript and JavaScript that are proven, not just type-checked. Typed builders print TS/JS, and an independent parser, an embedded engine and mutation gates check what they print."
+readme = "README.md"
+homepage = "https://github.com/squillo/typewright"
+documentation = "https://docs.rs/typewright"
+keywords = ["typescript", "javascript", "codegen", "type-safety", "wasm"]
+categories = ["development-tools", "web-programming", "wasm"]
 
 [features]
 default = []
