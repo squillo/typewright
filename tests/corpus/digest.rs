@@ -135,6 +135,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `DynamicImport` arm's body moves, byte for byte, into `dynamic_import_digest`, and `Expr::DynamicImportComputed`, its arm appended last, digests through it as `(dynimport EXPR)` over its specifier expression; the grammar line gains a note.
 //! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is `(ty qualified NAME NAME+)`, the namespace then each member, a new grammar node the oracle's walker restates; no existing node changes.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` is `(ty never)` (G24), and `TsType::FunctionWithRest` is `(ty fn (params (bind NAME TYPE)* (rest (bind NAME (ty array TYPE)))) (returns TYPE))`, the rest last inside the parameters with its array type (G25); new grammar nodes, no existing node changes.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1464,6 +1465,28 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
         ty(argument, out);
       }
       out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::Never => out.push_str("(ty never)"),
+    typewright::domain::ts_module::types::TsType::FunctionWithRest {
+      params,
+      rest,
+      returns,
+    } => {
+      out.push_str("(ty fn (params");
+      for (name, param) in params {
+        out.push_str(" (bind ");
+        out.push_str(name.as_str());
+        out.push(' ');
+        ty(param, out);
+        out.push(')');
+      }
+      out.push_str(" (rest (bind ");
+      out.push_str(rest.0.as_str());
+      out.push(' ');
+      wrapped("(ty array ", &rest.1, out);
+      out.push_str("))) (returns ");
+      ty(returns, out);
+      out.push_str("))");
     }
   }
 }

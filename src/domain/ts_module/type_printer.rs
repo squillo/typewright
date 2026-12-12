@@ -35,6 +35,7 @@
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): print the checked head and reuse the type argument printer.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` prints its namespace and each member joined by `.` (`chrome.runtime.Port`), never grouped; a byte pin, appended last; no existing byte changes.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` prints `never` (G24); `TsType::FunctionWithRest` prints `(a: A, ...rest: E[]) => R` (G25) through `print_function`, the one function-type printer `FunctionOf` now calls too, and writes its rest's `E[]` through `print_array_of`, the one array printer `ArrayOf` now calls too, so `E` is grouped exactly as an array element is; `is_function` holds both function variants, so a function with a rest is grouped wherever a function type is. `print_array_of` and `print_function`, NEW, appended last; no existing byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -73,18 +74,7 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     crate::domain::ts_module::types::TsType::Unknown => {
       writer.token(crate::domain::ts_module::token::Token::UnknownType)
     }
-    crate::domain::ts_module::types::TsType::ArrayOf(element) => {
-      // `A | B[]` is a union whose second member is an array, and `() => A[]` a function returning an array,
-      // so a union or a function element is grouped. `readonly A[][]` is a readonly array of `A[]`, so a readonly
-      // array element is grouped too: `(readonly A[])[]`.
-      if is_readonly_array(element) {
-        print_group(writer, element, true);
-      } else {
-        print_group(writer, element, is_union(element) || is_function(element));
-      }
-      writer.token(crate::domain::ts_module::token::Token::OpenBracket);
-      writer.token(crate::domain::ts_module::token::Token::CloseBracket);
-    }
+    crate::domain::ts_module::types::TsType::ArrayOf(element) => print_array_of(writer, element),
     crate::domain::ts_module::types::TsType::PromiseOf(value) => {
       writer.token(crate::domain::ts_module::token::Token::PromiseType);
       writer.token(crate::domain::ts_module::token::Token::LessThan);
@@ -103,19 +93,7 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::AnyType)
     }
     crate::domain::ts_module::types::TsType::FunctionOf { params, returns } => {
-      writer.token(crate::domain::ts_module::token::Token::OpenParen);
-      for (index, (name, param)) in params.iter().enumerate() {
-        if index > 0 {
-          writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
-        }
-        writer.ident(name);
-        writer.token(crate::domain::ts_module::token::Token::Colon);
-        writer.space();
-        print_type(writer, param);
-      }
-      writer.token(crate::domain::ts_module::token::Token::CloseParen);
-      writer.spaced(crate::domain::ts_module::token::Token::Arrow);
-      print_type(writer, returns);
+      print_function(writer, params, std::option::Option::None, returns)
     }
     crate::domain::ts_module::types::TsType::ObjectOf(members) => {
       writer.token(crate::domain::ts_module::token::Token::OpenBrace);
@@ -180,6 +158,14 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
         writer.ident(member);
       }
     }
+    crate::domain::ts_module::types::TsType::Never => {
+      writer.token(crate::domain::ts_module::token::Token::NeverType)
+    }
+    crate::domain::ts_module::types::TsType::FunctionWithRest {
+      params,
+      rest,
+      returns,
+    } => print_function(writer, params, std::option::Option::Some(rest), returns),
   }
 }
 
@@ -219,6 +205,7 @@ fn is_function<V: crate::domain::ts_module::vocabulary::Vocabulary>(
   std::matches!(
     ty,
     crate::domain::ts_module::types::TsType::FunctionOf { .. }
+      | crate::domain::ts_module::types::TsType::FunctionWithRest { .. }
   )
 }
 
@@ -237,6 +224,64 @@ fn is_readonly_array<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     ty,
     crate::domain::ts_module::types::TsType::ReadonlyArrayOf(_)
   )
+}
+
+/// Writes `element[]`, the one array spelling: `TsType::ArrayOf` and the rest of `TsType::FunctionWithRest` both print
+/// here, so a rest's element is grouped exactly as an array's is.
+fn print_array_of<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  element: &crate::domain::ts_module::types::TsType<V>,
+) {
+  // `A | B[]` is a union whose second member is an array, and `() => A[]` a function returning an array,
+  // so a union or a function element is grouped. `readonly A[][]` is a readonly array of `A[]`, so a readonly
+  // array element is grouped too: `(readonly A[])[]`.
+  if is_readonly_array(element) {
+    print_group(writer, element, true);
+  } else {
+    print_group(writer, element, is_union(element) || is_function(element));
+  }
+  writer.token(crate::domain::ts_module::token::Token::OpenBracket);
+  writer.token(crate::domain::ts_module::token::Token::CloseBracket);
+}
+
+/// Writes `(name: T, …) => returns`, and with a `rest` (its name and ELEMENT type) `(name: T, …, ...rest: E[]) =>
+/// returns`: the one function-type spelling, for `TsType::FunctionOf` and `TsType::FunctionWithRest` alike.
+fn print_function<V: crate::domain::ts_module::vocabulary::Vocabulary>(
+  writer: &mut crate::domain::ts_module::script_writer::ScriptWriter,
+  params: &[(
+    crate::domain::js_literal::js_ident::JsIdent,
+    crate::domain::ts_module::types::TsType<V>,
+  )],
+  rest: std::option::Option<&(
+    crate::domain::js_literal::js_ident::JsIdent,
+    std::boxed::Box<crate::domain::ts_module::types::TsType<V>>,
+  )>,
+  returns: &crate::domain::ts_module::types::TsType<V>,
+) {
+  writer.token(crate::domain::ts_module::token::Token::OpenParen);
+  for (index, (name, param)) in params.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    writer.ident(name);
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    print_type(writer, param);
+  }
+  if let std::option::Option::Some((name, element)) = rest {
+    // The rest is the last parameter, after a separator when any parameter comes before it.
+    if !params.is_empty() {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    }
+    writer.token(crate::domain::ts_module::token::Token::Spread);
+    writer.ident(name);
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    print_array_of(writer, element);
+  }
+  writer.token(crate::domain::ts_module::token::Token::CloseParen);
+  writer.spaced(crate::domain::ts_module::token::Token::Arrow);
+  print_type(writer, returns);
 }
 
 #[cfg(test)]

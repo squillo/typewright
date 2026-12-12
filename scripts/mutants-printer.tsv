@@ -627,7 +627,7 @@ X631-a-readonly-array-builds-the-mutable-array	src/domain/ts_module/types.rs	TsT
 X632-readonly-is-spelled-keyof	src/domain/ts_module/token.rs	Token::Readonly => "readonly",	Token::Readonly => "keyof",	1	-
 X633-an-array-of-readonly-arrays-is-bare	src/domain/ts_module/type_printer.rs	if is_readonly_array(element) {	if false {	1	-
 X634-a-readonly-array-drops-readonly	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Readonly);	writer.space();	1	-
-X635-a-readonly-array-is-glued-to-its-group	src/domain/ts_module/type_printer.rs	writer.space();	{}	5	-
+X635-a-readonly-array-is-glued-to-its-group	src/domain/ts_module/type_printer.rs	writer.space();	{}	4	-
 X636-a-union-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_function(element) || is_readonly_array(element),	1	-
 X637-a-function-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_union(element) || is_readonly_array(element),	1	-
 X638-a-readonly-element-of-a-readonly-array-is-bare	src/domain/ts_module/type_printer.rs	is_union(element) || is_function(element) || is_readonly_array(element),	is_union(element) || is_function(element),	1	-

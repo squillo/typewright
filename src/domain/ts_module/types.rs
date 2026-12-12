@@ -44,6 +44,7 @@
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): choose the canonical checked collection tree.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `Qualified`, appended last: a type reached through a namespace, `chrome.runtime.Port`.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `Never` (G24) and `FunctionWithRest` (G25), appended last: `never`, and a function type whose last parameter is a rest, holding the rest's ELEMENT type so the printer writes `E[]` and no other rest type can be built; its builder `function_with_rest`, appended last.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -113,6 +114,24 @@ pub enum TsType<
   /// `chrome.runtime.Port`: a type reached through a namespace the program does not declare (an ambient one, such as
   /// `@types/chrome`'s), by its checked qualified name (`qualified_type_name::QualifiedTypeName`). Appended last.
   Qualified(crate::domain::ts_module::qualified_type_name::QualifiedTypeName),
+  /// `never`: the type no value has. As a rest's element (`(...args: never[]) => unknown`) it is the parameter type
+  /// every function is assignable to. Appended last (G24).
+  Never,
+  /// `(name: T, …, ...rest: E[]) => R`, a function type whose last parameter is a rest. It holds the rest's ELEMENT
+  /// type `E`, and the printer writes `E[]`, so a rest of any other type cannot be built. It prints through the
+  /// same code as `FunctionOf`, and is grouped wherever that is: as a union member, as an array element and as a
+  /// return annotation. Appended last (G25).
+  FunctionWithRest {
+    /// The parameters before the rest, each a name and its type.
+    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType<V>)>,
+    /// The rest parameter: its name and its ELEMENT type (`E` of `...name: E[]`).
+    rest: (
+      crate::domain::js_literal::js_ident::JsIdent,
+      std::boxed::Box<TsType<V>>,
+    ),
+    /// What the function returns.
+    returns: std::boxed::Box<TsType<V>>,
+  },
 }
 
 impl TsType {
@@ -193,6 +212,39 @@ impl TsType {
         .map(Self::NodeListOf);
     }
     crate::domain::ts_module::dom_generic::DomGeneric::new(name, arguments).map(Self::DomOf)
+  }
+
+  /// `(name: T, …, ...rest: E[]) => returns`, where `rest` is the rest's name and its ELEMENT type `E`.
+  ///
+  /// ```
+  /// let args = typewright::domain::js_literal::js_ident::JsIdent::new("args").unwrap();
+  /// let ty = typewright::domain::ts_module::types::TsType::function_with_rest(
+  ///   std::vec::Vec::new(),
+  ///   (args.clone(), typewright::domain::ts_module::types::TsType::Never),
+  ///   typewright::domain::ts_module::types::TsType::Unknown,
+  /// );
+  /// std::assert_eq!(
+  ///   ty,
+  ///   typewright::domain::ts_module::types::TsType::FunctionWithRest {
+  ///     params: std::vec::Vec::new(),
+  ///     rest: (
+  ///       args,
+  ///       std::boxed::Box::new(typewright::domain::ts_module::types::TsType::Never)
+  ///     ),
+  ///     returns: std::boxed::Box::new(typewright::domain::ts_module::types::TsType::Unknown),
+  ///   }
+  /// );
+  /// ```
+  pub fn function_with_rest(
+    params: std::vec::Vec<(crate::domain::js_literal::js_ident::JsIdent, TsType)>,
+    rest: (crate::domain::js_literal::js_ident::JsIdent, TsType),
+    returns: TsType,
+  ) -> TsType {
+    TsType::FunctionWithRest {
+      params,
+      rest: (rest.0, std::boxed::Box::new(rest.1)),
+      returns: std::boxed::Box::new(returns),
+    }
   }
 }
 

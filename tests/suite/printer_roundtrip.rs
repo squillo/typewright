@@ -79,6 +79,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the popup's site key, toggle listener and verb dispatch (`examples::extension_popup::{site_key, toggle_listener, verb_dispatch}`), pinned TS and JS and written to the typed corpus; the verb dispatch's audit projection holds the literal union; three tests, appended last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a test, appended last: a classic script awaiting two dynamic imports whose specifiers are computed at run time (a sum holding a quote, a double quote and `</script>`, and a conditional) inside a `try`, pinned in both projections and by its digest, and written to the corpus as `dynamic_import_computed`.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): two tests, appended last: `never` and function types with a rest parameter (G24, G25), byte-pinned alone, in a union, as an array element, as a parameter and as an arrow's return annotation, with the model's digest; and the extension's `StcChromeScripting` declaration printed through `print_ambient_interface` (G26), pinned byte for byte with no `export`.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4830,5 +4831,193 @@ fn a_classic_script_awaits_two_computed_dynamic_imports_inside_a_try() -> Result
     "(program (iife (const (bind load) (asyncarrow (params (bind base) (bind flag)) (body (try (block (const (bind joined) (await (dynimport (binary add (name base) (str \"it's \\\"q\\\" </script>.js\"))))) (const (bind picked) (await (dynimport (cond (name flag) (str \"a.js\") (str \"b.js\")))))) (catch)))))))"
   );
   crate::corpus::emit("dynamic_import_computed", &module)?;
+  Ok(())
+}
+
+#[test]
+fn never_and_function_types_with_a_rest_print_their_typescript_spelling() -> Result<(), Failure> {
+  // Test: a classic script declaring `let`s typed `never`, `never[]`, `never | null`, a function of a rest alone
+  // (`(...args: never[]) => unknown`), of a parameter and a rest, of a rest whose element is a union and one whose
+  // element is a function type, a function with a rest in a union, as an array element and as a parameter of another
+  // function, and an arrow whose return type is a function with a rest, prints the pinned TypeScript and JavaScript;
+  // the model's digest pins the same tree.
+  // Justification: the rest holds its ELEMENT type and the printer writes `E[]`, so `(...xs: string | number[])` would
+  // be a rest of another type; the element is grouped exactly as an array's, and the whole function type is grouped
+  // wherever `FunctionOf` is, since `(...a: never[]) => unknown | null` is a function returning `unknown | null`.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typewright::domain::ts_module::binding::Binding::typed(ident(text)?, ty),
+      init: None,
+    })
+  };
+  let callback = || Ty::function(vec![], Ty::Void);
+  let spread = || -> Result<Ty, Failure> {
+    Ok(Ty::function_with_rest(
+      vec![],
+      (ident("args")?, Ty::Never),
+      Ty::Unknown,
+    ))
+  };
+  let body = vec![
+    declare("a", Ty::Never)?,
+    declare("b", Ty::array(Ty::Never))?,
+    declare("c", Ty::Never.or_null())?,
+    declare("d", spread()?)?,
+    declare(
+      "e",
+      Ty::function_with_rest(
+        vec![(ident("tabId")?, Ty::Number)],
+        (ident("ids")?, Ty::String),
+        Ty::Void,
+      ),
+    )?,
+    declare(
+      "f",
+      Ty::function_with_rest(
+        vec![],
+        (ident("xs")?, Ty::union(Ty::String, Ty::Number)),
+        Ty::Void,
+      ),
+    )?,
+    declare(
+      "g",
+      Ty::function_with_rest(
+        vec![(ident("x")?, Ty::String), (ident("y")?, Ty::Number)],
+        (ident("fs")?, callback()),
+        Ty::Boolean,
+      ),
+    )?,
+    declare("h", spread()?.or_null())?,
+    declare("i", Ty::union(Ty::Null, spread()?))?,
+    declare("j", Ty::array(spread()?))?,
+    declare(
+      "k",
+      Ty::function(vec![(ident("run")?, spread()?)], Ty::Void),
+    )?,
+    Stmt::Const {
+      binding: typewright::domain::ts_module::binding::Binding::untyped(ident("l")?),
+      init: Expr::arrow(
+        vec![],
+        Some(spread()?),
+        vec![Stmt::Return(Some(Expr::arrow(vec![], None, vec![])))],
+      ),
+    },
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    body,
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  let a: never;\n  let b: never[];\n  let c: never | null;\n  let d: (...args: never[]) => unknown;\n  let e: (tabId: number, ...ids: string[]) => void;\n  let f: (...xs: (string | number)[]) => void;\n  let g: (x: string, y: number, ...fs: (() => void)[]) => boolean;\n  let h: ((...args: never[]) => unknown) | null;\n  let i: null | ((...args: never[]) => unknown);\n  let j: ((...args: never[]) => unknown)[];\n  let k: (run: (...args: never[]) => unknown) => void;\n  const l = (): ((...args: never[]) => unknown) => {\n    return () => {};\n  };\n})();\n"
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  let a;\n  let b;\n  let c;\n  let d;\n  let e;\n  let f;\n  let g;\n  let h;\n  let i;\n  let j;\n  let k;\n  const l = () => {\n    return () => {};\n  };\n})();\n"
+  );
+  std::assert_eq!(
+    crate::corpus::digest::digest(&module, true),
+    "(program (iife (let (bind a (ty never))) (let (bind b (ty array (ty never)))) (let (bind c (ty union (ty never) (ty null)))) (let (bind d (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown))))) (let (bind e (ty fn (params (bind tabId (ty number)) (rest (bind ids (ty array (ty string))))) (returns (ty void))))) (let (bind f (ty fn (params (rest (bind xs (ty array (ty union (ty string) (ty number)))))) (returns (ty void))))) (let (bind g (ty fn (params (bind x (ty string)) (bind y (ty number)) (rest (bind fs (ty array (ty fn (params) (returns (ty void))))))) (returns (ty boolean))))) (let (bind h (ty union (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown))) (ty null)))) (let (bind i (ty union (ty null) (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown)))))) (let (bind j (ty array (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown)))))) (let (bind k (ty fn (params (bind run (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown))))) (returns (ty void))))) (const (bind l) (arrow (params) (returns (ty fn (params (rest (bind args (ty array (ty never))))) (returns (ty unknown)))) (body (return (arrow (params) (body))))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_interface_prints_alone_with_no_export_through_the_ambient_door() -> Result<(), Failure> {
+  // Test: the extension's `StcChromeScripting`, one member `executeScript` typed a function of `details` (an object
+  // of `target: { tabId: number; documentIds?: string[] }`, `func: (...args: never[]) => unknown` and `args?:
+  // unknown[]`) returning `Promise<{ result?: unknown }[]>`, printed through `print_ambient_interface`, is the pinned
+  // text byte for byte, with no `export` and nothing after the closing brace, in either style; an empty interface is
+  // `interface Name {}`; a string literal member is quoted as the style says; and the same declaration exported as a module item prints `export ` and then the same text.
+  // Justification: a declaration file that holds an `export` is a module, and its interfaces no longer merge with the
+  // script-scope interface of the same name; the door must print the one body an exported interface prints, with
+  // only the `export` left out, so the two can never drift.
+  type Ty = typewright::domain::ts_module::types::TsType;
+  let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let required = typewright::domain::ts_module::type_member::TypeMember::required;
+  let optional = typewright::domain::ts_module::type_member::TypeMember::optional;
+  let name = |text: &str| -> Result<typewright::domain::ts_module::type_name::TypeName, Failure> {
+    Ok(typewright::domain::ts_module::type_name::TypeName::new(
+      ident(text)?,
+    )?)
+  };
+  let target = Ty::object(vec![
+    required(member("tabId")?, Ty::Number),
+    optional(member("documentIds")?, Ty::array(Ty::String)),
+  ]);
+  let details = Ty::object(vec![
+    required(member("target")?, target),
+    required(
+      member("func")?,
+      Ty::function_with_rest(vec![], (ident("args")?, Ty::Never), Ty::Unknown),
+    ),
+    optional(member("args")?, Ty::array(Ty::Unknown)),
+  ]);
+  let result = Ty::array(Ty::object(vec![optional(member("result")?, Ty::Unknown)]));
+  let scripting = typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
+    name("StcChromeScripting")?,
+    vec![required(
+      member("executeScript")?,
+      Ty::function(vec![(ident("details")?, details)], Ty::promise(result)),
+    )],
+  )?;
+  let expected = "interface StcChromeScripting {\n  executeScript: (details: { target: { tabId: number; documentIds?: string[] }; func: (...args: never[]) => unknown; args?: unknown[] }) => Promise<{ result?: unknown }[]>;\n}";
+  for style in [
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  ] {
+    std::assert_eq!(
+      typewright::domain::ts_module::ambient_interface_printer::print_ambient_interface(
+        &scripting, style
+      ),
+      expected
+    );
+  }
+  let empty =
+    typewright::domain::ts_module::interface_decl::InterfaceDecl::new(name("Empty")?, vec![])?;
+  std::assert_eq!(
+    typewright::domain::ts_module::ambient_interface_printer::print_ambient_interface(
+      &empty,
+      typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    ),
+    "interface Empty {}"
+  );
+  let tagged = typewright::domain::ts_module::interface_decl::InterfaceDecl::new(
+    name("Tagged")?,
+    vec![required(
+      member("kind")?,
+      Ty::StringLiteral(String::from("page")),
+    )],
+  )?;
+  for (style, text) in [
+    (
+      typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+      "interface Tagged {\n  kind: \"page\";\n}",
+    ),
+    (
+      typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      "interface Tagged {\n  kind: 'page';\n}",
+    ),
+  ] {
+    std::assert_eq!(
+      typewright::domain::ts_module::ambient_interface_printer::print_ambient_interface(
+        &tagged, style
+      ),
+      text
+    );
+  }
+  let module = typewright::domain::ts_module::module::TsModule::module(
+    typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    vec![Item::ExportInterface(scripting)],
+  );
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    std::format!("export {expected}\n")
+  );
   Ok(())
 }

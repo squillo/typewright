@@ -75,6 +75,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is judged as `Named` is: a name the program's reader declares (an ambient namespace's type), erased from the JavaScript, needs no capability.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `Expr::DynamicImportComputed` arm, appended last: the specifier is audited as the expression it is, and one that is a string literal naming a Node.js built-in is `NodeModule`; a test, appended last.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` needs no capability (G24); `TsType::FunctionWithRest` is judged by its parameters, its rest's element and its result, as `FunctionOf` is by its parameters and result (G25); a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -1010,6 +1011,18 @@ pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     | crate::domain::ts_module::types::TsType::BooleanLiteral(_) => std::result::Result::Ok(()),
     crate::domain::ts_module::types::TsType::DomOf(of) => {
       host_type(environment, V::lib_generic_text(of.name()), false)
+    }
+    crate::domain::ts_module::types::TsType::Never => std::result::Result::Ok(()),
+    crate::domain::ts_module::types::TsType::FunctionWithRest {
+      params,
+      rest,
+      returns,
+    } => {
+      params
+        .iter()
+        .try_for_each(|(_, param)| ty(param, environment))?;
+      ty(&rest.1, environment)?;
+      ty(returns, environment)
     }
   }
 }
@@ -2419,6 +2432,53 @@ mod tests {
           global(environment, Capability::ExtensionRuntime, "chrome")
         },
         "{environment}"
+      );
+    }
+  }
+
+  #[test]
+  fn a_function_with_a_rest_is_judged_by_each_parameter_its_rest_element_and_its_result() {
+    // Test: in a service worker and a worker, a binding typed `never` is read, and one typed a function with a rest is
+    // refused naming `ParentNode` when `ParentNode` is a parameter, the rest's element or the result, and read when
+    // all three are `never`; in a page each is read.
+    // Justification: a function type with a rest holds host types in three places, so an audit that skipped any of
+    // them would let a page-only type into a worker's script behind `...`; `never` names no host type.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let typed = |ty| Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(name("found"), ty),
+      init: std::option::Option::None,
+    };
+    let parent = || Ty::Lib(crate::domain::ts_module::lib_type::LibType::ParentNode);
+    let shaped = |param: Ty, element: Ty, returns: Ty| {
+      typed(Ty::function_with_rest(
+        std::vec![(name("first"), param)],
+        (name("args"), element),
+        returns,
+      ))
+    };
+    let refused = [
+      shaped(parent(), Ty::Never, Ty::Never),
+      shaped(Ty::Never, parent(), Ty::Never),
+      shaped(Ty::Never, Ty::Never, parent()),
+    ];
+    let read = [typed(Ty::Never), shaped(Ty::Never, Ty::Never, Ty::Never)];
+    for worker in [Environment::ServiceWorker, Environment::Worker] {
+      for one in &refused {
+        std::assert_eq!(
+          audited(std::vec![one.clone()], worker),
+          host_type(worker, "ParentNode"),
+          "{one:?}"
+        );
+      }
+      for one in &read {
+        std::assert_eq!(audited(std::vec![one.clone()], worker), OK, "{one:?}");
+      }
+    }
+    for one in refused.iter().chain(read.iter()) {
+      std::assert_eq!(
+        audited(std::vec![one.clone()], Environment::Page),
+        OK,
+        "{one:?}"
       );
     }
   }

@@ -61,6 +61,7 @@
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-29T00:23:23Z @AI(typewright-v1 retiring Switch, on the owner's ruling "Retire it now (Recommended)"): doc only: `Switch` names `Stmt::Match`, the one statement that prints it.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `NeverType` (`never`, G24), appended LAST, with its spelling and its place in the test list.
 
 /// One fixed piece of script text the printer writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -242,6 +243,8 @@ pub(crate) enum Token {
   /// `readonly`, before the element of a readonly array type (`types::TsType::ReadonlyArrayOf`); TypeScript only.
   /// Appended last.
   Readonly,
+  /// `never`, the type no value has (`types::TsType::Never`); TypeScript only. Appended last (G24).
+  NeverType,
 }
 
 impl Token {
@@ -334,6 +337,7 @@ impl Token {
       Token::Global => "global",
       Token::Interface => "interface",
       Token::Readonly => "readonly",
+      Token::NeverType => "never",
     }
   }
 }
@@ -341,7 +345,7 @@ impl Token {
 #[cfg(test)]
 mod tests {
   /// Every token, in declaration order.
-  const ALL: [super::Token; 86] = [
+  const ALL: [super::Token; 87] = [
     super::Token::OpenParen,
     super::Token::CloseParen,
     super::Token::OpenBrace,
@@ -428,6 +432,7 @@ mod tests {
     super::Token::Global,
     super::Token::Interface,
     super::Token::Readonly,
+    super::Token::NeverType,
   ];
 
   #[test]
