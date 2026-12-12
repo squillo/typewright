@@ -56,6 +56,7 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:23:38Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): six tests, appended last: the calls of two to five arguments (G11) and their reads, the negation (G12), a `chrome.runtime.Port` as an arrow parameter and a map value (G14), and the run-time-key own-field read and boolean guard (G15) and their reads; four typed-layer corpus stems.
+//! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): a justification comment names the strict type check (`verify.sh` step 13) as what selects by the layer label; no expected value changed.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -1579,8 +1580,9 @@ fn a_typed_layer_pair_carries_the_layer_label_on_one_line()
 -> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
   // Test: a typed-layer program written by `corpus_typed::emit_typed` has a `<stem>.layer` marker beside its pair
   // holding exactly `typed` and a newline, and no `.environment` marker.
-  // Justification: the label is the input UCE's R6 recipe selects by, so its file name and its one line are part of
-  // the corpus contract; a missing or misspelled label would leave the zero-diagnostic verdict off this stem.
+  // Justification: the label is the input the strict type check (`verify.sh` step 13) selects by, so its file name
+  // and its one line are part of the corpus contract; a missing or misspelled label would leave the zero-diagnostic
+  // verdict off this stem.
   let module = script_of(|block| {
     block.constant("labelled", &block.boolean(true))?;
     Ok(())

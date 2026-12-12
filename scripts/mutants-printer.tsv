@@ -1696,3 +1696,18 @@ SLC04-a-fresh-widening-receiver-is-not-typed	src/rust/array_of.rs	      .combina
 SLC05-a-slice-splices	src/rust/array_of.rs	      .call_method("slice", args, &refs)	      .call_method("splice", args, &refs)	1	-
 SLC06-a-negation-prints-its-operand	src/rust/negate_number.rs	      crate::domain::ts_module::expr::Expr::negate(self.expr().clone()),	      self.expr().clone(),	1	-
 SLC07-a-negation-reads-nothing	src/rust/negate_number.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	1	-
+# --- 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)": the declaration file of a module contract (`contract_declaration`), which the strict TypeScript check reads beside a program that imports the module, and its export temporaries.
+PA01-declaration-not-ambient	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Declare);	writer.token(crate::domain::ts_module::token::Token::Export);	1	-
+PA02-export-type-unprinted	src/rust/contract_declaration.rs	crate::domain::ts_module::type_printer::print_type(&mut writer, ty);	writer.token(crate::domain::ts_module::token::Token::UnknownType);	1	-
+PA03-declaration-unterminated	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Semicolon);	writer.space();	1	-
+PA04-exported-under-its-temporary	src/rust/contract_declaration.rs	writer.member_name(name);	writer.ident(&crate::domain::js_literal::js_ident::JsIdent::export_temporary(index));	1	-
+PA05-first-export-unseparated	src/rust/contract_declaration.rs	if index > 0 {	if index > 1 {	1	-
+PA06-export-list-not-an-export	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Export);	writer.token(crate::domain::ts_module::token::Token::Declare);	1	-
+PA07-export-list-unterminated	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Semicolon);	writer.space();	2	-
+PA08-sink-name-declared	src/rust/contract_declaration.rs	crate::domain::ts_module::member_name::MemberName::new(spec.name())	crate::domain::ts_module::member_name::MemberName::shaped(spec.name())	1	-
+PA09-unspelled-export-declared-unknown	src/rust/contract_declaration.rs	spec.ty().ok_or_else(unannotatable)?.clone()	spec.ty().cloned().unwrap_or(crate::domain::ts_module::types::TsType::Unknown)	1	-
+PA10-export-temporary-is-held	src/domain/js_literal/js_ident.rs	text: format!("typewright$export{index}"),	text: format!("typewright$held{index}"),	1	-
+# --- 0.2.0 Phase A, on the owner's ruling "Fix it and update both pins (Recommended)", by card 2026-12-12: `register_content_scripts` asserts `chrome.scripting.RegisteredContentScript[]` (`TsType::Qualified`), the type `@types/chrome` gives the argument; the popup's and the storage program's TypeScript pins in `printer_roundtrip` judge it.
+PA11-registered-scripts-asserted-unknown	src/rust/chrome_scripting.rs	crate::domain::ts_module::types::TsType::Qualified(registered),	{ std::mem::drop(registered); crate::domain::ts_module::types::TsType::Unknown },	1	-
+PA12-registered-scripts-misnamed	src/rust/chrome_scripting.rs	.member(ident("RegisteredContentScript")?);	.member(ident("RegisteredContentScripts")?);	1	-
+PA13-registered-scripts-wrong-namespace	src/rust/chrome_scripting.rs	ident(crate::domain::ts_module::host_member::SCRIPTING)?,	ident(crate::domain::ts_module::host_member::RUNTIME)?,	1	-

@@ -79,6 +79,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `forward_signature` and `forward`, appended last: forward functions for mutual recursion (`Block::forward`, `Block::define`).
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the state record (G21), appended last: `state_carrier`, `state_mark`, `state_value`, `state_places`, `state_field`, `state_shape`, `state_literal`, `state_decl`, `state` and `state_record`, and `no_timeout`.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `negate_number`, appended last: `-x` of a number.
+//! - 2026-12-12T16:58:47Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `contract_declaration`, appended last: the `.d.ts` of a module a consumer's contract describes, which the strict TypeScript check reads beside a program that imports it.
 
 pub mod any_function;
 pub mod block;
@@ -573,3 +574,5 @@ pub mod state_record;
 mod no_timeout;
 // `Ex<TsNumber>::negate`: `-x`.
 mod negate_number;
+// `contract_declaration`: the declaration file of a module a consumer's contract describes.
+pub mod contract_declaration;

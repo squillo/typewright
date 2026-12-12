@@ -6,9 +6,9 @@
 //! test target, so the eighteen files are modules here and the link is paid once, as the harness's suite already does.
 //! The tests are the same functions, now at `module::name`. A body differs only where it names a shared corpus
 //! module: it reaches it by its path from here (`crate::corpus`, `crate::component`, `crate::corpus_environment`,
-//! `crate::corpus_typed`), because one file may be loaded as one module only (clippy's `duplicate_mod`). How many
-//! tests there are is not written here, because a written count goes stale: `cargo test --test suite -- --list`
-//! prints one line per test.
+//! `crate::corpus_typed`, `crate::corpus_imports`), because one file may be loaded as one module only (clippy's
+//! `duplicate_mod`). How many tests there are is not written here, because a written count goes stale:
+//! `cargo test --test suite -- --list` prints one line per test.
 //!
 //! `cargo test --test suite` runs all of them; `cargo test --test suite -- typed_script::` runs one module. The DOM
 //! modules are built only with their features: `dom_members` and `dom_markers` with `dom-all`, `dom_areas`,
@@ -42,6 +42,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_forward`, appended last: mutually recursive top-level functions through forward handles.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_state`, appended last with `serde-trace`: a state record of typed fields, written in place.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `typed_bounded`, appended last with `dom-core`: bounded self-recursion and `slice`.
+//! - 2026-12-12T17:01:22Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): declare `corpus_imports`, appended last: the directory beside the corpus holding the files a program imports (the doc names it beside the other corpus modules); and `module_declarations`, appended last: the popup's module calls get the declaration their contract prints.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -162,3 +163,10 @@ mod typed_state;
 // Bounded self-recursion through forward handles, and `slice` (G22); the counted walk reads `parentNode`.
 #[cfg(feature = "dom-core")]
 mod typed_bounded;
+
+// The files a corpus program imports, beside the corpus, for the strict TypeScript check.
+#[path = "../corpus/imports.rs"]
+mod corpus_imports;
+
+// The declaration of a module a corpus program imports, printed from its contract, for the strict TypeScript check.
+mod module_declarations;

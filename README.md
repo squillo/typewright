@@ -82,7 +82,7 @@ Every claim is checked by something that can fail, run by a tool that is not the
 | Is the printed program well formed? | An independent parser (`oxc`) compares a structural digest of what the printer meant with what the parser sees, over a generated corpus. |
 | Is the JavaScript the real erasure of the TypeScript? | The same oracle erases the TypeScript and compares. |
 | Does the program do what it should? | The program runs in an embedded JavaScript engine (Boa) against a small host (DOM, events, Web Storage, cookies, `location`, `window`, `fetch` answered from scripted responses, timers on virtual time, `publish`), and the test reads back what happened. |
-| Is the TypeScript strict-clean? | The typed tour programs pass strict checking with TypeScript 6.0.3, ES2022 and the DOM library (a recorded check, not yet a gate). |
+| Is the TypeScript strict-clean? | The pinned TypeScript 6.0.3 compiler, run strict with ES2022, the DOM library and the real `@types/chrome`, checks every typed-layer program of the corpus, each file alone beside the declarations of what it imports. Any diagnostic fails `scripts/verify.sh`. Model-layer programs are not checked. |
 | Can the tests fail at all? | Mutation gates: the code is broken on purpose, one edit at a time, and the run fails if the tests stay green. A mutant the *compiler* rejects, in exactly the way its row declares, counts as a kill with recorded evidence (`REFUSED`). |
 | Did all of that happen on *this* tree? | `mutation-receipt.txt` binds every gate's verdicts to the exact sources and mutant lists; `receipt verify` fails on any drift. |
 
@@ -112,7 +112,7 @@ own evidence. No script in this repository is hand-written JavaScript.
 ```sh
 cargo test --test suite -- examples_tour::   # the byte pins of every example, and the check on the block above
 cargo test --doc unmute                      # the doctests on the example
-bash scripts/verify.sh                       # everything a tree must pass: fmt, lints, tests, docs, wasm, audit, oracle, harness
+bash scripts/verify.sh                       # everything a tree must pass: fmt, lints, tests, docs, wasm, audit, oracle, harness, strict tsc
 ```
 
 The TypeScript block above is checked by a test: if `unmute` ever prints something else, the test fails, so
@@ -176,7 +176,7 @@ Four cargo roots support the main library. Each of the five roots has its own lo
 | `harness/` | The Boa harness that runs vectors. Dev-only. |
 | `mutate/` | The mutation orchestrator, `typewright-mutate`. Dev-only. |
 | `dom-gen/` | The generator checks the DOM markers against pinned TypeScript declarations. Dev-only. |
-| `scripts/` | `verify.sh`, `release-gate.sh`, `mutate.sh` and `mutate-all.sh`, and the mutant lists (`mutants*.tsv`) they read. Not a cargo root. |
+| `scripts/` | `verify.sh`, `release-gate.sh`, `mutate.sh` and `mutate-all.sh`, and the mutant lists (`mutants*.tsv`) they read; `ts-check.sh`, the strict TypeScript check `verify.sh` runs last, and `ts-tools.sh`, which fetches the compiler it pins. Not a cargo root. |
 | `src/examples/` | The worked programs above and the shared kit `l0.rs`. Part of the crate. |
 
 ## Verify
@@ -189,7 +189,10 @@ bash scripts/mutate.sh                 # one mutant list only (by default script
 ```
 
 `scripts/verify.sh` lists every step, in order, in its header; it also runs the orchestrator's own tests,
-including its parity with the bash gate tools. The mutation gates are not part of that run: they
+including its parity with the bash gate tools. Its last step is the strict TypeScript check of every typed-layer
+program the tests wrote (`scripts/ts-check.sh`). The compiler, `@types/chrome` and its one dependency are the
+versions `scripts/ts-tools.sh` pins with their hashes. It fetches them into `.gate/ts-tools/` with no system
+install, so the first run needs the network. The mutation gates are not part of that run: they
 prove the tests can fail, and `scripts/mutate-all.sh` is the command that runs all of them. `scripts/mutate.sh`
 runs a single list. The toolchain is pinned by `rust-toolchain.toml`.
 
@@ -240,7 +243,7 @@ checksum anyone can recompute.
 - The `mutate` gate is judged by the bash tool on purpose, so the instrument is not the only judge of its own code.
   Its entry binds only to the hash of `mutate/` when it was written, and its rows are in no ledger, so `verify`
   cannot re-derive them and `--reverify` cannot sample them. A later edit under `mutate/` makes the entry stale.
-- The shell glue (`scripts/release-gate.sh`, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it.
+- The shell glue (`scripts/release-gate.sh`, `scripts/ts-check.sh`, `scripts/ts-tools.sh`, the calls in `scripts/verify.sh`) is not mutation-tested: no mutant list covers it. The strict TypeScript check was shown live once, by hand, with a deliberately mistyped program; no test repeats that.
 
 ## The book
 

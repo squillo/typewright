@@ -1,0 +1,217 @@
+//! `contract_declaration`: the declaration file (`.d.ts`) of a module a consumer's contract describes.
+//!
+//! A program that imports a module (`Block::dynamic_import`) checks its namespace against the consumer's contract at
+//! run time (`Ex<Unknown>::narrow`). TypeScript, checking that program, needs a declaration of the module at the path
+//! it imports, or it refuses the import (TS2307). The contract is that declaration, so this prints it from the same
+//! `ExportSpec`s the run-time check reads, each type by the one type printer: one ambient constant per export, in the
+//! contract's order, each named by a generator temporary, then one `export { … }` that names each under its exported
+//! name. An export name is an IdentifierName (`MemberName`), which `as` takes even when it is a reserved word, so
+//! `default` is the module's default export and needs no other form:
+//!
+//! ```text
+//! declare const typewright$export0: (a: string) => Promise< unknown>;
+//! declare const typewright$export1: () => string;
+//! export { typewright$export0 as default, typewright$export1 as version };
+//! ```
+//!
+//! Revision History
+//! - 2026-12-12T16:58:10Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): NEW. The
+//!   declaration the strict TypeScript check of a program that imports a contracted module reads beside it.
+
+/// The `.d.ts` text of the module whose namespace the contract `C` describes, ending with one newline.
+///
+/// # Errors
+///
+/// `Unannotatable`, naming `C`, when an export's parameter or result has no spelling, or its name is not a member
+/// name (`Namespace<C>` has no type then either, so `narrow` refuses the same contract).
+pub fn contract_declaration<C: crate::rust::module_contract::ModuleContract>()
+-> std::result::Result<std::string::String, crate::error::build_error::BuildError> {
+  let unannotatable = || crate::error::build_error::BuildError::Unannotatable {
+    ident: std::string::String::from(std::any::type_name::<C>()),
+  };
+  let mut exports = std::vec::Vec::new();
+  for spec in C::exports() {
+    let name = crate::domain::ts_module::member_name::MemberName::new(spec.name())
+      .map_err(|_| unannotatable())?;
+    exports.push((name, spec.ty().ok_or_else(unannotatable)?.clone()));
+  }
+  let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+    crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+  );
+  for (index, (_, ty)) in exports.iter().enumerate() {
+    writer.token(crate::domain::ts_module::token::Token::Declare);
+    writer.space();
+    writer.token(crate::domain::ts_module::token::Token::Const);
+    writer.space();
+    writer.ident(&crate::domain::js_literal::js_ident::JsIdent::export_temporary(index));
+    writer.token(crate::domain::ts_module::token::Token::Colon);
+    writer.space();
+    crate::domain::ts_module::type_printer::print_type(&mut writer, ty);
+    writer.token(crate::domain::ts_module::token::Token::Semicolon);
+    writer.newline();
+  }
+  writer.token(crate::domain::ts_module::token::Token::Export);
+  writer.space();
+  writer.token(crate::domain::ts_module::token::Token::OpenBrace);
+  for (index, (name, _)) in exports.iter().enumerate() {
+    if index > 0 {
+      writer.fixed(crate::domain::js_literal::list_separator::LIST_SEPARATOR);
+    } else {
+      writer.space();
+    }
+    writer.ident(&crate::domain::js_literal::js_ident::JsIdent::export_temporary(index));
+    writer.spaced(crate::domain::ts_module::token::Token::As);
+    writer.member_name(name);
+  }
+  if !exports.is_empty() {
+    writer.space();
+  }
+  writer.token(crate::domain::ts_module::token::Token::CloseBrace);
+  writer.token(crate::domain::ts_module::token::Token::Semicolon);
+  writer.newline();
+  std::result::Result::Ok(writer.finish())
+}
+
+#[cfg(test)]
+mod tests {
+  type Text = crate::rust::ts_string::TsString;
+
+  /// A contract of three exports: the default, a reserved word, and one taking a nullable string.
+  struct Three;
+
+  impl crate::rust::module_contract::ModuleContract for Three {
+    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
+      std::vec![
+        crate::rust::export_spec::ExportSpec::of::<Init>(),
+        crate::rust::export_spec::ExportSpec::of::<Delete>(),
+        crate::rust::export_spec::ExportSpec::of::<Row>(),
+      ]
+    }
+  }
+
+  /// `default(a: string): Promise<unknown>`.
+  struct Init;
+
+  impl crate::rust::module_export::ModuleExport for Init {
+    type Contract = Three;
+    type Signature =
+      crate::rust::fn1::Fn1<Text, crate::rust::promise::Promise<crate::rust::unknown::Unknown>>;
+    const NAME: &'static str = "default";
+  }
+
+  /// `delete(): string`: a reserved word, which only `as` can name.
+  struct Delete;
+
+  impl crate::rust::module_export::ModuleExport for Delete {
+    type Contract = Three;
+    type Signature = crate::rust::fn0::Fn0<Text>;
+    const NAME: &'static str = "delete";
+  }
+
+  /// `row(a: string | null, b: string): string`.
+  struct Row;
+
+  impl crate::rust::module_export::ModuleExport for Row {
+    type Contract = Three;
+    type Signature = crate::rust::fn2::Fn2<crate::rust::nullable::Nullable<Text>, Text, Text>;
+    const NAME: &'static str = "row";
+  }
+
+  /// A contract of no export.
+  struct Empty;
+
+  impl crate::rust::module_contract::ModuleContract for Empty {
+    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
+      std::vec::Vec::new()
+    }
+  }
+
+  /// A contract whose one export takes a parameter with no spelling.
+  struct Unspelled;
+
+  impl crate::rust::module_contract::ModuleContract for Unspelled {
+    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
+      std::vec![crate::rust::export_spec::ExportSpec::of::<Open>()]
+    }
+  }
+
+  /// `open(a: Document): string`, whose parameter has no spelling.
+  struct Open;
+
+  impl crate::rust::module_export::ModuleExport for Open {
+    type Contract = Unspelled;
+    type Signature = crate::rust::fn1::Fn1<crate::rust::document::Document, Text>;
+    const NAME: &'static str = "open";
+  }
+
+  /// A contract whose one export is named by an HTML sink, which a member read refuses.
+  struct Sink;
+
+  impl crate::rust::module_contract::ModuleContract for Sink {
+    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
+      std::vec![crate::rust::export_spec::ExportSpec::of::<InnerHtml>()]
+    }
+  }
+
+  /// `innerHTML(): string`.
+  struct InnerHtml;
+
+  impl crate::rust::module_export::ModuleExport for InnerHtml {
+    type Contract = Sink;
+    type Signature = crate::rust::fn0::Fn0<Text>;
+    const NAME: &'static str = "innerHTML";
+  }
+
+  #[test]
+  fn each_export_is_an_ambient_constant_named_by_one_export_list_in_the_contracts_order() {
+    // Test: `Three` prints one `declare const typewright$exportN: T;` line per export, in its order, each `T` as the
+    // namespace type spells it, then `export { typewright$export0 as default, … };`, ending with one newline.
+    // Justification: TypeScript reads this file for the module a program imports; a type that differed from the one
+    // `narrow` asserts, a name exported under another export's temporary, or a dropped export would let the strict
+    // check pass a program against a module the run-time check does not describe.
+    std::assert_eq!(
+      super::contract_declaration::<Three>(),
+      std::result::Result::Ok(std::string::String::from(
+        "declare const typewright$export0: (a: string) => Promise< unknown>;\n\
+         declare const typewright$export1: () => string;\n\
+         declare const typewright$export2: (a: string | null, b: string) => string;\n\
+         export { typewright$export0 as default, typewright$export1 as delete, typewright$export2 as row };\n"
+      ))
+    );
+  }
+
+  #[test]
+  fn a_contract_of_no_export_declares_an_empty_module() {
+    // Test: `Empty` prints `export {};` and one newline.
+    // Justification: the file must still be a module, or TypeScript reads it as a script and the import is refused.
+    std::assert_eq!(
+      super::contract_declaration::<Empty>(),
+      std::result::Result::Ok(std::string::String::from("export {};\n"))
+    );
+  }
+
+  #[test]
+  fn an_export_with_no_spelling_or_a_refused_name_is_unannotatable() {
+    // Test: `Unspelled` (a `Document` parameter) and `Sink` (an export named `innerHTML`) are each `Unannotatable`,
+    // naming the contract.
+    // Justification: `Namespace<C>` has no type for either, so `narrow` refuses the contract; a declaration printed
+    // without the export would describe a module the program cannot use.
+    for (result, contract) in [
+      (
+        super::contract_declaration::<Unspelled>(),
+        std::any::type_name::<Unspelled>(),
+      ),
+      (
+        super::contract_declaration::<Sink>(),
+        std::any::type_name::<Sink>(),
+      ),
+    ] {
+      std::assert_eq!(
+        result,
+        std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
+          ident: std::string::String::from(contract),
+        })
+      );
+    }
+  }
+}

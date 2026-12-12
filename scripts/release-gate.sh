@@ -18,7 +18,9 @@
 #
 # Steps, in order; the first failure stops the run:
 #   1  clean      no tracked file is modified (the gate judges a commit, not a working tree)
-#   2  verify     bash scripts/verify.sh
+#   2  verify     bash scripts/verify.sh, every step its header lists; its last, the strict TypeScript check of the
+#                 typed-layer corpus, runs the tools scripts/ts-tools.sh pins and fetches into .gate/ts-tools (skipped
+#                 by the modified-file check, as the ledger is), so a host's first run needs the network
 #   3  mutate     the runner over every gate it judges, with ONE served kill per gate killed again (--reverify 1),
 #                 each judge given 3600 s (--timeout 3600)
 #   4  corpus     the corpus is regenerated from the tree: step 3's mutants write pairs into the same directory, and
@@ -50,6 +52,8 @@
 # - 2026-11-30T04:42:41Z @AI(typewright-v1 SPD-1 step R10, on the owner's ruling "Stop it, gate the newest (Recommended)"): step 3 gives
 #   each judge 3600 s (`--timeout 3600`; the runner's default is 1800). On 3416a20 the macOS gate's printer family crashed 29
 #   judges at 1800 s while new test binaries waited to run, and a family with one crash cannot pass.
+# - 2026-12-12T17:10:16Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): the step table says verify.sh
+#   now ends with the strict TypeScript check and that its pinned tools live under .gate/ts-tools; no code changed.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1

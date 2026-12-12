@@ -34,7 +34,7 @@ looking things up.
 | `src/examples/` | Complete programs, shared by the byte pins and the Boa vectors. Reference §2.0 and §2.1 list each with the test that pins it. |
 | `tests/` | Byte pins, properties, compile-fail cases, the corpus writer. |
 | `oracle/`, `harness/`, `mutate/`, `dom-gen/` | Four dev-only cargo roots provide the independent check, the Boa harness, the mutation orchestrator and the DOM generator. |
-| `scripts/` | `verify.sh`, `mutate.sh`, `mutate-all.sh` and the mutant lists. Not a cargo root. |
+| `scripts/` | `verify.sh`, `release-gate.sh`, `mutate.sh`, `mutate-all.sh` and the mutant lists; `ts-check.sh` and `ts-tools.sh`, the strict TypeScript check and its pinned tools. Not a cargo root. |
 | `TYPEWRIGHT_BOOK/` (this) | The narrative, fundamentals and reference. |
 
 ## Status of what the chapters describe

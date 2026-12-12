@@ -36,6 +36,7 @@
 //! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Reserve range operand bindings in the generator namespace.
 //! - 2026-12-05T03:20:01Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `held_temporary`, appended last: the private name of a value `Block::json_object_of_keys` reads once per key.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T16:58:01Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `export_temporary`, appended last: the private name of one export in a contract's declaration file (`rust::contract_declaration`).
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -178,6 +179,14 @@ impl JsIdent {
   pub(crate) fn held_temporary(index: u64) -> Self {
     Self {
       text: format!("typewright$held{index}"),
+    }
+  }
+
+  /// The private name a module declaration file gives its `index`-th export before `export { … as name }` names
+  /// it, in the generator namespace.
+  pub(crate) fn export_temporary(index: usize) -> Self {
+    Self {
+      text: format!("typewright$export{index}"),
     }
   }
 }

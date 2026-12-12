@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # scripts/verify.sh: the one command that decides whether this repository is ready. THIN GLUE, FAIL-CLOSED:
-# every step runs a cargo tool and nothing else, the first failure stops the run, and a missing tool is a
-# FAILURE (a gate that could not run has not passed). There is no CI service: this is the CI, run locally
-# before any push.
+# every step runs a cargo tool and nothing else, except the last, which runs the pinned TypeScript compiler; the first
+# failure stops the run, and a missing tool is a FAILURE (a gate that could not run has not passed). There is no CI
+# service: this is the CI, run locally before any push.
 #
 #   bash scripts/verify.sh
 #
@@ -26,6 +26,11 @@
 #                   markers against it (it reads ../src)
 #  12  dom areas    the library checks with each generated DOM area alone (each `dom-*` feature `dom-all` lists, which
 #                   dom-gen's freshness test holds to its area table)
+#  13  ts check     strict `tsc` over every typed-layer program the tests of steps 3 and 4 wrote (scripts/ts-check.sh),
+#                   each `.ts` and `.audit.ts` alone with the files it imports, with the real @types/chrome as the only
+#                   types; the compiler is the one scripts/ts-tools.sh pins and fetches into .gate/ts-tools (no system
+#                   install; the first run needs the network). It must print `ts check: N typed file(s) checked, N
+#                   CLEAN, 0 DIRTY`
 #
 # NOT part of this run, because it is slow (one cargo test per mutant) and edits source files while it runs:
 # the mutation gates, which prove the tests above can FAIL. Run them all before any push that changes code, and WRITE
@@ -51,6 +56,7 @@
 # - 2026-11-18T23:59:11Z @AI(typewright-v1, on the owner's ruling "Plain tree, no git"): a comment says "fresh export" where it said "fresh clone"; the release gate no longer clones.
 # - 2026-11-20T21:09:34Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the fifth root `dom-gen/` (fmt, clippy, doc, deny via ROOTS) and step 11, its own tests; like the harness step, it requires a non-empty `test result` line.
 # - 2026-11-25T21:30:36Z @AI(typewright-v1 TW-7 step (d), the plan's §6 "feature matrix in verify.sh"): step 6 also builds wasm32 with `dom-all`, and step 12 checks the library with each DOM area alone; an empty area list is a failure.
+# - 2026-12-12T17:06:29Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): step 13, LAST, the strict TypeScript check of every typed-layer program (scripts/ts-check.sh), which must print a `ts check:` line with no DIRTY file; the pinned tools are fetched before step 1 (scripts/ts-tools.sh), so a host that cannot get them fails before the long steps; step 3 also removes the imports directory beside the corpus.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -59,6 +65,9 @@ CORPUS=$ROOT/target/tmp/typewright-corpus
 # The typed HTML sink's candidate constants live in their OWN directory: the pair checker refuses any entry
 # that is not a .ts, .js or .digest file, by design.
 HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
+# The files a corpus program imports live beside the corpus, one directory per pair: the oracle refuses any entry of the
+# corpus directory that is not a corpus file.
+CORPUS_IMPORTS=$ROOT/target/tmp/typewright-corpus-imports
 ROOTS=". oracle harness mutate dom-gen"
 step=0
 
@@ -75,6 +84,9 @@ installed=$(rustup target list --installed 2>/dev/null)
 for target in wasm32-unknown-unknown wasm32-wasip1; do
   case "$installed" in *"$target"*) ;; *) die "missing rustup target: $target" ;; esac
 done
+# Step 13's pinned TypeScript tools, fetched (and hash-checked) now if they are not already in .gate/ts-tools, so a host
+# that cannot get them fails here and not after the long steps.
+bash scripts/ts-tools.sh || die "the pinned TypeScript tools (scripts/ts-tools.sh)"
 
 # PRECONDITION, before step 1: no mutation may still be live. A mutation run writes a journal entry BEFORE it edits a
 # file and removes it only after the original bytes are verified back, so an entry that is still there means a run
@@ -93,7 +105,7 @@ for root in $ROOTS; do
 done
 
 run "test, default features (writes the corpus)"
-rm -rf "$CORPUS" "$HTML_CORPUS"
+rm -rf "$CORPUS" "$HTML_CORPUS" "$CORPUS_IMPORTS"
 cargo test --locked --no-fail-fast -- --test-threads 1 || die "tests (default features)"
 [ -d "$CORPUS" ] || die "the tests wrote no corpus at $CORPUS"
 [ -d "$HTML_CORPUS" ] || die "the tests wrote no HTML sink corpus at $HTML_CORPUS"
@@ -166,5 +178,13 @@ for area in $areas; do
   cargo check --lib --features "$area" --locked || die "the library with $area alone"
 done
 echo "dom areas: $(echo "$areas" | wc -l | tr -d ' ') area(s) checked alone"
+
+run "ts check, strict TypeScript over every typed-layer program of the corpus"
+log=$(mktemp)
+bash scripts/ts-check.sh "$CORPUS" "$CORPUS_IMPORTS" 2>&1 | tee "$log"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { rm -f "$log"; die "strict TypeScript: a typed-layer program is DIRTY, or the check could not run"; }
+# The count is the proof the check looked at something: a missing or zero count is a failure, not a note.
+grep -oE 'ts check: [1-9][0-9]* typed file\(s\) checked, [1-9][0-9]* CLEAN, 0 DIRTY' "$log" || { rm -f "$log"; die "no 'ts check: N typed file(s) checked, N CLEAN, 0 DIRTY' line"; }
+rm -f "$log"
 
 echo; echo "VERIFY OK: every step passed."

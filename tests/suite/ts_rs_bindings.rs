@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
+//! - 2026-12-12T17:01:55Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `shared_load`'s test also has ts-rs export its bindings beside the corpus pair (`corpus_imports`), where the strict TypeScript check resolves `./bindings/SharedItem` and `./bindings/SharedPage`; no expected value changed.
 
 /// The error a build fails with.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -204,7 +205,12 @@ fn shared_load_imports_its_declarations_and_prints_its_pins() -> std::result::Re
   std::assert_eq!(artifact.ts(), SHARED_LOAD_TS);
   std::assert_eq!(artifact.js(), SHARED_LOAD_JS);
   std::assert_eq!(module, typewright::examples::shared_load::shared_load()?);
-  crate::corpus_typed::emit_typed("typed_shared_load", &module)?;
+  let (typescript, _) = crate::corpus_typed::emit_typed("typed_shared_load", &module)?;
+  // ts-rs's own files for the types the program imports from `./bindings`, exported under the example's
+  // configuration into `bindings/` beside the program, where the strict TypeScript check resolves them.
+  <typewright::examples::shared_page::SharedPage as ts_rs::TS>::export_all(
+    &number_config().with_out_dir(crate::corpus_imports::imports_of(&typescript)?.join("bindings")),
+  )?;
   std::result::Result::Ok(())
 }
 

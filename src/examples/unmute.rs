@@ -10,8 +10,9 @@
 //! no `Expr` and no `Stmt`. Which claim covers it (typewright-v1 section 3.7, honest layers): it is covered by
 //! "well-typed by construction" (a program that mixes types has no constructor, shown by the second doctest
 //! on `unmute` and pinned by `tests/suite/typed_compile_fail.rs`) and by the Boa half of "erases to JavaScript
-//! whose behaviour equals the declared vectors". It is NOT stated here as checked by `tsc` (that rung, R6,
-//! is not run) and NOT as run in real browsers (R7 is not run).
+//! whose behaviour equals the declared vectors". Its corpus pairs are typed-layer pairs, so the strict type check
+//! (rung R6, `verify.sh` step 13) checks their TypeScript with the pinned `tsc`. It is NOT stated here as run in
+//! real browsers (R7 is not run).
 //!
 //! Where it is pinned. Its printed bytes: `tests/suite/examples_tour.rs` (the TypeScript byte for byte, the
 //! JavaScript as that text minus the annotation spellings, and a corpus pair for the independent oxc
@@ -26,6 +27,7 @@
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): the doc says its typed-layer pairs are checked by the strict type check (R6, `verify.sh` step 13), which now runs; no code changed.
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
