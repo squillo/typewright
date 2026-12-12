@@ -6,6 +6,7 @@
 //! - 2026-12-01T18:09:06Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `includes`, `self.includes(item)` with the item of the array's own element type, written once for both markers, appended LAST; its tests, appended LAST.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `slice`, appended last: `items.slice(start)` and `items.slice(start, end)`, a new array of the same element type.
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {
@@ -168,6 +169,31 @@ impl<'s, A: ArrayOf> crate::rust::ex::Ex<'s, A> {
       ),
       [self.refs(), item.refs()].concat(),
     )
+  }
+
+  /// `self.slice(start)` or `self.slice(start, end)`: a NEW mutable array of the elements from `start` up to, not
+  /// including, `end` (the end of the array when `None`); the array itself is not changed. A negative position counts
+  /// from the end, so `queue.slice(-cap)` keeps the last `cap` elements, and every position is clamped to the array, so
+  /// one past either end gives what is there, and an empty array gives an empty one. `-0` is `0`: a cap of `0` keeps
+  /// EVERY element, where a loop that drops the first element while the length exceeds the cap would keep none.
+  /// The value reads every declaration the array and the positions read, the array's first.
+  pub fn slice(
+    &self,
+    start: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
+    end: std::option::Option<&crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<A::Item>>,
+    crate::error::build_error::BuildError,
+  > {
+    let mut args = std::vec![start.expr().clone()];
+    let mut refs = start.refs().to_vec();
+    if let std::option::Option::Some(end) = end {
+      args.push(end.expr().clone());
+      refs.extend_from_slice(end.refs());
+    }
+    self
+      .combinator_receiver()?
+      .call_method("slice", args, &refs)
   }
 }
 
@@ -388,5 +414,56 @@ mod tests {
         "receiver {receiver}"
       );
     }
+  }
+
+  #[test]
+  fn slice_keeps_the_reads_of_its_receiver_and_positions_and_types_a_fresh_widening_receiver()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a slice reads its receiver's, its start's and its end's declarations, in that order, and on a readonly
+    // parameter it prints `xs.slice(start, end)`; with `dom-core`, a fresh array of a literal type is asserted to its
+    // type before `.slice`, as a combinator's receiver is.
+    // Justification: a position read after its scope closed must be refused when the slice is used, and a bare literal
+    // receiver would be inferred `string[]`, which a `RequestMode[]` cannot hold.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let start = b.constant("start", &b.number(1.0))?;
+        let end = b.constant("end", &b.number(2.0))?;
+        let arrow = b.void_arrow1::<crate::rust::ts_readonly_array::TsReadonlyArray<
+          crate::rust::ts_number::TsNumber,
+        >, _>("xs", |b, xs| {
+          let part = xs.slice(&start, std::option::Option::Some(&end))?;
+          std::assert_eq!(part.refs(), [xs.refs(), start.refs(), end.refs()].concat());
+          std::assert_eq!(
+            xs.slice(&start, std::option::Option::None)?.refs(),
+            [xs.refs(), start.refs()].concat()
+          );
+          b.constant("part", &part)?;
+          std::result::Result::Ok(())
+        })?;
+        b.constant("cut", &arrow)?;
+        #[cfg(feature = "dom-core")]
+        {
+          type Mode = crate::rust::dom::core::request_mode::RequestMode;
+          let modes = b.array(&b.literal(Mode::Cors), &[])?;
+          b.constant("modes", &modes.slice(&start, std::option::Option::None)?)?;
+        }
+        std::result::Result::Ok(())
+      },
+    )?;
+    let ts = crate::domain::compile_native::compile_native(&module)
+      .ts()
+      .to_owned();
+    std::assert!(
+      ts.contains("    const part = xs.slice(start, end);\n"),
+      "{ts}"
+    );
+    #[cfg(feature = "dom-core")]
+    std::assert!(
+      ts.contains("  const modes = (['cors'] as RequestMode[]).slice(start);\n"),
+      "{ts}"
+    );
+    std::result::Result::Ok(())
   }
 }

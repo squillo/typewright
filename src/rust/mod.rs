@@ -76,6 +76,9 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:17:49Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `unnarrowed`, `guard_boolean` and `json_field_at`, appended last (G15): a run-time-key own-field read of JSON data and its boolean guard.
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `whitespace_ops`, appended last: collapse, strip and split white space, each with a pattern the library owns.
+//! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `forward_signature` and `forward`, appended last: forward functions for mutual recursion (`Block::forward`, `Block::define`).
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the state record (G21), appended last: `state_carrier`, `state_mark`, `state_value`, `state_places`, `state_field`, `state_shape`, `state_literal`, `state_decl`, `state` and `state_record`, and `no_timeout`.
+//! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `negate_number`, appended last: `-x` of a number.
 
 pub mod any_function;
 pub mod block;
@@ -542,3 +545,31 @@ mod guard_boolean;
 mod json_field_at;
 // Collapse, strip and split white space on a typed string, each with a fixed pattern.
 mod whitespace_ops;
+// `ForwardSignature`: the function markers a forward function may have.
+pub mod forward_signature;
+// `ForwardFn<'s, T>` and `Block::forward`/`Block::define`: a top-level function declared before its body.
+pub mod forward;
+// `StateCarrier`: what a state record's fields hold for one use of its struct.
+pub mod state_carrier;
+// `StateMark`: the carrier of a state record's declaration.
+pub mod state_mark;
+// `StateValue<'s>`: the carrier of a state record's object literal.
+pub mod state_value;
+// `StatePlaces<'s>`: the carrier of a state record's field handles.
+pub mod state_places;
+// `StateField<'s, F>`: one field of a state record, read and written in place.
+pub mod state_field;
+// `StateShape`: a state record's fields, their markers and their spelling.
+pub mod state_shape;
+// `StateLiteral`: the values a state record's object literal gives its fields.
+pub mod state_literal;
+// `StateDecl`: a consumer's state record, declared by `state_record!`.
+pub mod state_decl;
+// `State<S>`, `Block::state` and `Block::set_field`: a record of typed fields, read and written in place.
+pub mod state;
+// `state_record!`: a state record declared in Rust.
+pub mod state_record;
+// `Block::no_timeout`: the timeout id no timer has.
+mod no_timeout;
+// `Ex<TsNumber>::negate`: `-x`.
+mod negate_number;

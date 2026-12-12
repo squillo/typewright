@@ -13,6 +13,7 @@
 //! - 2026-11-19T01:07:53Z @AI(typewright-v1 TW-11, on the owner's word "Yes, spell all three"): the spelling test's unspelled example is `EventTarget`, `string` having a spelling now; it still expects `None`.
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `local_spelling`, appended last in its `Ty` behind `serde-trace`: `P`'s with `| null`, so a nullable decoded record is spelled `Page | null` where its interface is declared.
 
 /// `P | null`.
 #[derive(Debug)]
@@ -23,6 +24,20 @@ impl<P: crate::rust::non_null::NonNull> crate::rust::seal::Seal for Nullable<P> 
 impl<P: crate::rust::non_null::NonNull> crate::rust::ty::Ty for Nullable<P> {
   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
     <P as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::or_null)
+  }
+
+  #[cfg(feature = "serde-trace")]
+  fn local_spelling() -> std::result::Result<
+    std::option::Option<(
+      crate::domain::ts_module::types::TsType,
+      std::vec::Vec<crate::rust::serde_trace::local_data::LocalData>,
+    )>,
+    crate::error::build_error::BuildError,
+  > {
+    std::result::Result::Ok(
+      P::local_spelling()?
+        .map(|(ty, needs)| (crate::domain::ts_module::types::TsType::or_null(ty), needs)),
+    )
   }
 }
 

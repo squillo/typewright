@@ -10,6 +10,7 @@
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-03T23:18:12Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Complete the schema before registering its decoders.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `local_spelling`, appended last in its `Ty`: the interface's name, with its declarations, so a state record's field or a nullable can be spelled by it.
 
 /// A decoded value of the Rust struct `R`.
 #[derive(Debug)]
@@ -71,6 +72,20 @@ impl<R: crate::rust::serde_trace::schema::Schema> crate::rust::ty::Ty for Data<R
     crate::error::build_error::BuildError,
   > {
     Ok(Some((Self::type_name()?, Self::declarations()?)))
+  }
+
+  fn local_spelling() -> Result<
+    Option<(
+      crate::domain::ts_module::types::TsType,
+      Vec<crate::rust::serde_trace::local_data::LocalData>,
+    )>,
+    crate::error::build_error::BuildError,
+  > {
+    let name = Self::type_name()?;
+    Ok(Some((
+      crate::domain::ts_module::types::TsType::Named(name.clone()),
+      vec![(name, Self::declarations()?)],
+    )))
   }
 }
 

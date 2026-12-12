@@ -72,6 +72,8 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `statements`, appended last: the statements built so far, which `Block::define` reads to refuse one that could run code before a forward function's body exists; no behaviour changed.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `parameter` annotates a type with no plain spelling by its `local_spelling` and registers the declarations it names (a state record holding a decoded record, a nullable decoded record); no printed byte of an existing program changes.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -95,6 +97,11 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// The statements built so far, in order.
   pub(crate) fn into_stmts(self) -> std::vec::Vec<crate::domain::ts_module::stmt::Stmt> {
     self.stmts
+  }
+
+  /// The statements built so far, in order, still in the block.
+  pub(crate) fn statements(&self) -> &[crate::domain::ts_module::stmt::Stmt] {
+    &self.stmts
   }
 
   /// The ambient `document`, in a place that has the DOM.
@@ -904,6 +911,19 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
         Some(crate::domain::ts_module::types::TsType::Named(root))
       }
       None => annotation,
+    };
+    #[cfg(feature = "serde-trace")]
+    let annotation = match annotation {
+      Some(ty) => Some(ty),
+      None => match A::local_spelling()? {
+        Some((ty, needs)) => {
+          for (root, decls) in needs {
+            self.scope.data.add(decls, &root, false)?;
+          }
+          Some(ty)
+        }
+        None => None,
+      },
     };
     let annotation =
       annotation.ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {

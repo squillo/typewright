@@ -1628,3 +1628,71 @@ G25R12-rest-function-result-unread	src/domain/environment/audit.rs	ty(returns, e
 G26A01-the-door-prints-export	src/domain/ts_module/ambient_interface_printer.rs	crate::domain::ts_module::interface_printer::print_interface(&mut writer, declared);	writer.token(crate::domain::ts_module::token::Token::Export); writer.space(); crate::domain::ts_module::interface_printer::print_interface(&mut writer, declared);	1	-
 G26A02-the-door-prints-nothing	src/domain/ts_module/ambient_interface_printer.rs	writer.finish()	{ let _ = writer; std::string::String::new() }	1	-
 G26A03-the-door-ignores-the-style	src/domain/ts_module/ambient_interface_printer.rs	ScriptWriter::new(style);	ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote); let _ = style;	1	-
+# --- G20-G22 (the STC content script, on the owner's word "CODE EVERYTHING WE CAN!" and the ruling "Bounded recursion"): forward functions (FWD), the state record (STR), slice and negate (SLC).
+FWD01-a-forward-is-declared-anywhere	src/rust/forward.rs	    if !self.scope.at_top_level() {	    if false {	1	-
+FWD02-a-forward-is-never-recorded-as-open	src/rust/forward.rs	      .open_forward(crate::rust::decl_ref::DeclRef::new(id, declared.clone()));	      .close_forward(id);	1	-
+FWD03-the-window-starts-at-the-scripts-start	src/rust/forward.rs	      start: self.statements().len(),	      start: 0,	1	-
+FWD04-a-define-is-accepted-anywhere	src/rust/forward/define.rs	    if !self.scope.at_top_level() {	    if false {	1	-
+FWD05-the-window-is-not-checked	src/rust/forward/define.rs	      .all(super::runs_no_code::runs_no_code)	      .all(|_| true)	1	-
+FWD06-the-window-is-checked-from-the-scripts-start	src/rust/forward/define.rs	      .skip(forward.start)	      .skip(0)	1	-
+FWD07-a-define-never-closes-its-forward	src/rust/forward/define.rs	    self.scope.close_forward(forward.id);	    let _ = forward.id;	1	-
+FWD08-a-definition-prints-a-bare-block	src/rust/forward/define.rs	      crate::domain::ts_module::stmt::Stmt::Function(declared),	      crate::domain::ts_module::stmt::Stmt::Block(declared.body),	1	-
+FWD09-an-arrows-body-is-dropped	src/rust/forward/function_of.rs	      body.clone(),	      std::vec::Vec::new(),	1	-
+FWD10-an-async-arrow-is-not-async	src/rust/forward/function_of.rs	      .asynchronous(),	      ,	1	-
+FWD11-an-async-value-arrow-is-not-async	src/rust/forward/function_of.rs	      .asynchronous(),	      ,	2	-
+FWD12-a-value-body-returns-nothing	src/rust/forward/function_of.rs	        std::option::Option::Some(value.as_ref().clone()),	        std::option::Option::None,	1	-
+FWD13-an-async-value-body-returns-nothing	src/rust/forward/function_of.rs	        std::option::Option::Some(value.as_ref().clone()),	        std::option::Option::None,	2	-
+FWD14-the-parameters-are-dropped	src/rust/forward/function_of.rs	      params.clone(),	      std::vec::Vec::new(),	1	-
+FWD15-the-return-annotation-is-dropped	src/rust/forward/function_of.rs	      returns.clone(),	      std::option::Option::None,	1	-
+FWD16-any-statement-runs-no-code	src/rust/forward/runs_no_code.rs	    _ => false,	    _ => true,	1	-
+FWD17-a-function-declaration-runs-code	src/rust/forward/runs_no_code.rs	    crate::domain::ts_module::stmt::Stmt::Function(_) => true,	    crate::domain::ts_module::stmt::Stmt::Function(_) => false,	1	-
+FWD18-a-block-arrow-runs-code	src/rust/forward/runs_no_code.rs	      crate::domain::ts_module::expr::Expr::Arrow { .. }	      crate::domain::ts_module::expr::Expr::This	1	-
+FWD19-an-async-block-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::AsyncArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
+FWD20-a-value-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::ValueArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
+FWD21-an-async-value-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::AsyncValueArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
+FWD22-a-const-of-any-value-runs-no-code	src/rust/forward/runs_no_code.rs	    crate::domain::ts_module::stmt::Stmt::Const { init, .. } => std::matches!(	    crate::domain::ts_module::stmt::Stmt::Const { init, .. } => true || std::matches!(	1	-
+FWD23-every-frame-is-the-top-level	src/rust/scope.rs	    self.frames.len() == 1	    self.frames.len() >= 1	1	-
+FWD24-a-define-closes-every-other-forward	src/rust/scope.rs	    self.forwards.retain(|open| open.id() != id);	    self.forwards.retain(|open| open.id() == id);	1	-
+FWD25-no-forward-is-ever-undefined	src/rust/scope.rs	    self.forwards.first()	    self.forwards.first().filter(|_| false)	1	-
+FWD26-a-forward-is-never-opened	src/rust/scope.rs	    self.forwards.push(forward);	    let _ = forward;	1	-
+FWD27-a-script-with-an-undefined-forward-builds	src/rust/script.rs	    if let std::option::Option::Some(open) = scope.undefined_forward() {	    if let std::option::Option::Some(open) = scope.undefined_forward().filter(|_| false) {	1	-
+FWD28-the-undefined-forward-is-unnamed	src/rust/script.rs	        ident: std::string::String::from(open.name().as_str()),	        ident: std::string::String::new(),	1	-
+FWD29-the-window-sees-no-statement	src/rust/block.rs	    &self.stmts	    &[]	1	-
+FWD30-the-undefined-message-names-no-function	src/error/build_error.rs	    "the function {ident:?} is declared forward and never defined:	    "the function is declared forward and never defined:	1	-
+FWD31-the-top-level-message-names-no-function	src/error/build_error.rs	    "the function {ident:?} can be declared forward	    "the function can be declared forward	1	-
+FWD32-the-body-message-names-no-function	src/error/build_error.rs	    "the body given for {ident:?} is not an arrow:	    "the body given is not an arrow:	1	-
+FWD33-the-early-message-names-no-function	src/error/build_error.rs	forward declaration of {ident:?} and its definition	forward declaration and its definition	1	-
+STR01-a-field-may-be-named-twice	src/rust/state_shape.rs	    if self.fields.iter().any(|(held, _)| held == name) {	    if false {	1	-
+STR02-a-proto-field-is-accepted	src/rust/state_shape.rs	    if name == "__proto__" {	    if false {	1	-
+STR03-the-proto-refusal-names-the-first-entry	src/rust/state_shape.rs	          entry: self.fields.len(),	          entry: 0,	1	-
+STR04-a-field-of-another-marker-is-the-same-field	src/rust/state_shape.rs	      .any(|(held, marker)| held == name && *marker == std::any::TypeId::of::<F>())	      .any(|(held, _)| held == name)	1	-
+STR05-a-marker-is-a-field-of-any-name	src/rust/state_shape.rs	      .any(|(held, marker)| held == name && *marker == std::any::TypeId::of::<F>())	      .any(|(_, marker)| *marker == std::any::TypeId::of::<F>())	1	-
+STR06-a-record-holding-data-has-a-plain-spelling	src/rust/state_shape.rs	    if !self.needs.is_empty() {	    if false {	1	-
+STR07-the-record-type-has-no-member	src/rust/state_shape.rs	    crate::domain::ts_module::types::TsType::object(self.members.clone())	    crate::domain::ts_module::types::TsType::object(std::vec::Vec::new())	1	-
+STR08-the-declarations-a-field-names-are-dropped	src/rust/state_shape.rs	    self.needs.extend(_needs);	    let _ = _needs;	1	-
+STR09-a-field-is-recorded-at-no-marker	src/rust/state_shape.rs	      .push((std::string::String::from(name), std::any::TypeId::of::<F>()));	      .push((std::string::String::from(name), std::any::TypeId::of::<()>()));	1	-
+STR10-a-literal-out-of-order-is-accepted	src/rust/state_literal.rs	      if declared.get(index) != std::option::Option::Some(given) {	      if false {	1	-
+STR11-a-literal-may-leave-a-field-out	src/rust/state_literal.rs	    if let std::option::Option::Some((missing, _)) = declared.get(self.given.len()) {	    if let std::option::Option::Some((missing, _)) = declared.get(usize::MAX) {	1	-
+STR12-a-literals-values-read-nothing	src/rust/state_literal.rs	    self.refs.extend(value.refs().iter().cloned());	    let _ = value.refs();	1	-
+STR13-a-literal-gives-no-marker	src/rust/state_literal.rs	      .push((std::string::String::from(name), std::any::TypeId::of::<F>()));	      .push((std::string::String::from(name), std::any::TypeId::of::<()>()));	1	-
+STR14-a-field-handle-is-not-checked	src/rust/state_field.rs	    if !crate::rust::state_shape::StateShape::of::<S>()?.has::<F>(name) {	    if false {	1	-
+STR15-a-field-read-is-the-record	src/rust/state_field.rs	      crate::domain::ts_module::expr::Expr::member(self.object.clone(), self.member.clone()),	      self.object.clone(),	1	-
+STR16-a-field-read-reads-nothing	src/rust/state_field.rs	      self.refs.clone(),	      std::vec::Vec::new(),	1	-
+STR17-a-literal-gives-no-value	src/rust/state/declare_state.rs	    S::literal(&init, &mut literal);	    let _ = &init;	1	-
+STR18-a-write-reads-not-its-record	src/rust/state/set_field.rs	    let refs = [field.refs(), value.refs()].concat();	    let refs = value.refs().to_vec();	1	-
+STR19-a-write-reads-not-its-value	src/rust/state/set_field.rs	    let refs = [field.refs(), value.refs()].concat();	    let refs = field.refs().to_vec();	1	-
+STR20-a-plain-record-has-no-spelling	src/rust/state.rs	      .plain_type()	      .plain_type().filter(|_| false)	1	-
+STR21-a-record-holding-data-names-no-declaration	src/rust/state.rs	    std::result::Result::Ok(std::option::Option::Some((shape.ts_type(), shape.needs())))	    std::result::Result::Ok(std::option::Option::Some((shape.ts_type(), std::vec::Vec::new())))	1	-
+STR22-no-timeout-is-one	src/rust/no_timeout.rs	      crate::domain::ts_module::expr::Expr::number(0.0),	      crate::domain::ts_module::expr::Expr::number(1.0),	1	-
+STR23-a-plain-type-has-no-local-spelling	src/rust/ty.rs	    Ok(Self::ts_type().map(|ty| (ty, Vec::new())))	    Ok(None)	1	-
+STR24-a-nullable-local-spelling-loses-its-null	src/rust/nullable.rs	        .map(|(ty, needs)| (crate::domain::ts_module::types::TsType::or_null(ty), needs)),	        .map(|(ty, needs)| (ty, needs)),	1	-
+STR25-decoded-data-names-no-declaration	src/rust/serde_trace/data.rs	      vec![(name, Self::declarations()?)],	      vec![],	1	-
+STR26-a-parameter-registers-no-local-declaration	src/rust/block.rs	        self.scope.data.add(decls, &root, false)?;	        let _ = (decls, root);	2	-
+STR27-the-mismatch-message-names-no-field	src/error/build_error.rs	    "the state record's field {field:?} is not one	    "the state record's field is not one	1	-
+SLC01-a-slice-drops-its-end	src/rust/array_of.rs	      args.push(end.expr().clone());	      let _ = end.expr();	1	-
+SLC02-a-slice-reads-not-its-end	src/rust/array_of.rs	      refs.extend_from_slice(end.refs());	      let _ = end.refs();	1	-
+SLC03-a-slice-reads-not-its-start	src/rust/array_of.rs	    let mut refs = start.refs().to_vec();	    let mut refs = std::vec::Vec::new();	1	-
+SLC04-a-fresh-widening-receiver-is-not-typed	src/rust/array_of.rs	      .combinator_receiver()?	      .clone()	1	-
+SLC05-a-slice-splices	src/rust/array_of.rs	      .call_method("slice", args, &refs)	      .call_method("splice", args, &refs)	1	-
+SLC06-a-negation-prints-its-operand	src/rust/negate_number.rs	      crate::domain::ts_module::expr::Expr::negate(self.expr().clone()),	      self.expr().clone(),	1	-
+SLC07-a-negation-reads-nothing	src/rust/negate_number.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	1	-

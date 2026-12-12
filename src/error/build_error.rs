@@ -20,6 +20,8 @@
 //! - 2026-12-05T14:59:41Z @AI(typewright-v1 18-hook-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `HookName`, appended last: a refused hook contract name.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:27:37Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `TsRs`, appended last: a ts-rs declaration refused by the bindings rules or the agreement check, carried through unchanged.
+//! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `ForwardUndefined`, `ForwardNotTopLevel`, `ForwardBody` and `ForwardRunsEarly`, appended last: the refusals of `Block::forward` and `Block::define`; their message test, appended LAST.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `StateMismatch`, appended last: a hand-written state record that disagrees with its own shape; the forward message test names it too.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -137,6 +139,57 @@ pub enum BuildError {
   /// through unchanged. Appended last.
   #[error(transparent)]
   TsRs(#[from] crate::error::ts_rs_error::TsRsError),
+  /// A function declared with `Block::forward` and never given its body with `Block::define`: a call of it would be a
+  /// `ReferenceError`. Appended last.
+  #[error(
+    "the function {ident:?} is declared forward and never defined: give it its body with `Block::define` before the \
+     script ends"
+  )]
+  ForwardUndefined {
+    /// The forward function's name.
+    ident: std::string::String,
+  },
+  /// `Block::forward` or `Block::define` inside a function or an `if`: a forward function is a declaration of the
+  /// script's own function body. Appended last.
+  #[error(
+    "the function {ident:?} can be declared forward and defined only at the script's top level, not inside a \
+     function or an `if`"
+  )]
+  ForwardNotTopLevel {
+    /// The forward function's name.
+    ident: std::string::String,
+  },
+  /// The body given to `Block::define` is not an arrow the block built (a name that holds one included). Appended
+  /// last.
+  #[error(
+    "the body given for {ident:?} is not an arrow: pass the arrow `void_arrow`, `arrow1` or another arrow builder \
+     returned, not a name that holds one"
+  )]
+  ForwardBody {
+    /// The forward function's name.
+    ident: std::string::String,
+  },
+  /// A top-level statement between a forward function's `Block::forward` and its `Block::define` that could run code,
+  /// and so call the function before its body's reads are declared. Appended last.
+  #[error(
+    "a top-level statement between the forward declaration of {ident:?} and its definition could call it before its \
+     body is ready: declare only arrows there (`const f = (...) => ...`) and run code after `Block::define`"
+  )]
+  ForwardRunsEarly {
+    /// The forward function's name.
+    ident: std::string::String,
+  },
+  /// A state record's literal or field handle that is not what its declaration says: a `StateDecl` written by hand
+  /// that gives a field its shape does not have, at another type, out of order, or leaves one out. `state_record!`
+  /// never does. Appended last.
+  #[error(
+    "the state record's field {field:?} is not one its declaration has there, at that type: declare the record with \
+     `state_record!`"
+  )]
+  StateMismatch {
+    /// The field given, read or left out.
+    field: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -197,5 +250,46 @@ mod tests {
     let message = refusal.to_string();
     std::assert!(message.contains("\"film\""), "{message}");
     std::assert!(message.contains("`T | null`"), "{message}");
+  }
+  #[test]
+  fn every_forward_refusal_names_its_function_and_what_to_do() {
+    // Test: each refusal of a forward function quotes its name and names the call that fixes it.
+    // Justification: a refusal a caller cannot act on gets unwrapped.
+    for (refusal, fix) in [
+      (
+        super::BuildError::ForwardUndefined {
+          ident: std::string::String::from("film"),
+        },
+        "`Block::define`",
+      ),
+      (
+        super::BuildError::ForwardNotTopLevel {
+          ident: std::string::String::from("film"),
+        },
+        "top level",
+      ),
+      (
+        super::BuildError::ForwardBody {
+          ident: std::string::String::from("film"),
+        },
+        "`arrow1`",
+      ),
+      (
+        super::BuildError::ForwardRunsEarly {
+          ident: std::string::String::from("film"),
+        },
+        "after `Block::define`",
+      ),
+      (
+        super::BuildError::StateMismatch {
+          field: std::string::String::from("film"),
+        },
+        "`state_record!`",
+      ),
+    ] {
+      let message = refusal.to_string();
+      std::assert!(message.contains("\"film\""), "{message}");
+      std::assert!(message.contains(fix), "{message}");
+    }
   }
 }

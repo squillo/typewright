@@ -1,0 +1,5 @@
+error[E0063]: missing field `count` in initializer of `Visit<_>`
+  --> tests/ui/typed/state_missing_field.rs:18:29
+   |
+18 |   b.state::<Visit>("visit", Visit { url: b.string("/") })?;
+   |                             ^^^^^ missing `count`

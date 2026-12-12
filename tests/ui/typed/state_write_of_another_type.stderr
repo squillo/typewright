@@ -1,0 +1,23 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/state_write_of_another_type.rs:20:30
+   |
+20 |   b.set_field(&fields.count, &b.string("one"))?;
+   |     ---------                ^^^^^^^^^^^^^^^^ expected `&Ex<'_, TsNumber>`, found `&Ex<'_, TsString>`
+   |     |
+   |     arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, TsNumber>`
+              found reference `&Ex<'_, TsString>`
+note: method defined here
+  --> src/rust/state/set_field.rs
+   |
+   |   pub fn set_field<F: crate::rust::ty::Ty>(
+   |          ^^^^^^^^^
+
+error[E0609]: no field `total` on type `Visit<StatePlaces<'_>>`
+  --> tests/ui/typed/state_write_of_another_type.rs:21:18
+   |
+21 |   let _ = fields.total.get();
+   |                  ^^^^^ unknown field
+   |
+   = note: available fields are: `url`, `count`

@@ -39,6 +39,9 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_rs_bindings`, appended last with `ts-rs`.
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_content_text`, appended last: a content script's string operations and its storage-change listener.
+//! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_forward`, appended last: mutually recursive top-level functions through forward handles.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_state`, appended last with `serde-trace`: a state record of typed fields, written in place.
+//! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `typed_bounded`, appended last with `dom-core`: bounded self-recursion and `slice`.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -148,3 +151,14 @@ mod ts_rs_bindings;
 
 // A content script's string operations and its storage-change listener (G16-G17).
 mod typed_content_text;
+
+// Mutually recursive top-level functions through forward handles (G20).
+mod typed_forward;
+
+// A state record of typed fields, read and written in place (G21); its decoded-record field needs `serde-trace`.
+#[cfg(feature = "serde-trace")]
+mod typed_state;
+
+// Bounded self-recursion through forward handles, and `slice` (G22); the counted walk reads `parentNode`.
+#[cfg(feature = "dom-core")]
+mod typed_bounded;

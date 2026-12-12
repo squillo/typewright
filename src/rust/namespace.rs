@@ -8,6 +8,7 @@
 //! Revision History
 //! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `NonNull`, appended last: a module namespace is an object, never `null`, so a state record's field may hold `Namespace<C> | null` until the import settles.
 
 /// A module namespace checked against the contract `C`.
 pub struct Namespace<C>(std::marker::PhantomData<fn() -> C>);
@@ -26,6 +27,11 @@ impl<C: crate::rust::module_contract::ModuleContract> crate::rust::ty::Ty for Na
     }
     std::option::Option::Some(crate::domain::ts_module::types::TsType::object(members))
   }
+}
+
+impl<C: crate::rust::module_contract::ModuleContract> crate::rust::non_null::NonNull
+  for Namespace<C>
+{
 }
 
 impl<'s, C: crate::rust::module_contract::ModuleContract> crate::rust::ex::Ex<'s, Namespace<C>> {

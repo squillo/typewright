@@ -24,6 +24,9 @@
 //! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the site rows in a found `section`, and a `div` holder that the section variant leaves untouched, appended last.
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the toggle's vector, appended last: `change` dispatched at the built checkbox after it is checked, and the handler reports `true`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the three-function cycle through forward handles runs to its depth and stops; appended LAST.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): a state record is written in place by an arrow and read back; appended LAST.
+//! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): bounded self-recursion runs to its bounds, one cap hit, and `slice` keeps its edges; appended LAST.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1350,5 +1353,164 @@ fn the_toggle_handler_sees_its_checkbox_checked_on_change() -> std::result::Resu
       ),
       (&["checkedText"], json(serde_json::json!("true"))),
     ],
+  )?])
+}
+
+// The three-function cycle built through forward handles (G20); the root crate's suite pins its bytes.
+#[path = "../../../tests/fixtures/forward_cycle.rs"]
+mod forward_cycle;
+
+#[test]
+fn a_three_function_cycle_runs_to_its_depth_and_stops() -> std::result::Result<(), Failure> {
+  // Test: `ping(2)` runs the cycle `ping -> pong -> pang` twice, the depth one lower at each `pang`, and ends at depth
+  // 0, leaving the trail of every call in order; `pang(1)` enters the cycle at its third function and ends after one
+  // hop.
+  // Justification: the declarations are hoisted, so `ping` finds `pong` and `pong` finds `pang` though each is
+  // declared after the function that calls it; a missing hoist would be a `ReferenceError`, a lost decrement would
+  // not stop, and a wrong callee would change the trail.
+  let program = forward_cycle::program()?;
+  let mut body = program.body().to_vec();
+  body.push(publish("trail")?);
+  body.push(publish("tail")?);
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(std::vec![vector(
+    "typed forward cycle",
+    std::vec![],
+    observed,
+    std::vec![],
+    std::vec![
+      (
+        &["trail"],
+        json(serde_json::json!("ping>pong>pang>ping>pong>pang>end"))
+      ),
+      (&["tail"], json(serde_json::json!("pang>end"))),
+    ]
+  )?])
+}
+
+// The state record of G21; the root crate's suite pins its bytes.
+#[path = "../../../tests/fixtures/state_session.rs"]
+mod state_session;
+
+#[test]
+fn a_state_record_is_written_in_place_by_an_arrow_and_read_back() -> std::result::Result<(), Failure>
+{
+  // Test: the session built from its literal is passed twice to an arrow that adds one to `count`, sets `label`, clears
+  // `active`, extends `url` and pushes to `tags`; read afterwards, the record holds both calls' writes, and the fields
+  // the arrow did not write (`page`, `timer`) hold what the literal gave them.
+  // Justification: the arrow writes the object it was passed, not a copy, so the reads after the calls see the writes;
+  // a write printed to another field, or a read of another field, would leave a value the literal gave.
+  let program = state_session::program()?;
+  let mut body = program.body().to_vec();
+  for name in ["count", "label", "active", "url", "tags", "page", "timer"] {
+    body.push(publish(name)?);
+  }
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(std::vec![vector(
+    "typed state record",
+    std::vec![],
+    observed,
+    std::vec![],
+    std::vec![
+      (&["count"], json(serde_json::json!(2))),
+      (&["label"], json(serde_json::json!("seen"))),
+      (&["active"], json(serde_json::json!(false))),
+      (&["url"], json(serde_json::json!("/home##"))),
+      (&["tags"], json(serde_json::json!(["home", "seen", "seen"]))),
+      (&["page"], json(serde_json::json!(null))),
+      (&["timer"], json(serde_json::json!(0))),
+    ]
+  )?])
+}
+
+// The bounded walks and the slices of G22; the root crate's suite pins their bytes.
+#[path = "../../../tests/fixtures/bounded_recursion.rs"]
+mod bounded_recursion;
+
+#[path = "../../../tests/fixtures/array_slice.rs"]
+mod array_slice;
+
+#[test]
+fn bounded_self_recursion_stops_at_each_bound_and_the_queue_walk_hits_its_cap()
+-> std::result::Result<(), Failure> {
+  // Test: on a page `body > #top > div > div > div > div > #leaf`, the counted walk from `#leaf` with depth 5 makes 5
+  // hops and stops at depth 0, and from `#top` it stops at the `null` parent of the document after 4 hops (body, html,
+  // the document, null); the queue walk over an array that grows at every visit stops at its cap of 4 visits, leaving
+  // five elements, and the walk over an array of two stops at its end, having visited both.
+  // Justification: each recursion's bound is its parameter, so each run terminates; the walk that never runs out of
+  // elements shows the cap is what stops it, and the one that runs out shows the `undefined` read is.
+  let program = bounded_recursion::program()?;
+  let mut body = program.body().to_vec();
+  for name in ["deep", "shallow", "queue", "visited"] {
+    body.push(publish(name)?);
+  }
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let page = std::vec![
+    element("top", "div")?,
+    attribute("top", "id", "top")?,
+    append(self::body()?, "top")?,
+    element("one", "div")?,
+    append(crate::common::name("top")?, "one")?,
+    element("two", "div")?,
+    append(crate::common::name("one")?, "two")?,
+    element("three", "div")?,
+    append(crate::common::name("two")?, "three")?,
+    element("four", "div")?,
+    append(crate::common::name("three")?, "four")?,
+    element("leaf", "div")?,
+    attribute("leaf", "id", "leaf")?,
+    append(crate::common::name("four")?, "leaf")?,
+  ];
+  accept_all(std::vec![vector(
+    "typed bounded recursion",
+    page,
+    observed,
+    std::vec![],
+    std::vec![
+      (&["deep"], json(serde_json::json!(5))),
+      (&["shallow"], json(serde_json::json!(4))),
+      (
+        &["queue"],
+        json(serde_json::json!(["a", "a>", "a>>", "a>>>", "a>>>>"]))
+      ),
+      (&["visited"], json(serde_json::json!(["start", "x", "y"]))),
+    ]
+  )?])
+}
+
+#[test]
+fn slice_keeps_its_edges_and_leaves_the_array_as_it_was() -> std::result::Result<(), Failure> {
+  // Test: `slice(-2)` of `[1, 2, 3]` is `[2, 3]`; a cap of 0, negated, keeps all three (`-0` is `0`); `-5`, past the
+  // length, keeps all three; `slice(1, 2)` is `[2]`; `slice(3)` is empty and so is a slice of the empty array; the
+  // array itself is unchanged; and the log trimmed to its last 2 lines holds `['c', 'd']`.
+  // Justification: these are the edges a capped queue meets: a cap of 0, a cap at or past the length, and an empty
+  // queue; the cap of 0 differs from a loop that drops elements while the length exceeds the cap, which keeps none.
+  let program = array_slice::program()?;
+  let mut body = program.body().to_vec();
+  for name in [
+    "items", "lastTwo", "capZero", "capPast", "middle", "none", "noneTail", "kept",
+  ] {
+    body.push(publish(name)?);
+  }
+  let observed =
+    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  accept_all(std::vec![vector(
+    "typed array slice",
+    std::vec![],
+    observed,
+    std::vec![],
+    std::vec![
+      (&["items"], json(serde_json::json!([1, 2, 3]))),
+      (&["lastTwo"], json(serde_json::json!([2, 3]))),
+      (&["capZero"], json(serde_json::json!([1, 2, 3]))),
+      (&["capPast"], json(serde_json::json!([1, 2, 3]))),
+      (&["middle"], json(serde_json::json!([2]))),
+      (&["none"], json(serde_json::json!([]))),
+      (&["noneTail"], json(serde_json::json!([]))),
+      (&["kept"], json(serde_json::json!(["c", "d"]))),
+    ]
   )?])
 }

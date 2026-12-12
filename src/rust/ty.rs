@@ -16,6 +16,7 @@
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's ruling "Spell it"): the doc's example of a type with no spelling is a `Promise` of one, not every `Promise` (doc only).
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `local_spelling`, appended last behind `serde-trace`: a type's spelling where it may name a script-local declaration, with the declarations it names (a decoded record's interface, held by a nullable or a state record's field); its default is `ts_type`'s.
 
 /// One TypeScript type, named in Rust.
 pub trait Ty: crate::rust::seal::Seal + 'static {
@@ -36,5 +37,20 @@ pub trait Ty: crate::rust::seal::Seal + 'static {
     crate::error::build_error::BuildError,
   > {
     Ok(None)
+  }
+
+  /// This type's spelling where it may name a script-local declaration (a decoded record's interface, as a field of a
+  /// state record or under `| null`), with every declaration that spelling names, which the annotating door registers.
+  /// `None` when the type has no spelling.
+  #[cfg(feature = "serde-trace")]
+  #[doc(hidden)]
+  fn local_spelling() -> Result<
+    Option<(
+      crate::domain::ts_module::types::TsType,
+      Vec<crate::rust::serde_trace::local_data::LocalData>,
+    )>,
+    crate::error::build_error::BuildError,
+  > {
+    Ok(Self::ts_type().map(|ty| (ty, Vec::new())))
   }
 }

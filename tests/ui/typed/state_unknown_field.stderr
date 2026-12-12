@@ -1,0 +1,7 @@
+error[E0560]: struct `Visit<StateValue<'_>>` has no field named `colour`
+  --> tests/ui/typed/state_unknown_field.rs:18:79
+   |
+18 |   b.state::<Visit>("visit", Visit { url: b.string("/"), count: b.number(0.0), colour: b.string("red") })?;
+   |                                                                               ^^^^^^ `Visit<_>` does not have this field
+   |
+   = note: all struct fields are already assigned

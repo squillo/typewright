@@ -1,0 +1,89 @@
+//! `state_record!`: a consumer's state record, declared in Rust as a struct of field markers.
+//!
+//! ```
+//! typewright::state_record! {
+//!   /// What a tab remembers.
+//!   pub struct Visit {
+//!     pub url: typewright::rust::ts_string::TsString,
+//!     pub count: typewright::rust::ts_number::TsNumber,
+//!   }
+//! }
+//! let module = typewright::rust::script::Script::iife(
+//!   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+//!   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+//!   |b| {
+//!     let visit = b.state::<Visit>("visit", Visit { url: b.string("/"), count: b.number(0.0) })?;
+//!     let fields = visit.places()?;
+//!     b.set_field(&fields.count, &fields.count.get().plus_number(&b.number(1.0)))?;
+//!     std::result::Result::Ok(())
+//!   },
+//! )?;
+//! std::assert_eq!(
+//!   typewright::domain::compile_native::compile_native(&module).ts(),
+//!   "(function () {\n  const visit: { url: string; count: number } = { url: '/', count: 0 };\n  visit.count = visit.count + 1;\n})();\n"
+//! );
+//! # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+//! ```
+//!
+//! The macro writes the struct once, generic over its carrier (`StateCarrier`): `Visit` alone is the declaration
+//! `State<Visit>` names, `Visit { url: .., count: .. }` with values is the literal `Block::state` takes, and
+//! `places()` gives a `Visit` of field handles. So a literal that leaves out a field (E0063), names a field the
+//! record does not have (E0560) or gives a value of another type (E0308) does not compile, and nor does a read or a
+//! write of a field the record does not have (E0609). It also writes the `StateDecl` implementation. Only
+//! documentation attributes are accepted, on the struct and on each field; a struct of no field matches no rule.
+//!
+//! Revision History
+//! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+
+/// Writes a state record's struct and its `StateDecl` implementation; see the module documentation.
+#[macro_export]
+macro_rules! state_record {
+  (
+    $(#[doc = $doc:literal])*
+    $vis:vis struct $name:ident {
+      $(
+        $(#[doc = $field_doc:literal])*
+        $field_vis:vis $field:ident : $ty:ty
+      ),+ $(,)?
+    }
+  ) => {
+    $(#[doc = $doc])*
+    $vis struct $name<
+      C: $crate::rust::state_carrier::StateCarrier = $crate::rust::state_mark::StateMark,
+    > {
+      $(
+        $(#[doc = $field_doc])*
+        $field_vis $field: <C as $crate::rust::state_carrier::StateCarrier>::Of<$ty>,
+      )+
+    }
+
+    impl $crate::rust::state_decl::StateDecl for $name {
+      type With<C: $crate::rust::state_carrier::StateCarrier> = $name<C>;
+
+      fn shape(
+        shape: &mut $crate::rust::state_shape::StateShape,
+      ) -> ::std::result::Result<(), $crate::error::build_error::BuildError> {
+        $( shape.field::<$ty>(::std::stringify!($field))?; )+
+        ::std::result::Result::Ok(())
+      }
+
+      fn literal<'s>(
+        value: &$name<$crate::rust::state_value::StateValue<'s>>,
+        literal: &mut $crate::rust::state_literal::StateLiteral,
+      ) {
+        $( literal.field::<$ty>(::std::stringify!($field), &value.$field); )+
+      }
+
+      fn places<'s>(
+        object: &$crate::rust::ex::Ex<'s, $crate::rust::state::State<$name>>,
+      ) -> ::std::result::Result<
+        $name<$crate::rust::state_places::StatePlaces<'s>>,
+        $crate::error::build_error::BuildError,
+      > {
+        ::std::result::Result::Ok($name {
+          $( $field: $crate::rust::state_field::StateField::of::<$name>(object, ::std::stringify!($field))?, )+
+        })
+      }
+    }
+  };
+}
