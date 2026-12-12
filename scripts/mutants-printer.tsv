@@ -1609,3 +1609,22 @@ G17C02-on-changed-is-the-local-area	src/rust/chrome_storage.rs	        Self::ON_
 G17C03-on-changed-removes	src/rust/chrome_storage.rs	        crate::domain::ts_module::host_member::ADD_LISTENER,	        crate::domain::ts_module::host_member::REMOVE,	1	-
 G17C04-on-changed-drops-the-listener	src/rust/chrome_storage.rs	std::option::Option::Some(std::vec![handler.expr().clone()]),	std::option::Option::Some(std::vec::Vec::new()),	1	-
 G17C05-on-changed-drops-the-listener-reads	src/rust/chrome_storage.rs	      handler.refs(),	      &[],	1	-
+# --- G24-G26, for the PRD-824-EXT STC lead: `never` (G24), a function type with a rest parameter (G25), and an interface printed alone with no `export` (G26). X635 now names its `writer.space();` as nth 4, not 5: the function-type printer moved below the readonly arm (`print_function`), so the readonly arm's space is the fourth in the file; the row still breaks the same line.
+G24N01-never-prints-as-unknown	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::NeverType)	writer.token(crate::domain::ts_module::token::Token::UnknownType)	1	-
+G24N02-never-misspelled	src/domain/ts_module/token.rs	Token::NeverType => "never",	Token::NeverType => "nevr",	1	-
+G24N03-never-is-a-host-type	src/domain/environment/audit.rs	crate::domain::ts_module::types::TsType::Never => std::result::Result::Ok(()),	crate::domain::ts_module::types::TsType::Never => host_type(environment, "never", false),	1	-
+G25R01-a-rest-is-never-printed	src/domain/ts_module/type_printer.rs	if let std::option::Option::Some((name, element)) = rest {	if let std::option::Option::Some((name, element)) = rest.filter(|_| false) {	1	-
+G25R02-a-lone-rest-takes-a-separator	src/domain/ts_module/type_printer.rs	if !params.is_empty() {	if true {	1	-
+G25R03-a-rest-after-parameters-takes-no-separator	src/domain/ts_module/type_printer.rs	if !params.is_empty() {	if false {	1	-
+G25R04-a-rest-loses-its-dots	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
+G25R05-a-rest-loses-its-name	src/domain/ts_module/type_printer.rs	writer.ident(name);	let _ = name;	2	-
+G25R06-a-rest-element-is-not-an-array	src/domain/ts_module/type_printer.rs	print_array_of(writer, element);	print_type(writer, element);	1	-
+G25R07-the-rest-variant-drops-its-rest	src/domain/ts_module/type_printer.rs	std::option::Option::Some(rest)	std::option::Option::Some(rest).filter(|_| false)	1	-
+G25R08-a-function-with-a-rest-is-bare-in-a-union	src/domain/ts_module/type_printer.rs	| crate::domain::ts_module::types::TsType::FunctionWithRest { .. }	| crate::domain::ts_module::types::TsType::FunctionOf { .. }	1	-
+G25R09-a-function-with-a-rest-is-a-bare-return-type	src/domain/ts_module/return_annotation_printer.rs	| crate::domain::ts_module::types::TsType::FunctionWithRest { .. }	| crate::domain::ts_module::types::TsType::FunctionOf { .. }	1	-
+G25R10-rest-function-parameters-unread	src/domain/environment/audit.rs	.try_for_each(|(_, param)| ty(param, environment))?;	.try_for_each(|_| ty(&crate::domain::ts_module::types::TsType::<V>::Never, environment))?;	2	-
+G25R11-rest-element-unread	src/domain/environment/audit.rs	ty(&rest.1, environment)?;	let _ = rest;	1	-
+G25R12-rest-function-result-unread	src/domain/environment/audit.rs	ty(returns, environment)	{ let _ = returns; std::result::Result::Ok(()) }	2	-
+G26A01-the-door-prints-export	src/domain/ts_module/ambient_interface_printer.rs	crate::domain::ts_module::interface_printer::print_interface(&mut writer, declared);	writer.token(crate::domain::ts_module::token::Token::Export); writer.space(); crate::domain::ts_module::interface_printer::print_interface(&mut writer, declared);	1	-
+G26A02-the-door-prints-nothing	src/domain/ts_module/ambient_interface_printer.rs	writer.finish()	{ let _ = writer; std::string::String::new() }	1	-
+G26A03-the-door-ignores-the-style	src/domain/ts_module/ambient_interface_printer.rs	ScriptWriter::new(style);	ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote); let _ = style;	1	-

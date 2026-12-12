@@ -82,3 +82,10 @@ DIC-D1-computed-import-digests-another-specifier	tests/corpus/digest.rs	dynamic_
 G14D01-qualified-digests-as-a-bare-name	tests/corpus/digest.rs	out.push_str("(ty qualified ");	out.push_str("(ty name ");	1	-
 G14D02-qualified-digest-loses-its-namespace	tests/corpus/digest.rs	out.push_str(name.namespace().ident().as_str());	let _ = name.namespace();	1	-
 G14D03-qualified-digest-loses-its-members	tests/corpus/digest.rs	out.push_str(member.as_str());	let _ = member;	1	-
+# --- G24-G26, for the PRD-824-EXT STC lead: the model's digest of `never` (G24) and of a function type with a rest parameter (G25).
+G24D01-never-digests-as-unknown	tests/corpus/digest.rs	out.push_str("(ty never)")	out.push_str("(ty unknown)")	1	-
+G25D01-rest-digests-as-a-parameter	tests/corpus/digest.rs	out.push_str(" (rest (bind ");	out.push_str(" (param (bind ");	1	-
+G25D02-rest-digest-loses-its-name	tests/corpus/digest.rs	out.push_str(rest.0.as_str());	let _ = &rest.0;	1	-
+G25D03-rest-digest-loses-its-array	tests/corpus/digest.rs	wrapped("(ty array ", &rest.1, out);	ty(&rest.1, out);	1	-
+G25D04-rest-digest-loses-its-parameters	tests/corpus/digest.rs	for (name, param) in params {	for (name, param) in params.iter().take(0) {	2	-
+G25D05-rest-digest-loses-its-result	tests/corpus/digest.rs	ty(returns, out);	ty(&typewright::domain::ts_module::types::TsType::Void, out); let _ = returns;	3	-

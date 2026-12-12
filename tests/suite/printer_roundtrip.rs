@@ -80,6 +80,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a test, appended last: a classic script awaiting two dynamic imports whose specifiers are computed at run time (a sum holding a quote, a double quote and `</script>`, and a conditional) inside a `try`, pinned in both projections and by its digest, and written to the corpus as `dynamic_import_computed`.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): two tests, appended last: `never` and function types with a rest parameter (G24, G25), byte-pinned alone, in a union, as an array element, as a parameter and as an arrow's return annotation, with the model's digest; and the extension's `StcChromeScripting` declaration printed through `print_ambient_interface` (G26), pinned byte for byte with no `export`.
+//! - 2026-12-12T17:27:07Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): a comment in the rest-parameter test: the pair is not written to the corpus, because the oracle does not read `never` or a rest parameter yet, so its digest is pinned by hand from the grammar.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4844,6 +4845,8 @@ fn never_and_function_types_with_a_rest_print_their_typescript_spelling() -> Res
   // Justification: the rest holds its ELEMENT type and the printer writes `E[]`, so `(...xs: string | number[])` would
   // be a rest of another type; the element is grouped exactly as an array's, and the whole function type is grouped
   // wherever `FunctionOf` is, since `(...a: never[]) => unknown | null` is a function returning `unknown | null`.
+  // The pair is not written to the corpus: the oracle (`oracle/src/digest.rs`) does not read `never` or a rest
+  // parameter yet, so the model's digest is pinned here by hand, from the grammar.
   type Ty = typewright::domain::ts_module::types::TsType;
   let ident = typewright::domain::js_literal::js_ident::JsIdent::new;
   let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
