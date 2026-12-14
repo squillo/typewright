@@ -1,0 +1,28 @@
+error[E0277]: `Ready` is not a module export declared with `typewright::module_export!`
+ --> tests/ui/typed/module_export_unsealed.rs:8:56
+  |
+8 | impl typewright::rust::module_export::ModuleExport for Ready {
+  |                                                        ^^^^^ `ModuleExport` is sealed
+  |
+help: the trait `typewright::__private::module_export_seal::ModuleExportSeal` is not implemented for `Ready`
+ --> tests/ui/typed/module_export_unsealed.rs:6:1
+  |
+6 | struct Ready;
+  | ^^^^^^^^^^^^
+  = note: `typewright::module_export!` is the only implementation of `ModuleExport`: it checks the name when the crate is checked
+note: required by a bound in `ModuleExport`
+ --> src/rust/module_export.rs
+  |
+  | pub trait ModuleExport: crate::__private::module_export_seal::ModuleExportSeal + 'static {
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ModuleExport`
+  = note: `ModuleExport` is a "sealed trait", because to implement it you also need to implement `typewright::__private::module_export_seal::ModuleExportSeal`, which is not accessible; this is usually done to force you to use one of the provided types that already implement it
+  = help: the following types implement the trait:
+            typewright::examples::popup_module::Init
+            typewright::examples::popup_module::Version
+            typewright::examples::popup_module::OriginKey
+            typewright::examples::popup_module::SiteLabel
+            typewright::examples::popup_module::SiteTitle
+            typewright::examples::popup_module::Summarize
+            typewright::examples::popup_module::Compose
+            typewright::examples::popup_module::Row
+            typewright::examples::media_hook::Done

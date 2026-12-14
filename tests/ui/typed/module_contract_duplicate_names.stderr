@@ -1,0 +1,11 @@
+error[E0080]: evaluation panicked: module_contract!: two listed exports have the same name
+  --> tests/ui/typed/module_contract_duplicate_names.rs:9:1
+   |
+ 9 | / typewright::module_contract! {
+10 | |   impl ModuleContract for Page {
+11 | |     exports = [Ready, Again];
+12 | |   }
+13 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::module_contract` (in Nightly builds, run with -Z macro-backtrace for more info)

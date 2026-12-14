@@ -25,6 +25,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `InvalidScriptUrl`, `InvalidScriptIntegrity` and `HookName` removed: `script_url!`, `hook_contract!` and `hook_entry!`, the only implementations of their sealed traits, refuse each at `cargo check`, and the builders assert the same checks when the program is built, so nothing constructs them.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardUndefined`, `ForwardNotTopLevel`, `ForwardBody` and `ForwardRunsEarly` removed: `Block::forward` takes the body in the same call, so a closure that returns no body, a body that is no `Lambda` and a statement that runs code in the `Gap` do not compile, and a `forward` off the top level prints a block-scoped declaration, valid where it stands; nothing raises them; the forward message test keeps the state record's case alone, its expected text unchanged, as `a_state_mismatch_names_its_field_and_what_to_do`.
 //! - 2026-12-14T14:02:31Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `StateMismatch`'s documentation says that, with `StateDecl` sealed, only a seal bypassed through `__private` reaches it, as the backstop, and a program written through `state_record!` cannot; its message and every test are unchanged.
+//! - 2026-12-14T15:07:07Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `UnknownKey` is raised by `Namespace::export` alone, and only through a `Listed` mark written by hand through `__private`, the backstop of that bypass: a keyed record's key is a `record_keys!` enum and cannot be outside its set, and a read of an unlisted export fails `cargo check`. Its documentation and message say so (the message named a keyed record, which no longer raises it; it still quotes the name). `DuplicateKey`'s documentation says that for a keyed record it is now only the backstop of a bypassed key set. No test's expected value changes.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -66,7 +67,9 @@ pub enum BuildError {
   #[error(transparent)]
   Print(#[from] crate::error::print_error::PrintError),
   /// A record's literal names one key twice. TypeScript refuses it (TS1117), and the later value would replace the
-  /// earlier one in silence.
+  /// earlier one in silence. `Block::record` and a state record's shape refuse it when the script is built. A keyed
+  /// record's key set is a `record_keys!` enum, which refuses two keys of one name at `cargo check`, so for a keyed
+  /// record only a key set whose seal was bypassed through `__private` reaches it: there it is that bypass's backstop.
   #[error(
     "the key {key:?} is written twice in one record: an object literal holds each key once; remove one of \
      the two entries"
@@ -75,14 +78,17 @@ pub enum BuildError {
     /// The key as given.
     key: std::string::String,
   },
-  /// A key asked of a keyed record that the record was not declared with. A keyed record is written and read at its
-  /// own keys only, which is why its writes need no run-time check.
+  /// An export read from a module namespace that its contract does not list, so the contract's run-time check did
+  /// not cover it. `Namespace::export` asks for an export its `module_contract!` lists, so a program written through
+  /// the macro cannot reach it: only a `Listed` mark written by hand through `__private` does, and this is that
+  /// bypass's backstop. (A keyed record no longer raises it: its keys are a `record_keys!` enum, so a key it was not
+  /// declared with does not compile.)
   #[error(
-    "the key {key:?} is not one of this keyed record's keys: declare the record with it, or use a map for a key \
-     from outside"
+    "the export {key:?} is not one its module contract lists, so the contract's run-time check did not cover it: \
+     list it in the contract's `module_contract!`"
   )]
   UnknownKey {
-    /// The key as given.
+    /// The export's name, as its `ModuleExport` gives it.
     key: std::string::String,
   },
   /// A foreign read is unavailable in the block's place.

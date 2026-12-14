@@ -73,7 +73,8 @@ P13-a-hole-is-dropped-from-an-array-pattern	src/domain/ts_module/pattern_printer
 P14-a-pattern-default-is-dropped	src/domain/ts_module/pattern_printer.rs	if let std::option::Option::Some(value) = default {	if let std::option::Option::Some(value) = default.filter(|_| false) {	1	-
 P15-a-renamed-property-prints-short	src/domain/ts_module/pattern_printer.rs	if !short {	if false {	1	-
 E30-hook-never-called	src/examples/media_listeners.rs	h.run(&done.call1(event))	std::result::Result::Ok(std::mem::drop(done))	1	-
-E32-hook-contract-names-another-export	src/examples/media_hook.rs	const NAME: &'static str = "done";	const NAME: &'static str = "ended";	1	-
+E32-hook-contract-names-another-export	src/examples/media_hook.rs	const NAME = "done";	const NAME = "ended";	1	-
 T33-the-null-guard-never-returns	src/rust/block.rs	    self.push_early_return(test.expr().clone(), test.refs())?;	    let _ = &test;	1	-
 T34-the-contract-door-binds-null-on-a-match	src/rust/narrow_or_null.rs	Expr::conditional(mismatch, Expr::null(), namespace)	Expr::conditional(mismatch, namespace, Expr::null())	1	-
 T35-the-contract-door-never-binds-null	src/rust/narrow_or_null.rs	Expr::conditional(mismatch, Expr::null(), namespace)	Expr::conditional(Expr::boolean(false), Expr::null(), namespace)	1	-
+# --- 0.2.0 Phase C B, on the owner's ruling "Sealed macros (Recommended)": E32 is retargeted onto `module_export!`'s `const NAME = "done";`, the same export's name, since `ModuleExport` is sealed and the macro is its only implementation.

@@ -84,6 +84,7 @@
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `narrow_or_null`, appended last: the non-throwing contract check, `null` when a value does not meet its contract.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `valid_hook_name`, `script_url_macro`, `hook_contract_macro` and `hook_entry_macro`, appended last: the `const fn` check of a hook name, and the three sealed macros, the only implementations of `ScriptUrl`, `HookContract` and `HookEntry`.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `forward` is private (it holds `Block::forward` only; `ForwardFn` is gone); `lambda`, `forward_definition`, `gap` and `gap_arrow`, appended last: a forward function's body, what its closure returns, where the body is built and what building its arrow gives.
+//! - 2026-12-14T15:02:28Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `record_keys`, `record_keys_macro`, `module_contract_macro`, `module_export_macro`, `same_text`, `valid_member_name`, `valid_record_keys` and `distinct_names`, appended last: a keyed record's sealed key set and its macro, the two sealed macros of a module contract, and the `const fn` checks they run.
 
 pub mod any_function;
 pub mod block;
@@ -597,3 +598,19 @@ pub mod forward_definition;
 pub mod gap;
 // `GapArrow<'s, T>`: the result of building an arrow for a forward function's body.
 pub mod gap_arrow;
+// `RecordKeys`: a keyed record's closed key set, declared by `record_keys!`.
+pub mod record_keys;
+// `record_keys!`: the only implementation of the sealed `RecordKeys`.
+mod record_keys_macro;
+// `module_contract!`: the only implementation of the sealed `ModuleContract`.
+mod module_contract_macro;
+// `module_export!`: the only implementation of the sealed `ModuleExport`.
+mod module_export_macro;
+// `same_text`: the `const fn` comparison of two strings the macros' checks use.
+pub(crate) mod same_text;
+// `valid_member_name`: the `const fn` check of an export's name, `MemberName::new`'s rule.
+pub(crate) mod valid_member_name;
+// `valid_record_keys`: the `const fn` check of a key set's names, `Block::keyed_record`'s rules.
+pub(crate) mod valid_record_keys;
+// `distinct_names`: the `const fn` check that no two names of a list are the same.
+pub(crate) mod distinct_names;

@@ -1,0 +1,12 @@
+error[E0080]: evaluation panicked: record_keys!: two keys have the same name
+  --> tests/ui/typed/record_keys_duplicate_names.rs:6:1
+   |
+ 6 | / typewright::record_keys! {
+ 7 | |   enum Score {
+ 8 | |     A = "a",
+ 9 | |     B = "b",
+...  |
+12 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::record_keys` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -77,6 +77,7 @@
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `if_unknown_function` removed: it only fed the retired untyped call, and a value read from the page is narrowed by a declared contract (`Ex<Unknown>::narrow`) instead.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `load_script` no longer refuses a source at run time: `script_url!` checks the URL and the digest at `cargo check`, and `load_script` asserts the same `const fn` checks after monomorphization, the backstop of a source that bypassed the seal (`BuildError::InvalidScriptUrl` and `InvalidScriptIntegrity` are gone). Nothing else in this file changed.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `statements` removed (only `Block::define` read it); each arrow builder's body moves, unchanged in what it builds, into a crate-private builder of the same arrow as a `Lambda` with the parts its function declaration needs, a `GapArrow` (`void_lambda`, `void_lambda1` to `void_lambda5`, `lambda1`, `lambda2`, `async_lambda1`, `async_lambda`, `async_void_lambda`, with `void_lambda_of`, appended last), which `Gap`'s arrow builders return and the block's give as the `Ex` they gave before; `finish_value_arrow` and `async_body` give that `Lambda`; no signature of a public builder and no printed byte changes.
+//! - 2026-12-14T15:05:00Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `keyed_record` is `keyed_record::<K, T>(name, values)`: the keys are a `record_keys!` key set `K`, declared in `K::KEYS`' order, and each value is `values(key)`, a closure whose `match` must name every key (E0004); it returns a `KeyedRecord<'s, K, T>` and keeps no key list. Its `DuplicateKey`, member-name and `__proto__` checks stay, unchanged, as the backstop of a key set whose seal was bypassed through `__private`, since `record_keys!` refuses each at `cargo check`; the documentation says so. In the tests, the keyed records are declared over `record_keys!` key sets, and the refusals of a key set's names are written by hand with their seals, as only that bypass could: the assertions and expected values of those refusals, of `Redeclared` and of `Unannotatable` are unchanged; the `UnknownKey` assertions of a key the record was not declared with are gone, since such a key no longer compiles (`tests/ui/typed/keyed_record_key_of_another_record.rs`).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -496,16 +497,22 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `const name: { key: T; … } = { key: value, … };`: declares a keyed record, an object whose keys are exactly
-  /// `entries`' keys, and returns its handle (the owner's rulings "All three", "Typed key, no guard", "Object type" and
-  /// "Read and write"). A key is a member name; a `__proto__` key is `BuildError::Print`, a key written twice
-  /// `DuplicateKey`, a `T` with no spelling `Unannotatable`. Its keys come from the handle only, so a write
+  /// the key set `K`, in `K::KEYS`' order, each holding `values(key)`, and returns its handle (the owner's rulings
+  /// "All three", "Typed key, no guard", "Object type", "Read and write" and "Exhaustive closure"). `values` is
+  /// called once per key, so its `match` must name every key, or the program does not compile (E0004), and no key
+  /// can be given twice. A `T` with no spelling is `Unannotatable`. Its keys come from the handle only, so a write
   /// (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
-  pub fn keyed_record<T: crate::rust::ty::Ty>(
+  ///
+  /// `record_keys!` refuses at `cargo check` a key's name that is not a member name, is `__proto__`, or is another
+  /// key's. The same checks run here, as the backstop of a key set whose seal was bypassed through `__private`, the
+  /// only one that reaches them: a key whose name is not a member name is `BuildError::Ident`, a `__proto__` key
+  /// `BuildError::Print`, and a name written twice `DuplicateKey`.
+  pub fn keyed_record<K: crate::rust::record_keys::RecordKeys, T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
-    entries: &[(&str, &crate::rust::ex::Ex<'s, T>)],
+    mut values: impl FnMut(K) -> crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<
-    crate::rust::keyed_record::KeyedRecord<'s, T>,
+    crate::rust::keyed_record::KeyedRecord<'s, K, T>,
     crate::error::build_error::BuildError,
   > {
     let value_type = <T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
@@ -513,22 +520,22 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
         ident: std::string::String::from(name.text()),
       }
     })?;
+    let entries = K::KEYS;
     let mut members = std::vec::Vec::with_capacity(entries.len());
     let mut fields = std::vec::Vec::with_capacity(entries.len());
-    let mut keys = std::vec::Vec::with_capacity(entries.len());
     let mut refs = std::vec::Vec::new();
-    for (index, (key, value)) in entries.iter().enumerate() {
+    for (index, (key, chosen)) in entries.iter().enumerate() {
       if entries[..index].iter().any(|(earlier, _)| earlier == key) {
         return std::result::Result::Err(crate::error::build_error::BuildError::DuplicateKey {
           key: std::string::String::from(*key),
         });
       }
+      let value = values(*chosen);
       members.push(crate::domain::ts_module::type_member::TypeMember::required(
         crate::domain::ts_module::member_name::MemberName::new(key)?,
         value_type.clone(),
       ));
       fields.push((*key, value.expr().clone()));
-      keys.push(std::string::String::from(*key));
       refs.extend(value.refs().iter().cloned());
     }
     let init = crate::domain::ts_module::expr::Expr::object(fields)?;
@@ -542,9 +549,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
       &refs,
     )?;
-    std::result::Result::Ok(crate::rust::keyed_record::KeyedRecord::declared(
-      ident, id, keys,
-    ))
+    std::result::Result::Ok(crate::rust::keyed_record::KeyedRecord::declared(ident, id))
   }
 
   /// `record[key] = value;`: a write to a keyed record at one of its own keys. The key is typed by the record's
@@ -2440,13 +2445,16 @@ mod tests {
       |b| {
         let one = b.number(1.0);
         let two = b.number(2.0);
-        let scores = b.keyed_record("scores", &[("a", &one), ("b", &two)])?;
+        let scores = b.keyed_record("scores", |key: Pair| match key {
+          Pair::A => one.clone(),
+          Pair::B => two.clone(),
+        })?;
         let yes = b.boolean(true);
         let flag = b.constant("flag", &yes)?;
-        let chosen = scores.choose(&flag, "a", "b")?;
+        let chosen = scores.choose(&flag, Pair::A, Pair::B);
         let three = b.number(3.0);
         b.set_key(&chosen, &three)?;
-        let first = scores.key("a")?;
+        let first = scores.key(Pair::A);
         b.constant("copy", &first.get())?;
         std::result::Result::Ok(())
       },
@@ -2465,13 +2473,14 @@ mod tests {
   }
 
   #[test]
-  fn a_keyed_record_refuses_a_key_it_was_not_declared_with_and_what_a_record_refuses() {
-    // Test: `keyed_record` refuses a `__proto__` key with the print refusal naming its entry, a key written twice, a
-    // key that is not a member name with the identifier area's refusal, a name already declared, and a value whose
-    // type has no spelling (a function); a declared keyed record refuses a key, or a choice, that names a key it was
-    // not declared with, as `UnknownKey`.
-    // Justification: the record's writes and reads need no run-time check only because every key it hands out is
-    // one of its own; a key it was not declared with would index a property that may not exist. The other refusals
+  fn a_keyed_record_refuses_what_a_record_refuses_and_the_names_of_a_bypassed_key_set() {
+    // Test: `keyed_record` refuses, over a key set written by hand, a `__proto__` key with the print refusal naming its
+    // entry, a key written twice, and a key that is not a member name with the identifier area's refusal; and, over a
+    // `record_keys!` key set, a name already declared and a value whose type has no spelling (a function). A declared
+    // keyed record hands out its own keys: a read at `b` prints `scores['b']`.
+    // Justification: `record_keys!` refuses the three names at `cargo check`, so these refusals are the backstop of a
+    // key set whose seal was bypassed through `__private`, the only one that reaches them; a key the record was not
+    // declared with no longer compiles (`tests/ui/typed/keyed_record_key_of_another_record.rs`). The other refusals
     // are a record's, and the object type spells each key as a member name.
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
@@ -2479,53 +2488,47 @@ mod tests {
       |b| {
         let one = b.number(1.0);
         std::assert_eq!(
-          b.keyed_record("scores", &[("a", &one), ("__proto__", &one)])
-            .err(),
+          b.keyed_record("scores", |_: Bypassed<0>| one.clone()).err(),
           std::option::Option::Some(crate::error::build_error::BuildError::Print(
             crate::error::print_error::PrintError::ProtoKey { entry: 1 }
           ))
         );
         std::assert_eq!(
-          b.keyed_record("scores", &[("a", &one), ("b", &one), ("a", &one)])
-            .err(),
+          b.keyed_record("scores", |_: Bypassed<1>| one.clone()).err(),
           std::option::Option::Some(crate::error::build_error::BuildError::DuplicateKey {
             key: std::string::String::from("a"),
           })
         );
         std::assert_eq!(
-          b.keyed_record("scores", &[("a", &one), ("a-b", &one)])
-            .err(),
+          b.keyed_record("scores", |_: Bypassed<2>| one.clone()).err(),
           crate::domain::ts_module::member_name::MemberName::new("a-b")
             .err()
             .map(crate::error::build_error::BuildError::from)
         );
         std::assert_eq!(
-          b.keyed_record("document", &[("a", &one)]).err(),
+          b.keyed_record("document", |_: Pair| one.clone()).err(),
           std::option::Option::Some(crate::error::build_error::BuildError::Redeclared {
             ident: std::string::String::from("document"),
           })
         );
         let arrow = b.void_arrow(|_| std::result::Result::Ok(()))?;
         std::assert_eq!(
-          b.keyed_record("handlers", &[("a", &arrow)]).err(),
+          b.keyed_record("handlers", |_: Pair| arrow.clone()).err(),
           std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
             ident: std::string::String::from("handlers"),
           })
         );
-        let scores = b.keyed_record("scores", &[("a", &one), ("b", &one)])?;
-        let unknown =
-          std::option::Option::Some(crate::error::build_error::BuildError::UnknownKey {
-            key: std::string::String::from("c"),
-          });
-        std::assert_eq!(scores.key("c").err(), unknown);
-        let yes = b.boolean(true);
-        std::assert_eq!(scores.choose(&yes, "c", "a").err(), unknown);
-        std::assert_eq!(scores.choose(&yes, "a", "c").err(), unknown);
-        std::assert!(scores.key("b").is_ok());
+        let scores = b.keyed_record("scores", |_: Pair| one.clone())?;
+        b.constant("copy", &scores.key(Pair::B).get())?;
         std::result::Result::Ok(())
       },
     );
     std::assert!(built.is_ok(), "{built:?}");
+    std::assert!(built.is_ok_and(|module| {
+      crate::domain::compile_native::compile_native(&module)
+        .js()
+        .contains("  const copy = scores['b'];\n")
+    }));
   }
 
   #[test]
@@ -3933,4 +3936,42 @@ mod tests {
       );
     }
   }
+
+  crate::record_keys! {
+    /// The keys of the tests' keyed records, `a` and `b`.
+    enum Pair {
+      /// `a`.
+      A = "a",
+      /// `b`.
+      B = "b",
+    }
+  }
+
+  /// A key set written by hand, seal and all, as a program could only through `__private`, with the names `CASE`
+  /// gives: 0 is `a, __proto__`, 1 is `a, b, a`, and any other `a, a-b`. `record_keys!` refuses each at `cargo check`,
+  /// so only such a key set reaches `keyed_record`'s checks of its names, the backstop.
+  #[derive(Clone, Copy)]
+  enum Bypassed<const CASE: u8> {
+    /// The first key.
+    First,
+    /// The second key.
+    Second,
+    /// The third key, in case 1.
+    Third,
+  }
+
+  impl<const CASE: u8> crate::rust::record_keys::RecordKeys for Bypassed<CASE> {
+    const KEYS: &'static [(&'static str, Self)] = match CASE {
+      0 => &[("a", Self::First), ("__proto__", Self::Second)],
+      1 => &[("a", Self::First), ("b", Self::Second), ("a", Self::Third)],
+      _ => &[("a", Self::First), ("a-b", Self::Second)],
+    };
+
+    fn position(self) -> usize {
+      self as usize
+    }
+  }
+
+  // `Bypassed`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
+  impl<const CASE: u8> crate::__private::record_keys_seal::RecordKeysSeal for Bypassed<CASE> {}
 }

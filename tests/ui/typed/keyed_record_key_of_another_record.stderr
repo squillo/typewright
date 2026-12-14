@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/keyed_record_key_of_another_record.rs:28:38
+   |
+28 |       b.constant("copy", &scores.key(Other::C).get())?;
+   |                                  --- ^^^^^^^^ expected `Score`, found `Other`
+   |                                  |
+   |                                  arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/rust/keyed_record.rs
+   |
+   |   pub fn key(&self, key: K) -> crate::rust::record_key::RecordKey<'s, T> {
+   |          ^^^

@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-12-12T16:58:10Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): NEW. The
 //!   declaration the strict TypeScript check of a program that imports a contracted module reads beside it.
+//! - 2026-12-14T15:04:03Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the tests' contracts and exports are declared with `module_contract!` and `module_export!`, the only implementations of the now sealed traits, except `InnerHtml`, whose name `module_export!` refuses at `cargo check`: it implements the trait and its seal by hand, as only a bypass through `__private` could, so the refused-name half of its test is the backstop's; no assertion or expected value changes, and the function is unchanged.
 
 /// The `.d.ts` text of the module whose namespace the contract `C` describes, ending with one newline.
 ///
@@ -79,81 +80,87 @@ mod tests {
   /// A contract of three exports: the default, a reserved word, and one taking a nullable string.
   struct Three;
 
-  impl crate::rust::module_contract::ModuleContract for Three {
-    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
-      std::vec![
-        crate::rust::export_spec::ExportSpec::of::<Init>(),
-        crate::rust::export_spec::ExportSpec::of::<Delete>(),
-        crate::rust::export_spec::ExportSpec::of::<Row>(),
-      ]
+  crate::module_contract! {
+    impl ModuleContract for Three {
+      exports = [Init, Delete, Row];
     }
   }
 
   /// `default(a: string): Promise<unknown>`.
   struct Init;
 
-  impl crate::rust::module_export::ModuleExport for Init {
-    type Contract = Three;
-    type Signature =
-      crate::rust::fn1::Fn1<Text, crate::rust::promise::Promise<crate::rust::unknown::Unknown>>;
-    const NAME: &'static str = "default";
+  crate::module_export! {
+    impl ModuleExport for Init {
+      type Contract = Three;
+      type Signature =
+        crate::rust::fn1::Fn1<Text, crate::rust::promise::Promise<crate::rust::unknown::Unknown>>;
+      const NAME = "default";
+    }
   }
 
   /// `delete(): string`: a reserved word, which only `as` can name.
   struct Delete;
 
-  impl crate::rust::module_export::ModuleExport for Delete {
-    type Contract = Three;
-    type Signature = crate::rust::fn0::Fn0<Text>;
-    const NAME: &'static str = "delete";
+  crate::module_export! {
+    impl ModuleExport for Delete {
+      type Contract = Three;
+      type Signature = crate::rust::fn0::Fn0<Text>;
+      const NAME = "delete";
+    }
   }
 
   /// `row(a: string | null, b: string): string`.
   struct Row;
 
-  impl crate::rust::module_export::ModuleExport for Row {
-    type Contract = Three;
-    type Signature = crate::rust::fn2::Fn2<crate::rust::nullable::Nullable<Text>, Text, Text>;
-    const NAME: &'static str = "row";
+  crate::module_export! {
+    impl ModuleExport for Row {
+      type Contract = Three;
+      type Signature = crate::rust::fn2::Fn2<crate::rust::nullable::Nullable<Text>, Text, Text>;
+      const NAME = "row";
+    }
   }
 
   /// A contract of no export.
   struct Empty;
 
-  impl crate::rust::module_contract::ModuleContract for Empty {
-    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
-      std::vec::Vec::new()
+  crate::module_contract! {
+    impl ModuleContract for Empty {
+      exports = [];
     }
   }
 
   /// A contract whose one export takes a parameter with no spelling.
   struct Unspelled;
 
-  impl crate::rust::module_contract::ModuleContract for Unspelled {
-    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
-      std::vec![crate::rust::export_spec::ExportSpec::of::<Open>()]
+  crate::module_contract! {
+    impl ModuleContract for Unspelled {
+      exports = [Open];
     }
   }
 
   /// `open(a: Document): string`, whose parameter has no spelling.
   struct Open;
 
-  impl crate::rust::module_export::ModuleExport for Open {
-    type Contract = Unspelled;
-    type Signature = crate::rust::fn1::Fn1<crate::rust::document::Document, Text>;
-    const NAME: &'static str = "open";
+  crate::module_export! {
+    impl ModuleExport for Open {
+      type Contract = Unspelled;
+      type Signature = crate::rust::fn1::Fn1<crate::rust::document::Document, Text>;
+      const NAME = "open";
+    }
   }
 
   /// A contract whose one export is named by an HTML sink, which a member read refuses.
   struct Sink;
 
-  impl crate::rust::module_contract::ModuleContract for Sink {
-    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
-      std::vec![crate::rust::export_spec::ExportSpec::of::<InnerHtml>()]
+  crate::module_contract! {
+    impl ModuleContract for Sink {
+      exports = [InnerHtml];
     }
   }
 
-  /// `innerHTML(): string`.
+  /// `innerHTML(): string`. `module_export!` refuses its name at `cargo check`, so it implements the trait and its
+  /// seal by hand (the seal last in this module), as a program could only through `__private`: what lets it reach the
+  /// backstop.
   struct InnerHtml;
 
   impl crate::rust::module_export::ModuleExport for InnerHtml {
@@ -195,7 +202,9 @@ mod tests {
     // Test: `Unspelled` (a `Document` parameter) and `Sink` (an export named `innerHTML`) are each `Unannotatable`,
     // naming the contract.
     // Justification: `Namespace<C>` has no type for either, so `narrow` refuses the contract; a declaration printed
-    // without the export would describe a module the program cannot use.
+    // without the export would describe a module the program cannot use. `module_export!` refuses the name
+    // `innerHTML` at `cargo check`, so `Sink`'s half is the backstop of an export whose seal was bypassed through
+    // `__private`.
     for (result, contract) in [
       (
         super::contract_declaration::<Unspelled>(),
@@ -214,4 +223,7 @@ mod tests {
       );
     }
   }
+
+  // `InnerHtml`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
+  impl crate::__private::module_export_seal::ModuleExportSeal for InnerHtml {}
 }

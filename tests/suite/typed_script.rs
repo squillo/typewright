@@ -57,6 +57,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:23:38Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): six tests, appended last: the calls of two to five arguments (G11) and their reads, the negation (G12), a `chrome.runtime.Port` as an arrow parameter and a map value (G14), and the run-time-key own-field read and boolean guard (G15) and their reads; four typed-layer corpus stems.
 //! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): a justification comment names the strict type check (`verify.sh` step 13) as what selects by the layer label; no expected value changed.
+//! - 2026-12-14T15:06:45Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the keyed records are declared over `record_keys!` key sets (`Single`, `Pair`), appended last, with their values from an exhaustive closure, and `key` and `choose` take a key of the set and return no `Result`; the same keys and values, so no expected value and no printed byte changes.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -432,7 +433,12 @@ fn a_keyed_record_value_key_choice_or_write_that_reads_a_name_out_of_scope_is_re
       b.if_(&yes, |h| {
         let one = h.number(1.0);
         match escaped_as {
-          "record" => record = std::option::Option::Some(h.keyed_record("inner", &[("a", &one)])?),
+          "record" => {
+            record =
+              std::option::Option::Some(h.keyed_record("inner", |key: Single| match key {
+                Single::A => one.clone(),
+              })?)
+          }
           "test" => {
             let t = h.boolean(true);
             flag = std::option::Option::Some(h.constant("inner", &t)?)
@@ -444,18 +450,25 @@ fn a_keyed_record_value_key_choice_or_write_that_reads_a_name_out_of_scope_is_re
       let one = b.number(1.0);
       match (escaped_as, &number, &record, &flag) {
         ("value", std::option::Option::Some(inner), _, _) => {
-          b.keyed_record("scores", &[("a", inner)])?;
+          b.keyed_record("scores", |key: Single| match key {
+            Single::A => (**inner).clone(),
+          })?;
         }
         ("record", _, std::option::Option::Some(inner), _) => {
-          b.constant("copy", &inner.key("a")?.get())?;
+          b.constant("copy", &inner.key(Single::A).get())?;
         }
         ("test", _, _, std::option::Option::Some(inner)) => {
-          let scores = b.keyed_record("scores", &[("a", &one), ("b", &one)])?;
-          b.set_key(&scores.choose(inner, "a", "b")?, &one)?;
+          let scores = b.keyed_record("scores", |key: Pair| match key {
+            Pair::A => one.clone(),
+            Pair::B => one.clone(),
+          })?;
+          b.set_key(&scores.choose(inner, Pair::A, Pair::B), &one)?;
         }
         (_, std::option::Option::Some(inner), _, _) => {
-          let scores = b.keyed_record("scores", &[("a", &one)])?;
-          b.set_key(&scores.key("a")?, inner)?;
+          let scores = b.keyed_record("scores", |key: Single| match key {
+            Single::A => one.clone(),
+          })?;
+          b.set_key(&scores.key(Single::A), inner)?;
         }
         _ => {}
       }
@@ -738,12 +751,15 @@ fn a_keyed_record_written_and_read_by_a_typed_key_is_emitted_for_the_oracle()
   let program = script_of(|b| {
     let one = b.number(1.0);
     let two = b.number(2.0);
-    let scores = b.keyed_record("scores", &[("a", &one), ("b", &two)])?;
+    let scores = b.keyed_record("scores", |key: Pair| match key {
+      Pair::A => one.clone(),
+      Pair::B => two.clone(),
+    })?;
     let yes = b.boolean(true);
     let flag = b.constant("flag", &yes)?;
     let three = b.number(3.0);
-    b.set_key(&scores.choose(&flag, "a", "b")?, &three)?;
-    b.constant("copy", &scores.key("a")?.get())?;
+    b.set_key(&scores.choose(&flag, Pair::A, Pair::B), &three)?;
+    b.constant("copy", &scores.key(Pair::A).get())?;
     std::result::Result::Ok(())
   })?;
   let artifact = typewright::domain::compile_native::compile_native(&program);
@@ -2120,5 +2136,23 @@ fn a_run_time_key_read_and_a_boolean_guard_keep_and_check_their_reads() {
       0 | 1 => std::assert_eq!(result.err(), Some(out_of_scope), "place {place}"),
       _ => std::assert_eq!(refused, Some(out_of_scope), "place {place}"),
     }
+  }
+}
+
+typewright::record_keys! {
+  /// The key set of a keyed record of one key, `a`.
+  enum Single {
+    /// `a`.
+    A = "a",
+  }
+}
+
+typewright::record_keys! {
+  /// The key set of a keyed record of two keys, `a` and `b`.
+  enum Pair {
+    /// `a`.
+    A = "a",
+    /// `b`.
+    B = "b",
   }
 }

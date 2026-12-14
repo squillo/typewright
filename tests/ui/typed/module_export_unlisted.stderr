@@ -1,0 +1,21 @@
+error[E0277]: `Unlisted` is not an export that `Page` lists in its `typewright::module_contract!`
+  --> tests/ui/typed/module_export_unlisted.rs:37:25
+   |
+37 |   let _ = page.export::<Unlisted>();
+   |                ------   ^^^^^^^^ not listed by the contract
+   |                |
+   |                required by a bound introduced by this call
+   |
+help: the trait `typewright::__private::listed::Listed<Page>` is not implemented for `Unlisted`
+  --> tests/ui/typed/module_export_unlisted.rs:25:1
+   |
+25 | struct Unlisted;
+   | ^^^^^^^^^^^^^^^
+   = note: `narrow` checks at run time only the exports a contract lists, so `export` reads only those: add it to the contract's `module_contract!`
+note: required by a bound in `namespace::<impl Ex<'s, typewright::rust::namespace::Namespace<C>>>::export`
+  --> src/rust/namespace.rs
+   |
+   |   pub fn export<
+   |          ------ required by a bound in this associated function
+   |     X: crate::rust::module_export::ModuleExport<Contract = C> + crate::__private::listed::Listed<C>,
+   |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `namespace::<impl Ex<'s, Namespace<C>>>::export`

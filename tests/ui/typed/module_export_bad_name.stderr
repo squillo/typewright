@@ -1,0 +1,25 @@
+error[E0080]: evaluation panicked: module_export!: the name is not an ASCII identifier, or is an HTML sink name such as `innerHTML`
+  --> tests/ui/typed/module_export_bad_name.rs:8:1
+   |
+ 8 | / typewright::module_export! {
+ 9 | |   impl ModuleExport for Write {
+10 | |     type Contract = typewright::examples::media_hook::MediaHook;
+11 | |     type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+...  |
+14 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::module_export` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: module_export!: the name is not an ASCII identifier, or is an HTML sink name such as `innerHTML`
+  --> tests/ui/typed/module_export_bad_name.rs:18:1
+   |
+18 | / typewright::module_export! {
+19 | |   impl ModuleExport for OnReady {
+20 | |     type Contract = typewright::examples::media_hook::MediaHook;
+21 | |     type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+...  |
+24 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::module_export` (in Nightly builds, run with -Z macro-backtrace for more info)

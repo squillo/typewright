@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T15:04:23Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `Shim` and `Run` are declared with `module_contract!` and `module_export!`, the only implementations of the now sealed `ModuleContract` and `ModuleExport`; the same export, name and marker.
 
 typewright::data_record! {
   #[derive(serde::Deserialize, serde::Serialize)]
@@ -16,22 +17,24 @@ typewright::data_record! {
 /// The contract of the shim module the session may hold once it is imported.
 pub struct Shim;
 
-impl typewright::rust::module_contract::ModuleContract for Shim {
-  fn exports() -> std::vec::Vec<typewright::rust::export_spec::ExportSpec> {
-    std::vec![typewright::rust::export_spec::ExportSpec::of::<Run>()]
+typewright::module_contract! {
+  impl ModuleContract for Shim {
+    exports = [Run];
   }
 }
 
 /// `run(input: string): string`.
 pub struct Run;
 
-impl typewright::rust::module_export::ModuleExport for Run {
-  type Contract = Shim;
-  type Signature = typewright::rust::fn1::Fn1<
-    typewright::rust::ts_string::TsString,
-    typewright::rust::ts_string::TsString,
-  >;
-  const NAME: &'static str = "run";
+typewright::module_export! {
+  impl ModuleExport for Run {
+    type Contract = Shim;
+    type Signature = typewright::rust::fn1::Fn1<
+      typewright::rust::ts_string::TsString,
+      typewright::rust::ts_string::TsString,
+    >;
+    const NAME = "run";
+  }
 }
 
 typewright::state_record! {

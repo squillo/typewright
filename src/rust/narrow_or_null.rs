@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): NEW. The non-throwing door: the same run-time check as `narrow` (`contract_mismatch`), and `null` in place of the throw, so no `try` is needed around it and nothing a call through it throws is swallowed.
+//! - 2026-12-14T15:03:51Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the example declares its contract and export with `module_contract!` and `module_export!`, the only implementations of the now sealed traits; the printed program it pins is unchanged.
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   /// `const t = self;`, then `const name = typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !==
@@ -13,18 +14,20 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   /// ```
   /// struct Page;
   ///
-  /// impl typewright::rust::module_contract::ModuleContract for Page {
-  ///   fn exports() -> std::vec::Vec<typewright::rust::export_spec::ExportSpec> {
-  ///     std::vec![typewright::rust::export_spec::ExportSpec::of::<Ready>()]
+  /// typewright::module_contract! {
+  ///   impl ModuleContract for Page {
+  ///     exports = [Ready];
   ///   }
   /// }
   ///
   /// struct Ready;
   ///
-  /// impl typewright::rust::module_export::ModuleExport for Ready {
-  ///   type Contract = Page;
-  ///   type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
-  ///   const NAME: &'static str = "ready";
+  /// typewright::module_export! {
+  ///   impl ModuleExport for Ready {
+  ///     type Contract = Page;
+  ///     type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+  ///     const NAME = "ready";
+  ///   }
   /// }
   ///
   /// let module = typewright::rust::script::Script::iife(

@@ -1,0 +1,26 @@
+error[E0119]: conflicting implementations of trait `typewright::__private::listed::Listed<Page>` for type `Ready`
+  --> tests/ui/typed/module_contract_listed_twice.rs:8:1
+   |
+ 8 | / typewright::module_contract! {
+ 9 | |   impl ModuleContract for Page {
+10 | |     exports = [Ready, Ready];
+11 | |   }
+12 | | }
+   | | ^
+   | | |
+   | |_first implementation here
+   |   conflicting implementation for `Ready`
+   |
+   = note: this error originates in the macro `typewright::module_contract` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: module_contract!: two listed exports have the same name
+  --> tests/ui/typed/module_contract_listed_twice.rs:8:1
+   |
+ 8 | / typewright::module_contract! {
+ 9 | |   impl ModuleContract for Page {
+10 | |     exports = [Ready, Ready];
+11 | |   }
+12 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::module_contract` (in Nightly builds, run with -Z macro-backtrace for more info)

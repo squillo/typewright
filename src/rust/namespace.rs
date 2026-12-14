@@ -9,6 +9,7 @@
 //! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `NonNull`, appended last: a module namespace is an object, never `null`, so a state record's field may hold `Namespace<C> | null` until the import settles.
+//! - 2026-12-14T15:03:06Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `export` also asks `__private::listed::Listed<C>`, which `module_contract!` implements for each export it lists, so a read of an unlisted export fails `cargo check` (`tests/ui/typed/module_export_unlisted.rs`); its run-time membership check stays, unchanged, as the backstop of a mark written by hand through `__private`, and its documentation says so. The tests' contract and exports are declared with the macros; `Unlisted`'s mark is written by hand, as only that bypass could, so the backstop's test keeps its assertions and expected values.
 
 /// A module namespace checked against the contract `C`.
 pub struct Namespace<C>(std::marker::PhantomData<fn() -> C>);
@@ -36,12 +37,16 @@ impl<C: crate::rust::module_contract::ModuleContract> crate::rust::non_null::Non
 
 impl<'s, C: crate::rust::module_contract::ModuleContract> crate::rust::ex::Ex<'s, Namespace<C>> {
   /// `self.name`, the export `X`, as its function marker: call it with `call0` to `call3`, which print
-  /// `self.name(args)`.
+  /// `self.name(args)`. `X` must be an export `C`'s `module_contract!` lists (`Listed<C>`), so reading any other
+  /// export, one the run-time check did not cover, fails `cargo check`.
   ///
   /// # Errors
   ///
-  /// `UnknownKey` when `X` is not one of the exports `C` lists, so the run-time check did not cover it.
-  pub fn export<X: crate::rust::module_export::ModuleExport<Contract = C>>(
+  /// `UnknownKey` when `X` is not one of the exports `C` lists. Only a `Listed` mark written by hand, through the
+  /// hidden `__private` module, reaches it: this is that bypass's backstop, refused before anything is printed.
+  pub fn export<
+    X: crate::rust::module_export::ModuleExport<Contract = C> + crate::__private::listed::Listed<C>,
+  >(
     &self,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, X::Signature>,
@@ -61,35 +66,41 @@ mod tests {
   /// A contract of one export.
   struct One;
 
-  impl crate::rust::module_contract::ModuleContract for One {
-    fn exports() -> std::vec::Vec<crate::rust::export_spec::ExportSpec> {
-      std::vec![crate::rust::export_spec::ExportSpec::of::<Listed>()]
+  crate::module_contract! {
+    impl ModuleContract for One {
+      exports = [Listed];
     }
   }
 
   /// The listed export.
   struct Listed;
 
-  impl crate::rust::module_export::ModuleExport for Listed {
-    type Contract = One;
-    type Signature = crate::rust::fn0::Fn0<crate::rust::ts_string::TsString>;
-    const NAME: &'static str = "listed";
+  crate::module_export! {
+    impl ModuleExport for Listed {
+      type Contract = One;
+      type Signature = crate::rust::fn0::Fn0<crate::rust::ts_string::TsString>;
+      const NAME = "listed";
+    }
   }
 
-  /// An export of the contract that the contract does not list.
+  /// An export of the contract that the contract does not list. Its `Listed` mark is written by hand (last in this
+  /// module), as a program could only through `__private`: what lets its read compile and reach the backstop.
   struct Unlisted;
 
-  impl crate::rust::module_export::ModuleExport for Unlisted {
-    type Contract = One;
-    type Signature = crate::rust::fn0::Fn0<crate::rust::ts_string::TsString>;
-    const NAME: &'static str = "unlisted";
+  crate::module_export! {
+    impl ModuleExport for Unlisted {
+      type Contract = One;
+      type Signature = crate::rust::fn0::Fn0<crate::rust::ts_string::TsString>;
+      const NAME = "unlisted";
+    }
   }
 
   #[test]
   fn an_export_the_contract_does_not_list_is_refused_and_a_listed_one_is_read() {
     // Test: on a namespace of `One`, `export::<Listed>` reads `ns.listed`, and `export::<Unlisted>` is `UnknownKey`.
     // Justification: the run-time check covers the listed exports only, so a read of any other would call a member
-    // nobody checked was a function.
+    // nobody checked was a function. Without a mark written by hand that read does not compile
+    // (`tests/ui/typed/module_export_unlisted.rs`); this is the backstop of the mark bypassed through `__private`.
     let ns = crate::rust::ex::Ex::<super::Namespace<One>>::from_parts(
       crate::domain::ts_module::expr::Expr::ident(
         crate::domain::js_literal::js_ident::JsIdent::fixed("ns"),
@@ -107,4 +118,7 @@ mod tests {
       std::result::Result::Err(crate::error::build_error::BuildError::UnknownKey { key }) if key == "unlisted"
     ));
   }
+
+  // `Unlisted`'s mark, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
+  impl crate::__private::listed::Listed<One> for Unlisted {}
 }

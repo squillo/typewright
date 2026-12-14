@@ -1,0 +1,35 @@
+error[E0080]: evaluation panicked: record_keys!: a key's name is not an ASCII identifier, or is an HTML sink name such as `innerHTML`, or is `__proto__`
+  --> tests/ui/typed/record_keys_bad_name.rs:7:1
+   |
+ 7 | / typewright::record_keys! {
+ 8 | |   enum Proto {
+ 9 | |     Proto = "__proto__",
+10 | |   }
+11 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::record_keys` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: record_keys!: a key's name is not an ASCII identifier, or is an HTML sink name such as `innerHTML`, or is `__proto__`
+  --> tests/ui/typed/record_keys_bad_name.rs:13:1
+   |
+13 | / typewright::record_keys! {
+14 | |   enum Sink {
+15 | |     Sink = "innerHTML",
+16 | |   }
+17 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::record_keys` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: record_keys!: a key's name is not an ASCII identifier, or is an HTML sink name such as `innerHTML`, or is `__proto__`
+  --> tests/ui/typed/record_keys_bad_name.rs:19:1
+   |
+19 | / typewright::record_keys! {
+20 | |   enum Dashed {
+21 | |     Dashed = "a-b",
+22 | |   }
+23 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::record_keys` (in Nightly builds, run with -Z macro-backtrace for more info)
