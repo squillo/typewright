@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T14:02:14Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `object`'s documentation says its check is the backstop of a `StateDecl` whose seal was bypassed through `__private`, which a record declared with `state_record!` never reaches; no code changed.
 
 /// The values of a state record's object literal, collected by `StateDecl::literal`.
 pub struct StateLiteral {
@@ -34,6 +35,10 @@ impl StateLiteral {
   }
 
   /// The object literal of the values, checked to give each of `shape`'s fields once, in order, at its marker.
+  ///
+  /// `state_record!` writes the shape and the literal from one list of fields, so a program written through it never
+  /// reaches this refusal; only a `StateDecl` whose seal was bypassed through `__private` does, and the check is that
+  /// bypass's backstop.
   ///
   /// # Errors
   ///

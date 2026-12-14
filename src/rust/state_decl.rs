@@ -3,15 +3,25 @@
 //! `Ty` is sealed, so a consumer cannot implement it. The route is the one `data_record!` and `literal_enum!` take:
 //! the macro writes the struct and this public trait, and typewright's `State<S>` is the sealed `Ty`. The trait says
 //! what the record's fields are (`shape`), gives the values of an object literal in field order (`literal`), and
-//! makes the field handles (`places`). `Block::state` checks the literal against the shape and `StateField::of`
-//! checks each handle, so an implementation written by hand that disagrees with its own shape is refused when the
-//! script is built (`StateMismatch`), never printed.
+//! makes the field handles (`places`).
+//!
+//! The trait is sealed by `__private::state_decl_seal::StateDeclSeal`: `state_record!` is its only implementation,
+//! and writes the three methods from one list of fields, so a program written through it cannot give a literal or a
+//! field handle its shape does not have, and an `impl` written by hand does not compile. `Block::state` still checks
+//! the literal against the shape and `StateField::of` each handle. That is the backstop of a seal bypassed through
+//! typewright's hidden `__private` module, the only declaration that reaches it: it is refused when the script is
+//! built (`StateMismatch`), never printed. The check has no `cargo check` form, because the three methods are code
+//! the declaration runs, and whether they agree is known only once they have run.
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T14:00:52Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): sealed by `__private::state_decl_seal::StateDeclSeal`; `state_record!` is its only implementation. The three methods are unchanged, and the module documentation says that `StateMismatch` is now reached only through a seal bypassed through `__private`.
 
 /// A consumer-declared state record; written by `state_record!`.
-pub trait StateDecl: Sized + 'static {
+///
+/// The trait is sealed: `state_record!` is its only implementation. The macro writes the shape, the literal and the
+/// field handles from one list of fields, so they agree; an `impl` written by hand does not compile.
+pub trait StateDecl: crate::__private::state_decl_seal::StateDeclSeal + Sized + 'static {
   /// The record's struct with the carrier `C`: `state_record!` writes one struct for the three carriers.
   type With<C: crate::rust::state_carrier::StateCarrier>;
 

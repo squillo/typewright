@@ -8,6 +8,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T14:02:02Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `of`'s documentation says its check is the backstop of a `StateDecl` whose seal was bypassed through `__private`, which a record declared with `state_record!` never reaches; no code changed.
 
 /// One field of a state record, typed `F`.
 pub struct StateField<'s, F: crate::rust::ty::Ty> {
@@ -23,8 +24,10 @@ impl<'s, F: crate::rust::ty::Ty> StateField<'s, F> {
   ///
   /// # Errors
   ///
-  /// `StateMismatch` when `S` declares no field `name` of type `F`, so a hand-written `StateDecl` cannot read a field
-  /// it does not have, or at another type; whatever `S`'s declaration refuses (`StateShape`).
+  /// `StateMismatch` when `S` declares no field `name` of type `F`, so a declaration cannot read a field it does not
+  /// have, or at another type. `state_record!` asks for each field at its own name and type, so a program written
+  /// through it never reaches this refusal; only a `StateDecl` whose seal was bypassed through `__private` does, and
+  /// the check is that bypass's backstop. Whatever `S`'s declaration refuses (`StateShape`).
   pub fn of<S: crate::rust::state_decl::StateDecl>(
     object: &crate::rust::ex::Ex<'s, crate::rust::state::State<S>>,
     name: &str,

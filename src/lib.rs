@@ -44,6 +44,9 @@
 //!   checks its literal in a `const` item of the consumer's crate, so a bad URL, digest or hook name fails
 //!   `cargo check` at the consumer's line. `__private`, hidden from the documentation, holds the seals and checks
 //!   they name, and nothing a program should name itself.
+//! - `state_record!`: the only implementation of the sealed `rust::state_decl::StateDecl`, whose seal is in
+//!   `__private` too. It writes a state record's shape, literal and field handles from one list of fields, so they
+//!   agree; `BuildError::StateMismatch` is the backstop of a seal bypassed through `__private`.
 //!
 //! ## What is pre-declared and empty (each module's `//!` names its owning section)
 //!
@@ -123,6 +126,7 @@
 //! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): doc only: the typed HTML sink covers three DOM APIs; `document.write`'s sink write is deleted.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `__private`, appended last and hidden from the documentation: the seals and `const fn` checks `script_url!`, `hook_contract!` and `hook_entry!` name in a consumer's crate; the crate documentation names the three macros.
+//! - 2026-12-14T14:03:00Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): doc only: the crate documentation names `state_record!` as the only implementation of the now sealed `StateDecl`, and `StateMismatch` as the backstop of a seal bypassed through `__private`.
 
 #![forbid(unsafe_code)]
 

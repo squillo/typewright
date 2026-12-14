@@ -32,10 +32,15 @@
 //! write of a field the record does not have (E0609). It also writes the `StateDecl` implementation. Only
 //! documentation attributes are accepted, on the struct and on each field; a struct of no field matches no rule.
 //!
+//! `StateDecl` is sealed, and the macro implements its seal too: it is the trait's only implementation. It writes the
+//! shape, the literal and the field handles from the one list of fields, so a record declared with it is never
+//! `StateMismatch`; only a seal bypassed through `__private` reaches that check.
+//!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T14:01:25Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the expansion also implements `__private::state_decl_seal::StateDeclSeal`, appended last, so the macro is the only implementation of the now sealed `StateDecl`; the documentation says so.
 
-/// Writes a state record's struct and its `StateDecl` implementation; see the module documentation.
+/// Writes a state record's struct, its `StateDecl` implementation and the trait's seal; see the module documentation.
 #[macro_export]
 macro_rules! state_record {
   (
@@ -85,5 +90,9 @@ macro_rules! state_record {
         })
       }
     }
+
+    // Unlisted in diagnostics: an unsealed impl's error names the macro, not the types that used it.
+    #[diagnostic::do_not_recommend]
+    impl $crate::__private::state_decl_seal::StateDeclSeal for $name {}
   };
 }

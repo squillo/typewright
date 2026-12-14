@@ -1,0 +1,20 @@
+error[E0277]: `Visit` is not a state record declared with `typewright::state_record!`
+  --> tests/ui/typed/state_decl_unsealed.rs:13:50
+   |
+13 | impl typewright::rust::state_decl::StateDecl for Visit {
+   |                                                  ^^^^^ `StateDecl` is sealed
+   |
+help: the trait `typewright::__private::state_decl_seal::StateDeclSeal` is not implemented for `Visit`
+  --> tests/ui/typed/state_decl_unsealed.rs:7:1
+   |
+ 7 | / struct Visit<
+ 8 | |   C: typewright::rust::state_carrier::StateCarrier = typewright::rust::state_mark::StateMark,
+ 9 | | > {
+   | |_^
+   = note: `typewright::state_record!` is the only implementation of `StateDecl`: it writes the shape, the literal and the field handles from one list of fields
+note: required by a bound in `StateDecl`
+  --> src/rust/state_decl.rs
+   |
+   | pub trait StateDecl: crate::__private::state_decl_seal::StateDeclSeal + Sized + 'static {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `StateDecl`
+   = note: `StateDecl` is a "sealed trait", because to implement it you also need to implement `typewright::__private::state_decl_seal::StateDeclSeal`, which is not accessible; this is usually done to force you to use one of the provided types that already implement it

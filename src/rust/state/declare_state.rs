@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T14:02:23Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `state`'s documentation says `StateMismatch` is the backstop of a `StateDecl` whose seal was bypassed through `__private`, which a record declared with `state_record!` never reaches; no code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -12,9 +13,10 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///
   /// # Errors
   ///
-  /// Whatever `S`'s declaration refuses (`StateShape`); `StateMismatch` when a hand-written `StateDecl` gives a
-  /// literal that is not its shape; `OutOfScope` for a value that reads a closed scope; the identifier check's
-  /// refusal and `Redeclared` for the name.
+  /// Whatever `S`'s declaration refuses (`StateShape`); `StateMismatch` when `S` gives a literal that is not its
+  /// shape, which only a `StateDecl` whose seal was bypassed through `__private` can do (`state_record!` writes the
+  /// shape and the literal from one list of fields): the check is that bypass's backstop; `OutOfScope` for a value
+  /// that reads a closed scope; the identifier check's refusal and `Redeclared` for the name.
   pub fn state<S: crate::rust::state_decl::StateDecl>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),

@@ -16,6 +16,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW. `State`, its `Ty` and `NonNull`, and `places`; `Block::state` and `Block::set_field` in `state/`.
+//! - 2026-12-14T14:02:42Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the test declaration `Liar` implements the now sealed `StateDecl`'s seal by hand, appended last in the tests, as a bypass through `__private` would; `a_hand_written_declaration_that_disagrees_with_its_shape_is_refused` is the backstop's test, and only its comment changed: its assertions and expected values are unchanged.
 
 /// A state record of the declaration `S`.
 pub struct State<S>(std::marker::PhantomData<fn() -> S>);
@@ -121,7 +122,8 @@ mod tests {
 
   /// A hand-written declaration over `Visit`'s struct whose literal and field handles disagree with its shape as
   /// `LIE` says: 0 gives the fields out of order, 1 leaves `count` out, 2 gives a third field, 3 reads `count` as a
-  /// string, 4 reads a field the shape does not have.
+  /// string, 4 reads a field the shape does not have. Its seal is implemented by hand too (last in this module), as
+  /// a program could only through `__private`.
   struct Liar<const LIE: u8>;
 
   impl<const LIE: u8> super::super::state_decl::StateDecl for Liar<LIE> {
@@ -253,8 +255,10 @@ mod tests {
     // Test: a literal out of order, one that leaves a field out, one that gives a field the shape does not have, a
     // field handle at another type and one of a field the shape does not have are each `StateMismatch`, naming the
     // field.
-    // Justification: `StateDecl` is public, so an implementation written by hand could print a literal or read a field
-    // the annotation does not describe; the shape is the record's one truth.
+    // Justification: this is the backstop of the seal. `StateDecl` is sealed, and `state_record!` cannot disagree with
+    // its own shape, but a seal bypassed through `__private` lets an implementation written by hand print a literal or
+    // read a field the annotation does not describe; the shape is the record's one truth, checked when the script is
+    // built.
     std::assert_eq!(lie::<0>(), mismatch("count"));
     std::assert_eq!(lie::<1>(), mismatch("count"));
     std::assert_eq!(lie::<2>(), mismatch("extra"));
@@ -446,4 +450,7 @@ mod tests {
     );
     std::result::Result::Ok(())
   }
+
+  // `Liar`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
+  impl<const LIE: u8> crate::__private::state_decl_seal::StateDeclSeal for Liar<LIE> {}
 }

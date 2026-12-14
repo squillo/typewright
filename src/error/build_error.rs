@@ -24,6 +24,7 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `StateMismatch`, appended last: a hand-written state record that disagrees with its own shape; the forward message test names it too.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `InvalidScriptUrl`, `InvalidScriptIntegrity` and `HookName` removed: `script_url!`, `hook_contract!` and `hook_entry!`, the only implementations of their sealed traits, refuse each at `cargo check`, and the builders assert the same checks when the program is built, so nothing constructs them.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardUndefined`, `ForwardNotTopLevel`, `ForwardBody` and `ForwardRunsEarly` removed: `Block::forward` takes the body in the same call, so a closure that returns no body, a body that is no `Lambda` and a statement that runs code in the `Gap` do not compile, and a `forward` off the top level prints a block-scoped declaration, valid where it stands; nothing raises them; the forward message test keeps the state record's case alone, its expected text unchanged, as `a_state_mismatch_names_its_field_and_what_to_do`.
+//! - 2026-12-14T14:02:31Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `StateMismatch`'s documentation says that, with `StateDecl` sealed, only a seal bypassed through `__private` reaches it, as the backstop, and a program written through `state_record!` cannot; its message and every test are unchanged.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -126,9 +127,11 @@ pub enum BuildError {
   /// through unchanged. Appended last.
   #[error(transparent)]
   TsRs(#[from] crate::error::ts_rs_error::TsRsError),
-  /// A state record's literal or field handle that is not what its declaration says: a `StateDecl` written by hand
-  /// that gives a field its shape does not have, at another type, out of order, or leaves one out. `state_record!`
-  /// never does. Appended last.
+  /// A state record's literal or field handle that is not what its declaration says: a `StateDecl` that gives a field
+  /// its shape does not have, at another type, out of order, or leaves one out. Refused when the script is built.
+  /// `StateDecl` is sealed and `state_record!`, its only implementation, never does, so a program written through the
+  /// macro cannot reach it: only a seal bypassed through `__private` does, and this is that bypass's backstop.
+  /// Appended last.
   #[error(
     "the state record's field {field:?} is not one its declaration has there, at that type: declare the record with \
      `state_record!`"
