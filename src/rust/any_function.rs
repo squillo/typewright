@@ -1,14 +1,15 @@
-//! `AnyFunction`: TypeScript's `Function`, what an `unknown` is narrowed to by `instanceof Function`.
+//! `AnyFunction`: TypeScript's `Function`, the marker of a global the crate reads itself (`Block::global_read`: a
+//! global function it calls at once, or the `Promise` class) and never hands to a caller.
 //!
-//! The only thing offered is the UNTYPED call (`call_untyped`), because that is what TypeScript allows on
-//! a `Function`: any arguments in, `any` out (modelled as `unknown`, which is stricter and prints the
-//! same). Every argument is spelled `value.untyped()` so the escape is visible at the call.
+//! It offers nothing: there is no untyped call. Foreign code is reached only through a contract the consumer
+//! declares (`ModuleContract`, checked by `Ex<Unknown>::narrow`).
 //!
 //! Revision History
 //! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): NEW.
 //! - 2026-10-23T14:25:04Z @AI(typewright-v1 production readiness): the same annotation-contract test.
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `call_untyped` removed with the untyped escape; the marker stays for the crate's own global reads.
 
 /// TypeScript's `Function`.
 #[derive(Debug)]
@@ -23,25 +24,6 @@ impl crate::rust::ty::Ty for AnyFunction {
 }
 
 impl crate::rust::non_null::NonNull for AnyFunction {}
-
-impl<'s> crate::rust::ex::Ex<'s, AnyFunction> {
-  /// `self(args...)`: an untyped call; the result is `unknown`.
-  pub fn call_untyped(
-    &self,
-    args: &[crate::rust::untyped_arg::UntypedArg],
-  ) -> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
-    let exprs: std::vec::Vec<crate::domain::ts_module::expr::Expr> =
-      args.iter().map(|arg| arg.expr().clone()).collect();
-    let refs: std::vec::Vec<crate::rust::decl_ref::DeclRef> = args
-      .iter()
-      .flat_map(|arg| arg.refs().iter().cloned())
-      .collect();
-    crate::rust::ex::Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::call(self.expr().clone(), exprs),
-      [self.refs(), &refs[..]].concat(),
-    )
-  }
-}
 
 #[cfg(test)]
 mod tests {

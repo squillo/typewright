@@ -2,7 +2,7 @@
 //! in both projections. Together they use every narrowing form and member the first typed layer
 //! could not express: a compound early-return guard (`!(x instanceof C) || <bail on x narrowed>`), an
 //! `if (x instanceof C)` narrowing, `x === null || <rhs on x narrowed>`, `Reflect.get(globalThis, key)`
-//! narrowed by `instanceof Function` and called through the visible untyped escape, `contains`, `focus`,
+//! narrowed to the declared contract `MediaHook` without a throw and its `done` export called, `contains`, `focus`,
 //! the document's `fullscreenElement` / `activeElement` / `exitFullscreen`, and the `ended` / `play`
 //! events.
 //!
@@ -24,6 +24,8 @@
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/typed_listeners.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise.
 //! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the listener pair is written by `corpus_typed::emit_typed`, labelled as a typed-layer stem. No expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `LISTENERS_TS` re-cut from the new printed output, as the ruling permits: the `ended` listener narrows the page's hook to the declared contract `MediaHook` inside a `try` and calls `hook.done(event)`, and `DONE` is gone; the erasure test also erases the namespace assertion; `an_untyped_call_prints_exactly_its_arguments_in_order` removed with the untyped call (its retirement is pinned by `tests/ui/typed/`).
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `LISTENERS_TS` re-cut again, as the ruling permits: no `try`; the hook is bound by the non-throwing check (`null` on a mismatch), the listener returns on `null`, and `hook.done(event)` follows.
 
 type Built = std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -35,7 +37,6 @@ const LISTENERS_TS: &str = r#"(function () {
   const AREA = '[data-role="area"]';
   const LINK = '[data-role="link"]';
   const KEY = 'hook';
-  const DONE = 'done';
   document.addEventListener('ended', (event: Event): void => {
     const target = event.target;
     if (!(target instanceof HTMLVideoElement) || target.closest(AREA) === null) {
@@ -51,10 +52,12 @@ const LISTENERS_TS: &str = r#"(function () {
       }
     }
     target.muted = true;
-    const hook = Reflect.get(globalThis, KEY);
-    if (hook instanceof Function) {
-      hook(DONE, event);
+    const typewright$held0 = Reflect.get(globalThis, KEY);
+    const hook = typeof typewright$held0 !== 'object' || typewright$held0 === null || typeof Reflect.get(typewright$held0, 'done') !== 'function' ? null : (typewright$held0 as { done: (a: Event) => void });
+    if (hook === null) {
+      return;
     }
+    hook.done(event);
   }, true);
   document.addEventListener('play', (event: Event): void => {
     const target = event.target;
@@ -89,14 +92,15 @@ fn the_two_listeners_print_their_pinned_typescript()
 #[test]
 fn the_javascript_is_the_typescript_minus_its_annotations()
 -> std::result::Result<(), typewright::error::build_error::BuildError> {
-  // Test: erasing the listener parameter annotations and the `void` returns gives exactly the
-  // JavaScript projection.
+  // Test: erasing the listener parameter annotations, the `void` returns and the hook namespace's assertion gives
+  // exactly the JavaScript projection.
   // Justification: the erasure invariant (typewright-v1 plan M1B), on a program with every new node.
   let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
   let erased = artifact
     .ts()
     .replace("(event: Event): void =>", "(event) =>")
-    .replace("(): void =>", "() =>");
+    .replace("(): void =>", "() =>")
+    .replace(" as { done: (a: Event) => void }", "");
   std::assert_eq!(artifact.js(), erased);
   std::assert!(!artifact.js().contains(": Event"));
   std::assert!(!artifact.js().contains(": void"));
@@ -109,36 +113,6 @@ fn building_twice_prints_the_same_bytes()
   // Test: two builds are equal modules and print equal artifacts.
   // Justification: deterministic generation: no id or counter reaches the output.
   std::assert_eq!(listeners()?, listeners()?);
-  std::result::Result::Ok(())
-}
-
-#[test]
-fn an_untyped_call_prints_exactly_its_arguments_in_order()
--> std::result::Result<(), typewright::error::build_error::BuildError> {
-  // Test: `function.call_untyped(&[a.untyped(), b.untyped()])` prints `hook(a, b)`, and an empty list
-  // prints `hook()`.
-  // Justification: the visible escape must not reorder, drop or add an argument.
-  let module = typewright::rust::script::Script::iife(
-    typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
-    |b| {
-      let global = b.global_this();
-      let key = b.string("hook");
-      let looked = b.reflect_get(&global, &key)?;
-      let hook = b.constant("hook", &looked)?;
-      let first = b.string("a");
-      let second = b.string("b");
-      b.if_unknown_function(&hook, |b, function| {
-        b.run(&function.call_untyped(&[first.untyped(), second.untyped()]))?;
-        b.run(&function.call_untyped(&[]))
-      })
-    },
-  )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
-  std::assert_eq!(
-    artifact.js(),
-    "(function () {\n  const hook = Reflect.get(globalThis, 'hook');\n  if (hook instanceof Function) {\n    hook('a', 'b');\n    hook();\n  }\n})();\n"
-  );
   std::result::Result::Ok(())
 }
 

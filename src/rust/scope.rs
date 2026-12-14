@@ -34,6 +34,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared`, appended last behind the `ts-rs` feature: the ts-rs bindings of a module script.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `forwards`, a field appended last, and `at_top_level`, `open_forward`, `close_forward` and `undefined_forward`, appended last: the forward functions declared and not yet defined (`Block::forward`, `Block::define`), and whether a statement is written at the script's top level.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the `function` field and `function_ref` removed with `Block::if_unknown_function`, their one reader; the root frame still declares `Function`, so it stays an ambient name no script re-declares.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -42,7 +43,6 @@ pub(crate) struct Scope<'s> {
   document: crate::rust::var::Var<'s, crate::rust::document::Document>,
   global_this: crate::rust::var::Var<'s, crate::rust::global_this::GlobalThis>,
   reflect: crate::rust::decl_ref::DeclRef,
-  function: crate::rust::decl_ref::DeclRef,
   object: crate::rust::decl_ref::DeclRef,
   map: crate::rust::decl_ref::DeclRef,
   number: crate::rust::decl_ref::DeclRef,
@@ -94,7 +94,7 @@ impl<'s> Scope<'s> {
     root.declare(ids[0], document.clone());
     root.declare(ids[1], global_this.clone());
     root.declare(ids[2], reflect.clone());
-    root.declare(ids[3], function.clone());
+    root.declare(ids[3], function);
     root.declare(ids[4], object.clone());
     root.declare(ids[5], map.clone());
     root.declare(ids[6], number.clone());
@@ -104,7 +104,6 @@ impl<'s> Scope<'s> {
       document: crate::rust::var::Var::declared(document, ids[0]),
       global_this: crate::rust::var::Var::declared(global_this, ids[1]),
       reflect: crate::rust::decl_ref::DeclRef::new(ids[2], reflect),
-      function: crate::rust::decl_ref::DeclRef::new(ids[3], function),
       object: crate::rust::decl_ref::DeclRef::new(ids[4], object),
       map: crate::rust::decl_ref::DeclRef::new(ids[5], map),
       number: crate::rust::decl_ref::DeclRef::new(ids[6], number),
@@ -134,11 +133,6 @@ impl<'s> Scope<'s> {
   /// A use of the ambient `Reflect`.
   pub(crate) fn reflect_ref(&self) -> crate::rust::decl_ref::DeclRef {
     self.reflect.clone()
-  }
-
-  /// A use of the ambient `Function`.
-  pub(crate) fn function_ref(&self) -> crate::rust::decl_ref::DeclRef {
-    self.function.clone()
   }
 
   /// A use of the ambient `Object`.

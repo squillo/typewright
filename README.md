@@ -31,7 +31,9 @@ setTimeout("document.title = 'late'", 300);           // A string handler is `ev
 
 With typewright you do not write TypeScript. You write a Rust program that *builds* one, through typed
 builders, and the Rust compiler becomes the gate: no `as`, no `!`, no `any`, no string that turns into code.
-What the types cannot make safe is simply not offered.
+What the types cannot make safe is simply not offered. Code you did not build is reached only through a contract
+you declare in Rust: the generated typed members for browser and extension APIs, a `ModuleContract` checked by
+`narrow` for an imported module or a global the page sets, and decoding for data. There is no untyped call.
 
 This Rust (`src/examples/unmute.rs`): the first click turns on a muted hero video's sound, and a page without
 the video must not throw.

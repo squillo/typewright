@@ -1,10 +1,11 @@
 //! `Unknown`: TypeScript's `unknown`, the type of a value nothing is known about.
 //!
-//! The only way to use one is to narrow it (`Block::if_unknown_function`), exactly as TypeScript
-//! demands. It is deliberately NOT `any`: `Reflect.get` is `any` in the DOM library, and the typed layer
-//! models it as `unknown`, which is stricter and prints the same text. Not `NonNull` (`unknown` includes
-//! `null`), so a `Nullable<Unknown>` has no spelling. `ts_type` is `TsType::Unknown` (the owner's ruling, 2026-11-18),
-//! so a parameter of it is annotated `unknown`, which TypeScript checks and which still forces the narrowing.
+//! The only way to use one is to narrow it (`Block::if_array`, `Block::guard_boolean`, or `Ex<Unknown>::narrow`
+//! against a contract the consumer declares), exactly as TypeScript demands. It is deliberately NOT `any`:
+//! `Reflect.get` is `any` in the DOM library, and the typed layer models it as `unknown`, which is stricter and
+//! prints the same text. Not `NonNull` (`unknown` includes `null`), so a `Nullable<Unknown>` has no spelling.
+//! `ts_type` is `TsType::Unknown` (the owner's ruling, 2026-11-18), so a parameter of it is annotated `unknown`,
+//! which TypeScript checks and which still forces the narrowing.
 //!
 //! Revision History
 //! - 2026-10-23T00:40:00Z @AI(typewright-v1 TW-4): NEW.
@@ -13,6 +14,7 @@
 //! - 2026-11-18T12:51:00Z @AI(typewright-v1 TW-11 L10, the owner's ruling 2026-11-18 "Yes, spell it unknown"): `ts_type` is `Some(TsType::Unknown)`; the test's expected value, name and justification follow (the model can now spell the type).
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the narrowing doors named in place of the removed `Block::if_unknown_function`; docs only.
 
 /// TypeScript's `unknown`.
 #[derive(Debug)]

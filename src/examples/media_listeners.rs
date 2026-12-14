@@ -9,13 +9,15 @@
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the `ended` listener narrows the page's hook to the declared contract `media_hook::MediaHook` and calls its `done` export with the event, inside a `try` whose empty `catch` keeps a page with no hook quiet; the untyped call and its `DONE` constant are gone.
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): the `try` is gone: the hook is narrowed by `narrow_or_null` (`null` when the page has no hook that meets the contract), `guard_not_null` returns on `null`, and `hook.done(event)` is called outside any `try`, so an error the page's `done` throws escapes the listener as it did before Phase B.
 
 /// Two generic media listeners (`ended` and `play`), built ONLY through the typed layer.
 ///
 /// Together they use every narrowing form and member the typed layer has: a compound early-return guard,
-/// `if (x instanceof C)`, `x === null || ...`, `Reflect.get(globalThis, key)` narrowed by `instanceof Function`
-/// and called through the visible untyped escape, `contains`, `focus`, and the document's
-/// `fullscreenElement`, `activeElement` and `exitFullscreen`.
+/// `if (x instanceof C)`, `x === null || ...`, `Reflect.get(globalThis, key)` narrowed to the declared contract
+/// `MediaHook` without a throw (`narrow_or_null`), returning on `null`, and its `done` export called, `contains`,
+/// `focus`, and the document's `fullscreenElement`, `activeElement` and `exitFullscreen`.
 pub fn media_listeners() -> std::result::Result<
   crate::domain::ts_module::module::TsModule,
   crate::error::build_error::BuildError,
@@ -30,8 +32,6 @@ pub fn media_listeners() -> std::result::Result<
       let link_selector = b.constant("LINK", &link_selector)?;
       let key = b.string("hook");
       let key = b.constant("KEY", &key)?;
-      let done = b.string("done");
-      let done = b.constant("DONE", &done)?;
       let document = b.document();
       let global = b.global_this();
       b.add_event_listener(
@@ -64,11 +64,10 @@ pub fn media_listeners() -> std::result::Result<
           let on = h.boolean(true);
           target.set_muted(h, &on)?;
           let looked = h.reflect_get(&global, &key)?;
-          let hook = h.constant("hook", &looked)?;
-          h.if_unknown_function(&hook, |h, function| {
-            let call = function.call_untyped(&[done.untyped(), event.untyped()]);
-            h.run(&call)
-          })
+          let hook = looked.narrow_or_null::<crate::examples::media_hook::MediaHook>(h, "hook")?;
+          let hook = h.guard_not_null(&hook)?;
+          let done = hook.export::<crate::examples::media_hook::Done>()?;
+          h.run(&done.call1(event))
         },
       )?;
       b.add_event_listener(

@@ -1,0 +1,5 @@
+error[E0599]: no method named `if_unknown_function` found for mutable reference `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>` in the current scope
+  --> tests/ui/typed/untyped_escape_narrowing.rs:16:9
+   |
+16 |       b.if_unknown_function(&hook, |_, _| std::result::Result::Ok(()))
+   |         ^^^^^^^^^^^^^^^^^^^ method not found in `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>`

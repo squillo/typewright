@@ -11,9 +11,9 @@
 //!
 //! What is deliberately not here: `any`, `as`, `!`, a caller-supplied type argument, a mutable
 //! binding (so narrowing cannot be invalidated by assignment). The one exception is the sealed timer
-//! cell (`timer_cell`), whose value is never an `Ex`, so nothing narrows it. A `Function` exists only as what an
-//! `unknown` is narrowed to, and is called only through the visible escape `UntypedArg`. See the PRD's
-//! sound-subset section.
+//! cell (`timer_cell`), whose value is never an `Ex`, so nothing narrows it. There is no untyped call: foreign code
+//! is reached only through a contract the consumer declares (`module_contract`, checked by `Ex<Unknown>::narrow`).
+//! See the PRD's sound-subset section.
 //!
 //! Revision History
 //! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "Also dynamic and ID refs"): Share checked labels with whole-control construction.
@@ -80,6 +80,8 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the state record (G21), appended last: `state_carrier`, `state_mark`, `state_value`, `state_places`, `state_field`, `state_shape`, `state_literal`, `state_decl`, `state` and `state_record`, and `no_timeout`.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `negate_number`, appended last: `-x` of a number.
 //! - 2026-12-12T16:58:47Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `contract_declaration`, appended last: the `.d.ts` of a module a consumer's contract describes, which the strict TypeScript check reads beside a program that imports it.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `untyped_arg` removed: the untyped escape is retired, and foreign code is reached only through a declared contract.
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `narrow_or_null`, appended last: the non-throwing contract check, `null` when a value does not meet its contract.
 
 pub mod any_function;
 pub mod block;
@@ -114,7 +116,6 @@ pub mod ts_string;
 pub mod ts_void;
 pub mod ty;
 pub mod unknown;
-pub mod untyped_arg;
 pub mod var;
 
 // typewright-v1 W6 landing (2026-11-08): the two transition events, appended LAST.
@@ -576,3 +577,5 @@ mod no_timeout;
 mod negate_number;
 // `contract_declaration`: the declaration file of a module a consumer's contract describes.
 pub mod contract_declaration;
+// `Ex<Unknown>::narrow_or_null`: a contract check that binds `null` instead of throwing.
+mod narrow_or_null;

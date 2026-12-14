@@ -1,0 +1,5 @@
+error[E0599]: no method named `call_untyped` found for reference `&Ex<'s, typewright::rust::unknown::Unknown>` in the current scope
+ --> tests/ui/typed/untyped_escape_call.rs:8:16
+  |
+8 |   let _ = hook.call_untyped(&[]);
+  |                ^^^^^^^^^^^^ method not found in `&Ex<'s, typewright::rust::unknown::Unknown>`

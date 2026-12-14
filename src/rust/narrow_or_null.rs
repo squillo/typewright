@@ -1,0 +1,102 @@
+//! `Ex<Unknown>::narrow_or_null`: a value checked against a consumer's contract without a throw, bound to `null` when
+//! it does not meet it.
+//!
+//! Revision History
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): NEW. The non-throwing door: the same run-time check as `narrow` (`contract_mismatch`), and `null` in place of the throw, so no `try` is needed around it and nothing a call through it throws is swallowed.
+
+impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
+  /// `const t = self;`, then `const name = typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !==
+  /// "function" || … ? null : (t as { … });` over every export `C` lists: the namespace typed by `C`, or `null` when
+  /// the value does not meet `C`. It never throws. The result is `Nullable`, so no export is read until null is ruled
+  /// out (`Block::guard_not_null`).
+  ///
+  /// ```
+  /// struct Page;
+  ///
+  /// impl typewright::rust::module_contract::ModuleContract for Page {
+  ///   fn exports() -> std::vec::Vec<typewright::rust::export_spec::ExportSpec> {
+  ///     std::vec![typewright::rust::export_spec::ExportSpec::of::<Ready>()]
+  ///   }
+  /// }
+  ///
+  /// struct Ready;
+  ///
+  /// impl typewright::rust::module_export::ModuleExport for Ready {
+  ///   type Contract = Page;
+  ///   type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+  ///   const NAME: &'static str = "ready";
+  /// }
+  ///
+  /// let module = typewright::rust::script::Script::iife(
+  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  ///   |b| {
+  ///     let global = b.global_this();
+  ///     let key = b.string("page");
+  ///     let looked = b.reflect_get(&global, &key)?;
+  ///     let page = looked.narrow_or_null::<Page>(b, "page")?;
+  ///     let page = b.guard_not_null(&page)?;
+  ///     b.run(&page.export::<Ready>()?.call0())
+  ///   },
+  /// )?;
+  /// std::assert_eq!(
+  ///   typewright::domain::compile_native::compile_native(&module).ts(),
+  ///   "(function () {\n  const typewright$held0 = Reflect.get(globalThis, 'page');\n  const page = typeof \
+  ///    typewright$held0 !== 'object' || typewright$held0 === null || typeof Reflect.get(typewright$held0, 'ready') \
+  ///    !== 'function' ? null : (typewright$held0 as { ready: () => void });\n  if (page === null) {\n    return;\n  \
+  ///    }\n  page.ready();\n})();\n"
+  /// );
+  /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
+  /// ```
+  ///
+  /// Reading an export before null is ruled out does not compile:
+  ///
+  /// ```compile_fail,E0599
+  /// fn call<'s>(
+  ///   b: &mut typewright::rust::block::Block<
+  ///     's,
+  ///     '_,
+  ///     typewright::rust::ts_void::TsVoid,
+  ///     typewright::rust::in_page::InPage,
+  ///   >,
+  ///   looked: &typewright::rust::ex::Ex<'s, typewright::rust::unknown::Unknown>,
+  /// ) -> std::result::Result<(), typewright::error::build_error::BuildError> {
+  ///   let hook = looked.narrow_or_null::<typewright::examples::media_hook::MediaHook>(b, "hook")?;
+  ///   let done = hook.export::<typewright::examples::media_hook::Done>()?;
+  ///   std::result::Result::Ok(())
+  /// }
+  /// ```
+  ///
+  /// # Errors
+  ///
+  /// `Unannotatable` when an export's parameter or result has no spelling; `Redeclared` while the script holds
+  /// `Reflect`, or when `name` is taken; `OutOfScope` when `self` reads a closed declaration.
+  pub fn narrow_or_null<C: crate::rust::module_contract::ModuleContract>(
+    &self,
+    b: &mut crate::rust::block::Block<
+      's,
+      '_,
+      impl crate::rust::ty::Ty,
+      impl crate::rust::place::Place,
+    >,
+    name: &(impl crate::rust::binding_name::BindingName + ?Sized),
+  ) -> std::result::Result<
+    crate::rust::var::Var<
+      's,
+      crate::rust::nullable::Nullable<crate::rust::namespace::Namespace<C>>,
+    >,
+    crate::error::build_error::BuildError,
+  > {
+    type Expr = crate::domain::ts_module::expr::Expr;
+    let ty = <crate::rust::namespace::Namespace<C> as crate::rust::ty::Ty>::ts_type().ok_or_else(
+      || crate::error::build_error::BuildError::Unannotatable {
+        ident: std::string::String::from(std::any::type_name::<C>()),
+      },
+    )?;
+    b.scope.check(self.refs())?;
+    let (value, mismatch, refs) = self.contract_mismatch::<C>(b)?;
+    let namespace = Expr::as_type(value.expr().clone(), ty);
+    let chosen = Expr::conditional(mismatch, Expr::null(), namespace);
+    b.constant(name, &crate::rust::ex::Ex::from_parts(chosen, refs))
+  }
+}

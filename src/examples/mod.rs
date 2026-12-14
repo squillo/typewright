@@ -46,6 +46,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:31:17Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared_item`, `shared_page` and `shared_load`, appended last with `ts-rs`: a data model that ts-rs declares and the serde trace decodes, and a program that imports its declarations.
 //! - 2026-12-10T13:21:34Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `fn_calls`, `negation`, `port_map` and `toggle_read`, appended last: the typed programs of G11, G12, G14 and G15, shared by their byte pins and their Boa vectors.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `media_hook`, appended last: the page hook contract `media_listeners` narrows its hook to.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -119,3 +120,5 @@ pub mod negation;
 pub mod port_map;
 // G15: the popup's toggle, an own field read by a run-time key and guarded as a boolean.
 pub mod toggle_read;
+// The media listeners' consumer-declared page hook contract.
+pub mod media_hook;

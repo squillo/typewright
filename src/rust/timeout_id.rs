@@ -13,13 +13,13 @@
 //! any marker, so they hold ids too, and whatever reads one back gives a `TimeoutId`, never a `number`. It is not
 //! `NonNull`, so there is no `TimeoutId | null` or `TimeoutId | undefined` (the guarded reads that would give one,
 //! `record_get`, `TsMap::get` and `TsArray::index`, are not offered), no value arrow returns one, and no promise
-//! settles to one. Like every value, it can be passed to a narrowed `Function` as `id.untyped()`, the visible
-//! escape a reader sees at the call.
+//! settles to one.
 //!
 //! Revision History
 //! - 2026-12-01T19:04:23Z @AI(typewright-v1 tour gap G5, on the owner's ruling "Arrow-only, sealed id (Recommended)"): NEW.
 //! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the sentence on passing an id through the untyped escape removed with the escape; docs only.
 
 /// The id of a timeout, spelled `number` as lib.dom.d.ts spells it.
 #[derive(Debug)]

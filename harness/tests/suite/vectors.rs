@@ -27,6 +27,8 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the three-function cycle through forward handles runs to its depth and stops; appended LAST.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): a state record is written in place by an arrow and read back; appended LAST.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): bounded self-recursion runs to its bounds, one cap hit, and `slice` keeps its edges; appended LAST.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the media listeners' page hook is an object, `globalThis.hook = { done: (event) => { … } }`, the shape the declared contract `MediaHook` checks; its `done` records what it was called as and the event's type, so the vector still reads `hook_what` `"done"` and `hook_type` `"ended"`. The no-hook vector also runs a bare function and an object whose `done` is not a function as the hook: the contract check throws inside the listener's `try`, and nothing is called or escapes.
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): the no-hook vector's four cases now pass through the non-throwing check (`hook` is `null` and the listener returns); `ended_lets_an_error_the_pages_done_throws_escape_the_listener`, appended last: an error the page's `done` throws fails the session at its kickoff, so nothing swallows it.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -459,30 +461,34 @@ fn listener_page(
   std::result::Result::Ok(page)
 }
 
-/// A hook the listener calls: records its arguments.
+/// The page's hook, an object whose `done` entry the listener calls (the contract `MediaHook`): `done` records what it
+/// was called as and the type of the event it was given.
 fn recording_hook() -> std::result::Result<Stmt, Failure> {
   crate::common::set_global(
     "hook",
-    arrow(
-      &["what", "event"],
-      std::vec![
-        crate::common::set_global("hook_what", crate::common::name("what")?)?,
-        crate::common::set_global(
-          "hook_type",
-          crate::common::dot(crate::common::name("event")?, "type")?
-        )?,
-      ],
-    )?,
+    Expr::object(std::vec![(
+      "done",
+      arrow(
+        &["event"],
+        std::vec![
+          crate::common::set_global("hook_what", crate::common::text("done"))?,
+          crate::common::set_global(
+            "hook_type",
+            crate::common::dot(crate::common::name("event")?, "type")?
+          )?,
+        ],
+      )?
+    )])?,
   )
 }
 
 #[test]
 fn ended_mutes_the_video_and_calls_the_hook_with_the_event_only_for_a_video_in_the_area()
 -> std::result::Result<(), Failure> {
-  // Vectors: `ended` on the video in the area mutes it and calls the hook with ("done", the event); on a
-  // video outside the area, and on the area div itself, nothing happens and the hook is not called.
-  // Justification: the listener's two guards (`instanceof HTMLVideoElement`, `closest(AREA) !== null`) and
-  // its `Reflect.get(globalThis, KEY)` call, as the shipped hero's `ended` listener does.
+  // Vectors: `ended` on the video in the area mutes it and calls the hook's `done` with the event; on a video outside
+  // the area, and on the area div itself, nothing happens and the hook is not called.
+  // Justification: the listener's two guards (`instanceof HTMLVideoElement`, `closest(AREA) !== null`) and its hook,
+  // read by `Reflect.get(globalThis, KEY)` and narrowed to the declared contract before `done` is called.
   let ended = typewright::domain::vectors::dom_event::DomEvent::MediaEnded;
   let hooked = std::vec![
     (
@@ -526,10 +532,11 @@ fn ended_mutes_the_video_and_calls_the_hook_with_the_event_only_for_a_video_in_t
 
 #[test]
 fn ended_with_no_usable_hook_still_mutes_and_calls_nothing() -> std::result::Result<(), Failure> {
-  // Vectors: no `hook` global, and a `hook` that is a string: `instanceof Function` is false, so nothing
-  // is called, nothing throws, and the video is still muted.
-  // Justification: the narrowing `if (hook instanceof Function)` is the only thing between a missing hook
-  // and a TypeError.
+  // Vectors: no `hook` global, a `hook` that is a string, one that is a bare function, and an object whose `done` is
+  // not a function: the contract check binds `hook` to `null` and the listener returns, so nothing is called, nothing
+  // throws, and the video is still muted.
+  // Justification: the non-throwing check and the return on `null` are the only things between a page without the
+  // hook and a TypeError that escapes the listener (the harness fails a session whose listener throws).
   let ended = typewright::domain::vectors::dom_event::DomEvent::MediaEnded;
   let muted = std::vec![
     (
@@ -553,6 +560,38 @@ fn ended_with_no_usable_hook_still_mutes_and_calls_nothing() -> std::result::Res
         std::vec![crate::common::set_global(
           "hook",
           crate::common::text("not a function")
+        )?]
+      )?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?],
+      muted.clone()
+    )?,
+    vector(
+      "ended, hook is a bare function",
+      listener_page(
+        true,
+        std::vec![crate::common::set_global(
+          "hook",
+          arrow(
+            &["event"],
+            std::vec![crate::common::set_global(
+              "hook_what",
+              crate::common::text("done")
+            )?],
+          )?
+        )?]
+      )?,
+      media_listeners()?,
+      std::vec![dispatch("vid", ended)?],
+      muted.clone()
+    )?,
+    vector(
+      "ended, hook's done is not a function",
+      listener_page(
+        true,
+        std::vec![crate::common::set_global(
+          "hook",
+          Expr::object(std::vec![("done", crate::common::text("not a function"))])?
         )?]
       )?,
       media_listeners()?,
@@ -1513,4 +1552,48 @@ fn slice_keeps_its_edges_and_leaves_the_array_as_it_was() -> std::result::Result
       (&["kept"], json(serde_json::json!(["c", "d"]))),
     ]
   )?])
+}
+
+#[test]
+fn ended_lets_an_error_the_pages_done_throws_escape_the_listener()
+-> std::result::Result<(), Failure> {
+  // Test: a page whose `hook.done` throws `new Error("the page's done failed")`: `ended` on the video in the area
+  // fails the session at the kickoff that dispatched it, with that error's message.
+  // Justification: the contract check binds `null` instead of throwing, so no `try` stands around the call, and an
+  // error the page's own code throws is never swallowed: it escapes the listener, as it did before the contract
+  // (the harness fails a session whose listener throws).
+  let throwing_hook = crate::common::set_global(
+    "hook",
+    Expr::object(std::vec![(
+      "done",
+      arrow(
+        &["event"],
+        std::vec![Stmt::Throw(Expr::construct(
+          crate::common::name("Error")?,
+          std::vec![crate::common::text("the page's done failed")],
+        ))],
+      )?
+    )])?,
+  )?;
+  let built = vector(
+    "ended, the page's done throws",
+    listener_page(true, std::vec![throwing_hook])?,
+    media_listeners()?,
+    std::vec![dispatch(
+      "vid",
+      typewright::domain::vectors::dom_event::DomEvent::MediaEnded
+    )?],
+    std::vec![],
+  )?;
+  match typewright_boa::run_session::run_session(&built.session) {
+    std::result::Result::Err(typewright_boa::harness_error::HarnessError::ScriptFailed {
+      stage,
+      message,
+    }) => {
+      std::assert_eq!(stage, "kickoff 0");
+      std::assert!(message.contains("the page's done failed"), "{message}");
+    }
+    other => std::panic!("expected the page's error to escape at kickoff 0, got {other:?}"),
+  }
+  std::result::Result::Ok(())
 }

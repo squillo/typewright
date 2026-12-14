@@ -1,0 +1,5 @@
+error[E0599]: no method named `untyped` found for reference `&Ex<'s, TsString>` in the current scope
+ --> tests/ui/typed/untyped_escape_argument.rs:8:17
+  |
+8 |   let _ = value.untyped();
+  |                 ^^^^^^^ method not found in `&Ex<'s, TsString>`

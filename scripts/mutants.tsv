@@ -51,7 +51,6 @@ E07-ended-never-mutes	src/examples/media_listeners.rs	target.set_muted(h, &on)?;
 E08-play-never-pauses	src/examples/media_listeners.rs	h.run(&target.pause()?)?;	std::result::Result::<(), crate::error::build_error::BuildError>::Ok(())?;	1	-
 E09-ended-never-focuses	src/examples/media_listeners.rs	              h.run(&element.focus()?)	              std::result::Result::Ok(std::mem::drop((h, element)))	1	-
 E10-ended-exits-wrong-slot	src/examples/media_listeners.rs	document.exit_fullscreen()?	document.exit_picture_in_picture()?	1	-
-E11-hook-arguments-swapped	src/examples/media_listeners.rs	function.call_untyped(&[done.untyped(), event.untyped()])	function.call_untyped(&[event.untyped(), done.untyped()])	1	-
 E12-play-polarity-flipped	src/examples/media_listeners.rs	strict_ne_value(&open)	strict_eq_value(&open)	1	-
 E13-gate-joins-with-or	src/examples/primary_click_gate.rs	let both = primary.and(&covers);	let both = primary.or(&covers);	1	-
 E14-gate-button-inequality	src/examples/primary_click_gate.rs	let primary = event.button()?.strict_eq(&zero);	let primary = event.button()?.strict_ne(&zero);	1	-
@@ -73,3 +72,8 @@ P12-a-pattern-rest-prints-no-dots	src/domain/ts_module/pattern_printer.rs	writer
 P13-a-hole-is-dropped-from-an-array-pattern	src/domain/ts_module/pattern_printer.rs	for (index, element) in elements.iter().enumerate() {	for (index, element) in elements.iter().filter(|element| element.is_some()).enumerate() {	1	-
 P14-a-pattern-default-is-dropped	src/domain/ts_module/pattern_printer.rs	if let std::option::Option::Some(value) = default {	if let std::option::Option::Some(value) = default.filter(|_| false) {	1	-
 P15-a-renamed-property-prints-short	src/domain/ts_module/pattern_printer.rs	if !short {	if false {	1	-
+E30-hook-never-called	src/examples/media_listeners.rs	h.run(&done.call1(event))	std::result::Result::Ok(std::mem::drop(done))	1	-
+E32-hook-contract-names-another-export	src/examples/media_hook.rs	const NAME: &'static str = "done";	const NAME: &'static str = "ended";	1	-
+T33-the-null-guard-never-returns	src/rust/block.rs	    self.push_early_return(test.expr().clone(), test.refs())?;	    let _ = &test;	1	-
+T34-the-contract-door-binds-null-on-a-match	src/rust/narrow_or_null.rs	Expr::conditional(mismatch, Expr::null(), namespace)	Expr::conditional(mismatch, namespace, Expr::null())	1	-
+T35-the-contract-door-never-binds-null	src/rust/narrow_or_null.rs	Expr::conditional(mismatch, Expr::null(), namespace)	Expr::conditional(Expr::boolean(false), Expr::null(), namespace)	1	-

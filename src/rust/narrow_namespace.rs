@@ -1,8 +1,11 @@
-//! `Ex<Unknown>::narrow`: a dynamically imported module's namespace, checked against a consumer's contract.
+//! `Ex<Unknown>::narrow`: a dynamically imported module's namespace, or a global the page sets, checked against a
+//! consumer's contract: the one way foreign code is called.
 //!
 //! Revision History
 //! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-12T22:10:17Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the summary names a global the page sets as well as a module, now that the untyped escape is retired; docs only.
+//! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `contract_mismatch`, appended last in the impl: the held `const` and the test that a value does not meet its contract, moved out of `narrow` so `narrow_or_null` builds the same check; `narrow` prints the same bytes.
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   /// `const t = self;`, then `if (typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !==
@@ -35,6 +38,47 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
     )?;
     b.scope.check(self.refs())?;
     let error = b.scope.ambient("TypeError")?;
+    let (value, test, read_by_test) = self.contract_mismatch::<C>(b)?;
+    let read = || value.expr().clone();
+    let refs = [&read_by_test[..], std::slice::from_ref(&error)].concat();
+    b.push(
+      crate::domain::ts_module::stmt::Stmt::If {
+        test,
+        consequent: std::vec![crate::domain::ts_module::stmt::Stmt::Throw(
+          Expr::construct(
+            Expr::ident(error.name().clone()),
+            std::vec![Expr::string("module contract")],
+          )
+        )],
+        alternate: std::option::Option::None,
+      },
+      &refs,
+    )?;
+    let checked = crate::rust::ex::Ex::from_parts(Expr::as_type(read(), ty), value.refs().to_vec());
+    b.constant(name, &checked)
+  }
+
+  /// `const t = self;`, a fresh held name, pushed into `b`; then the test that `t` does NOT meet `C`:
+  /// `typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !== "function" || …` over every export
+  /// `C` lists. Gives `t`, the test and its reads (`t` and `Reflect`). The caller has checked `self`'s reads. Shared
+  /// by `narrow`, which throws on the test, and `narrow_or_null`, which binds `null` on it.
+  pub(crate) fn contract_mismatch<C: crate::rust::module_contract::ModuleContract>(
+    &self,
+    b: &mut crate::rust::block::Block<
+      's,
+      '_,
+      impl crate::rust::ty::Ty,
+      impl crate::rust::place::Place,
+    >,
+  ) -> std::result::Result<
+    (
+      crate::rust::var::Var<'s, crate::rust::unknown::Unknown>,
+      crate::domain::ts_module::expr::Expr,
+      std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+    ),
+    crate::error::build_error::BuildError,
+  > {
+    type Expr = crate::domain::ts_module::expr::Expr;
     let reflect = b.scope.reflect_ref();
     let mut suffix = 0u64;
     let (held, id) = loop {
@@ -89,26 +133,7 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
         ),
       );
     }
-    let refs = [
-      value.refs(),
-      std::slice::from_ref(&reflect),
-      std::slice::from_ref(&error),
-    ]
-    .concat();
-    b.push(
-      crate::domain::ts_module::stmt::Stmt::If {
-        test,
-        consequent: std::vec![crate::domain::ts_module::stmt::Stmt::Throw(
-          Expr::construct(
-            Expr::ident(error.name().clone()),
-            std::vec![Expr::string("module contract")],
-          )
-        )],
-        alternate: std::option::Option::None,
-      },
-      &refs,
-    )?;
-    let checked = crate::rust::ex::Ex::from_parts(Expr::as_type(read(), ty), value.refs().to_vec());
-    b.constant(name, &checked)
+    let refs = [value.refs(), std::slice::from_ref(&reflect)].concat();
+    std::result::Result::Ok((value, test, refs))
   }
 }

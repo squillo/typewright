@@ -74,6 +74,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `statements`, appended last: the statements built so far, which `Block::define` reads to refuse one that could run code before a forward function's body exists; no behaviour changed.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `parameter` annotates a type with no plain spelling by its `local_spelling` and registers the declarations it names (a state record holding a decoded record, a nullable decoded record); no printed byte of an existing program changes.
+//! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `if_unknown_function` removed: it only fed the retired untyped call, and a value read from the page is narrowed by a declared contract (`Ex<Unknown>::narrow`) instead.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -170,48 +171,6 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       std::result::Result::Ok(inner.stmts)
     })?;
     let mut refs = subject.refs().to_vec();
-    refs.extend(free);
-    self.push(
-      crate::domain::ts_module::stmt::Stmt::If {
-        test,
-        consequent,
-        alternate: std::option::Option::None,
-      },
-      &refs,
-    )
-  }
-
-  /// `if (subject instanceof Function) { body }`: `body` gets `subject` as a `Function`, in its own
-  /// scope only.
-  pub fn if_unknown_function<F>(
-    &mut self,
-    subject: &crate::rust::var::Var<'s, crate::rust::unknown::Unknown>,
-    then: F,
-  ) -> std::result::Result<(), crate::error::build_error::BuildError>
-  where
-    F: FnOnce(
-      &mut Block<'s, '_, R, At>,
-      &crate::rust::var::Var<'s, crate::rust::any_function::AnyFunction>,
-    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
-  {
-    self.scope.check(subject.refs())?;
-    let function = self.scope.function_ref();
-    let test = crate::domain::ts_module::expr::Expr::binary(
-      crate::domain::ts_module::binary_op::BinaryOp::InstanceOf,
-      subject.expr().clone(),
-      crate::domain::ts_module::expr::Expr::ident(function.name().clone()),
-    );
-    let name = subject.name().clone();
-    let (consequent, free) = self.framed(|me| {
-      let alias = me.scope.alias();
-      let narrowed: crate::rust::var::Var<'s, crate::rust::any_function::AnyFunction> =
-        crate::rust::var::Var::declared(name, alias);
-      let mut inner = me.child::<R>();
-      then(&mut inner, &narrowed)?;
-      std::result::Result::Ok(inner.stmts)
-    })?;
-    let mut refs = subject.refs().to_vec();
-    refs.push(function);
     refs.extend(free);
     self.push(
       crate::domain::ts_module::stmt::Stmt::If {
