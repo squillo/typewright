@@ -10,6 +10,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): NEW.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): each function built through `Block::forward`, its closure returning the body the gap built; the same program, byte for byte.
 
 typewright::state_record! {
   /// Where the counted walk is, and how many hops it made.
@@ -45,36 +46,36 @@ pub fn program() -> std::result::Result<
       let queue = b.constant("queue", &b.array(&b.string("a"), &[])?)?;
       let visited = b.constant("visited", &b.array(&b.string("start"), &[])?)?;
       let fixed = b.constant("fixed", &b.array(&b.string("x"), &[&b.string("y")])?)?;
-      let climb = b.forward::<Step>("climb")?;
-      let body = b.void_arrow1::<Number, _>("depth", |b, depth| {
-        b.if_(&depth.strict_eq(&b.number(0.0)), |b| b.bail())?;
-        let fields = cursor.places()?;
-        let node = b.constant("node", &fields.node.get())?;
-        let node = b.guard_not_null(&node)?;
-        let parent = typewright::rust::dom::core::node::NodeMembers::parent_node(&*node)?;
-        b.set_field(&fields.node, &parent)?;
-        b.set_field(&fields.hops, &fields.hops.get().plus_number(&b.number(1.0)))?;
-        b.run(&climb.call1(&depth.plus_number(&b.number(-1.0))))
+      let climb = b.forward::<Step, _>("climb", |gap, climb| {
+        gap.void_arrow1::<Number, _>("depth", |b, depth| {
+          b.if_(&depth.strict_eq(&b.number(0.0)), |b| b.bail())?;
+          let fields = cursor.places()?;
+          let node = b.constant("node", &fields.node.get())?;
+          let node = b.guard_not_null(&node)?;
+          let parent = typewright::rust::dom::core::node::NodeMembers::parent_node(&*node)?;
+          b.set_field(&fields.node, &parent)?;
+          b.set_field(&fields.hops, &fields.hops.get().plus_number(&b.number(1.0)))?;
+          b.run(&climb.call1(&depth.plus_number(&b.number(-1.0))))
+        })
       })?;
-      let climb = b.define(climb, &body)?;
-      let flood = b.forward::<Step>("flood")?;
-      let body = b.void_arrow1::<Number, _>("head", |b, head| {
-        b.if_(&head.strict_eq(&b.number(4.0)), |b| b.bail())?;
-        let item = b.constant("item", &queue.index(head))?;
-        let item = b.guard_defined(&item)?;
-        b.run(&queue.push(&item.concat(&b.string(">")))?)?;
-        b.run(&flood.call1(&head.plus_number(&b.number(1.0))))
+      let flood = b.forward::<Step, _>("flood", |gap, flood| {
+        gap.void_arrow1::<Number, _>("head", |b, head| {
+          b.if_(&head.strict_eq(&b.number(4.0)), |b| b.bail())?;
+          let item = b.constant("item", &queue.index(head))?;
+          let item = b.guard_defined(&item)?;
+          b.run(&queue.push(&item.concat(&b.string(">")))?)?;
+          b.run(&flood.call1(&head.plus_number(&b.number(1.0))))
+        })
       })?;
-      let flood = b.define(flood, &body)?;
-      let scan = b.forward::<Step>("scan")?;
-      let body = b.void_arrow1::<Number, _>("head", |b, head| {
-        b.if_(&head.strict_eq(&b.number(4.0)), |b| b.bail())?;
-        let item = b.constant("item", &fixed.index(head))?;
-        let item = b.guard_defined(&item)?;
-        b.run(&visited.push(&item)?)?;
-        b.run(&scan.call1(&head.plus_number(&b.number(1.0))))
+      let scan = b.forward::<Step, _>("scan", |gap, scan| {
+        gap.void_arrow1::<Number, _>("head", |b, head| {
+          b.if_(&head.strict_eq(&b.number(4.0)), |b| b.bail())?;
+          let item = b.constant("item", &fixed.index(head))?;
+          let item = b.guard_defined(&item)?;
+          b.run(&visited.push(&item)?)?;
+          b.run(&scan.call1(&head.plus_number(&b.number(1.0))))
+        })
       })?;
-      let scan = b.define(scan, &body)?;
       let fields = cursor.places()?;
       b.run(&climb.call1(&b.number(5.0)))?;
       b.constant("deep", &fields.hops.get())?;

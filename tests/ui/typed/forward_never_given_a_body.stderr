@@ -1,0 +1,24 @@
+error[E0277]: the trait bound `(): ForwardDefinition<'_, Fn1<TsNumber, TsNumber>>` is not satisfied
+  --> tests/ui/typed/forward_never_given_a_body.rs:13:30
+   |
+13 |   let _ = b.forward::<Count, _>("down", |_, _| std::result::Result::Ok(()))?;
+   |             -------          ^ the trait `ForwardDefinition<'_, Fn1<TsNumber, TsNumber>>` is not implemented for `()`
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `ForwardDefinition<'_, Fn1<TsNumber, TsNumber>>` is not implemented for `()`
+      but it is implemented for `(Lambda<'_, Fn1<TsNumber, TsNumber>>, _)`
+  --> src/rust/forward_definition.rs
+   |
+   | / impl<'s, T: crate::rust::forward_signature::ForwardSignature, X> ForwardDefinition<'s, T>
+   | |   for (crate::rust::lambda::Lambda<'s, T>, X)
+   | |_____________________________________________^
+   = help: for that trait implementation, expected `(Lambda<'_, Fn1<TsNumber, TsNumber>>, _)`, found `()`
+note: required by a bound in `rust::forward::<impl typewright::rust::block::Block<'s, 'b, R, At>>::forward`
+  --> src/rust/forward.rs
+   |
+   |   pub fn forward<T, B>(
+   |          ------- required by a bound in this associated function
+...
+   |     B: crate::rust::forward_definition::ForwardDefinition<'s, T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `rust::forward::<impl Block<'s, 'b, R, At>>::forward`

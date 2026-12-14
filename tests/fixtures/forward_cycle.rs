@@ -1,12 +1,15 @@
-//! Three top-level functions in a cycle, `ping -> pong -> pang -> ping`, built through forward handles (G20) and
+//! Three top-level functions in a cycle, `ping -> pong -> pang -> ping`, built through nested forwards (G20) and
 //! shared by the byte pins, the corpus and the Boa vector.
 //!
 //! Each function adds its name to a trail; `pang` calls `ping` with the depth one lower, and `ping` ends the trail at
 //! depth 0, so the cycle runs `depth` times and stops. `ping` and `pong` call functions that have no body yet when
-//! their own bodies are built: that is what the forward handle is for.
+//! their own bodies are built: that is what the forward handle is for. The forwards nest, `ping` in `pong`'s gap and
+//! `pong` in `pang`'s, so the innermost, `ping`, is defined and printed first; `pong`'s closure hands `ping` out with
+//! its body, and `pang`'s hands it on to the top level, which calls both `ping` and `pang`.
 //!
 //! Revision History
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): built through `Block::forward` and nested `Gap::forward`s, `ping` inside `pong` inside `pang`, each closure returning its body (and `ping`, handed out); the same program, byte for byte.
 
 pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,
@@ -19,24 +22,26 @@ pub fn program() -> std::result::Result<
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
     |b| {
-      let ping = b.forward::<Step>("ping")?;
-      let pong = b.forward::<Step>("pong")?;
-      let pang = b.forward::<Step>("pang")?;
-      let body = b.arrow1("depth", |b, depth| {
-        let last = depth.strict_eq(&b.number(0.0));
-        let on = b.string("ping>").concat(&pong.call1(depth));
-        Ok(last.choose(&b.string("end"), &on))
+      let (pang, ping) = b.forward::<Step, _>("pang", |gap, pang| {
+        let (_, ping) = gap.forward::<Step, _>("pong", |gap, pong| {
+          let ping = gap.forward::<Step, _>("ping", |gap, _| {
+            gap.arrow1("depth", |b, depth| {
+              let last = depth.strict_eq(&b.number(0.0));
+              let on = b.string("ping>").concat(&pong.call1(depth));
+              Ok(last.choose(&b.string("end"), &on))
+            })
+          })?;
+          let body = gap.arrow1("depth", |b, depth| {
+            Ok(b.string("pong>").concat(&pang.call1(depth)))
+          })?;
+          Ok((body, ping))
+        })?;
+        let body = gap.arrow1("depth", |b, depth| {
+          let lower = depth.plus_number(&b.number(-1.0));
+          Ok(b.string("pang>").concat(&ping.call1(&lower)))
+        })?;
+        Ok((body, ping))
       })?;
-      let ping = b.define(ping, &body)?;
-      let body = b.arrow1("depth", |b, depth| {
-        Ok(b.string("pong>").concat(&pang.call1(depth)))
-      })?;
-      b.define(pong, &body)?;
-      let body = b.arrow1("depth", |b, depth| {
-        let lower = depth.plus_number(&b.number(-1.0));
-        Ok(b.string("pang>").concat(&ping.call1(&lower)))
-      })?;
-      let pang = b.define(pang, &body)?;
       b.constant("trail", &ping.call1(&b.number(2.0)))?;
       b.constant("tail", &pang.call1(&b.number(1.0)))?;
       Ok(())

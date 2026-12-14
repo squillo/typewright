@@ -1,10 +1,5 @@
-error[E0382]: use of moved value: `down`
-  --> tests/ui/typed/forward_defined_twice.rs:16:12
+error[E0599]: no method named `define` found for mutable reference `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>` in the current scope
+  --> tests/ui/typed/forward_defined_twice.rs:19:5
    |
-13 |   let down = b.forward::<Count>("down")?;
-   |       ---- move occurs because `down` has type `ForwardFn<'_, Fn1<TsNumber, TsNumber>>`, which does not implement the `Copy` trait
-14 |   let body = b.arrow1("n", |_, n| std::result::Result::Ok((**n).clone()))?;
-15 |   b.define(down, &body)?;
-   |            ---- value moved here
-16 |   b.define(down, &body)?;
-   |            ^^^^ value used here after move
+19 |   b.define(down, &body)?;
+   |     ^^^^^^ method not found in `&mut typewright::rust::block::Block<'_, '_, TsVoid, InPage>`

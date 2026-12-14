@@ -1,0 +1,24 @@
+error[E0501]: cannot borrow `*b` as mutable because previous closure requires unique access
+  --> tests/ui/typed/forward_closure_reaches_no_outer_block.rs:15:11
+   |
+15 |     let _ = b.forward::<Count, _>("down", |gap, down| {
+   |             ^ -------                     ----------- closure construction occurs here
+   |             | |
+   |  ___________| first borrow later used by call
+   | |
+16 | |     b.run(&down.call1(&two))?;
+   | |     - first borrow occurs due to use of `*b` in closure
+17 | |     gap.arrow1("n", |_, n| std::result::Result::Ok((**n).clone()))
+18 | |   })?;
+   | |____^ second borrow occurs here
+
+error[E0500]: closure requires unique access to `*b` but it is already borrowed
+  --> tests/ui/typed/forward_closure_reaches_no_outer_block.rs:15:41
+   |
+15 |   let _ = b.forward::<Count, _>("down", |gap, down| {
+   |           - -------                     ^^^^^^^^^^^ closure construction occurs here
+   |           | |
+   |           | first borrow later used by call
+   |           borrow occurs here
+16 |     b.run(&down.call1(&two))?;
+   |     - second borrow occurs due to use of `*b` in closure

@@ -35,6 +35,7 @@
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared`, appended last behind the `ts-rs` feature: the ts-rs bindings of a module script.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `forwards`, a field appended last, and `at_top_level`, `open_forward`, `close_forward` and `undefined_forward`, appended last: the forward functions declared and not yet defined (`Block::forward`, `Block::define`), and whether a statement is written at the script's top level.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the `function` field and `function_ref` removed with `Block::if_unknown_function`, their one reader; the root frame still declares `Function`, so it stays an ambient name no script re-declares.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): the `forwards` field, `at_top_level`, `open_forward`, `close_forward` and `undefined_forward` removed: a forward function is declared and defined in one call (`Block::forward`), in any block, so nothing is left open and nothing asks where a statement is.
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -57,9 +58,6 @@ pub(crate) struct Scope<'s> {
   /// classic IIFE, which cannot import. Appended last.
   #[cfg(feature = "ts-rs")]
   pub(crate) shared: std::option::Option<crate::rust::serde_trace::ts_rs_bindings::TsRsBindings>,
-  /// The forward functions declared (`Block::forward`) and not yet defined (`Block::define`), in declaration order.
-  /// Appended last.
-  forwards: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
 }
 
 impl<'s> Scope<'s> {
@@ -114,7 +112,6 @@ impl<'s> Scope<'s> {
       environment,
       #[cfg(feature = "ts-rs")]
       shared: std::option::Option::None,
-      forwards: std::vec::Vec::new(),
     })
   }
 
@@ -293,27 +290,6 @@ impl<'s> Scope<'s> {
   /// Only reads committed to the root body contribute a source to the policy.
   pub(crate) fn script_urls(&self) -> std::vec::Vec<&'static str> {
     self.frames[0].script_urls()
-  }
-
-  /// Whether the innermost frame is the root's: a statement written now is a statement of the script's own function
-  /// body, its top level.
-  pub(crate) fn at_top_level(&self) -> bool {
-    self.frames.len() == 1
-  }
-
-  /// Records `forward` as a forward function declared and not yet defined.
-  pub(crate) fn open_forward(&mut self, forward: crate::rust::decl_ref::DeclRef) {
-    self.forwards.push(forward);
-  }
-
-  /// Records that the forward function `id` is defined.
-  pub(crate) fn close_forward(&mut self, id: crate::rust::decl_id::DeclId) {
-    self.forwards.retain(|open| open.id() != id);
-  }
-
-  /// The first forward function declared and not yet defined, if any.
-  pub(crate) fn undefined_forward(&self) -> std::option::Option<&crate::rust::decl_ref::DeclRef> {
-    self.forwards.first()
   }
 }
 

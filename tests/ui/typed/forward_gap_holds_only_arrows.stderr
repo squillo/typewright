@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/forward_gap_holds_only_arrows.rs:16:27
+   |
+16 |     gap.constant("early", &down.call1(&two))?;
+   |         --------          ^^^^^^^^^^^^^^^^^ expected `&Lambda<'_, _>`, found `&Ex<'_, TsNumber>`
+   |         |
+   |         arguments to this method are incorrect
+   |
+   = note: expected reference `&Lambda<'_, _>`
+              found reference `&Ex<'_, TsNumber>`
+note: method defined here
+  --> src/rust/gap.rs
+   |
+   |   pub fn constant<T: crate::rust::ty::Ty>(
+   |          ^^^^^^^^

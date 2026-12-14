@@ -1,0 +1,5 @@
+error[E0599]: no method named `run` found for mutable reference `&mut Gap<'_, '_, InPage>` in the current scope
+  --> tests/ui/typed/forward_gap_runs_no_code.rs:16:9
+   |
+16 |     gap.run(&down.call1(&two))?;
+   |         ^^^ method not found in `&mut Gap<'_, '_, InPage>`

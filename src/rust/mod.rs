@@ -83,6 +83,7 @@
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `untyped_arg` removed: the untyped escape is retired, and foreign code is reached only through a declared contract.
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `narrow_or_null`, appended last: the non-throwing contract check, `null` when a value does not meet its contract.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `valid_hook_name`, `script_url_macro`, `hook_contract_macro` and `hook_entry_macro`, appended last: the `const fn` check of a hook name, and the three sealed macros, the only implementations of `ScriptUrl`, `HookContract` and `HookEntry`.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `forward` is private (it holds `Block::forward` only; `ForwardFn` is gone); `lambda`, `forward_definition`, `gap` and `gap_arrow`, appended last: a forward function's body, what its closure returns, where the body is built and what building its arrow gives.
 
 pub mod any_function;
 pub mod block;
@@ -550,8 +551,8 @@ mod json_field_at;
 mod whitespace_ops;
 // `ForwardSignature`: the function markers a forward function may have.
 pub mod forward_signature;
-// `ForwardFn<'s, T>` and `Block::forward`/`Block::define`: a top-level function declared before its body.
-pub mod forward;
+// `Block::forward`: a function declared before its body, its body built in a `Gap` and returned by the closure.
+mod forward;
 // `StateCarrier`: what a state record's fields hold for one use of its struct.
 pub mod state_carrier;
 // `StateMark`: the carrier of a state record's declaration.
@@ -588,3 +589,11 @@ mod script_url_macro;
 mod hook_contract_macro;
 // `hook_entry!`: the only implementation of the sealed `HookEntry`.
 mod hook_entry_macro;
+// `Lambda<'s, T>`: an arrow a gap built, the only value a forward function's body can be.
+pub mod lambda;
+// `ForwardDefinition<'s, T>`: what a forward function's closure returns, its body and what it hands out.
+pub mod forward_definition;
+// `Gap<'s, 'b, At>`: where a forward function's body is built, offering nothing that runs code.
+pub mod gap;
+// `GapArrow<'s, T>`: the result of building an arrow for a forward function's body.
+pub mod gap_arrow;

@@ -46,6 +46,7 @@
 //! - 2026-12-12T17:01:22Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): declare `corpus_imports`, appended last: the directory beside the corpus holding the files a program imports (the doc names it beside the other corpus modules); and `module_declarations`, appended last: the popup's module calls get the declaration their contract prints.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `typed_backstop`, appended last: the sealed macros' backstop, a trybuild suite that BUILDS (one pass case), which the mutation judges run.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc says the crate's judges skip `typed_backstop` too, and that it is the whole judge of the `backstop` gate; no code changed.
+//! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): `typed_nested_forward`, appended last: forward functions in an `if` and in an arrow's body, byte-pinned and written to the corpus as a classic script and as a module.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -176,3 +177,6 @@ mod module_declarations;
 
 // The sealed macros' backstop: a bypassed seal still fails the build (trybuild, build mode; the judges run it).
 mod typed_backstop;
+
+// Forward functions inside an `if` and an arrow's body, printed alike as a classic script and as a module.
+mod typed_nested_forward;

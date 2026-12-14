@@ -23,6 +23,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `module_iife` (behind the `ts-rs` feature) and the private `finished`, appended last: `built` hands its new scope to `finished`, which holds the body it held (no printed byte changes); with ts-rs bindings the script is an ES module of their `import type`s and the house IIFE.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `finished` refuses a forward function declared and never defined (`BuildError::ForwardUndefined`), after the build closure and before the body is used.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `finished` no longer refuses a forward function declared and never defined: `Block::forward` takes its body in the same call, so one never defined does not compile; no printed byte changes.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -302,11 +303,6 @@ impl Script {
     let mut root = crate::rust::block::Block::root(&mut scope);
     build(&mut root)?;
     let mut body = root.into_stmts();
-    if let std::option::Option::Some(open) = scope.undefined_forward() {
-      return std::result::Result::Err(crate::error::build_error::BuildError::ForwardUndefined {
-        ident: std::string::String::from(open.name().as_str()),
-      });
-    }
     let urls = scope.script_urls();
     #[cfg(feature = "serde-trace")]
     {

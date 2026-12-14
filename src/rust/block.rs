@@ -76,6 +76,7 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `parameter` annotates a type with no plain spelling by its `local_spelling` and registers the declarations it names (a state record holding a decoded record, a nullable decoded record); no printed byte of an existing program changes.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `if_unknown_function` removed: it only fed the retired untyped call, and a value read from the page is narrowed by a declared contract (`Ex<Unknown>::narrow`) instead.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `load_script` no longer refuses a source at run time: `script_url!` checks the URL and the digest at `cargo check`, and `load_script` asserts the same `const fn` checks after monomorphization, the backstop of a source that bypassed the seal (`BuildError::InvalidScriptUrl` and `InvalidScriptIntegrity` are gone). Nothing else in this file changed.
+//! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `statements` removed (only `Block::define` read it); each arrow builder's body moves, unchanged in what it builds, into a crate-private builder of the same arrow as a `Lambda` with the parts its function declaration needs, a `GapArrow` (`void_lambda`, `void_lambda1` to `void_lambda5`, `lambda1`, `lambda2`, `async_lambda1`, `async_lambda`, `async_void_lambda`, with `void_lambda_of`, appended last), which `Gap`'s arrow builders return and the block's give as the `Ex` they gave before; `finish_value_arrow` and `async_body` give that `Lambda`; no signature of a public builder and no printed byte changes.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -99,11 +100,6 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// The statements built so far, in order.
   pub(crate) fn into_stmts(self) -> std::vec::Vec<crate::domain::ts_module::stmt::Stmt> {
     self.stmts
-  }
-
-  /// The statements built so far, in order, still in the block.
-  pub(crate) fn statements(&self) -> &[crate::domain::ts_module::stmt::Stmt] {
-    &self.stmts
   }
 
   /// The ambient `document`, in a place that has the DOM.
@@ -714,13 +710,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let (stmts, free) = self.nested::<crate::rust::ts_void::TsVoid, F>(body)?;
-    let arrow = crate::domain::ts_module::expr::Expr::arrow(
-      std::vec::Vec::new(),
-      <crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),
-      stmts,
-    );
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .void_lambda(body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// `target.addEventListener('name', (param: Event): void => { handler }, capture);`.
@@ -896,22 +888,6 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     ))
   }
 
-  /// `(params): void => { stmts }`, an arrow that reads the outer declarations in `free`.
-  fn void_arrow_of<T: crate::rust::ty::Ty>(
-    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
-    stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
-    free: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
-  ) -> crate::rust::ex::Ex<'s, T> {
-    crate::rust::ex::Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::arrow(
-        params,
-        <crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),
-        stmts,
-      ),
-      free,
-    )
-  }
-
   /// `(a: A): void => { body }`: a function of one parameter that returns nothing. The parameter is
   /// annotated from `A`; a type the model cannot spell yet is refused as `Unannotatable`.
   /// `add_event_listener` builds its listener with it.
@@ -927,13 +903,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &crate::rust::var::Var<'s, A>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let ((params, stmts), free) = self.framed(|me| {
-      let (a_param, a) = me.parameter::<A>(param)?;
-      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
-      body(&mut inner, &a)?;
-      std::result::Result::Ok((std::vec![a_param], inner.stmts))
-    })?;
-    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+    self
+      .void_lambda1(param, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// `(a: A, b: B): void => { body }`: a function of two parameters that returns nothing, named by
@@ -953,15 +925,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &crate::rust::var::Var<'s, B>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let [a_name, b_name] = params;
-    let ((params, stmts), free) = self.framed(|me| {
-      let (a_param, a) = me.parameter::<A>(a_name)?;
-      let (b_param, b) = me.parameter::<B>(b_name)?;
-      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
-      body(&mut inner, &a, &b)?;
-      std::result::Result::Ok((std::vec![a_param, b_param], inner.stmts))
-    })?;
-    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+    self
+      .void_lambda2(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// `(a: A, b: B, c: C): void => { body }`: a function of three parameters that returns nothing,
@@ -984,16 +950,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &crate::rust::var::Var<'s, C>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let [a_name, b_name, c_name] = params;
-    let ((params, stmts), free) = self.framed(|me| {
-      let (a_param, a) = me.parameter::<A>(a_name)?;
-      let (b_param, b) = me.parameter::<B>(b_name)?;
-      let (c_param, c) = me.parameter::<C>(c_name)?;
-      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
-      body(&mut inner, &a, &b, &c)?;
-      std::result::Result::Ok((std::vec![a_param, b_param, c_param], inner.stmts))
-    })?;
-    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+    self
+      .void_lambda3(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// `(a: A, b: B, c: C, d: D): void => { body }`: a function of four parameters that returns
@@ -1018,17 +977,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &crate::rust::var::Var<'s, D>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let [a_name, b_name, c_name, d_name] = params;
-    let ((params, stmts), free) = self.framed(|me| {
-      let (a_param, a) = me.parameter::<A>(a_name)?;
-      let (b_param, b) = me.parameter::<B>(b_name)?;
-      let (c_param, c) = me.parameter::<C>(c_name)?;
-      let (d_param, d) = me.parameter::<D>(d_name)?;
-      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
-      body(&mut inner, &a, &b, &c, &d)?;
-      std::result::Result::Ok((std::vec![a_param, b_param, c_param, d_param], inner.stmts))
-    })?;
-    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+    self
+      .void_lambda4(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// `(a: A, b: B, c: C, d: D, e: E): void => { body }`: a function of five parameters that returns
@@ -1058,21 +1009,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &crate::rust::var::Var<'s, E>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let [a_name, b_name, c_name, d_name, e_name] = params;
-    let ((params, stmts), free) = self.framed(|me| {
-      let (a_param, a) = me.parameter::<A>(a_name)?;
-      let (b_param, b) = me.parameter::<B>(b_name)?;
-      let (c_param, c) = me.parameter::<C>(c_name)?;
-      let (d_param, d) = me.parameter::<D>(d_name)?;
-      let (e_param, e) = me.parameter::<E>(e_name)?;
-      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
-      body(&mut inner, &a, &b, &c, &d, &e)?;
-      std::result::Result::Ok((
-        std::vec![a_param, b_param, c_param, d_param, e_param],
-        inner.stmts,
-      ))
-    })?;
-    std::result::Result::Ok(Self::void_arrow_of(params, stmts, free))
+    self
+      .void_lambda5(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// The literal `value` of a DOM string-literal type, printed as its text: `literal(AudioSampleFormat::F32)` is
@@ -1254,13 +1193,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::error::build_error::BuildError,
     >,
   {
-    let (arrow, free) = self.framed(|me| {
-      let (binding, arg) = me.parameter::<A>(param)?;
-      let mut inner = me.child::<U>();
-      let value = body(&mut inner, &arg)?;
-      inner.finish_value_arrow::<U>(std::vec![binding], value, false)
-    })?;
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .lambda1(param, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// Builds an arrow whose two parameters are bound in order and whose body gives a value of type `U`.
@@ -1282,52 +1217,31 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::error::build_error::BuildError,
     >,
   {
-    let (arrow, free) = self.framed(|me| {
-      let (first, a) = me.parameter::<A>(params[0])?;
-      let (second, b) = me.parameter::<B>(params[1])?;
-      let mut inner = me.child::<U>();
-      let value = body(&mut inner, &a, &b)?;
-      inner.finish_value_arrow::<U>(std::vec![first, second], value, false)
-    })?;
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .lambda2(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// Checks the final read before the frame closes. Only preceding statements need a block body.
-  fn finish_value_arrow<Return: crate::rust::ty::Ty>(
-    mut self,
+  fn finish_value_arrow<Return: crate::rust::ty::Ty, L: crate::rust::ty::Ty>(
+    self,
     params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
     value: crate::rust::ex::Ex<'s, R>,
     asynchronous: bool,
-  ) -> std::result::Result<
-    crate::domain::ts_module::expr::Expr,
-    crate::error::build_error::BuildError,
-  > {
+  ) -> crate::rust::gap_arrow::GapArrow<'s, L> {
     let returns =
       Return::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
         ident: std::string::String::from("return"),
       })?;
     self.scope.check(value.refs())?;
     self.scope.record_used(value.refs());
-    let result = value.expr().clone();
-    let returns = std::option::Option::Some(returns);
-    std::result::Result::Ok(if self.stmts.is_empty() {
-      if asynchronous {
-        crate::domain::ts_module::expr::Expr::async_value_arrow(params, returns, result)
-      } else {
-        crate::domain::ts_module::expr::Expr::value_arrow(params, returns, result)
-      }
-    } else {
-      self
-        .stmts
-        .push(crate::domain::ts_module::stmt::Stmt::Return(
-          std::option::Option::Some(result),
-        ));
-      if asynchronous {
-        crate::domain::ts_module::expr::Expr::async_arrow(params, returns, self.stmts)
-      } else {
-        crate::domain::ts_module::expr::Expr::arrow(params, returns, self.stmts)
-      }
-    })
+    std::result::Result::Ok(crate::rust::lambda::Lambda::value(
+      params,
+      std::option::Option::Some(returns),
+      self.stmts,
+      value.expr().clone(),
+      asynchronous,
+    ))
   }
 
   /// Builds one scoped arm per literal, in declaration order. A Rust match on the
@@ -1451,11 +1365,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::error::build_error::BuildError,
     >,
   {
-    let (arrow, free) = self.framed(|me| {
-      let (binding, arg) = me.parameter::<A>(param)?;
-      me.async_body(std::vec![binding], |inner| body(inner, &arg))
-    })?;
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .async_lambda1(param, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// Builds an async arrow with no parameters.
@@ -1472,19 +1384,17 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::error::build_error::BuildError,
     >,
   {
-    let (arrow, free) = self.framed(|me| me.async_body(std::vec![], body))?;
-    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .async_lambda(body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// Builds the body while its parameter frame is open.
-  fn async_body<U, F>(
+  fn async_body<U, F, L>(
     &mut self,
     params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
     body: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::expr::Expr,
-    crate::error::build_error::BuildError,
-  >
+  ) -> crate::rust::gap_arrow::GapArrow<'s, L>
   where
     U: crate::rust::awaited::Awaited,
     F: FnOnce(
@@ -1493,6 +1403,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::rust::ex::Ex<'s, U>,
       crate::error::build_error::BuildError,
     >,
+    L: crate::rust::ty::Ty,
   {
     let mut inner = crate::rust::async_block::AsyncBlock {
       block: self.child::<U>(),
@@ -1500,7 +1411,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let value = body(&mut inner)?;
     inner
       .block
-      .finish_value_arrow::<crate::rust::promise::Promise<U::Value>>(params, value, true)
+      .finish_value_arrow::<crate::rust::promise::Promise<U::Value>, L>(params, value, true)
   }
   /// An async effect with no parameters. Completion fulfils its promise with `undefined`.
   pub fn async_void_arrow<F>(
@@ -1515,18 +1426,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       &mut crate::rust::async_block::AsyncBlock<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let (stmts, free) = self.framed(|me| {
-      let mut inner = crate::rust::async_block::AsyncBlock { block: me.child() };
-      body(&mut inner)?;
-      Ok(inner.block.into_stmts())
-    })?;
-    let arrow = crate::domain::ts_module::expr::Expr::async_arrow(
-      std::vec![],
-      <crate::rust::promise::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(
-      ),
-      stmts,
-    );
-    Ok(crate::rust::ex::Ex::from_parts(arrow, free))
+    self
+      .async_void_lambda(body)
+      .map(crate::rust::lambda::Lambda::into_ex)
   }
 
   /// Calls a foreign function of no arguments with its declared result type.
@@ -1697,6 +1599,330 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       ),
       std::vec::Vec::new(),
     ))
+  }
+
+  /// `(): void => { body }` with the parts a function declaration of it needs: the arrow `void_arrow` gives, and
+  /// `Gap::void_arrow`'s body of a forward function.
+  pub(crate) fn void_lambda<F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>
+  where
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let (stmts, free) = self.nested::<crate::rust::ts_void::TsVoid, F>(body)?;
+    std::result::Result::Ok(Self::void_lambda_of(std::vec::Vec::new(), stmts, free))
+  }
+
+  /// `(params): void => { stmts }`, an arrow that reads the outer declarations in `free`.
+  fn void_lambda_of<T: crate::rust::ty::Ty>(
+    params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
+    stmts: std::vec::Vec<crate::domain::ts_module::stmt::Stmt>,
+    free: std::vec::Vec<crate::rust::decl_ref::DeclRef>,
+  ) -> crate::rust::lambda::Lambda<'s, T> {
+    crate::rust::lambda::Lambda::block(
+      params,
+      <crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),
+      stmts,
+      false,
+    )
+    .reading(free)
+  }
+
+  /// `(a: A): void => { body }` with its declaration's parts, for `void_arrow1` and `Gap::void_arrow1`.
+  pub(crate) fn void_lambda1<A, F>(
+    &mut self,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn1::Fn1<A, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(param)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a)?;
+      std::result::Result::Ok((std::vec![a_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_lambda_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B): void => { body }` with its declaration's parts, for `void_arrow2` and `Gap::void_arrow2`.
+  pub(crate) fn void_lambda2<A, B, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn2::Fn2<A, B, crate::rust::ts_void::TsVoid>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b)?;
+      std::result::Result::Ok((std::vec![a_param, b_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_lambda_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C): void => { body }` with its declaration's parts, for `void_arrow3` and `Gap::void_arrow3`.
+  pub(crate) fn void_lambda3<A, B, C, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn3::Fn3<A, B, C, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c)?;
+      std::result::Result::Ok((std::vec![a_param, b_param, c_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_lambda_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C, d: D): void => { body }` with its declaration's parts, for `void_arrow4` and
+  /// `Gap::void_arrow4`.
+  pub(crate) fn void_lambda4<A, B, C, D, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn4::Fn4<A, B, C, D, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name, d_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c, &d)?;
+      std::result::Result::Ok((std::vec![a_param, b_param, c_param, d_param], inner.stmts))
+    })?;
+    std::result::Result::Ok(Self::void_lambda_of(params, stmts, free))
+  }
+
+  /// `(a: A, b: B, c: C, d: D, e: E): void => { body }` with its declaration's parts, for `void_arrow5` and
+  /// `Gap::void_arrow5`.
+  pub(crate) fn void_lambda5<A, B, C, D, E, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn5::Fn5<A, B, C, D, E, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let [a_name, b_name, c_name, d_name, e_name] = params;
+    let ((params, stmts), free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let (e_param, e) = me.parameter::<E>(e_name)?;
+      let mut inner = me.child::<crate::rust::ts_void::TsVoid>();
+      body(&mut inner, &a, &b, &c, &d, &e)?;
+      std::result::Result::Ok((
+        std::vec![a_param, b_param, c_param, d_param, e_param],
+        inner.stmts,
+      ))
+    })?;
+    std::result::Result::Ok(Self::void_lambda_of(params, stmts, free))
+  }
+
+  /// An arrow of one parameter whose body gives a value of type `U`, with its declaration's parts, for `arrow1` and
+  /// `Gap::arrow1`.
+  pub(crate) fn lambda1<A, U, F>(
+    &mut self,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn1::Fn1<A, U>>
+  where
+    A: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (lambda, free) = self.framed(|me| {
+      let (binding, arg) = me.parameter::<A>(param)?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &arg)?;
+      inner.finish_value_arrow::<U, _>(std::vec![binding], value, false)
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An arrow of two parameters whose body gives a value of type `U`, with its declaration's parts, for `arrow2` and
+  /// `Gap::arrow2`.
+  pub(crate) fn lambda2<A, B, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn2::Fn2<A, B, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (lambda, free) = self.framed(|me| {
+      let (first, a) = me.parameter::<A>(params[0])?;
+      let (second, b) = me.parameter::<B>(params[1])?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &a, &b)?;
+      inner.finish_value_arrow::<U, _>(std::vec![first, second], value, false)
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// A one-parameter async arrow with its declaration's parts, for `async_arrow1` and `Gap::async_arrow1`.
+  pub(crate) fn async_lambda1<A, U, F>(
+    &mut self,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn1::Fn1<A, crate::rust::promise::Promise<U::Value>>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    U: crate::rust::awaited::Awaited,
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (lambda, free) = self.framed(|me| {
+      let (binding, arg) = me.parameter::<A>(param)?;
+      me.async_body(std::vec![binding], |inner| body(inner, &arg))
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An async arrow with no parameters, with its declaration's parts, for `async_arrow` and `Gap::async_arrow`.
+  pub(crate) fn async_lambda<U, F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn0::Fn0<crate::rust::promise::Promise<U::Value>>,
+  >
+  where
+    U: crate::rust::awaited::Awaited,
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (lambda, free) = self.framed(|me| me.async_body(std::vec![], body))?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An async effect with no parameters, with its declaration's parts, for `async_void_arrow` and
+  /// `Gap::async_void_arrow`.
+  pub(crate) fn async_void_lambda<F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<
+    's,
+    crate::rust::fn0::Fn0<crate::rust::promise::Promise<crate::rust::ts_void::TsVoid>>,
+  >
+  where
+    F: FnOnce(
+      &mut crate::rust::async_block::AsyncBlock<'s, '_, crate::rust::ts_void::TsVoid, At>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    let (stmts, free) = self.framed(|me| {
+      let mut inner = crate::rust::async_block::AsyncBlock { block: me.child() };
+      body(&mut inner)?;
+      Ok(inner.block.into_stmts())
+    })?;
+    std::result::Result::Ok(
+      crate::rust::lambda::Lambda::block(
+        std::vec![],
+        <crate::rust::promise::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(
+        ),
+        stmts,
+        true,
+      )
+      .reading(free),
+    )
   }
 }
 

@@ -558,8 +558,8 @@ X554-a-lib-type-prints-empty	src/domain/ts_module/type_printer.rs	TsType::Lib(li
 X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	V::lib_type_in_worker(lib),	true,	1	-
 X556-an-unannotatable-parameter-names-another-binding	src/rust/block.rs	ident: std::string::String::from(ident.as_str()),	ident: std::string::String::from("parameter"),	1	-
 X557-an-arrow-parameter-is-not-annotated	src/rust/block.rs	crate::domain::ts_module::binding::Binding::typed(ident, annotation),	crate::domain::ts_module::binding::Binding::untyped(ident),	1	-
-X558-an-arrow-keeps-no-reads	src/rust/block.rs	      free,	      std::vec::Vec::new(),	1	-
-X559-an-arrow-returns-unannotated	src/rust/block.rs	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),	std::option::Option::None,	2	-
+X558-an-arrow-keeps-no-reads	src/rust/block.rs	    .reading(free)	    .reading(std::vec::Vec::new())	1	-
+X559-an-arrow-returns-unannotated	src/rust/block.rs	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),	std::option::Option::None,	1	-
 X560-a-listener-keeps-no-reads	src/rust/block.rs	let refs = [target.refs(), listener.refs()].concat();	let refs = target.refs().to_vec();	1	-
 X561-a-listener-is-null	src/rust/block.rs	listener.expr().clone(),	crate::domain::ts_module::expr::Expr::null(),	1	-
 X562-a-one-parameter-arrow-drops-it	src/rust/block.rs	std::vec![a_param]	std::vec::Vec::new()	1	-
@@ -672,8 +672,8 @@ X675-a-value-arrow-binds-no-parameter	src/domain/environment/audit.rs	      para
 # --- I2+I3 (iteration landing, the owner's rulings "Expression body when it can" and "Full combinator set"): typed value arrows (arrow1, arrow2), the ValueTy bound, and the array combinators of ArrayOf.
 X676-unary-parameter-renamed	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	2	-
 X677-unary-parameter-omitted	src/rust/block.rs	std::vec![binding], value	std::vec![], value	1	-
-X678-arity-1-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	2	-
-X679-arity-2-capture-lost	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	3	-
+X678-arity-1-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	1	-
+X679-arity-2-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	2	-
 X680-binary-first-name	src/rust/block.rs	me.parameter::<A>(params[0])	me.parameter::<A>(params[1])	1	-
 X681-binary-second-name	src/rust/block.rs	me.parameter::<B>(params[1])	me.parameter::<B>(params[0])	1	-
 X682-binary-bindings-reversed	src/rust/block.rs	std::vec![first, second], value	std::vec![second, first], value	1	-
@@ -681,12 +681,12 @@ X683-return-type-from-void	src/rust/block.rs	Return::ts_type().ok_or_else	<crate
 X684-unspellable-result-misnamed	src/rust/block.rs	String::from("return")	String::from("parameter")	1	-
 X685-unchecked-return	src/rust/block.rs	self.scope.check(value.refs())?;	self.scope.check(&[])?;	1	-
 X686-uncaptured-return	src/rust/block.rs	self.scope.record_used(value.refs());	self.scope.record_used(&[]);	1	-
-X687-result-replaced	src/rust/block.rs	let result = value.expr().clone();	let result = crate::domain::ts_module::expr::Expr::undefined();	1	-
-X688-annotation-omitted	src/rust/block.rs	let returns = std::option::Option::Some(returns);	let returns = std::option::Option::Some(returns).filter(|_| false);	1	-
-X689-always-expression	src/rust/block.rs	if self.stmts.is_empty() {	if true {	1	-
-X690-always-block	src/rust/block.rs	if self.stmts.is_empty() {	if false {	1	-
-X691-block-returns-nothing	src/rust/block.rs	std::option::Option::Some(result),	std::option::Option::None,	1	-
-X692-block-drops-statements	src/rust/block.rs	::arrow(params, returns, self.stmts)	::arrow(params, returns, std::vec![])	1	-
+X687-result-replaced	src/rust/block.rs	      value.expr().clone(),	      crate::domain::ts_module::expr::Expr::undefined(),	1	-
+X688-annotation-omitted	src/rust/block.rs	      std::option::Option::Some(returns),	      std::option::Option::Some(returns).filter(|_| false),	1	-
+X689-always-expression	src/rust/lambda.rs	    if !expression {	    if false {	1	-
+X690-always-block	src/rust/lambda.rs	    if !expression {	    if true {	1	-
+X691-block-returns-nothing	src/rust/lambda.rs	      std::option::Option::Some(value.clone()),	      std::option::Option::None,	1	-
+X692-block-drops-statements	src/rust/lambda.rs	::arrow(params.clone(), returns.clone(), body.clone())	::arrow(params.clone(), returns.clone(), std::vec![])	1	-
 X693-forEach-dispatch	src/rust/array_of.rs	self.apply_item("forEach", callback)	self.apply_item("map", callback)	1	-
 X694-map-dispatch	src/rust/array_of.rs	self.apply_item("map", callback)	self.apply_item("filter", callback)	1	-
 X695-filter-dispatch	src/rust/array_of.rs	self.apply_item("filter", callback)	self.apply_item("map", callback)	1	-
@@ -830,14 +830,14 @@ X829-value-arrow-loses-async	src/domain/ts_module/expr.rs	    Expr::AsyncValueAr
 X830-async-callee-is-ungrouped	src/domain/ts_module/precedence.rs	Expr::AsyncValueArrow { .. } => Precedence::Assignment	Expr::AsyncValueArrow { .. } => Precedence::Primary	1	-
 X831-async-keyword-changed	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Async);	writer.fixed("sync");	2	-
 X832-async-signature-glued	src/domain/ts_module/expr_printer.rs	writer.space();	();	3	-
-X833-sync-expression	src/rust/block.rs	if asynchronous {	if false {	1	-
-X834-sync-block	src/rust/block.rs	if asynchronous {	if false {	2	-
+X833-sync-expression	src/rust/lambda.rs	    let arrow = if is_async {	    let arrow = if false {	2	-
+X834-sync-block	src/rust/lambda.rs	    let arrow = if is_async {	    let arrow = if false {	1	-
 X835-rename-async-parameter	src/rust/block.rs	me.parameter::<A>(param)?	me.parameter::<A>("other")?	3	-
 X836-omit-async-parameter	src/rust/block.rs	me.async_body(std::vec![binding],	me.async_body(std::vec![],	1	-
-X837-lose-unary-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	4	-
-X838-lose-nullary-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	5	-
-X839-lose-effect-capture	src/rust/block.rs	from_parts(arrow, free)	from_parts(arrow, std::vec![])	6	-
-X840-result-annotation-is-raw	src/rust/block.rs	finish_value_arrow::<crate::rust::promise::Promise<U::Value>>	finish_value_arrow::<U>	1	-
+X837-lose-unary-capture	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	3	-
+X838-lose-nullary-capture	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	4	-
+X839-lose-effect-capture	src/rust/block.rs	      .reading(free),	      .reading(std::vec![]),	1	-
+X840-result-annotation-is-raw	src/rust/block.rs	finish_value_arrow::<crate::rust::promise::Promise<U::Value>, L>	finish_value_arrow::<U, L>	1	-
 X841-invent-nullary-parameter	src/rust/block.rs	me.async_body(std::vec![], body)	me.async_body(std::vec![crate::domain::ts_module::binding::Binding::untyped(crate::domain::js_literal::js_ident::JsIdent::new("extra")?)], body)	1	-
 X842-discard-effect-statements	src/rust/block.rs	Ok(inner.block.into_stmts())	Ok(std::vec![])	1	-
 X843-effect-returns-void	src/rust/block.rs	<crate::rust::promise::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(	1	-
@@ -1626,39 +1626,19 @@ G26A01-the-door-prints-export	src/domain/ts_module/ambient_interface_printer.rs	
 G26A02-the-door-prints-nothing	src/domain/ts_module/ambient_interface_printer.rs	writer.finish()	{ let _ = writer; std::string::String::new() }	1	-
 G26A03-the-door-ignores-the-style	src/domain/ts_module/ambient_interface_printer.rs	ScriptWriter::new(style);	ScriptWriter::new(crate::domain::ts_module::print_style::PrintStyle::SingleQuote); let _ = style;	1	-
 # --- G20-G22 (the STC content script, on the owner's word "CODE EVERYTHING WE CAN!" and the ruling "Bounded recursion"): forward functions (FWD), the state record (STR), slice and negate (SLC).
-FWD01-a-forward-is-declared-anywhere	src/rust/forward.rs	    if !self.scope.at_top_level() {	    if false {	1	-
-FWD02-a-forward-is-never-recorded-as-open	src/rust/forward.rs	      .open_forward(crate::rust::decl_ref::DeclRef::new(id, declared.clone()));	      .close_forward(id);	1	-
-FWD03-the-window-starts-at-the-scripts-start	src/rust/forward.rs	      start: self.statements().len(),	      start: 0,	1	-
-FWD04-a-define-is-accepted-anywhere	src/rust/forward/define.rs	    if !self.scope.at_top_level() {	    if false {	1	-
-FWD05-the-window-is-not-checked	src/rust/forward/define.rs	      .all(super::runs_no_code::runs_no_code)	      .all(|_| true)	1	-
-FWD06-the-window-is-checked-from-the-scripts-start	src/rust/forward/define.rs	      .skip(forward.start)	      .skip(0)	1	-
-FWD07-a-define-never-closes-its-forward	src/rust/forward/define.rs	    self.scope.close_forward(forward.id);	    let _ = forward.id;	1	-
-FWD08-a-definition-prints-a-bare-block	src/rust/forward/define.rs	      crate::domain::ts_module::stmt::Stmt::Function(declared),	      crate::domain::ts_module::stmt::Stmt::Block(declared.body),	1	-
-FWD09-an-arrows-body-is-dropped	src/rust/forward/function_of.rs	      body.clone(),	      std::vec::Vec::new(),	1	-
-FWD10-an-async-arrow-is-not-async	src/rust/forward/function_of.rs	      .asynchronous(),	      ,	1	-
-FWD11-an-async-value-arrow-is-not-async	src/rust/forward/function_of.rs	      .asynchronous(),	      ,	2	-
-FWD12-a-value-body-returns-nothing	src/rust/forward/function_of.rs	        std::option::Option::Some(value.as_ref().clone()),	        std::option::Option::None,	1	-
-FWD13-an-async-value-body-returns-nothing	src/rust/forward/function_of.rs	        std::option::Option::Some(value.as_ref().clone()),	        std::option::Option::None,	2	-
-FWD14-the-parameters-are-dropped	src/rust/forward/function_of.rs	      params.clone(),	      std::vec::Vec::new(),	1	-
-FWD15-the-return-annotation-is-dropped	src/rust/forward/function_of.rs	      returns.clone(),	      std::option::Option::None,	1	-
-FWD16-any-statement-runs-no-code	src/rust/forward/runs_no_code.rs	    _ => false,	    _ => true,	1	-
-FWD17-a-function-declaration-runs-code	src/rust/forward/runs_no_code.rs	    crate::domain::ts_module::stmt::Stmt::Function(_) => true,	    crate::domain::ts_module::stmt::Stmt::Function(_) => false,	1	-
-FWD18-a-block-arrow-runs-code	src/rust/forward/runs_no_code.rs	      crate::domain::ts_module::expr::Expr::Arrow { .. }	      crate::domain::ts_module::expr::Expr::This	1	-
-FWD19-an-async-block-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::AsyncArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
-FWD20-a-value-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::ValueArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
-FWD21-an-async-value-arrow-runs-code	src/rust/forward/runs_no_code.rs	        | crate::domain::ts_module::expr::Expr::AsyncValueArrow { .. }	        | crate::domain::ts_module::expr::Expr::This	1	-
-FWD22-a-const-of-any-value-runs-no-code	src/rust/forward/runs_no_code.rs	    crate::domain::ts_module::stmt::Stmt::Const { init, .. } => std::matches!(	    crate::domain::ts_module::stmt::Stmt::Const { init, .. } => true || std::matches!(	1	-
-FWD23-every-frame-is-the-top-level	src/rust/scope.rs	    self.frames.len() == 1	    self.frames.len() >= 1	1	-
-FWD24-a-define-closes-every-other-forward	src/rust/scope.rs	    self.forwards.retain(|open| open.id() != id);	    self.forwards.retain(|open| open.id() == id);	1	-
-FWD25-no-forward-is-ever-undefined	src/rust/scope.rs	    self.forwards.first()	    self.forwards.first().filter(|_| false)	1	-
-FWD26-a-forward-is-never-opened	src/rust/scope.rs	    self.forwards.push(forward);	    let _ = forward;	1	-
-FWD27-a-script-with-an-undefined-forward-builds	src/rust/script.rs	    if let std::option::Option::Some(open) = scope.undefined_forward() {	    if let std::option::Option::Some(open) = scope.undefined_forward().filter(|_| false) {	1	-
-FWD28-the-undefined-forward-is-unnamed	src/rust/script.rs	        ident: std::string::String::from(open.name().as_str()),	        ident: std::string::String::new(),	1	-
-FWD29-the-window-sees-no-statement	src/rust/block.rs	    &self.stmts	    &[]	1	-
-FWD30-the-undefined-message-names-no-function	src/error/build_error.rs	    "the function {ident:?} is declared forward and never defined:	    "the function is declared forward and never defined:	1	-
-FWD31-the-top-level-message-names-no-function	src/error/build_error.rs	    "the function {ident:?} can be declared forward	    "the function can be declared forward	1	-
-FWD32-the-body-message-names-no-function	src/error/build_error.rs	    "the body given for {ident:?} is not an arrow:	    "the body given is not an arrow:	1	-
-FWD33-the-early-message-names-no-function	src/error/build_error.rs	forward declaration of {ident:?} and its definition	forward declaration and its definition	1	-
+# --- 0.2.0 Phase C E (the owner's ruling "Yes, all of Phase C (Recommended)"): `Block::forward` takes the body in its closure. FWD01-07, FWD13 and FWD16-33 went with the code they broke (the top-level and window checks, `define`, `runs_no_code`, the scope's open forwards, the build's undefined check, `statements`, the four messages); FWD13's one site is now FWD12's and X691's. FWD08-15 judge `forward` and `Lambda::declaration`, FWD34-38 the gap, the declaration's reads and `Lambda`'s fields; X558, X559, X678, X679, X687-X692, X833, X834 and X837-X840 follow the arrow builders into their `Lambda` cores.
+FWD08-a-definition-prints-a-bare-block	src/rust/forward.rs	      crate::domain::ts_module::stmt::Stmt::Function(lambda.declaration(function)),	      crate::domain::ts_module::stmt::Stmt::Block(lambda.declaration(function).body),	1	-
+FWD09-an-arrows-body-is-dropped	src/rust/lambda.rs	      self.body,	      std::vec::Vec::new(),	1	-
+FWD10-an-async-arrow-is-not-async	src/rust/lambda.rs	      declared.asynchronous()	      declared	1	-
+FWD11-an-async-value-arrow-is-not-async	src/rust/lambda.rs	      is_async,	      is_async: false,	2	-
+FWD12-a-value-body-returns-nothing	src/rust/lambda.rs	      body,	      body: std::vec::Vec::new(),	2	-
+FWD14-the-parameters-are-dropped	src/rust/lambda.rs	      self.params,	      std::vec::Vec::new(),	1	-
+FWD15-the-return-annotation-is-dropped	src/rust/lambda.rs	      self.returns,	      std::option::Option::None,	1	-
+FWD34-the-gaps-statements-are-dropped	src/rust/forward.rs	    for stmt in gap.into_stmts() {	    for stmt in std::vec::Vec::<crate::domain::ts_module::stmt::Stmt>::new() {	1	-
+FWD35-a-definition-keeps-no-reads	src/rust/forward.rs	      &refs,	      &[],	1	-
+FWD36-an-async-block-arrow-is-not-async	src/rust/lambda.rs	      is_async,	      is_async: false,	1	-
+FWD37-a-block-arrows-declaration-drops-its-body	src/rust/lambda.rs	      body,	      body: std::vec::Vec::new(),	1	-
+FWD38-a-lambda-reads-nothing	src/rust/lambda.rs	from_parts(self.arrow.expr().clone(), free)	from_parts(self.arrow.expr().clone(), std::vec::Vec::new())	1	-
 STR01-a-field-may-be-named-twice	src/rust/state_shape.rs	    if self.fields.iter().any(|(held, _)| held == name) {	    if false {	1	-
 STR02-a-proto-field-is-accepted	src/rust/state_shape.rs	    if name == "__proto__" {	    if false {	1	-
 STR03-the-proto-refusal-names-the-first-entry	src/rust/state_shape.rs	          entry: self.fields.len(),	          entry: 0,	1	-

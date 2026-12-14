@@ -29,6 +29,7 @@
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): bounded self-recursion runs to its bounds, one cap hit, and `slice` keeps its edges; appended LAST.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the media listeners' page hook is an object, `globalThis.hook = { done: (event) => { … } }`, the shape the declared contract `MediaHook` checks; its `done` records what it was called as and the event's type, so the vector still reads `hook_what` `"done"` and `hook_type` `"ended"`. The no-hook vector also runs a bare function and an object whose `done` is not a function as the hook: the contract check throws inside the listener's `try`, and nothing is called or escapes.
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): the no-hook vector's four cases now pass through the non-throwing check (`hook` is `null` and the listener returns); `ended_lets_an_error_the_pages_done_throws_escape_the_listener`, appended last: an error the page's `done` throws fails the session at its kickoff, so nothing swallows it.
+//! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): the nested-forward vectors, appended last, with their fixture and `own_global`: forwards in an `if` and in an arrow's body run as a classic script and as a module return the same values, create no global, and leave a page script nothing to read.
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -1596,4 +1597,116 @@ fn ended_lets_an_error_the_pages_done_throws_escape_the_listener()
     other => std::panic!("expected the page's error to escape at kickoff 0, got {other:?}"),
   }
   std::result::Result::Ok(())
+}
+
+// Forward functions in an `if` and in an arrow's body (the owner's ruling "Allow it, prove at run (Recommended)"); the
+// root crate's suite pins their bytes.
+#[path = "../../../tests/fixtures/nested_forward.rs"]
+mod nested_forward;
+
+/// `Object.prototype.hasOwnProperty.call(globalThis, '<name>')`: whether the global object has its own property `name`.
+fn own_global(name: &str) -> std::result::Result<Expr, Failure> {
+  crate::common::call(
+    crate::common::dot(
+      crate::common::dot(crate::common::name("Object")?, "prototype")?,
+      "hasOwnProperty",
+    )?,
+    "call",
+    std::vec![
+      crate::common::name("globalThis")?,
+      crate::common::text(name)
+    ],
+  )
+}
+
+#[test]
+fn a_forward_in_an_if_or_an_arrow_runs_the_same_as_a_classic_script_and_as_a_module()
+-> std::result::Result<(), Failure> {
+  // Test: the same typed program, run as a classic script (sloppy mode) and as a module (strict mode), gives the same
+  // values: `pong(2)`, called in the `if`'s block where `ping` and `pong` are declared, is "pong>ping>pong>end", and
+  // `count(3)`, whose body declares and calls `down`, is 3. After the run, a page script (the prelude's `probe`, called
+  // by the kickoff) finds no own property `ping`, `pong` or `down` on `globalThis`, reads `typeof` of each name as
+  // "undefined", and the reads of the three global paths are `undefined`.
+  // Justification: in sloppy mode a function declared in a block also gets a `var` binding in the enclosing function
+  // (Annex B.3.3), which strict mode does not; that binding is in the script's own function, so neither mode may
+  // create a global or let the page see the name, and the values the program computes must not depend on the mode.
+  let mut vectors = std::vec::Vec::new();
+  for (label, kind) in [
+    (
+      "classic",
+      typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    ),
+    (
+      "module",
+      typewright::domain::artifact::script_kind::ScriptKind::Module,
+    ),
+  ] {
+    let program = nested_forward::program(kind)?;
+    let mut body = std::vec::Vec::new();
+    for stmt in program.body() {
+      match stmt {
+        Stmt::If {
+          test,
+          consequent,
+          alternate,
+        } => {
+          let mut consequent = consequent.clone();
+          consequent.push(publish("inner")?);
+          body.push(Stmt::If {
+            test: test.clone(),
+            consequent,
+            alternate: alternate.clone(),
+          });
+        }
+        other => body.push(other.clone()),
+      }
+    }
+    body.push(publish("steps")?);
+    let observed =
+      typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+    let space = || crate::common::text(" ");
+    let seen = typewright::examples::l0::plus(
+      typewright::examples::l0::plus(
+        typewright::examples::l0::plus(
+          typewright::examples::l0::plus(Expr::type_of(crate::common::name("ping")?), space()),
+          Expr::type_of(crate::common::name("pong")?),
+        ),
+        space(),
+      ),
+      Expr::type_of(crate::common::name("down")?),
+    );
+    let page = std::vec![crate::common::set_global(
+      "probe",
+      arrow(
+        &[],
+        std::vec![
+          crate::common::set_global("seen", seen)?,
+          crate::common::set_global("pingOwn", own_global("ping")?)?,
+          crate::common::set_global("pongOwn", own_global("pong")?)?,
+          crate::common::set_global("downOwn", own_global("down")?)?,
+        ],
+      )?,
+    )?];
+    vectors.push(vector(
+      &std::format!("nested forwards, {label}"),
+      page,
+      observed,
+      std::vec![call_global("probe")?],
+      std::vec![
+        (&["inner"], json(serde_json::json!("pong>ping>pong>end"))),
+        (&["steps"], json(serde_json::json!(3))),
+        (
+          &["seen"],
+          json(serde_json::json!("undefined undefined undefined"))
+        ),
+        (&["pingOwn"], json(serde_json::json!(false))),
+        (&["pongOwn"], json(serde_json::json!(false))),
+        (&["downOwn"], json(serde_json::json!(false))),
+        (&["ping"], undefined()),
+        (&["pong"], undefined()),
+        (&["down"], undefined()),
+      ],
+    )?);
+  }
+  accept_all(vectors)
 }
