@@ -22,6 +22,7 @@
 //! - 2026-12-09T03:27:37Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `TsRs`, appended last: a ts-rs declaration refused by the bindings rules or the agreement check, carried through unchanged.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `ForwardUndefined`, `ForwardNotTopLevel`, `ForwardBody` and `ForwardRunsEarly`, appended last: the refusals of `Block::forward` and `Block::define`; their message test, appended LAST.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `StateMismatch`, appended last: a hand-written state record that disagrees with its own shape; the forward message test names it too.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `InvalidScriptUrl`, `InvalidScriptIntegrity` and `HookName` removed: `script_url!`, `hook_contract!` and `hook_entry!`, the only implementations of their sealed traits, refuse each at `cargo check`, and the builders assert the same checks when the program is built, so nothing constructs them.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -90,9 +91,6 @@ pub enum BuildError {
     /// Where the block executes.
     environment: crate::domain::environment::target_environment::Environment,
   },
-  /// A source constant failed the absolute HTTPS URL check.
-  #[error("a script needs an absolute HTTPS URL with a DNS host and an explicit path")]
-  InvalidScriptUrl,
   /// A host contract uses a type unavailable in one of its declared environments.
   #[error("invalid declaration for {ident:?}: {reason}")]
   ForeignAnnotation {
@@ -102,9 +100,6 @@ pub enum BuildError {
     #[source]
     reason: crate::domain::environment::environment_refusal::EnvironmentRefusal,
   },
-  /// A script's integrity constant failed the digest check (`ScriptUrl::INTEGRITY`). Appended last.
-  #[error("a script's integrity digest needs `sha384-` and the base64 of exactly 48 bytes")]
-  InvalidScriptIntegrity,
   /// A constant was given a bare `null`. TypeScript types such a constant `null` alone, so a guard that narrowed it
   /// would leave the rest of its block typed `never`. Appended last.
   #[error(
@@ -125,15 +120,6 @@ pub enum BuildError {
     rust: String,
     /// Source of the refusal.
     reason: String,
-  },
-  /// A hook contract's global or entry name that is not a plain identifier, or is `__proto__`, `constructor` or
-  /// `prototype`, which would reach an object's prototype rather than a property of its own.
-  #[error(
-    "the hook name {name:?} is refused: use a plain identifier other than __proto__, constructor or prototype"
-  )]
-  HookName {
-    /// The name as given.
-    name: std::string::String,
   },
   /// A ts-rs declaration refused by the bindings rules or by the agreement check with the serde trace; carried
   /// through unchanged. Appended last.

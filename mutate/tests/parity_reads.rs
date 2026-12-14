@@ -22,6 +22,7 @@
 //! - 2026-10-28T01:15:00Z @AI(typewright-v1 P14 phase 3): an include is allowed when its path is one of the root's hashed files (the first run flagged the orchestrator's own recorded logs, which the key already covers).
 //! - 2026-10-28T15:55:00Z @AI(typewright-v1 P14 phase 4): skips the `mutate` gate (never run by this tool, so never cached) and drops the allowance that existed only for its fixture's switch.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the comment counts the 19 of the 20 gates this tool runs, now the `backstop` gate is in the table (it had said 17 of the 18 since before `dom-gen`); no code or expectation changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -36,7 +37,7 @@ const OWN_FILES: [(&str, &str); 2] = [
 
 #[test]
 fn every_judged_source_reads_only_what_its_gate_declares() -> Result<(), Failure> {
-  // Test: over every gate this tool runs (17 of the 18) and every `.rs` file in each root they compile, no undeclared environment read, no
+  // Test: over every gate this tool runs (19 of the 20) and every `.rs` file in each root they compile, no undeclared environment read, no
   // include macro, and no declared variable that nothing reads.
   // Justification: this keeps `Gate.reads` honest as the sources change; a new undeclared corpus read fails here
   // instead of silently serving a stale kill.

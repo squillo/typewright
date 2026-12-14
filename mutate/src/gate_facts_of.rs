@@ -12,6 +12,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T13:25:20Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the module note says a refusal declaration makes a row refused (documentation only; no code changed).
 //! - 2026-12-07T16:34:41Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the facts also list every row whose note declares a refusal (`refusals`: label, key, declaration), in list order.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): a test comment counts the other 19 gates of the table, now the `backstop` gate is in it (it had said 17 since before `dom-gen`); no code or expectation changed.
 
 /// The facts of `gate`, from the raw bytes of its list (`list`) and its `measured` inputs.
 pub fn gate_facts_of(
@@ -263,7 +264,7 @@ mod tests {
   #[test]
   fn the_tree_is_the_single_measured_root_for_the_bash_gate_and_none_for_any_other() {
     // Test: with one measured root, the gate `mutate` gets that root's key as its tree and every one of the other
-    // 17 gates of the table gets none, though the root was given to them too; with TWO measured roots the `mutate`
+    // 19 gates of the table gets none, though the root was given to them too; with TWO measured roots the `mutate`
     // gate is a `Measure` problem naming it (neither the first nor the last is picked).
     // Justification: the tree is what ties the bash tool's verdict to the `mutate/` sources; a runner gate carrying
     // one would make `verify` call a runner receipt stale for an unrelated edit, and a guessed root among several

@@ -10,6 +10,7 @@
 //! - 2026-10-28T16:10:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-11-06T19:44:36Z @AI(typewright-v1 P14 phase 5, lane L5): ADDED `receipt_scratch` and the tests `CLI1` to `CLI6` (a bare `receipt` is exit 2 and never a `prune`; `receipt verify` with no file names the default file at the repository root; exit 6 while a journal entry is pending; both verbs refuse a repository without the orchestrator and create nothing; `--receipt` overrides the default path; the golden two-gate receipt is checked against all eighteen gates). Nothing above them changed.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): with the `backstop` gate the table holds 20 gates: the preflight test's comment counts the 19 this tool runs, and the receipt-verify test (and its scratch directory) is renamed for the whole table; the counts had stood at 17 and eighteen since before `dom-gen`. No assertion changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;
@@ -88,7 +89,7 @@ fn run_refuses_a_mistyped_gate_and_the_bash_only_gate_before_doing_anything() ->
 #[test]
 fn preflight_passes_on_this_repositorys_own_lists_and_fails_on_a_stale_one() -> Result<(), Failure>
 {
-  // Test: `preflight` on this repository (all 17 gates the tool runs) exits 0 and says pre-flight OK; on a scratch
+  // Test: `preflight` on this repository (all 19 gates the tool runs) exits 0 and says pre-flight OK; on a scratch
   // repository whose one list has a fragment that is not in its file it exits 2, with a `STALE` line on standard error.
   // Justification: this is the Rust pre-flight judged against the live lists, the same population the bash one reads.
   let (code, out, err) = run(&["preflight", "--repository", &repository()?])?;
@@ -411,15 +412,15 @@ fn the_receipt_flag_overrides_the_default_path_in_the_message() -> Result<(), Fa
 }
 
 #[test]
-fn receipt_verify_checks_a_receipt_against_all_eighteen_gates_including_mutate()
--> Result<(), Failure> {
+fn receipt_verify_checks_a_receipt_against_all_twenty_gates_including_mutate() -> Result<(), Failure>
+{
   // Test: the golden two-gate receipt (`digest` and `mutate`), placed at the root of a scratch repository, exits 1
   // and names `host-core` (the first gate of the table that the receipt lacks); it does not call `mutate` an
   // extra gate.
   // Justification: the receipt covers the whole table `GATES`, `mutate` included. The `--only` selection
   // (`select_gates`) drops `mutate`, so a verify built on it would call the receipt's `mutate` line an extra gate
   // (and could never accept a real receipt): this test fails exactly then.
-  let dir = receipt_scratch("receipt-eighteen")?;
+  let dir = receipt_scratch("receipt-twenty")?;
   std::fs::write(
     dir.join("mutation-receipt.txt"),
     include_str!("logs/receipt_golden.txt"),

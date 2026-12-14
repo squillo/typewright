@@ -1,0 +1,23 @@
+error[E0080]: evaluation panicked: assertion failed: crate::rust::script_loader::ScriptLoader::valid_pin(S::INTEGRITY)
+ --> src/rust/block.rs
+  |
+  | /       std::assert!(crate::rust::script_loader::ScriptLoader::valid_pin(
+  | |         S::INTEGRITY
+  | |       ))
+  | |________^ evaluation of `typewright::rust::block::Block::<'_, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>::load_script::<Sneaky>::{constant#1}` failed here
+
+note: erroneous constant encountered
+ --> src/rust/block.rs
+  |
+  | /     const {
+  | |       std::assert!(crate::rust::script_loader::ScriptLoader::valid_pin(
+  | |         S::INTEGRITY
+  | |       ))
+  | |     };
+  | |_____^
+
+note: the above error was encountered while instantiating `fn typewright::rust::block::Block::<'_, '_, TsVoid, InPage>::load_script::<Sneaky>`
+  --> tests/ui/backstop/unchecked_script_integrity.rs:23:7
+   |
+23 |       b.load_script::<Sneaky>(&ready)
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

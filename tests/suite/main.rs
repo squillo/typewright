@@ -13,9 +13,10 @@
 //! `cargo test --test suite` runs all of them; `cargo test --test suite -- typed_script::` runs one module. The DOM
 //! modules are built only with their features: `dom_members` and `dom_markers` with `dom-all`, `dom_areas`,
 //! `typed_aria` and `typed_conversions` with `dom-core`, and `typed_walk` with `dom-ui-events`. The crate's mutation
-//! judges skip three modules (`mutate/src/gates.rs`): `book_samples` and `examples_tour` read the book, the README and
-//! the repository's top directory, which no key covers, and `typed_compile_fail` runs trybuild, a build per case. The
-//! `extern crate` markers keep `unused_crate_dependencies` quiet for this one target (the library uses these crates,
+//! judges skip four modules (`mutate/src/gates.rs`): `book_samples` and `examples_tour` read the book, the README and
+//! the repository's top directory, which no key covers, and `typed_compile_fail` and `typed_backstop` run trybuild, a
+//! build per case. `typed_backstop` is the only test that sees a weakened backstop, so it is the whole judge of its own
+//! gate, `backstop`, the last in the table. The `extern crate` markers keep `unused_crate_dependencies` quiet for this one target (the library uses these crates,
 //! the tests do not).
 //!
 //! Revision History
@@ -43,6 +44,8 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `typed_state`, appended last with `serde-trace`: a state record of typed fields, written in place.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `typed_bounded`, appended last with `dom-core`: bounded self-recursion and `slice`.
 //! - 2026-12-12T17:01:22Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): declare `corpus_imports`, appended last: the directory beside the corpus holding the files a program imports (the doc names it beside the other corpus modules); and `module_declarations`, appended last: the popup's module calls get the declaration their contract prints.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `typed_backstop`, appended last: the sealed macros' backstop, a trybuild suite that BUILDS (one pass case), which the mutation judges run.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc says the crate's judges skip `typed_backstop` too, and that it is the whole judge of the `backstop` gate; no code changed.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -170,3 +173,6 @@ mod corpus_imports;
 
 // The declaration of a module a corpus program imports, printed from its contract, for the strict TypeScript check.
 mod module_declarations;
+
+// The sealed macros' backstop: a bypassed seal still fails the build (trybuild, build mode; the judges run it).
+mod typed_backstop;

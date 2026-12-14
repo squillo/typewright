@@ -1,0 +1,11 @@
+error[E0080]: evaluation panicked: hook_contract!: the global is not an ASCII identifier, or is a reserved word, `undefined`, `NaN`, `Infinity`, a `typewright$` name, `__proto__`, `constructor` or `prototype`
+  --> tests/ui/typed/hook_contract_bad_global.rs:8:1
+   |
+ 8 | / typewright::hook_contract! {
+ 9 | |   impl HookContract for Proto {
+10 | |     const GLOBAL = "__proto__";
+11 | |   }
+12 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::hook_contract` (in Nightly builds, run with -Z macro-backtrace for more info)

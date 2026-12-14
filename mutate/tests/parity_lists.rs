@@ -15,6 +15,7 @@
 //! Revision History
 //! - 2026-10-26T05:20:00Z @AI(typewright-v1 P14 phase 1): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the comment counts the 20 gates of the table, now the `backstop` gate is in it (it had said 17 since before `dom-gen`); no code or expectation changed.
 
 // The library's dependency is used by the library; the house marker keeps `unused_crate_dependencies` quiet for
 // this test target.
@@ -89,7 +90,7 @@ fn kind_name(kind: typewright_mutate::code_position::CodePosition) -> &'static s
 
 #[test]
 fn every_list_has_the_row_count_the_shipped_awk_tool_sees() -> Result<(), Failure> {
-  // Test: for each of the 17 gates, the Rust parse of its list has as many rows as awk's `NF >= 6` selector,
+  // Test: for each of the 20 gates, the Rust parse of its list has as many rows as awk's `NF >= 6` selector,
   // and no list is empty.
   // Justification: if the two disagreed on how many mutants a list holds, one of them would silently skip some;
   // and a gate whose list parsed to nothing would pass having tested nothing.

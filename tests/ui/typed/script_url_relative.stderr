@@ -1,0 +1,11 @@
+error[E0080]: evaluation panicked: script_url!: the URL is not an absolute HTTPS URL with an ASCII DNS host, an optional port and a path of letters, digits and `/-._~` with no `.` or `..` segment
+  --> tests/ui/typed/script_url_relative.rs:8:1
+   |
+ 8 | / typewright::script_url! {
+ 9 | |   impl ScriptUrl for Invalid {
+10 | |     const URL = "/asset.js";
+11 | |   }
+12 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::script_url` (in Nightly builds, run with -Z macro-backtrace for more info)

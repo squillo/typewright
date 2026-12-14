@@ -1,6 +1,6 @@
 # mutants-digest.tsv: the mutation gate's list for the MODEL-SIDE digest walkers, tests/corpus/digest.rs and the Svelte component digest tests/corpus/component.rs (see mutate.sh; format as mutants.tsv).
 # It is judged by the hand-derived pins in tests/suite/printer_digest.rs, a module of the ROOT crate's one test binary, which the judge runs without three of its modules (mutate/src/gates.rs):
-#   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::"
+#   bash scripts/mutate.sh scripts/mutants-digest.tsv . "--test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::"
 D01-equality-spelled-inequality	tests/corpus/digest.rs	BinaryOp::StrictEquals => "eq",	BinaryOp::StrictEquals => "ne",	1	-
 D02-inequality-spelled-equality	tests/corpus/digest.rs	BinaryOp::StrictNotEquals => "ne",	BinaryOp::StrictNotEquals => "eq",	1	-
 D03-addition-spelled-instanceof	tests/corpus/digest.rs	BinaryOp::Add => "add",	BinaryOp::Add => "instanceof",	1	-

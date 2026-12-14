@@ -21,8 +21,8 @@
 #   2  verify     bash scripts/verify.sh, every step its header lists; its last, the strict TypeScript check of the
 #                 typed-layer corpus, runs the tools scripts/ts-tools.sh pins and fetches into .gate/ts-tools (skipped
 #                 by the modified-file check, as the ledger is), so a host's first run needs the network
-#   3  mutate     the runner over every gate it judges, with ONE served kill per gate killed again (--reverify 1),
-#                 each judge given 3600 s (--timeout 3600)
+#   3  mutate     the runner over every gate it judges (19 of the table's 20: all but `mutate`, whose verdict is FILE),
+#                 with ONE served kill per gate killed again (--reverify 1), each judge given 3600 s (--timeout 3600)
 #   4  corpus     the corpus is regenerated from the tree: step 3's mutants write pairs into the same directory, and
 #                 the receipt hashes that directory for the oracle gate
 #   5  receipt    receipt write, then receipt verify
@@ -54,11 +54,15 @@
 #   judges at 1800 s while new test binaries waited to run, and a family with one crash cannot pass.
 # - 2026-12-12T17:10:16Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): the step table says verify.sh
 #   now ends with the strict TypeScript check and that its pinned tools live under .gate/ts-tools; no code changed.
+# - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): step 3 also runs the `backstop`
+#   gate, appended last as in the table (the trybuild cases that build programs bypassing the sealed macros, which the crate's
+#   other gates now skip); the receipt covers every gate of the table, so a run without it could not write one. The step
+#   table counts the gates step 3 runs.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
-GATES=digest,host-core,sink,syntax,printer,typed,harness,host,timers,window,attributes,sink-host,selectors,nodelist,tree,fetch,oracle,dom-gen
+GATES=digest,host-core,sink,syntax,printer,typed,harness,host,timers,window,attributes,sink-host,selectors,nodelist,tree,fetch,oracle,dom-gen,backstop
 LEDGER=$ROOT/.gate/mutation-ledger
 TOOL=$ROOT/mutate/target/debug/typewright-mutate
 step=0

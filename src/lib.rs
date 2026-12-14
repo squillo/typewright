@@ -39,6 +39,11 @@
 //! - [`examples`]: worked programs shared by the byte pins and the Boa harness: typed ones, an ES
 //!   module pair, and eight small practical applications (the module's own `//!` says which layer
 //!   each is, and so which claims cover it).
+//! - `script_url!`, `hook_contract!` and `hook_entry!`: the only implementations of the sealed traits
+//!   `rust::script_url::ScriptUrl`, `rust::hook_contract::HookContract` and `rust::hook_entry::HookEntry`. Each
+//!   checks its literal in a `const` item of the consumer's crate, so a bad URL, digest or hook name fails
+//!   `cargo check` at the consumer's line. `__private`, hidden from the documentation, holds the seals and checks
+//!   they name, and nothing a program should name itself.
 //!
 //! ## What is pre-declared and empty (each module's `//!` names its owning section)
 //!
@@ -117,6 +122,7 @@
 //! - 2026-11-27T21:17:15Z @AI(typewright-v1 TW-7 security landing, on the owner's ruling "One reductive landing first"): the `html_sink` line names the one table of HTML-sink names `MemberName` refuses.
 //! - 2026-11-27T21:17:15Z @AI(typewright-v1 security landing SEC-5, on the owner's ruling "One reductive landing first"): doc only: the typed HTML sink covers three DOM APIs; `document.write`'s sink write is deleted.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `__private`, appended last and hidden from the documentation: the seals and `const fn` checks `script_url!`, `hook_contract!` and `hook_entry!` name in a consumer's crate; the crate documentation names the three macros.
 
 #![forbid(unsafe_code)]
 
@@ -130,3 +136,7 @@ pub mod ports;
 pub mod rust;
 // typewright-v1 TW-10 E2 (2026-11-20, the owner's ruling "Port + two adapters"), appended last: the vendor adapters.
 pub mod adapters;
+// typewright-v1 0.2.0 Phase C P (2026-12-14, the owner's ruling "Sealed macros (Recommended)"), appended last: what the
+// sealed macros name in a consumer's crate. Not part of the API.
+#[doc(hidden)]
+pub mod __private;

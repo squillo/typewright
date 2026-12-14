@@ -1,0 +1,13 @@
+# mutants-backstop.tsv: the mutation gate's list for the BACKSTOPS of the sealed macros (typewright-v1 0.2.0 Phase C, on the
+# owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"; see mutate.sh, format as mutants.tsv).
+# `script_url!`, `hook_contract!` and `hook_entry!` check a source's URL and digest and a hook's global and name when
+# the consumer's crate is checked; `Block::load_script`, `Block::export_hooks` and `HookWrites::set` assert the same
+# checks after monomorphization, so a type whose seal bypassed the macros through `__private` still fails `cargo build`.
+# Only a BUILD shows those asserts, so each row here is killed by `typed_backstop` alone (tests/suite/typed_backstop.rs,
+# trybuild in build mode over tests/ui/backstop/); the crate's other gates skip that module. Every one must be KILLED;
+# none is equivalent. Judged in the root crate:
+#   bash scripts/mutate.sh scripts/mutants-backstop.tsv . "--all-features --test suite -- typed_backstop::"
+X801-permit-invalid-source	src/rust/block.rs	const { std::assert!(crate::rust::script_loader::ScriptLoader::valid(S::URL)) };	let _ = S::URL;	1	-
+X897-integrity-unchecked	src/rust/block.rs	std::assert!(crate::rust::script_loader::ScriptLoader::valid_pin(	std::assert!(true || crate::rust::script_loader::ScriptLoader::valid_pin(	1	-
+G5H05-hook-global-unchecked	src/rust/export_hooks.rs	const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(C::GLOBAL)) };	let _ = C::GLOBAL;	1	-
+G5H08-entry-name-unchecked	src/rust/hook_writes.rs	const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(E::NAME)) };	let _ = E::NAME;	1	-

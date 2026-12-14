@@ -1,0 +1,17 @@
+error[E0080]: evaluation panicked: assertion failed: crate::rust::valid_hook_name::valid_hook_name(C::GLOBAL)
+ --> src/rust/export_hooks.rs
+  |
+  |     const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(C::GLOBAL)) };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `typewright::rust::export_hooks::<impl typewright::rust::block::Block<'_, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>>::export_hooks::<Sneaky, {closure@$DIR/tests/ui/backstop/unchecked_hook_global.rs:19:37: 19:40}>::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> src/rust/export_hooks.rs
+  |
+  |     const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(C::GLOBAL)) };
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn rust::export_hooks::<impl typewright::rust::block::Block<'_, '_, TsVoid, InPage>>::export_hooks::<Sneaky, {closure@$DIR/tests/ui/backstop/unchecked_hook_global.rs:19:37: 19:40}>`
+  --> tests/ui/backstop/unchecked_hook_global.rs:19:9
+   |
+19 |     |b| b.export_hooks::<Sneaky, _>(|_| Ok(())),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

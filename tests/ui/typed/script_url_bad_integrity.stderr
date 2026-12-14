@@ -1,0 +1,38 @@
+error[E0080]: evaluation panicked: script_url!: the integrity digest is not `sha384-` and the standard base64 of exactly 48 bytes
+  --> tests/ui/typed/script_url_bad_integrity.rs:9:1
+   |
+ 9 | / typewright::script_url! {
+10 | |   impl ScriptUrl for OtherAlgorithm {
+11 | |     const URL = "https://scripts.example/v1/a.js";
+12 | |     const INTEGRITY = "sha256-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
+13 | |   }
+14 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::script_url` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: script_url!: the integrity digest is not `sha384-` and the standard base64 of exactly 48 bytes
+  --> tests/ui/typed/script_url_bad_integrity.rs:18:1
+   |
+18 | / typewright::script_url! {
+19 | |   impl ScriptUrl for Short {
+20 | |     const URL = "https://scripts.example/v1/b.js";
+21 | |     const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L";
+22 | |   }
+23 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::script_url` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: script_url!: the integrity digest is not `sha384-` and the standard base64 of exactly 48 bytes
+  --> tests/ui/typed/script_url_bad_integrity.rs:27:1
+   |
+27 | / typewright::script_url! {
+28 | |   impl ScriptUrl for UrlSafe {
+29 | |     const URL = "https://scripts.example/v1/c.js";
+30 | |     const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L_";
+31 | |   }
+32 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::script_url` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -5,7 +5,7 @@
 //! (`.cargo`). Anything else under the root is NOT part of the root: a sibling cargo root (the repository's `.`
 //! contains `harness/`, `oracle/` and `mutate/`, each its own root with its own gate), `target/`, `.git/`,
 //! `.gate/`, `scripts/`, documentation. Hashing only the layout is what lets a change to `mutate/` leave the
-//! seventeen gates that do not build it with their cached kills (the design book ch15 §329: scoped to what was
+//! nineteen gates that do not build it with their cached kills (the design book ch15 §329: scoped to what was
 //! compiled, nothing narrower, and nothing wider either).
 //!
 //! It refuses a root with no `Cargo.toml`, so a mistyped root cannot hash to "nothing" and then match forever.
@@ -14,6 +14,7 @@
 //! - 2026-10-27T23:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc and a test comment count the 19 gates that do not build `mutate/`, now the `backstop` gate is in the table (they had said seventeen since before `dom-gen`); no code or expectation changed.
 
 /// The files of a package layout that cargo reads (all optional but the manifest).
 const FILES: [&str; 5] = [
@@ -87,7 +88,7 @@ mod tests {
     // root `harness/`, `target/`, `.git/`, `.gate/`, `scripts/`, `README.md` and `deny.toml`, returns the layout
     // files only, with the right bytes and relative names.
     // Justification: this is what the key covers. Too narrow serves a stale kill; too wide (the sibling roots)
-    // would discard seventeen gates' kills for an edit in one root.
+    // would discard nineteen gates' kills for an edit in one root.
     let dir = scratch("layout");
     for file in [
       "Cargo.toml",

@@ -796,7 +796,6 @@ X797-read-in-wrong-place	src/rust/block.rs	if !declaration.available_in(self.sco
 X798-capture-host-name	src/rust/block.rs	self.scope.ambient(name.as_str())?;	let _ = name;	1	-
 X799-forget-read-contract	src/rust/block.rs	declaration.register(&mut self.scope.foreign)?;	let _ = declaration;	1	-
 X800-lose-argument-reads	src/rust/block.rs	argument.refs().to_vec(),	vec![],	1	-
-X801-permit-invalid-source	src/rust/block.rs	if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {	if false {	1	-
 X802-lose-ready-captures	src/rust/block.rs	      on_load.refs(),	      &[],	1	-
 X803-repeat-allowlist-entry	src/rust/frame.rs	if !urls.contains(&url) {	if true {	1	-
 X804-lose-module-declarations	src/domain/environment/audit.rs	declarations: module.foreign_globals(),	declarations: &[],	1	-
@@ -897,8 +896,7 @@ X894-node-refusal-loses-the-specifier	src/domain/environment/audit.rs	specifier:
 X895-node-global-message	src/domain/environment/environment_refusal.rs	and a {environment} has no Node.js globals	and a {environment} has no globals	1	-
 X896-node-module-message	src/domain/environment/environment_refusal.rs	cannot load a Node.js built-in"	cannot load it"	1	-
 
-# --- CRIT-1 integrity: load_script checks and passes the digest.
-X897-integrity-unchecked	src/rust/block.rs	    if S::INTEGRITY	    if false && S::INTEGRITY	1	-
+# --- CRIT-1 integrity: load_script passes the digest (its check, X897, is in mutants-backstop.tsv since 0.2.0 Phase C).
 X898-integrity-dropped	src/rust/block.rs	ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY)	ScriptLoader::load(S::URL, on_load.expr(), None)	1	-
 # --- TW-7 general unions: the primitive, dictionary and CSS union markers.
 X899-number-pair-loses-string	src/rust/string_or_number.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Null,	1	-
@@ -1462,9 +1460,8 @@ G5H01-hook-test-or	src/rust/export_hooks.rs	crate::domain::ts_module::binary_op:
 G5H02-hook-not-null-test	src/rust/export_hooks.rs	Expr::null(),	Expr::string("null"),	1	-
 G5H03-hook-object-test	src/rust/export_hooks.rs	Expr::string("object"),	Expr::string("function"),	1	-
 G5H04-hook-write-drops-value	src/rust/export_hooks.rs	std::vec![hook.expr().clone(), Expr::string(name), value],	std::vec![hook.expr().clone(), Expr::string(name)],	1	-
-G5H05-hook-global-unchecked	src/rust/export_hooks.rs	let global = crate::rust::hook_writes::HookWrites::<'s, C>::checked(C::GLOBAL)?;	let global = C::GLOBAL;	1	-
-G5H06-prototype-names-pass	src/rust/hook_writes.rs	if ["__proto__", "constructor", "prototype"].contains(&name) {	if false {	1	-
-G5H07-non-identifier-passes	src/rust/hook_writes.rs	crate::domain::js_literal::js_ident::JsIdent::new(name).map_err(|_| refused())?;	let _ = crate::domain::js_literal::js_ident::JsIdent::new(name);	1	-
+G5H06-prototype-names-pass	src/rust/valid_hook_name.rs	&["__proto__", "constructor", "prototype"],	&[],	1	-
+G5H07-non-identifier-passes	src/rust/valid_hook_name.rs	if !(b.is_ascii_alphabetic() || b == b'_' || b == b'$' || (at > 0 && b.is_ascii_digit())) {	if false {	1	-
 G6C01-regex-flags-dropped	src/domain/ts_module/expr_printer.rs	writer.fixed(literal.flags());	writer.fixed("");	1	-
 G6C02-regex-slash-misprinted	src/domain/ts_module/expr_printer.rs	writer.fixed("/");	writer.fixed("|");	2	-
 G6C03-class-loses-digits	src/domain/ts_module/char_class.rs	outside: "[^a-zA-Z0-9]",	outside: "[^a-zA-Z]",	1	-
@@ -1711,3 +1708,12 @@ PA10-export-temporary-is-held	src/domain/js_literal/js_ident.rs	text: format!("t
 PA11-registered-scripts-asserted-unknown	src/rust/chrome_scripting.rs	crate::domain::ts_module::types::TsType::Qualified(registered),	{ std::mem::drop(registered); crate::domain::ts_module::types::TsType::Unknown },	1	-
 PA12-registered-scripts-misnamed	src/rust/chrome_scripting.rs	.member(ident("RegisteredContentScript")?);	.member(ident("RegisteredContentScripts")?);	1	-
 PA13-registered-scripts-wrong-namespace	src/rust/chrome_scripting.rs	ident(crate::domain::ts_module::host_member::SCRIPTING)?,	ident(crate::domain::ts_module::host_member::RUNTIME)?,	1	-
+
+# --- 0.2.0 Phase C P: the hook-name check is a `const fn` (`hook_contract!` and `hook_entry!` run it at `cargo check`; `export_hooks` and `HookWrites::set` assert it after monomorphization). G5H06-G5H07 are retargeted onto the check. The backstops' rows, X801, X897, G5H05 and G5H08, only `typed_backstop` kills (a trybuild BUILD per case), so they live in mutants-backstop.tsv, judged by the backstop gate alone.
+G5H09-reserved-word-passes	src/rust/valid_hook_name.rs	&crate::domain::js_literal::reserved_words::RESERVED_WORDS,	&[],	1	-
+G5H10-restricted-global-passes	src/rust/valid_hook_name.rs	&crate::domain::js_literal::restricted_globals::RESTRICTED_GLOBALS,	&[],	1	-
+G5H11-generated-name-passes	src/rust/valid_hook_name.rs	let generated = b"typewright$";	let generated = b"typewright#";	1	-
+G5H12-leading-digit-passes	src/rust/valid_hook_name.rs	(at > 0 && b.is_ascii_digit())	b.is_ascii_digit()	1	-
+G5H13-empty-name-passes	src/rust/valid_hook_name.rs	if bytes.is_empty() {	if false {	1	-
+G5H14-refused-word-prefix-refused	src/rust/valid_hook_name.rs	let mut same = text.len() == bytes.len();	let mut same = text.len() <= bytes.len();	1	-
+G5H15-generated-prefix-alone-passes	src/rust/valid_hook_name.rs	if bytes.len() < generated.len() {	if bytes.len() <= generated.len() {	1	-

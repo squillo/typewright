@@ -1,0 +1,17 @@
+error[E0080]: evaluation panicked: assertion failed: crate::rust::script_loader::ScriptLoader::valid(S::URL)
+ --> src/rust/block.rs
+  |
+  |     const { std::assert!(crate::rust::script_loader::ScriptLoader::valid(S::URL)) };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `typewright::rust::block::Block::<'_, '_, typewright::rust::ts_void::TsVoid, typewright::rust::in_page::InPage>::load_script::<Sneaky>::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> src/rust/block.rs
+  |
+  |     const { std::assert!(crate::rust::script_loader::ScriptLoader::valid(S::URL)) };
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn typewright::rust::block::Block::<'_, '_, TsVoid, InPage>::load_script::<Sneaky>`
+  --> tests/ui/backstop/unchecked_script_url.rs:21:7
+   |
+21 |       b.load_script::<Sneaky>(&ready)
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

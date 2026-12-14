@@ -22,8 +22,9 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T16:35:26Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the `refusal` lines after the gate lines (`starts_a_refusal`, `refusal_entry`, `refusal_lines`, appended last): the gate lines end at the first refusal line, and a receipt with none decodes exactly as before.
 //! - 2026-12-07T21:28:23Z @AI(typewright-v1 receipt v2, on the owner's ruling "v2, test example to v3 (Recommended)"): the unknown-version example is now `v3` (v2 is the current header), and the encoded receipt starts with v2. The golden check its malformed-check variants are cut from is now `f9f4744acebb187d`. The zero-padded example is now `v02`, the current version padded, so RDC10 (`v0` read as `v`) is noticed again.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the doc of `MAX_BYTES` counts the table's 20 gates, now the `backstop` gate is in it (it had said 18 since before `dom-gen`); the bound is unchanged.
 
-/// The most bytes a receipt may have. A real receipt is a few kilobytes (about 300 bytes a gate, 18 gates).
+/// The most bytes a receipt may have. A real receipt is a few kilobytes (about 300 bytes a gate, 20 gates).
 pub const MAX_BYTES: usize = 65_536;
 
 /// `line` as the digits of a format version, if it is the header with another number (1 to 20 ASCII digits).

@@ -1,0 +1,25 @@
+error[E0080]: evaluation panicked: hook_entry!: the name is not an ASCII identifier, or is a reserved word, `undefined`, `NaN`, `Infinity`, a `typewright$` name, `__proto__`, `constructor` or `prototype`
+  --> tests/ui/typed/hook_entry_bad_name.rs:8:1
+   |
+ 8 | / typewright::hook_entry! {
+ 9 | |   impl HookEntry for OnProto {
+10 | |     type Contract = typewright::examples::popup_hooks::PopupHook;
+11 | |     type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+...  |
+14 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::hook_entry` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0080]: evaluation panicked: hook_entry!: the name is not an ASCII identifier, or is a reserved word, `undefined`, `NaN`, `Infinity`, a `typewright$` name, `__proto__`, `constructor` or `prototype`
+  --> tests/ui/typed/hook_entry_bad_name.rs:18:1
+   |
+18 | / typewright::hook_entry! {
+19 | |   impl HookEntry for OnClass {
+20 | |     type Contract = typewright::examples::popup_hooks::PopupHook;
+21 | |     type Signature = typewright::rust::fn0::Fn0<typewright::rust::ts_void::TsVoid>;
+...  |
+24 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::hook_entry` (in Nightly builds, run with -Z macro-backtrace for more info)

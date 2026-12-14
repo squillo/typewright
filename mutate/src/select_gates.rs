@@ -13,6 +13,7 @@
 //! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-11-20T20:37:27Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): the bare-run test expects 18 of the 19 gates, `dom-gen` (appended to the table) last.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the bare-run test expects 19 of the 20 gates, `backstop` (appended to the table) last: two expectations changed under the ruling.
 
 /// The gate this tool never runs.
 pub const BASH_ONLY_GATE: &str = "mutate";
@@ -64,13 +65,13 @@ mod tests {
 
   #[test]
   fn no_name_selects_every_gate_but_the_one_this_tool_never_runs() {
-    // Test: with no names, 18 of the 19 gates come back in table order, `digest` first and `dom-gen` last, and
+    // Test: with no names, 19 of the 20 gates come back in table order, `digest` first and `backstop` last, and
     // `mutate` is not among them.
     // Justification: a bare run is the whole suite minus the instrument's own gate (§78).
     let all = names(super::select_gates(&[], &crate::gates::GATES));
-    std::assert_eq!(all.len(), 18);
+    std::assert_eq!(all.len(), 19);
     std::assert_eq!(all.first(), std::option::Option::Some(&"digest"));
-    std::assert_eq!(all.last(), std::option::Option::Some(&"dom-gen"));
+    std::assert_eq!(all.last(), std::option::Option::Some(&"backstop"));
     std::assert!(!all.contains(&"mutate"));
   }
 

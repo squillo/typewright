@@ -75,6 +75,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `statements`, appended last: the statements built so far, which `Block::define` reads to refuse one that could run code before a forward function's body exists; no behaviour changed.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `parameter` annotates a type with no plain spelling by its `local_spelling` and registers the declarations it names (a state record holding a decoded record, a nullable decoded record); no printed byte of an existing program changes.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `if_unknown_function` removed: it only fed the retired untyped call, and a value read from the page is narrowed by a declared contract (`Ex<Unknown>::narrow`) instead.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `load_script` no longer refuses a source at run time: `script_url!` checks the URL and the digest at `cargo check`, and `load_script` asserts the same `const fn` checks after monomorphization, the backstop of a source that bypassed the seal (`BuildError::InvalidScriptUrl` and `InvalidScriptIntegrity` are gone). Nothing else in this file changed.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1407,7 +1408,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     ))
   }
 
-  /// Loads the constant HTTPS source in a block whose place has a document.
+  /// Loads the constant HTTPS source in a block whose place has a document. The URL and the digest were checked
+  /// when `script_url!` declared the source; a source that bypassed the seal with a refused one fails the build here.
   pub fn load_script<S: crate::rust::script_url::ScriptUrl>(
     &mut self,
     on_load: &crate::rust::ex::Ex<'s, crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>,
@@ -1415,14 +1417,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   where
     At: crate::rust::has::Has<crate::rust::dom::Dom>,
   {
-    if !crate::rust::script_loader::ScriptLoader::valid(S::URL) {
-      return Err(crate::error::build_error::BuildError::InvalidScriptUrl);
-    }
-    if S::INTEGRITY
-      .is_some_and(|digest| !crate::rust::script_loader::ScriptLoader::valid_integrity(digest))
-    {
-      return Err(crate::error::build_error::BuildError::InvalidScriptIntegrity);
-    }
+    const { std::assert!(crate::rust::script_loader::ScriptLoader::valid(S::URL)) };
+    const {
+      std::assert!(crate::rust::script_loader::ScriptLoader::valid_pin(
+        S::INTEGRITY
+      ))
+    };
     self.push(
       crate::rust::script_loader::ScriptLoader::load(S::URL, on_load.expr(), S::INTEGRITY),
       on_load.refs(),

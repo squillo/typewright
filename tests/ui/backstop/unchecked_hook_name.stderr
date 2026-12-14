@@ -1,0 +1,17 @@
+error[E0080]: evaluation panicked: assertion failed: crate::rust::valid_hook_name::valid_hook_name(E::NAME)
+ --> src/rust/hook_writes.rs
+  |
+  |     const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(E::NAME)) };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `typewright::rust::hook_writes::HookWrites::<'_, typewright::examples::popup_hooks::PopupHook>::set::<Sneaky>::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> src/rust/hook_writes.rs
+  |
+  |     const { std::assert!(crate::rust::valid_hook_name::valid_hook_name(E::NAME)) };
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn HookWrites::<'_, PopupHook>::set::<Sneaky>`
+  --> tests/ui/backstop/unchecked_hook_name.rs:24:9
+   |
+24 |         hooks.set::<Sneaky>(&ready);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -7,6 +7,7 @@
 //! - 2026-11-29T17:29:18Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): Port the review regression.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): both sources are declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`; URLs, digest and expected values unchanged.
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -20,8 +21,10 @@ const STYLE: typewright::domain::ts_module::print_style::PrintStyle =
   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote;
 
 struct Source;
-impl typewright::rust::script_url::ScriptUrl for Source {
-  const URL: &'static str = "https://scripts.example/v1/sdk.js";
+typewright::script_url! {
+  impl ScriptUrl for Source {
+    const URL = "https://scripts.example/v1/sdk.js";
+  }
 }
 
 fn program() -> Result<Module, Failure> {
@@ -177,10 +180,11 @@ fn a_pinned_digest_reaches_the_attached_script_with_cors() -> Result<(), Failure
   // Justification: Boa runs the printed statements against its DOM. It fetches nothing, so a browser's refusal of
   // other bytes is not exercised here; the suite's byte pins and the oracle prove the statement order.
   struct Pinned;
-  impl typewright::rust::script_url::ScriptUrl for Pinned {
-    const URL: &'static str = "https://scripts.example/v1/pinned.js";
-    const INTEGRITY: Option<&'static str> =
-      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
+  typewright::script_url! {
+    impl ScriptUrl for Pinned {
+      const URL = "https://scripts.example/v1/pinned.js";
+      const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
+    }
   }
   let program = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
     let ready = b.void_arrow(|_| Ok(()))?;

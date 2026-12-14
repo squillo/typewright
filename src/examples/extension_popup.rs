@@ -22,6 +22,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 20-widen, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `toggle_listener`, appended last: `change` on a built checkbox, listened on through `widen::<HtmlElement>`.
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `verb_dispatch`, appended last: a requested verb narrowed by `guard_literal` and matched exhaustively.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `hook_exports`'s five `set` calls take no `?`: `HookWrites::set` cannot fail now that `hook_entry!` checks each name at `cargo check`. No printed byte changes.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -481,11 +482,12 @@ pub fn hook_exports() -> std::result::Result<
         },
       )?;
       b.export_hooks::<crate::examples::popup_hooks::PopupHook, _>(|h| {
-        h.set::<crate::examples::popup_hooks::OnGrantGranted>(&granted)?;
-        h.set::<crate::examples::popup_hooks::OnGrantDenied>(&denied)?;
-        h.set::<crate::examples::popup_hooks::OnReady>(&ready)?;
-        h.set::<crate::examples::popup_hooks::DescribeSite>(&describe)?;
-        h.set::<crate::examples::popup_hooks::OnRow>(&row)
+        h.set::<crate::examples::popup_hooks::OnGrantGranted>(&granted);
+        h.set::<crate::examples::popup_hooks::OnGrantDenied>(&denied);
+        h.set::<crate::examples::popup_hooks::OnReady>(&ready);
+        h.set::<crate::examples::popup_hooks::DescribeSite>(&describe);
+        h.set::<crate::examples::popup_hooks::OnRow>(&row);
+        std::result::Result::Ok(())
       })
     },
   )

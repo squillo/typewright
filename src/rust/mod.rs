@@ -82,6 +82,7 @@
 //! - 2026-12-12T16:58:47Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `contract_declaration`, appended last: the `.d.ts` of a module a consumer's contract describes, which the strict TypeScript check reads beside a program that imports it.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `untyped_arg` removed: the untyped escape is retired, and foreign code is reached only through a declared contract.
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `narrow_or_null`, appended last: the non-throwing contract check, `null` when a value does not meet its contract.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `valid_hook_name`, `script_url_macro`, `hook_contract_macro` and `hook_entry_macro`, appended last: the `const fn` check of a hook name, and the three sealed macros, the only implementations of `ScriptUrl`, `HookContract` and `HookEntry`.
 
 pub mod any_function;
 pub mod block;
@@ -579,3 +580,11 @@ mod negate_number;
 pub mod contract_declaration;
 // `Ex<Unknown>::narrow_or_null`: a contract check that binds `null` instead of throwing.
 mod narrow_or_null;
+// `valid_hook_name`: the `const fn` check of a hook contract's global and a hook entry's name.
+pub(crate) mod valid_hook_name;
+// `script_url!`: the only implementation of the sealed `ScriptUrl`.
+mod script_url_macro;
+// `hook_contract!`: the only implementation of the sealed `HookContract`.
+mod hook_contract_macro;
+// `hook_entry!`: the only implementation of the sealed `HookEntry`.
+mod hook_entry_macro;

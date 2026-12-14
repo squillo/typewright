@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> tests/ui/typed/hook_entry_of_data.rs:13:68
+  --> tests/ui/typed/hook_entry_of_data.rs:14:68
    |
-13 |         h.set::<typewright::examples::popup_hooks::OnGrantGranted>(&data)
+14 |         h.set::<typewright::examples::popup_hooks::OnGrantGranted>(&data);
    |           -------------------------------------------------------- ^^^^^ expected `&Ex<'_, Fn1<TsString, TsVoid>>`, found `&Ex<'_, TsString>`
    |           |
    |           arguments to this method are incorrect

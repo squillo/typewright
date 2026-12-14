@@ -1,7 +1,7 @@
 //! LIVE: the real repository's receipt facts encode, decode and verify against themselves, and the counts are printed.
 //!
 //! The unit tests prove `receipt write` and `receipt verify` on scratch repositories; they cannot say whether the
-//! receipt holds for THIS repository: its eighteen gates, its real mutant lists, its corpora. This test measures the
+//! receipt holds for THIS repository: its twenty gates, its real mutant lists, its corpora. This test measures the
 //! live tree exactly as `receipt verify` does (`measure_receipt_facts`), builds the receipt those facts describe from
 //! first principles (not through `receipt_build`: no ledger is read here), encodes it, decodes it, measures AGAIN, and
 //! verifies the decoded receipt against the second measurement. It also cross-checks what it can from outside the
@@ -30,6 +30,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T14:43:25Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the raw-list cross-check counts refusal declarations (`refuses ` notes) apart from the expected-survivor notes and requires them to be the refused rows, and the first-principles entry counts refused rows in `killed`, as `receipt_build` does: the printer list now declares three refusals. No other expectation changed.
 //! - 2026-12-07T16:42:08Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the first-principles receipt names one `refusal` line per declared refusal of the live tree (with a stand-in evidence, since no ledger is read), so it round-trips and verifies with the printer list's three refusals.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc counts the table's 20 gates, now the `backstop` gate is in it (it had said eighteen since before `dom-gen`); no code or expectation changed.
 
 extern crate sha2 as _;
 extern crate thiserror as _;

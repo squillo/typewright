@@ -1,0 +1,20 @@
+error[E0277]: `Hook` is not a hook contract declared with `typewright::hook_contract!`
+ --> tests/ui/typed/hook_contract_unsealed.rs:8:56
+  |
+8 | impl typewright::rust::hook_contract::HookContract for Hook {
+  |                                                        ^^^^ `HookContract` is sealed
+  |
+help: the trait `typewright::__private::hook_contract_seal::HookContractSeal` is not implemented for `Hook`
+ --> tests/ui/typed/hook_contract_unsealed.rs:6:1
+  |
+6 | struct Hook;
+  | ^^^^^^^^^^^
+  = note: `typewright::hook_contract!` is the only implementation of `HookContract`: it checks the global when the crate is checked
+note: required by a bound in `HookContract`
+ --> src/rust/hook_contract.rs
+  |
+  | pub trait HookContract: crate::__private::hook_contract_seal::HookContractSeal + 'static {
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `HookContract`
+  = note: `HookContract` is a "sealed trait", because to implement it you also need to implement `typewright::__private::hook_contract_seal::HookContractSeal`, which is not accessible; this is usually done to force you to use one of the provided types that already implement it
+  = help: the following type implements the trait:
+            typewright::examples::popup_hooks::PopupHook

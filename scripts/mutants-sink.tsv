@@ -1,6 +1,6 @@
 # mutants-sink.tsv: the mutation gate's list for the TYPED HTML SINK in the core (TrustedHtml, the sink node, the member-name refusal, the closed API and position sets, the recorded effect's position). See mutate.sh.
 # Judged by the crate's own tests (the lib tests and the one test binary, whose html_sink and printer_digest modules pin the sink), run in the repository root:
-#   bash scripts/mutate.sh scripts/mutants-sink.tsv . "--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::"
+#   bash scripts/mutate.sh scripts/mutants-sink.tsv . "--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::"
 K07-an-ampersand-is-not-escaped	src/domain/ts_module/html_sink.rs	        '&' => markup.push_str("&amp;"),	        '&' => markup.push('&'),	1	-
 K08-a-lt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '<' => markup.push_str("&lt;"),	        '<' => markup.push('<'),	1	-
 K09-a-gt-is-not-escaped	src/domain/ts_module/html_sink.rs	        '>' => markup.push_str("&gt;"),	        '>' => markup.push('>'),	1	-
@@ -41,19 +41,19 @@ K47-srcdoc-is-refused-in-camel-case	src/domain/ts_module/html_sink_names.rs	"src
 K48-write-is-refused-capitalised	src/domain/ts_module/html_sink_names.rs	"write",	"Write",	1	-
 K49-the-table-refuses-a-command-query-instead	src/domain/ts_module/html_sink_names.rs	"execCommand",	"queryCommandState",	1	-
 # --- CRIT-1: consumer globals and the constant script-URL loader.
-K50-allow-http	src/rust/script_loader.rs	strip_prefix("https://")	strip_prefix("http://")	1	-
-K51-drop-port-bound	src/rust/script_loader.rs	port.parse::<u16>().is_ok()	port.parse::<u32>().is_ok()	1	-
-K52-accept-signed-port	src/rust/script_loader.rs	port.bytes().all(|b| b.is_ascii_digit())	true	1	-
-K53-accept-empty-dns-label	src/rust/script_loader.rs	!label.is_empty()	true	1	-
-K54-accept-long-dns-name	src/rust/script_loader.rs	host.len() <= 253	true	1	-
-K55-accept-long-dns-label	src/rust/script_loader.rs	label.len() <= 63	true	1	-
-K56-accept-leading-hyphen	src/rust/script_loader.rs	!label.starts_with('-')	true	1	-
-K57-accept-trailing-hyphen	src/rust/script_loader.rs	!label.ends_with('-')	true	1	-
-K58-accept-idna-label	src/rust/script_loader.rs	prefix.eq_ignore_ascii_case("xn--")	false	1	-
-K59-permit-userinfo	src/rust/script_loader.rs	b.is_ascii_alphanumeric() || b == b'-'	true	1	-
-K60-accept-numeric-ending	src/rust/script_loader.rs	c.is_ascii_alphabetic()	c.is_ascii_alphanumeric()	1	-
-K61-accept-path-controls	src/rust/script_loader.rs	b.is_ascii_alphanumeric() || b"/-._~".contains(&b)	true	1	-
-K62-normalize-dot-segment	src/rust/script_loader.rs	matches!(segment, "." | "..")	matches!(segment, "..")	1	-
+K50-allow-http	src/rust/script_loader.rs	if at == bytes.len() || bytes[at] != scheme[at] {	if at == bytes.len() {	1	-
+K51-drop-port-bound	src/rust/script_loader.rs	if port > 65_535 {	if false {	1	-
+K52-accept-signed-port	src/rust/script_loader.rs	if !bytes[digit].is_ascii_digit() {	if false {	1	-
+K53-accept-empty-dns-label	src/rust/script_loader.rs	if end == start {	if false {	1	-
+K54-accept-long-dns-name	src/rust/script_loader.rs	if colon - at > 253 {	if false {	1	-
+K55-accept-long-dns-label	src/rust/script_loader.rs	if end - start > 63 {	if false {	1	-
+K56-accept-leading-hyphen	src/rust/script_loader.rs	if bytes[start] == b'-' {	if false {	1	-
+K57-accept-trailing-hyphen	src/rust/script_loader.rs	if bytes[end - 1] == b'-' {	if false {	1	-
+K58-accept-idna-label	src/rust/script_loader.rs	if end - start >= 4	if false	1	-
+K59-permit-userinfo	src/rust/script_loader.rs	if !(bytes[byte].is_ascii_alphanumeric() || bytes[byte] == b'-') {	if false {	1	-
+K60-accept-numeric-ending	src/rust/script_loader.rs	if !bytes[start].is_ascii_alphabetic() {	if !bytes[start].is_ascii_alphanumeric() {	1	-
+K61-accept-path-controls	src/rust/script_loader.rs	if !(b.is_ascii_alphanumeric()	if false && !(b.is_ascii_alphanumeric()	1	-
+K62-normalize-dot-segment	src/rust/script_loader.rs	if (end - start == 1 || end - start == 2) && bytes[start] == b'.'	if end - start == 2 && bytes[start] == b'.'	1	-
 K63-truncate-policy-list	src/rust/script_loader.rs	urls.iter().map	urls.iter().take(1).map	1	-
 K64-change-policy-name	src/rust/script_loader.rs	Expr::string("typewright-script-url")	Expr::string("other-policy")	1	-
 K65-weaken-url-rule	src/rust/script_loader.rs	test: Expr::method_call(allowed, member("includes"), vec![url()]),	test: Expr::boolean(true),	1	-
@@ -72,7 +72,12 @@ K76-reverse-policy-check	src/rust/script_loader.rs	BinaryOp::StrictEquals	Binary
 # --- CRIT-1 integrity: an optional SHA-384 digest, set with CORS before the source.
 K77-integrity-not-set	src/rust/script_loader.rs	      body.push(set("integrity", Expr::string(digest)));	      let _ = digest;	1	-
 K78-cors-credentials	src/rust/script_loader.rs	Expr::string("anonymous")	Expr::string("use-credentials")	1	-
-K79-digest-other-algorithm	src/rust/script_loader.rs	digest.strip_prefix("sha384-")	digest.strip_prefix("sha512-")	1	-
-K80-digest-any-length	src/rust/script_loader.rs	encoded.len() == 64	encoded.len() >= 64	1	-
-K81-digest-base64url	src/rust/script_loader.rs	|| b == b'+' || b == b'/')	|| b == b'+' || b == b'/' || b == b'_')	1	-
-K82-digest-without-plus	src/rust/script_loader.rs	|| b == b'+' || b == b'/')	|| b == b'/')	1	-
+K79-digest-other-algorithm	src/rust/script_loader.rs	if bytes[at] != algorithm[at] {	if at < 3 && bytes[at] != algorithm[at] {	1	-
+K80-digest-any-length	src/rust/script_loader.rs	if bytes.len() != algorithm.len() + 64 {	if bytes.len() < algorithm.len() + 64 {	1	-
+K81-digest-base64url	src/rust/script_loader.rs	if !(b.is_ascii_alphanumeric() || b == b'+' || b == b'/') {	if !(b.is_ascii_alphanumeric() || b == b'+' || b == b'/' || b == b'_') {	1	-
+K82-digest-without-plus	src/rust/script_loader.rs	if !(b.is_ascii_alphanumeric() || b == b'+' || b == b'/') {	if !(b.is_ascii_alphanumeric() || b == b'/') {	1	refuses E0080 src/rust/script_url_macro.rs
+
+# --- 0.2.0 Phase C P: the loader's checks are `const fn`s (`script_url!` runs them at `cargo check`, `load_script` again at build). K50-K62 and K79-K82 are retargeted onto them; a mutant that makes a check REFUSE a sound source stops the build of the library's own tests (`script_url!`'s unit test declares a plain and a pinned source), so it is a declared refusal.
+K83-empty-port-passes	src/rust/script_loader.rs	if colon + 1 == slash {	if false {	1	-
+K84-unpinned-source-refused	src/rust/script_loader.rs	std::option::Option::None => true,	std::option::Option::None => false,	1	refuses E0080 src/rust/script_url_macro.rs
+K85-any-digest-pinned	src/rust/script_loader.rs	std::option::Option::Some(digest) => ScriptLoader::valid_integrity(digest),	std::option::Option::Some(_) => true,	1	-

@@ -8,6 +8,7 @@
 //! - 2026-11-29T17:29:04Z @AI(typewright-v1 environment audit, on the owner's ruling "Refuse in every env (Recommended)"): pin printed foreign types and the scopes of module runs and constructor arguments.
 //! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the pairs built through the typed layer (`foreign_script`, `foreign_script_integrity`, `foreign_arities`, `discarded_loader`, `committed_loaders`) are written by `corpus_typed::emit_typed`, labelled; the model-built pairs (`foreign_empty`, `foreign_import_only`, `foreign_mixed_policies`) stay on `corpus::emit`. No expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): every source is declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`. Two run-time refusals became compile-fail pins, as the census lists: the bad-URL half of `each_source_is_listed_once_and_bad_urls_fail_before_emission` (renamed `each_source_is_listed_once`; its policy assertions are unchanged) is `tests/ui/typed/script_url_relative.rs`, and `a_malformed_digest_fails_before_emission` (deleted) is `tests/ui/typed/script_url_bad_integrity.rs`, with the same three digests.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -28,8 +29,10 @@ const STYLE: typewright::domain::ts_module::print_style::PrintStyle =
   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote;
 
 struct Source;
-impl typewright::rust::script_url::ScriptUrl for Source {
-  const URL: &'static str = "https://scripts.example/v1/sdk.js";
+typewright::script_url! {
+  impl ScriptUrl for Source {
+    const URL = "https://scripts.example/v1/sdk.js";
+  }
 }
 
 #[test]
@@ -293,23 +296,18 @@ fn raw_member_reads_of_a_declared_global_are_audited_only_on_the_global_object()
 }
 
 #[test]
-fn each_source_is_listed_once_and_bad_urls_fail_before_emission() -> Result<(), Failure> {
-  // Test: two loads of one source share a policy and a second source stays distinct. Invalid URLs refuse at build time.
+fn each_source_is_listed_once() -> Result<(), Failure> {
+  // Test: two loads of one source share a policy and a second source stays distinct. (An invalid URL does not
+  // compile: `tests/ui/typed/script_url_relative.rs`.)
   // Justification: the runtime policy must authorize exactly the declared constants, including repeated uses.
   struct Other;
-  impl typewright::rust::script_url::ScriptUrl for Other {
-    const URL: &'static str = "https://other.example/asset.js";
-  }
-  struct Invalid;
-  impl typewright::rust::script_url::ScriptUrl for Invalid {
-    const URL: &'static str = "/asset.js";
+  typewright::script_url! {
+    impl ScriptUrl for Other {
+      const URL = "https://other.example/asset.js";
+    }
   }
   let module = Script::iife(KIND, STYLE, |b| {
     let ready = b.void_arrow(|_| Ok(()))?;
-    assert!(matches!(
-      b.load_script::<Invalid>(&ready),
-      Err(typewright::error::build_error::BuildError::InvalidScriptUrl)
-    ));
     b.load_script::<Source>(&ready)?;
     b.load_script::<Other>(&ready)?;
     b.load_script::<Source>(&ready)
@@ -490,10 +488,11 @@ fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Fai
   // Justification: a browser checks the digest only when both are set before the fetch, which `src` starts; a
   // cross-origin digest needs CORS. The fixture digest is the SHA-384 of `typewright fixture script\n`.
   struct Pinned;
-  impl typewright::rust::script_url::ScriptUrl for Pinned {
-    const URL: &'static str = "https://scripts.example/v1/pinned.js";
-    const INTEGRITY: Option<&'static str> =
-      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
+  typewright::script_url! {
+    impl ScriptUrl for Pinned {
+      const URL = "https://scripts.example/v1/pinned.js";
+      const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
+    }
   }
   let module = Script::iife(KIND, STYLE, |b| {
     let ready = b.void_arrow(|_| Ok(()))?;
@@ -534,54 +533,6 @@ fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Fai
   })?;
   let plain = typewright::domain::compile_native::compile_native(&plain);
   assert!(!plain.js().contains("integrity") && !plain.js().contains("crossOrigin"));
-  Ok(())
-}
-
-#[test]
-fn a_malformed_digest_fails_before_emission() -> Result<(), Failure> {
-  // Test: a digest of another algorithm, one a character short, and one with a base64url character are each
-  // refused at build time; a refused load prints no element and leaves its URL out of the policy.
-  // Justification: a browser ignores a digest it cannot read and runs the script unpinned, so the refusal must come
-  // before any byte is printed.
-  struct OtherAlgorithm;
-  impl typewright::rust::script_url::ScriptUrl for OtherAlgorithm {
-    const URL: &'static str = "https://scripts.example/v1/a.js";
-    const INTEGRITY: Option<&'static str> =
-      Some("sha256-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu");
-  }
-  struct Short;
-  impl typewright::rust::script_url::ScriptUrl for Short {
-    const URL: &'static str = "https://scripts.example/v1/b.js";
-    const INTEGRITY: Option<&'static str> =
-      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L");
-  }
-  struct UrlSafe;
-  impl typewright::rust::script_url::ScriptUrl for UrlSafe {
-    const URL: &'static str = "https://scripts.example/v1/c.js";
-    const INTEGRITY: Option<&'static str> =
-      Some("sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+L_");
-  }
-  let refused = |result: Result<(), typewright::error::build_error::BuildError>| {
-    matches!(
-      result,
-      Err(typewright::error::build_error::BuildError::InvalidScriptIntegrity)
-    )
-  };
-  let module = Script::iife(KIND, STYLE, |b| {
-    let ready = b.void_arrow(|_| Ok(()))?;
-    assert!(refused(b.load_script::<OtherAlgorithm>(&ready)));
-    assert!(refused(b.load_script::<Short>(&ready)));
-    assert!(refused(b.load_script::<UrlSafe>(&ready)));
-    b.load_script::<Source>(&ready)
-  })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
-  assert_eq!(artifact.js().matches(".appendChild(").count(), 1);
-  assert!(!artifact.js().contains("integrity"));
-  assert!(
-    artifact
-      .js()
-      .contains("['https://scripts.example/v1/sdk.js'].includes(url)")
-  );
   Ok(())
 }
 
@@ -708,12 +659,16 @@ fn the_policy_uses_only_committed_loads_in_body_order() -> Result<(), Failure> {
   // Test: build arrows in one order and commit them in another after discarding and refusing nested loads.
   // Justification: the policy must admit each emitted source once, even when callbacks are reused.
   struct Other;
-  impl typewright::rust::script_url::ScriptUrl for Other {
-    const URL: &'static str = "https://other.example/asset.js";
+  typewright::script_url! {
+    impl ScriptUrl for Other {
+      const URL = "https://other.example/asset.js";
+    }
   }
   struct Unused;
-  impl typewright::rust::script_url::ScriptUrl for Unused {
-    const URL: &'static str = "https://unused.example/asset.js";
+  typewright::script_url! {
+    impl ScriptUrl for Unused {
+      const URL = "https://unused.example/asset.js";
+    }
   }
 
   let module = Script::iife(KIND, STYLE, |b| {

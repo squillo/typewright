@@ -26,6 +26,9 @@
 # judge can only ever produce MORE survivors than the full one, never fewer: a gate that still ends with zero
 # survivors is at least as strong as the full-suite run was. If a narrowed gate shows a survivor, widen THAT
 # gate's judge here and say so in the PRD; do not add an expected-survivor note to hide it.
+# The crate's gates skip the suite's two trybuild modules (a build per case): typed_compile_fail is run by
+# verify.sh, and typed_backstop, which BUILDS programs that bypass the sealed macros, is the backstop gate's whole
+# judge, so only the rows it alone kills pay for its builds.
 #
 # GENERATED FILES carry no mutants: src/domain/ts_module/lib_class.rs, lib_type.rs and lib_generic.rs, and
 # dom-gen/lib-names.txt, are written by dom-gen, and its freshness test (dom-gen/tests/fresh.rs, in the dom-gen gate's
@@ -33,6 +36,7 @@
 # construction. Their generator's code is mutated instead (mutants-dom-gen.tsv).
 #
 # Revision History
+# - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the `backstop` gate, LAST in the table (mutate/src/gates.rs carries the same row, appended there too): list mutants-backstop.tsv, root `.`, judge `--all-features --test suite -- typed_backstop::`, lane B. The digest, sink, syntax and printer judges skip `typed_backstop::`, so its trybuild builds (88-151 s a mutant) no longer run inside every mutant of those four gates; the JUDGES paragraph says so.
 # - 2026-11-30T19:32:35Z @AI(typewright-v1 SPD-1 step R10, found by the VM gate's first run): `target/` is made before the PRE-FLIGHT, whose
 #   findings are written there; on a fresh tree the redirect failed, the findings file was never written, and the check passed in silence.
 # - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the `dom-gen` row says lane A, as mutate/src/gates.rs does (parity_gates compares them); this tool makes no snapshot, so it still runs dom-gen in lane B, live: lane B is every gate but the oracle.
@@ -60,11 +64,11 @@ CORPUS=$ROOT/target/tmp/typewright-corpus
 HTML_CORPUS=$ROOT/target/tmp/typewright-html-corpus
 
 # name | list | cargo root | judge flags (cargo test) | lane
-GATES='digest|mutants-digest.tsv|.|--test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
+GATES='digest|mutants-digest.tsv|.|--test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::|B
 host-core|mutants-host-core.tsv|.|--lib|B
-sink|mutants-sink.tsv|.|--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
-syntax|mutants-syntax.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
-printer|mutants-printer.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::|B
+sink|mutants-sink.tsv|.|--lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::|B
+syntax|mutants-syntax.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::|B
+printer|mutants-printer.tsv|.|--all-features --lib --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::|B
 typed|mutants.tsv|harness|--lib --test suite|B
 harness|mutants-harness.tsv|harness|--lib --test suite|B
 host|mutants-host.tsv|harness|--lib --test suite|B
@@ -78,7 +82,8 @@ tree|mutants-tree.tsv|harness|--lib --test suite|B
 fetch|mutants-fetch.tsv|harness|--lib --test suite|B
 mutate|mutants-mutate.tsv|mutate|--lib --test parity_gates --test fixture_verdicts --test runner_fixture --test runner_lanes --test cli|B
 oracle|mutants-oracle.tsv|oracle||A
-dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored --test fresh|A'
+dom-gen|mutants-dom-gen.tsv|dom-gen|--lib --test agreement --test model --test vendored --test fresh|A
+backstop|mutants-backstop.tsv|.|--all-features --test suite -- typed_backstop::|B'
 only=""
 list=0
 preflight=0

@@ -19,15 +19,17 @@
 //! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the `dom-gen` gate is lane A, compiles only `dom-gen` and reads `TYPEWRIGHT_ROOT`, the runner's private snapshot of the crate files its tests read (`DOM_GEN_ROOT`, in its own file, `dom_gen_root.rs`); `mutate-all.sh` carries the lane letter. The lane test, renamed, expects the oracle and `dom-gen` in lane A and `dom-gen` to read `TYPEWRIGHT_ROOT` and compile `dom-gen` alone: three expectations changed under the ruling.
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the `first` column, appended last. sink, syntax, printer, sink-host, selectors, nodelist, fetch and dom-gen judge each row with their judge's flags less its `--test` pairs first (its library tests, under its features and test arguments; a library test was the first killer of most of their rows); the others, and `mutate` (judged by the bash tool), have none.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the `backstop` gate (20 gates), appended LAST so no existing index moves: list `mutants-backstop.tsv`, root `.`, judge `--all-features --test suite -- typed_backstop::` (the trybuild cases that build a program bypassing the sealed macros), lane B (its rows edit the crate's `src/rust`, which every lane-B gate builds), compiling `.`, no first stage. The digest, sink, syntax and printer judges, and their first stages, skip `typed_backstop::` as they skip `typed_compile_fail::` (`mutate-all.sh` carries the same rows). The count test, renamed, expects 20 gates: two expectations changed under the ruling.
 
 /// The roots a harness-built judge compiles: the crate (the harness depends on it by path) and the harness.
 const HARNESS: &[&str] = &[".", "harness"];
 
 /// Every gate, in the order the bash tool runs them.
-pub const GATES: [crate::gate::Gate; 19] = [
-  // The crate's gates judge its one test binary, `suite` (`tests/suite/main.rs`), without three modules: `book_samples`
+pub const GATES: [crate::gate::Gate; 20] = [
+  // The crate's gates judge its one test binary, `suite` (`tests/suite/main.rs`), without four modules: `book_samples`
   // and `examples_tour` read the book, the README and the repository's top directory, which no key covers, and
-  // `typed_compile_fail` runs trybuild, a build per case.
+  // `typed_compile_fail` and `typed_backstop` run trybuild, a build per case. `typed_backstop` is the `backstop`
+  // gate's whole judge (last in the table).
   crate::gate::Gate {
     name: "digest",
     list: "mutants-digest.tsv",
@@ -42,6 +44,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
@@ -73,6 +77,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
@@ -86,6 +92,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
   },
   crate::gate::Gate {
@@ -104,6 +112,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
@@ -118,6 +128,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
   },
   crate::gate::Gate {
@@ -136,6 +148,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
     lane: crate::lane::Lane::B,
     compiles: &["."],
@@ -150,6 +164,8 @@ pub const GATES: [crate::gate::Gate; 19] = [
       "examples_tour::",
       "--skip",
       "typed_compile_fail::",
+      "--skip",
+      "typed_backstop::",
     ],
   },
   crate::gate::Gate {
@@ -320,19 +336,41 @@ pub const GATES: [crate::gate::Gate; 19] = [
     reads: &["TYPEWRIGHT_ROOT"],
     first: &["--lib"],
   },
+  // backstop (0.2.0 Phase C), added LAST so no existing index moves (the owner's ruling "New 20th gate
+  // (Recommended)"). Its judge is `typed_backstop` alone: the trybuild cases that BUILD a program whose seal bypassed
+  // `script_url!`, `hook_contract!` or `hook_entry!`, which only the asserts after monomorphization in `load_script`,
+  // `export_hooks` and `HookWrites::set` refuse, at `cargo build`. A build per case costs minutes, so the crate's other
+  // gates skip the module and only the rows it alone kills pay for it. Lane B: its rows edit the crate's `src/rust`,
+  // which every other lane-B gate builds. No first stage: no library test can see these rows.
+  crate::gate::Gate {
+    name: "backstop",
+    list: "mutants-backstop.tsv",
+    root: ".",
+    flags: &[
+      "--all-features",
+      "--test",
+      "suite",
+      "--",
+      "typed_backstop::",
+    ],
+    lane: crate::lane::Lane::B,
+    compiles: &["."],
+    reads: &[],
+    first: &[],
+  },
 ];
 
 #[cfg(test)]
 mod tests {
   #[test]
-  fn the_table_has_nineteen_distinct_gates_with_distinct_lists() {
-    // Test: 19 gates, no repeated name, no repeated list file, every list a `.tsv`.
+  fn the_table_has_twenty_distinct_gates_with_distinct_lists() {
+    // Test: 20 gates, no repeated name, no repeated list file, every list a `.tsv`.
     // Justification: `--only` selects by name and the ledger keys by gate; a repeated name or list would run
     // one gate twice and skip another without a word.
     let names: std::collections::HashSet<&str> = super::GATES.iter().map(|g| g.name).collect();
     let lists: std::collections::HashSet<&str> = super::GATES.iter().map(|g| g.list).collect();
-    std::assert_eq!(names.len(), 19);
-    std::assert_eq!(lists.len(), 19);
+    std::assert_eq!(names.len(), 20);
+    std::assert_eq!(lists.len(), 20);
     std::assert!(super::GATES.iter().all(|g| g.list.ends_with(".tsv")));
   }
 

@@ -7,6 +7,7 @@
 //! - 2026-10-28T09:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test's pinned `digest` line is that gate's new judge, `--test suite` and its three skips (PIN CHANGE, by permission).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the test's pinned `digest` line is that gate's new judge, which also skips `typed_backstop::` (PIN CHANGE, under the ruling).
 
 fn line(name: &str, list: &str, root: &str, lane: &str, judge: &str) -> std::string::String {
   std::format!("{name:<11} {list:<26} {root:<8} {lane:<4} {judge}\n")
@@ -42,7 +43,7 @@ mod tests {
     let gates = [crate::gates::GATES[0], crate::gates::GATES[17]];
     std::assert_eq!(
       super::render_gate_list(&gates),
-      "gate        list                       root     lane judge\ndigest      mutants-digest.tsv         .        B    --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail::\noracle      mutants-oracle.tsv         oracle   A    (every oracle test)\n"
+      "gate        list                       root     lane judge\ndigest      mutants-digest.tsv         .        B    --test suite -- --skip book_samples:: --skip examples_tour:: --skip typed_compile_fail:: --skip typed_backstop::\noracle      mutants-oracle.tsv         oracle   A    (every oracle test)\n"
     );
   }
 
