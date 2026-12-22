@@ -45,6 +45,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `Qualified`, appended last: a type reached through a namespace, `chrome.runtime.Port`.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `Never` (G24) and `FunctionWithRest` (G25), appended last: `never`, and a function type whose last parameter is a rest, holding the rest's ELEMENT type so the printer writes `E[]` and no other rest type can be built; its builder `function_with_rest`, appended last.
+//! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `Import`, appended last: `import('specifier').Name`, the type a module exports, named with no import declaration, so a shared decode in a script that cannot import aliases its ts-rs types with it.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -131,6 +132,17 @@ pub enum TsType<
     ),
     /// What the function returns.
     returns: std::boxed::Box<TsType<V>>,
+  },
+  /// `import('specifier').Name`: a type a module exports, named where it is used, with no import declaration, so a
+  /// script that cannot import (a classic script) can still name it. The specifier prints as a string literal through
+  /// the one encoder, and `Name` is the name the module exports the type under. A shared decode aliases each ts-rs type
+  /// with one at the top of every script but `Script::module_iife`'s (`type Page = import('./bindings/Page').Page;`).
+  /// It binds as tightly as a bare name, so it is never grouped. Appended last.
+  Import {
+    /// The module's specifier.
+    specifier: std::string::String,
+    /// The name the module exports the type under.
+    name: crate::domain::js_literal::js_ident::JsIdent,
   },
 }
 

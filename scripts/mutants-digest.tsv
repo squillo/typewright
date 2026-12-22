@@ -89,3 +89,7 @@ G25D02-rest-digest-loses-its-name	tests/corpus/digest.rs	out.push_str(rest.0.as_
 G25D03-rest-digest-loses-its-array	tests/corpus/digest.rs	wrapped("(ty array ", &rest.1, out);	ty(&rest.1, out);	1	-
 G25D04-rest-digest-loses-its-parameters	tests/corpus/digest.rs	for (name, param) in params {	for (name, param) in params.iter().take(0) {	2	-
 G25D05-rest-digest-loses-its-result	tests/corpus/digest.rs	ty(returns, out);	ty(&typewright::domain::ts_module::types::TsType::Void, out); let _ = returns;	3	-
+# --- 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)": the model's digest of an import type, `(ty import STR NAME)`, judged by its hand pin in `printer_digest`.
+TSRD01-import-digests-as-a-bare-name	tests/corpus/digest.rs	out.push_str("(ty import ");	out.push_str("(ty name ");	1	-
+TSRD02-import-digest-loses-its-specifier	tests/corpus/digest.rs	out.push_str(&string(from));	let _ = from;	1	-
+TSRD03-import-digest-loses-its-name	tests/corpus/digest.rs	out.push_str(imported.as_str());	let _ = imported;	1	-

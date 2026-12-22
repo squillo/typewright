@@ -1717,3 +1717,14 @@ DN01-the-first-name-is-never-compared	src/rust/distinct_names.rs	let mut earlier
 DN02-adjacent-names-are-never-compared	src/rust/distinct_names.rs	while earlier < later {	while earlier + 1 < later {	1	-
 DN03-the-last-name-is-never-compared	src/rust/distinct_names.rs	while later < entries.len() {	while later + 1 < entries.len() {	1	-
 DN04-one-name-twice-passes	src/rust/distinct_names.rs	if crate::rust::same_text::same_text(entries[earlier].0, entries[later].0) {	if false {	1	-
+# --- 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)": a shared decode takes its bindings at the call and is valid in every script; `module_iife` imports the shared types at its top level, as TSR57 holds, and every other script aliases each one at the top of its IIFE with an import type, `type N = import('./bindings/N').N;`. `TsRsError::NoBindings` had no row. TSR54-TSR57 keep their targets. TSR58-TSR61 break the import type's spelling (the type printer's byte pin and the classic pins in `ts_rs_bindings` judge them); TSR62-TSR64 the alias `DataRegistry::aliases` builds; TSR65 drops the aliases from a classic script, TSR66 has `module_iife` alias instead of import; TSR67 has the audit refuse an import type in a script without the DOM.
+TSR58-an-import-type-loses-its-keyword	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Import);	();	1	-
+TSR59-an-import-type-loses-its-specifier	src/domain/ts_module/type_printer.rs	writer.string_literal(specifier);	writer.string_literal("");	1	-
+TSR60-an-import-type-loses-its-dot	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::Dot);	();	2	-
+TSR61-an-import-type-loses-its-name	src/domain/ts_module/type_printer.rs	writer.ident(exported);	();	1	-
+TSR62-an-alias-imports-from-nowhere	src/rust/serde_trace/data_registry.rs	specifier: specifier.clone(),	specifier: std::string::String::new(),	2	-
+TSR63-an-alias-reads-another-export	src/rust/serde_trace/data_registry.rs	name: ident.clone(),	name: crate::domain::js_literal::js_ident::JsIdent::new("Other")?,	1	-
+TSR64-an-alias-declares-another-name	src/rust/serde_trace/data_registry.rs	crate::domain::ts_module::type_name::TypeName::new(ident)?,	crate::domain::ts_module::type_name::TypeName::new(crate::domain::js_literal::js_ident::JsIdent::new("Other")?)?,	1	-
+TSR65-a-classic-script-aliases-nothing	src/rust/script.rs	let mut local = scope.data.aliases()?;	let mut local = std::vec::Vec::new();	1	-
+TSR66-a-module-script-aliases-instead-of-importing	src/rust/script.rs	scope.top_level_imports = true;	scope.top_level_imports = false;	1	-
+TSR67-an-import-type-needs-the-dom	src/domain/environment/audit.rs	crate::domain::ts_module::types::TsType::Import { .. } => std::result::Result::Ok(()),	crate::domain::ts_module::types::TsType::Import { .. } => host_type(environment, "Page", false),	1	-

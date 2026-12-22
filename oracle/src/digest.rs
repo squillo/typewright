@@ -53,6 +53,9 @@
 //!          | (ty fn (params (bind NAME TYPE)*) (returns TYPE)) | (ty object ((prop|opt) NAME TYPE)*)
 //!          | (ty qualified NAME NAME+)   a qualified name with no type arguments, `a.b.C`: the leftmost name, then each
 //!            member in order; one WITH type arguments stays `(unsupported type-reference)`
+//!          | (ty import STR NAME)   `import('STR').NAME`, a type a module exports named with no import declaration: the
+//!            specifier, then the one name read from it; one with import options, type arguments, no name or a dotted
+//!            name is `(unsupported import-type)`
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
 //!
@@ -122,6 +125,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): a regular-expression literal digests as `(regex STR STR)`, its pattern text and its flags.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a qualified type name with no type arguments (`chrome.runtime.Port`) is `(ty qualified NAME NAME+)`, the leftmost name then each member, as the model's digest writes `TsType::Qualified` (`qualified_name`, NEW, appended last); one with type arguments stays `(unsupported type-reference)`.
+//! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): an import type with one name and nothing else (`import('./bindings/Page').Page`) is `(ty import STR NAME)`, the specifier then the name, as the model's digest writes `TsType::Import`; one with import options, type arguments, no name or a dotted name is `(unsupported import-type)`; no existing node changes.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1598,6 +1602,18 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
       }
       out.push(')');
     }
+    oxc::ast::ast::TSType::TSImportType(imported) => match &imported.qualifier {
+      std::option::Option::Some(oxc::ast::ast::TSImportTypeQualifier::Identifier(read))
+        if imported.options.is_none() && imported.type_arguments.is_none() =>
+      {
+        out.push_str("(ty import ");
+        out.push_str(&string_literal(&imported.source));
+        out.push(' ');
+        out.push_str(read.name.as_str());
+        out.push(')');
+      }
+      _ => out.push_str("(unsupported import-type)"),
+    },
     _ => out.push_str("(unsupported type)"),
   }
 }

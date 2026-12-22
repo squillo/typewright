@@ -1,18 +1,18 @@
 error[E0277]: the trait bound `Unshared: ts_rs::TS` is not satisfied
-  --> tests/ui/ts_rs/decode_shared_without_ts.rs:15:38
+  --> tests/ui/ts_rs/decode_shared_without_ts.rs:17:38
    |
-15 |   let _ = value.then_decode_shared::<Unshared>(b);
+17 |   let _ = value.then_decode_shared::<Unshared>(b, shared);
    |                 ------------------   ^^^^^^^^ unsatisfied trait bound
    |                 |
    |                 required by a bound introduced by this call
    |
 help: the trait `ts_rs::TS` is not implemented for `Unshared`
-  --> tests/ui/ts_rs/decode_shared_without_ts.rs:6:1
+  --> tests/ui/ts_rs/decode_shared_without_ts.rs:7:1
    |
- 6 | / typewright::data_record! {
- 7 | |   #[derive(serde::Deserialize, serde::Serialize)]
- 8 | |   pub struct Unshared { pub id: u32 }
- 9 | | }
+ 7 | / typewright::data_record! {
+ 8 | |   #[derive(serde::Deserialize, serde::Serialize)]
+ 9 | |   pub struct Unshared { pub id: u32 }
+10 | | }
    | |_^
    = help: the following other types implement trait `ts_rs::TS`:
              &T

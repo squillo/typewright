@@ -64,6 +64,7 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a hand pin for `(ty qualified NAME NAME+)`, appended last.
+//! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): a hand pin for `(ty import STR NAME)`, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2695,5 +2696,38 @@ fn a_qualified_type_digests_with_its_namespace_and_every_member() -> Result<(), 
     of_body(body, true),
     "(program (iife (let (bind a (ty qualified chrome runtime Port))) (let (bind b (ty qualified chrome runtime)))))"
   );
+  Ok(())
+}
+
+#[test]
+fn an_import_type_digests_with_its_specifier_and_the_name_it_reads() -> Result<(), Failure> {
+  // Test: a local alias `type Page = import('./bindings/Page').Page;` and a `let` typed by an import type whose
+  // specifier holds a quote, in the TypeScript reading; the JavaScript reading has the `let` alone, untyped.
+  // Justification: written by hand from the grammar, `(ty import STR NAME)`: the specifier in the digest's one quoting,
+  // then the name. A digest that dropped either, or wrote another word, would let a printer that lost the specifier
+  // or the name agree with the model.
+  let import = |specifier: &str| -> Result<Ty, Failure> {
+    Ok(Ty::Import {
+      specifier: specifier.to_owned(),
+      name: id("Page")?,
+    })
+  };
+  let body = vec![
+    Stmt::LocalAlias(
+      typewright::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+        typewright::domain::ts_module::type_name::TypeName::new(id("Page")?)?,
+        import("./bindings/Page")?,
+      ),
+    ),
+    Stmt::Let {
+      binding: typed("a", import("./it's")?)?,
+      init: None,
+    },
+  ];
+  std::assert_eq!(
+    of_body(body.clone(), true),
+    "(program (iife (type Page (ty import \"./bindings/Page\" Page)) (let (bind a (ty import \"./it's\" Page)))))"
+  );
+  std::assert_eq!(of_body(body, false), "(program (iife (let (bind a))))");
   Ok(())
 }

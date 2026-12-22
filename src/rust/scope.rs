@@ -36,6 +36,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `forwards`, a field appended last, and `at_top_level`, `open_forward`, `close_forward` and `undefined_forward`, appended last: the forward functions declared and not yet defined (`Block::forward`, `Block::define`), and whether a statement is written at the script's top level.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the `function` field and `function_ref` removed with `Block::if_unknown_function`, their one reader; the root frame still declares `Function`, so it stays an ambient name no script re-declares.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): the `forwards` field, `at_top_level`, `open_forward`, `close_forward` and `undefined_forward` removed: a forward function is declared and defined in one call (`Block::forward`), in any block, so nothing is left open and nothing asks where a statement is.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): the `shared` field removed: a shared decode takes its bindings at the call (`then_decode_shared::<R>(b, &shared)`), so no script holds them; `top_level_imports`, a field appended last behind the `ts-rs` feature in its place: whether the script imports its shared types at its top level (`Script::module_iife`) or aliases them at the top of its body (every other script).
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -54,10 +55,11 @@ pub(crate) struct Scope<'s> {
   pub(crate) data: crate::rust::serde_trace::data_registry::DataRegistry,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
   pub(crate) environment: crate::domain::environment::target_environment::Environment,
-  /// The ts-rs bindings a module script imports shared declarations from (`Script::module_iife`); `None` for a
-  /// classic IIFE, which cannot import. Appended last.
+  /// Whether the script imports the types its shared decodes take from ts-rs's bindings at its top level, as
+  /// `import type`s (`Script::module_iife`, an ES module); `false` for every other script, which has no top level to
+  /// import at and aliases each one at the top of its body (`type N = import('…').N;`). Appended last.
   #[cfg(feature = "ts-rs")]
-  pub(crate) shared: std::option::Option<crate::rust::serde_trace::ts_rs_bindings::TsRsBindings>,
+  pub(crate) top_level_imports: bool,
 }
 
 impl<'s> Scope<'s> {
@@ -111,7 +113,7 @@ impl<'s> Scope<'s> {
       foreign: std::vec::Vec::new(),
       environment,
       #[cfg(feature = "ts-rs")]
-      shared: std::option::Option::None,
+      top_level_imports: false,
     })
   }
 

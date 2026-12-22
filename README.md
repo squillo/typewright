@@ -140,16 +140,18 @@ Only `unmute` is typed among the eight original entry points. The six model-laye
 
 **Sharing types with ts-rs.** The optional `ts-rs` feature (it turns on `serde-trace`) lets a data model whose Rust
 type derives both serde and `ts_rs::TS` import ts-rs's declaration instead of declaring it again. ts-rs owns the
-shared TypeScript declarations; typewright adds the run-time proof. A script built with `Script::module_iife` and a
-checked bindings root (`TsRsBindings::new("./bindings", config)`) prints
-`import type { Page } from './bindings/Page';`, and `then_decode_shared::<Page>` still decodes with the decoder
-built from serde's own `Deserialize`. Before anything is printed, ts-rs's declaration of every type the root
+shared TypeScript declarations; typewright adds the run-time proof. A shared decode takes a checked bindings root
+at the call (`then_decode_shared::<Page>(b, &shared)`, with `shared = TsRsBindings::new("./bindings", config)?`), in
+any script, and still decodes with the decoder built from serde's own `Deserialize`. A script built with
+`Script::module_iife` prints `import type { Page } from './bindings/Page';`; any other script, which has no top
+level to import at, prints `type Page = import('./bindings/Page').Page;` at the top of its IIFE and stays a
+script. Before anything is printed, ts-rs's declaration of every type the root
 reaches is compared with the serde trace: field names, optionality, enum tags, element and number types. Any
 disagreement, such as a `#[ts(rename)]` serde does not see or ts-rs's default `bigint` for a `u64` that the wire
 carries as a JSON number, is a build error. The `shared_load` example, its byte pins
-(`tests/suite/ts_rs_bindings.rs`) and its Boa vectors (`harness/tests/suite/ts_rs_bindings.rs`) show it end to end.
-Its printed TypeScript passed strict checking with TypeScript 6.0.3, ES2022 and the DOM library, beside the files
-ts-rs exported. The book's Data Model chapter lists the closed mapping of spellings.
+(`tests/suite/ts_rs_bindings.rs`) and its Boa vectors (`harness/tests/suite/ts_rs_bindings.rs`) show it end to end;
+`shared_load_classic` is the same page as a classic script. The printed TypeScript of both passes strict checking
+with TypeScript 6.0.3, ES2022 and the DOM library, beside the files ts-rs exported. The book's Data Model chapter lists the closed mapping of spellings.
 
 The printed TypeScript and JavaScript of each practical example are pinned byte for byte in
 `tests/suite/examples_tour.rs`, which also writes each pair for the independent `oxc` check. Each example's

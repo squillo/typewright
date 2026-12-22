@@ -47,6 +47,7 @@
 //! - 2026-12-09T03:31:17Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared_item`, `shared_page` and `shared_load`, appended last with `ts-rs`: a data model that ts-rs declares and the serde trace decodes, and a program that imports its declarations.
 //! - 2026-12-10T13:21:34Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `fn_calls`, `negation`, `port_map` and `toggle_read`, appended last: the typed programs of G11, G12, G14 and G15, shared by their byte pins and their Boa vectors.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `media_hook`, appended last: the page hook contract `media_listeners` narrows its hook to.
+//! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `shared_load_page` and `shared_load_classic`, appended last with `ts-rs` and the DOM features `shared_load` needs: `shared_load`'s statements, now shared, and the same page as a classic script that aliases ts-rs's declarations.
 
 pub mod click_handler;
 pub mod media_listeners;
@@ -122,3 +123,19 @@ pub mod port_map;
 pub mod toggle_read;
 // The media listeners' consumer-declared page hook contract.
 pub mod media_hook;
+// The statements of `shared_load`'s page, for its module and its classic form.
+#[cfg(all(
+  feature = "ts-rs",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+pub mod shared_load_page;
+// `shared_load`'s page as a classic script, aliasing ts-rs's declarations with local import types.
+#[cfg(all(
+  feature = "ts-rs",
+  feature = "dom-net",
+  feature = "dom-html",
+  feature = "dom-ui-events"
+))]
+pub mod shared_load_classic;

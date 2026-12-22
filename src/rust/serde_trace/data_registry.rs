@@ -4,6 +4,7 @@
 //! - 2026-12-03T21:22:06Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Register checked data declarations in the current script.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `shared`, `share` and `imports`, appended last behind the `ts-rs` feature: declarations imported from ts-rs's bindings are not declared again, and print as `import type`.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `aliases`, appended last behind the `ts-rs` feature: the local form of `imports`, `type N = import('specifier').N;` for each imported declaration, for a script that does not import at its top level.
 
 /// Declarations and decoder roots used in one script.
 #[derive(Default, Clone)]
@@ -126,5 +127,30 @@ impl DataRegistry {
       );
     }
     Ok(items)
+  }
+
+  /// `type N = import('specifier').N;` for each imported declaration, in the order of their names, from the specifier
+  /// `imports` would import it from: the local form of `imports`, for the top of the body of a script that does not
+  /// import at its top level (every script but `Script::module_iife`'s). An import type is a type, so the script needs
+  /// no import declaration and stays what it is.
+  #[cfg(feature = "ts-rs")]
+  pub(crate) fn aliases(
+    &self,
+  ) -> Result<Vec<crate::domain::ts_module::stmt::Stmt>, crate::error::build_error::BuildError> {
+    let mut stmts = Vec::with_capacity(self.shared.len());
+    for (name, specifier) in &self.shared {
+      let ident = crate::domain::js_literal::js_ident::JsIdent::new(name)?;
+      let aliased = crate::domain::ts_module::types::TsType::Import {
+        specifier: specifier.clone(),
+        name: ident.clone(),
+      };
+      stmts.push(crate::domain::ts_module::stmt::Stmt::LocalAlias(
+        crate::domain::ts_module::type_alias_decl::TypeAliasDecl::new(
+          crate::domain::ts_module::type_name::TypeName::new(ident)?,
+          aliased,
+        ),
+      ));
+    }
+    Ok(stmts)
   }
 }

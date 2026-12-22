@@ -76,6 +76,7 @@
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is judged as `Named` is: a name the program's reader declares (an ambient namespace's type), erased from the JavaScript, needs no capability.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `Expr::DynamicImportComputed` arm, appended last: the specifier is audited as the expression it is, and one that is a string literal naming a Node.js built-in is `NodeModule`; a test, appended last.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` needs no capability (G24); `TsType::FunctionWithRest` is judged by its parameters, its rest's element and its result, as `FunctionOf` is by its parameters and result (G25); a test, appended last.
+//! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import`, appended last, needs no capability: it names a type another module exports and is erased from the JavaScript, as `Named` is.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -1024,6 +1025,7 @@ pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       ty(&rest.1, environment)?;
       ty(returns, environment)
     }
+    crate::domain::ts_module::types::TsType::Import { .. } => std::result::Result::Ok(()),
   }
 }
 
@@ -2479,6 +2481,30 @@ mod tests {
         audited(std::vec![one.clone()], Environment::Page),
         OK,
         "{one:?}"
+      );
+    }
+  }
+
+  #[test]
+  fn an_import_type_is_read_in_every_environment() {
+    // Test: a binding typed `import('./bindings/Page').Page` is read in each of the four environments.
+    // Justification: an import type names what another module exports and is erased from the JavaScript, so it needs
+    // no capability; a shared decode aliases its types with one in a worker's script as in a page's.
+    let page = Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(
+        name("found"),
+        crate::domain::ts_module::types::TsType::Import {
+          specifier: std::string::String::from("./bindings/Page"),
+          name: name("Page"),
+        },
+      ),
+      init: std::option::Option::None,
+    };
+    for environment in Environment::ALL {
+      std::assert_eq!(
+        audited(std::vec![page.clone()], environment),
+        OK,
+        "{environment}"
       );
     }
   }

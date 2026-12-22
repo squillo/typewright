@@ -36,6 +36,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` prints its namespace and each member joined by `.` (`chrome.runtime.Port`), never grouped; a byte pin, appended last; no existing byte changes.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` prints `never` (G24); `TsType::FunctionWithRest` prints `(a: A, ...rest: E[]) => R` (G25) through `print_function`, the one function-type printer `FunctionOf` now calls too, and writes its rest's `E[]` through `print_array_of`, the one array printer `ArrayOf` now calls too, so `E` is grouped exactly as an array element is; `is_function` holds both function variants, so a function with a rest is grouped wherever a function type is. `print_array_of` and `print_function`, NEW, appended last; no existing byte changes.
+//! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import` prints `import('specifier').Name`, the specifier through the one string encoder, never grouped; a byte pin, appended last; no existing byte changes.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -166,6 +167,17 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       rest,
       returns,
     } => print_function(writer, params, std::option::Option::Some(rest), returns),
+    crate::domain::ts_module::types::TsType::Import {
+      specifier,
+      name: exported,
+    } => {
+      writer.token(crate::domain::ts_module::token::Token::Import);
+      writer.token(crate::domain::ts_module::token::Token::OpenParen);
+      writer.string_literal(specifier);
+      writer.token(crate::domain::ts_module::token::Token::CloseParen);
+      writer.token(crate::domain::ts_module::token::Token::Dot);
+      writer.ident(exported);
+    }
   }
 }
 
@@ -723,6 +735,50 @@ mod tests {
     assert_eq!(
       typed(&Ty::Generic(map)),
       "Map< string, chrome.runtime.Port>"
+    );
+  }
+
+  #[test]
+  fn an_import_type_prints_its_specifier_through_the_one_encoder_and_its_name() {
+    // Test: `./bindings/Page` with `Page` prints `import('./bindings/Page').Page`, in double quotes in the double-quote
+    // style; a specifier holding a quote and `</script>` prints the encoder's escapes; the type prints ungrouped as a
+    // union member, an array element and a parameter.
+    // Justification: a classic script names a ts-rs type only through this spelling, so a lost specifier, name or dot
+    // names another type or none; the specifier is a string in the printed text and carries a string's hazards, so it
+    // goes through the one encoder; and an import type binds as tightly as a bare name, so it needs no group.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap();
+    let import = |specifier: &str| Ty::Import {
+      specifier: std::string::String::from(specifier),
+      name: ident("Page"),
+    };
+    let page = import("./bindings/Page");
+    assert_eq!(typed(&page), "import('./bindings/Page').Page");
+    let mut double = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+    );
+    super::print_type(&mut double, &page);
+    assert_eq!(double.finish(), "import(\"./bindings/Page\").Page");
+    let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    );
+    writer.string_literal("it's </script>");
+    assert_eq!(
+      typed(&import("it's </script>")),
+      ["import(", &writer.finish(), ").Page"].concat()
+    );
+    assert!(!typed(&import("it's </script>")).contains("</script"));
+    assert_eq!(
+      typed(&page.clone().or_null()),
+      "import('./bindings/Page').Page | null"
+    );
+    assert_eq!(
+      typed(&Ty::array(page.clone())),
+      "import('./bindings/Page').Page[]"
+    );
+    assert_eq!(
+      typed(&Ty::function(std::vec![(ident("page"), page)], Ty::Void)),
+      "(page: import('./bindings/Page').Page) => void"
     );
   }
 }

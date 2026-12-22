@@ -1,10 +1,12 @@
 //! `TsRsBindings`: where a script imports ts-rs's declarations from, and the configuration they were exported with.
 //!
 //! ts-rs owns the shared TypeScript declarations; typewright adds the run-time proof (the owner's ruling "Build
-//! option A (Recommended)"). A script built with `Script::module_iife` holds one of these, and each
-//! `then_decode_shared::<R>` in it imports `R` and every type `R` reaches from ts-rs's files instead of declaring
-//! them again, after the agreement check (`domain::data_model::ts_rs_agreement`) has compared ts-rs's declarations,
-//! read under `config`, with `R`'s serde trace. The decoder is still built from the serde trace.
+//! option A (Recommended)"). A shared decode takes one of these at the call, in any script
+//! (`then_decode_shared::<R>(b, &shared)`, the owner's ruling "Everywhere, bytes kept (Recommended)"), and takes `R`
+//! and every type `R` reaches from ts-rs's files instead of declaring them again, after the agreement check
+//! (`domain::data_model::ts_rs_agreement`) has compared ts-rs's declarations, read under `config`, with `R`'s serde
+//! trace: a script built with `Script::module_iife` imports each one at its top level, and any other aliases each one
+//! at the top of its body, from the same specifier. The decoder is still built from the serde trace.
 //!
 //! `config` must be the one the bindings were exported with (for `#[ts(export)]`, ts-rs reads it from the
 //! environment, `ts_rs::Config::from_env`): its large-integer type decides how ts-rs spells `u64` and `i64`, and its
@@ -12,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-12-09T03:27:05Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): docs only: the bindings are given to each shared decode, in any script, not held by a module script; no code changed.
 
 /// A checked bindings root and the ts-rs configuration its files were exported with.
 pub struct TsRsBindings {

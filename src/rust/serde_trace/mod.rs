@@ -40,6 +40,7 @@
 //! - 2026-12-05T03:35:33Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `field_writes`, appended last: a data record's fields written from typed values.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `ts_rs_bindings`, `ts_rs_closure` and `then_decode_shared`, appended last behind the `ts-rs` feature: a decode whose declarations are imported from ts-rs's bindings after the agreement check.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): comments only: `ts_rs_bindings` are the bindings a shared decode takes its declarations from, in any script; no declaration changes.
 
 pub mod data_trace;
 pub(crate) mod lower_container;
@@ -88,7 +89,7 @@ pub mod data_enum;
 // The typed writes of a data record's fields.
 pub mod field_writes;
 
-// The ts-rs bindings a module script imports shared declarations from, with `ts-rs`.
+// The ts-rs bindings a shared decode takes its declarations from, in any script, with `ts-rs`.
 #[cfg(feature = "ts-rs")]
 pub mod ts_rs_bindings;
 

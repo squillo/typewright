@@ -66,6 +66,7 @@
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a dynamic import of a computed specifier (a sum, a conditional, an encoded hazard string) digests the specifier expression; the test, appended last.
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): four type rows, appended last: a qualified type name (`chrome.runtime.Port`, `a.B`, `a.b.C`) is `(ty qualified NAME NAME+)`, and one with type arguments is outside the grammar.
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the white-space literals `/\s+/g` and `/\s+/` digest their escaped pattern and their flags, none for the second, and a call's regex argument digests in place; the test, appended last.
+//! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): seven type rows, appended last: an import type with one name (`import('./bindings/Page').Page`), as an alias and as an annotation, is `(ty import STR NAME)` and not a qualified name; one with type arguments, import options, a dotted name or no name is outside the grammar.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1778,6 +1779,55 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (unsupported type-reference)))",
       "a.B<string>",
       "a.B"
+    ),
+    ts(
+      "an import type keeps its specifier",
+      "type Page = import('./bindings/Page').Page;",
+      "(type Page (ty import \"./bindings/Page\" Page))",
+      "('./bindings/Page')",
+      "('./bindings/Item')"
+    ),
+    ts(
+      "an import type keeps the name it reads",
+      "let u: import('./bindings/Page').Page;",
+      "(let (bind u (ty import \"./bindings/Page\" Page)))",
+      ").Page;",
+      ").Item;"
+    ),
+    ts(
+      "an import type is not a qualified name",
+      "let u: import('./bindings/Page').Page;",
+      "(let (bind u (ty import \"./bindings/Page\" Page)))",
+      "import('./bindings/Page').Page",
+      "bindings.Page"
+    ),
+    ts(
+      "an import type with type arguments is outside the grammar",
+      "let u: import('./x').B<string>;",
+      "(let (bind u (unsupported import-type)))",
+      "<string>",
+      ""
+    ),
+    ts(
+      "an import type with import options is outside the grammar",
+      "let u: import('./x', { with: { 'resolution-mode': 'import' } }).B;",
+      "(let (bind u (unsupported import-type)))",
+      ", { with: { 'resolution-mode': 'import' } }",
+      ""
+    ),
+    ts(
+      "an import type of a qualified name is outside the grammar",
+      "let u: import('./x').a.B;",
+      "(let (bind u (unsupported import-type)))",
+      ".a.B",
+      ".B"
+    ),
+    ts(
+      "an import type of the module itself is outside the grammar",
+      "let u: import('./x');",
+      "(let (bind u (unsupported import-type)))",
+      "import('./x')",
+      "import('./x').B"
     ),
   ]
 }

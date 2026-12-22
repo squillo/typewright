@@ -6,13 +6,16 @@
 //! trace, which stays the source of truth for the wire (the owner's ruling "Trace its serde impl"). A bindings path
 //! that is not a plain module specifier is `Bindings`; a declaration outside the closed grammar the check reads is
 //! `Unreadable`; a place where ts-rs and serde differ is `Disagrees`; a type one side declares and the other does
-//! not is `Missing` or `Unshared`; a shared decode in a script that cannot import is `NoBindings`.
+//! not is `Missing` or `Unshared`. A shared decode in a script that cannot import is no refusal: the bindings are an
+//! argument of the call, and such a script aliases each shared type with a local import type (the owner's ruling
+//! "Everywhere, bytes kept (Recommended)").
 //!
 //! The enum is not behind the `ts-rs` feature: it names no ts-rs type, so it is the same enum with and without the
 //! feature (plan D12, no feature-gated variant).
 //!
 //! Revision History
 //! - 2026-12-09T03:27:05Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `NoBindings` removed, with its row of the message test: a shared decode takes its bindings at the call, so every script has them, and one that cannot import aliases each shared type locally (`type N = import('…').N;`); nothing is left to refuse.
 
 /// Why a ts-rs declaration was refused.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -67,11 +70,6 @@ pub enum TsRsError {
     /// The name ts-rs gives it.
     ts_rs: std::string::String,
   },
-  /// A shared decode in a script that has no ts-rs bindings: a classic IIFE cannot import.
-  #[error(
-    "a ts-rs type is imported only by a script that has its bindings: build it with `Script::module_iife`"
-  )]
-  NoBindings,
 }
 
 #[cfg(test)]
@@ -116,7 +114,6 @@ mod tests {
         },
         "declares Other,",
       ),
-      (super::TsRsError::NoBindings, "`Script::module_iife`"),
     ];
     for (refusal, named) in cases {
       std::assert!(refusal.to_string().contains(named), "{refusal}");

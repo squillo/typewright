@@ -24,6 +24,7 @@
 //! - 2026-12-09T03:30:58Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): `module_iife` (behind the `ts-rs` feature) and the private `finished`, appended last: `built` hands its new scope to `finished`, which holds the body it held (no printed byte changes); with ts-rs bindings the script is an ES module of their `import type`s and the house IIFE.
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `finished` refuses a forward function declared and never defined (`BuildError::ForwardUndefined`), after the build closure and before the body is used.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `finished` no longer refuses a forward function declared and never defined: `Block::forward` takes its body in the same call, so one never defined does not compile; no printed byte changes.
+//! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `module_iife` loses its `shared` parameter (a shared decode takes its bindings at the call) and marks its scope as importing at its top level; `finished` prints the shared types as top-level `import type`s for that script, as before, and as local aliases at the top of the IIFE for every other (`type N = import('…').N;`); no existing printed byte changes.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -226,19 +227,16 @@ impl Script {
     Script::finished(kind, style, build, scope)
   }
 
-  /// An ES module that imports shared declarations from ts-rs's `shared` bindings, then the house IIFE around the
-  /// statements `build` writes, for a page. A `then_decode_shared::<R>` in it imports `R` and every type `R`
-  /// reaches (`import type { R } from './bindings/R';`) instead of declaring them, once ts-rs's declarations agree
-  /// with `R`'s serde trace; everything else prints as `iife` prints it.
+  /// An ES module: the `import type`s of the types its shared decodes take from ts-rs's bindings, then the house IIFE
+  /// around the statements `build` writes, for a page. A `then_decode_shared::<R>(b, &shared)` in it imports `R` and
+  /// every type `R` reaches at the top level (`import type { R } from './bindings/R';`) instead of declaring them,
+  /// once ts-rs's declarations agree with `R`'s serde trace; every other script aliases them at the top of its IIFE
+  /// instead. Everything else prints as `iife` prints it. Its kind is `Module`, and once it imports, its JavaScript
+  /// ends with `export {};`, so it stays a module when the type imports are erased.
   ///
   /// ```
-  /// let shared = typewright::rust::serde_trace::ts_rs_bindings::TsRsBindings::new(
-  ///   "./bindings",
-  ///   ts_rs::Config::new().with_large_int("number"),
-  /// )?;
   /// let module = typewright::rust::script::Script::module_iife(
   ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
-  ///   shared,
   ///   |block| {
   ///     block.constant("ready", &block.boolean(true))?;
   ///     std::result::Result::Ok(())
@@ -255,7 +253,6 @@ impl Script {
   #[cfg(feature = "ts-rs")]
   pub fn module_iife<F>(
     style: crate::domain::ts_module::print_style::PrintStyle,
-    shared: crate::rust::serde_trace::ts_rs_bindings::TsRsBindings,
     build: F,
   ) -> std::result::Result<
     crate::domain::ts_module::module::TsModule,
@@ -274,7 +271,7 @@ impl Script {
     let mut scope = crate::rust::scope::Scope::new(
       crate::domain::environment::target_environment::Environment::Page,
     )?;
-    scope.shared = std::option::Option::Some(shared);
+    scope.top_level_imports = true;
     Script::finished(
       crate::domain::artifact::script_kind::ScriptKind::Module,
       style,
@@ -283,8 +280,9 @@ impl Script {
     )
   }
 
-  /// The root block of `scope` at `At`, then the house IIFE around it; with ts-rs bindings, the ES module of their
-  /// imports and that IIFE.
+  /// The root block of `scope` at `At`, then the house IIFE around it. With `ts-rs`, the types the script's shared
+  /// decodes take from ts-rs's bindings are imported at the top level of an ES module around that IIFE when the
+  /// script imports there (`Script::module_iife`), and aliased at the top of the IIFE otherwise.
   fn finished<'s, At, F>(
     kind: crate::domain::artifact::script_kind::ScriptKind,
     style: crate::domain::ts_module::print_style::PrintStyle,
@@ -327,14 +325,16 @@ impl Script {
       );
     }
     #[cfg(feature = "ts-rs")]
-    let mut module = match scope.shared {
-      std::option::Option::Some(_) => {
+    let mut module = match scope.top_level_imports {
+      true => {
         let mut items = scope.data.imports()?;
         items.push(crate::domain::ts_module::module_item::ModuleItem::Run(body));
         crate::domain::ts_module::module::TsModule::module(style, items)
       }
-      std::option::Option::None => {
-        crate::domain::ts_module::module::TsModule::iife(kind, style, body)
+      false => {
+        let mut local = scope.data.aliases()?;
+        local.append(&mut body);
+        crate::domain::ts_module::module::TsModule::iife(kind, style, local)
       }
     };
     #[cfg(not(feature = "ts-rs"))]
