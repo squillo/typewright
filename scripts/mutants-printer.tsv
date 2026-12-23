@@ -575,7 +575,7 @@ X593-an-index-read-reads-no-index	src/rust/ex.rs	[self.refs(), index.refs()].con
 X594-an-index-read-is-at-the-receiver	src/rust/ex.rs	IndexKey::computed(index.expr().clone()),	IndexKey::computed(self.expr.clone()),	1	-
 X595-a-given-optional-is-left-out	src/rust/optional_parts.rs	std::option::Option::Some((self.expr().clone(), self.refs().to_vec()))	std::option::Option::None	1	-
 X596-a-given-some-optional-is-left-out	src/rust/optional_parts.rs	self.and_then(OptionalParts::parts)	self.and(std::option::Option::None)	1	-
-X600-a-promise-is-never-spelled	src/rust/promise.rs	<T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::promise),	<T as crate::rust::ty::Ty>::spelling().and(std::result::Result::<crate::rust::spelling::Spelling, crate::error::build_error::BuildError>::Err(crate::error::build_error::BuildError::AllNullArray))?.map(crate::domain::ts_module::types::TsType::promise),	1	-
+X600-a-promise-is-never-spelled	src/rust/promise.rs	<T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::promise),	<T as crate::rust::ty::Ty>::spelling().and(std::result::Result::<crate::rust::spelling::Spelling, crate::error::build_error::BuildError>::Err(crate::error::build_error::BuildError::Redeclared { ident: std::string::String::new() }))?.map(crate::domain::ts_module::types::TsType::promise),	1	-
 X602-then-calls-finally	src/rust/promise.rs	crate::domain::ts_module::host_member::PROMISE_THEN,	"finally",	1	-
 X603-then-drops-its-handler	src/rust/promise.rs	std::vec![on_fulfilled.expr().clone()],	std::vec::Vec::new(),	1	-
 X604-then-keeps-no-handler-reads	src/rust/promise.rs	on_fulfilled.refs(),	&[],	1	-
