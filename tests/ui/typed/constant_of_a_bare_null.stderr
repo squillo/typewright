@@ -1,0 +1,13 @@
+error[E0277]: `TsNull` cannot be declared: a bare `null` is never declared, since TypeScript would type the declaration `null` alone
+  --> tests/ui/typed/constant_of_a_bare_null.rs:16:9
+   |
+16 |       b.constant("gone", &null)?;
+   |         ^^^^^^^^ not `Declarable`
+   |
+   = help: the trait `Declarable` is not implemented for `TsNull`
+   = note: give a bare `null` only where a `T | null` is wanted: a setter, a `P | null` argument or state field, or an array element after the first; code generic over a type it declares asks `T: Declarable`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::constant`
+  --> src/rust/block.rs
+   |
+   |   pub fn constant<T: crate::rust::declarable::Declarable>(
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::constant`

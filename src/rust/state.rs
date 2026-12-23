@@ -7,8 +7,9 @@
 //! marker (`TsString`, `Nullable<TsString>`, `TimeoutId`, `Nullable<Data<R>>`, ...), `Block::state` builds it from an
 //! object literal that gives every field, `places()` hands out one `StateField` per field, read typed exactly with no
 //! guard (every field holds a value from construction and nothing removes one) and written in place by
-//! `Block::set_field` (`state.count = value;`, the value of the field's type exactly). Its spelling is the object type
-//! of the fields (`StateShape`), so it can be an arrow's parameter, and a `Var` of it can be passed to one.
+//! `Block::set_field` (`state.count = value;`, the value of the field's type exactly, or a bare `null` where the field
+//! is `P | null`). Its spelling is the object type of the fields (`StateShape`), so it can be an arrow's parameter, and
+//! a `Var` of it can be passed to one.
 //!
 //! A narrowing is never invalidated by a write: a guard narrows a declared name only (`guard_not_null` takes a
 //! `Var`), so a field read is narrowed by binding it to a `const` first, and a later write of the field changes the
@@ -19,6 +20,8 @@
 //! - 2026-12-14T14:02:42Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the test declaration `Liar` implements the now sealed `StateDecl`'s seal by hand, appended last in the tests, as a bypass through `__private` would; `a_hand_written_declaration_that_disagrees_with_its_shape_is_refused` is the backstop's test, and only its comment changed: its assertions and expected values are unchanged.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling` (the record's shape with the declarations it names, in every build) in place of `local_spelling`, and `LOCAL`, the declaration's; the field test adds a function field, spelled, in place of its `Unannotatable` refusal.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-22T04:05:54Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): in the tests, the literals give their `P | null` fields a bare `null` as `b.null().into()` (a `NullableInit`), since `Block::null` is a `TsNull` now; no expected value changes.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): docs: `set_field` takes a bare `null` for a `P | null` field; a test, appended last, of a nullable field written a bare `null`.
 
 /// A state record of the declaration `S`.
 pub struct State<S>(std::marker::PhantomData<fn() -> S>);
@@ -204,7 +207,7 @@ mod tests {
       let note = b.state::<Note>(
         "note",
         Note {
-          label: b.null::<Text>(),
+          label: b.null().into(),
           tags: first,
           timer: b.no_timeout(),
         },
@@ -440,7 +443,12 @@ mod tests {
     // Justification: the field starts `null` and holds a value only after a decode, so the write must lift a `Sheet` to
     // the field's type and the read must be narrowed through a `const` before any field of the sheet is read.
     let ts = printed(script(|b| {
-      let desk = b.state::<Desk>("desk", Desk { sheet: b.null() })?;
+      let desk = b.state::<Desk>(
+        "desk",
+        Desk {
+          sheet: b.null().into(),
+        },
+      )?;
       let keep = b
         .void_arrow1::<crate::rust::serde_trace::data::Data<Sheet>, _>("sheet", |b, sheet| {
           b.set_field(&desk.places()?.sheet, &sheet.or_null())
@@ -464,4 +472,32 @@ mod tests {
 
   // `Liar`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
   impl<const LIE: u8> crate::__private::state_decl_seal::StateDeclSeal for Liar<LIE> {}
+
+  #[test]
+  fn a_nullable_field_is_written_a_bare_null()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a record whose `string | null` field starts `'a'` is written `b.null()` through `set_field`, which prints
+    // `note.label = null;`.
+    // Justification: a bare `null` is given where a `P | null` is wanted (the owner's ruling "Convert all
+    // (Recommended)"), so a nullable field is cleared with the literal `null` as TypeScript would clear it, and the
+    // record's annotation keeps the field `string | null`.
+    let ts = printed(script(|b| {
+      let first = b.array(&b.string("a"), &[])?;
+      let note = b.state::<Note>(
+        "note",
+        Note {
+          label: b.string("a").or_null().into(),
+          tags: first,
+          timer: b.no_timeout(),
+        },
+      )?;
+      b.set_field(&note.places()?.label, &b.null())?;
+      std::result::Result::Ok(())
+    }))?;
+    std::assert_eq!(
+      ts,
+      "(function () {\n  const note: { label: string | null; tags: string[]; timer: number } = { label: 'a', tags: ['a'], timer: 0 };\n  note.label = null;\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
 }

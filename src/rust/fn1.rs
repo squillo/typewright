@@ -12,6 +12,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `(a: A) => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `call1`'s argument is a `&dyn Given<'s, A>`, so a bare `null` passes where the parameter is `P | null`; a value of exactly `A` passes as before and the printed call is unchanged. A test, appended last, of a bare `null` given to a `string | null` parameter.
 
 /// A function of one parameter of type `A`, returning `R`.
 #[derive(Debug)]
@@ -34,8 +35,9 @@ impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::ty::Ty for Fn1
 impl<A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::non_null::NonNull for Fn1<A, R> {}
 
 impl<'s, A: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Fn1<A, R>> {
-  /// Calls the function with its declared argument and preserves both sets of reads.
-  pub fn call1(&self, arg: &crate::rust::ex::Ex<'s, A>) -> crate::rust::ex::Ex<'s, R> {
+  /// Calls the function with its argument and preserves both sets of reads. The argument is given where the parameter's
+  /// type is wanted (`Given`): a value of exactly that type, or a bare `null` where the parameter is `P | null`.
+  pub fn call1(&self, arg: &dyn crate::rust::given::Given<'s, A>) -> crate::rust::ex::Ex<'s, R> {
     crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::call(
         self.expr().clone(),
@@ -69,5 +71,42 @@ mod tests {
         crate::domain::ts_module::types::TsType::Void,
       ))
     );
+  }
+
+  #[test]
+  fn a_bare_null_is_given_to_a_nullable_parameter()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: an arrow of a `string | null` parameter, called with `b.null()`, prints `show(null)`, and the arrow's
+    // parameter is annotated `string | null`.
+    // Justification: a bare `null` is given where a `P | null` is wanted (the owner's ruling "Convert all
+    // (Recommended)"), so a function of a nullable parameter is called with `null` as TypeScript would call it, and
+    // the call prints the literal `null` and nothing else.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let show = b
+          .void_arrow1::<crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>, _>(
+            "label",
+            |b, label| {
+              b.constant("seen", label)?;
+              std::result::Result::Ok(())
+            },
+          )?;
+        let show = b.constant("show", &show)?;
+        b.run(&show.call1(&b.null()))?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let native = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      native.ts(),
+      "(function () {\n  const show = (label: string | null): void => {\n    const seen = label;\n  };\n  show(null);\n})();\n"
+    );
+    std::assert_eq!(
+      native.js(),
+      "(function () {\n  const show = (label) => {\n    const seen = label;\n  };\n  show(null);\n})();\n"
+    );
+    std::result::Result::Ok(())
   }
 }

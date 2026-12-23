@@ -12,6 +12,7 @@
 //! - 2026-12-10T02:51:32Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `call5`, appended last: call a function of five parameters with its exact parameter types.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `(a: A, b: B, c: C, d: D, e: E) => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): each argument of `call5` is a `&dyn Given<'s, _>` of its parameter's type, so a bare `null` passes where the parameter is `P | null`; a value of exactly the parameter's type passes as before and the printed call is unchanged.
 
 /// A function of five parameters of types `A`, `B`, `C`, `D` and `E`, returning `R`.
 #[derive(Debug)]
@@ -75,15 +76,16 @@ impl<
   R: crate::rust::ty::Ty,
 > crate::rust::ex::Ex<'s, Fn5<A, B, C, D, E, R>>
 {
-  /// `self(a, b, c, d, e)`, typed `R`: each argument has exactly its parameter's type, and the call keeps
-  /// every read, the function's first and then each argument's in order.
+  /// `self(a, b, c, d, e)`, typed `R`: each argument is given where its parameter's type is wanted
+  /// (`Given`), a value of exactly that type or a bare `null` where the parameter is `P | null`, and the
+  /// call keeps every read, the function's first and then each argument's in order.
   pub fn call5(
     &self,
-    a: &crate::rust::ex::Ex<'s, A>,
-    b: &crate::rust::ex::Ex<'s, B>,
-    c: &crate::rust::ex::Ex<'s, C>,
-    d: &crate::rust::ex::Ex<'s, D>,
-    e: &crate::rust::ex::Ex<'s, E>,
+    a: &dyn crate::rust::given::Given<'s, A>,
+    b: &dyn crate::rust::given::Given<'s, B>,
+    c: &dyn crate::rust::given::Given<'s, C>,
+    d: &dyn crate::rust::given::Given<'s, D>,
+    e: &dyn crate::rust::given::Given<'s, E>,
   ) -> crate::rust::ex::Ex<'s, R> {
     crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::call(

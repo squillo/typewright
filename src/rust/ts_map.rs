@@ -18,6 +18,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `Map<string, T>` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; `ts_type` is made from it; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the map of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `set`'s value is a `&dyn Given<'s, T>`, so a bare `null` is held in a map of `P | null`; a value of exactly `T` passes as before and the printed call is unchanged.
 
 /// `Map<string, T>`.
 #[derive(Debug)]
@@ -55,11 +56,12 @@ impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsMap<T>> {
     self.call_method("has", std::vec![key.expr().clone()], key.refs())
   }
 
-  /// `self.set(key, value)`: holds `value` at `key`, whatever the key, and gives the map back.
+  /// `self.set(key, value)`: holds `value` at `key`, whatever the key, and gives the map back. `value` is given
+  /// where a value of the map is wanted (`Given`): one, or a bare `null` where the map holds `P | null`.
   pub fn set(
     &self,
     key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, T>,
+    value: &dyn crate::rust::given::Given<'s, T>,
   ) -> std::result::Result<crate::rust::ex::Ex<'s, TsMap<T>>, crate::error::build_error::BuildError>
   {
     self.call_method(

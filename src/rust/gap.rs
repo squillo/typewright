@@ -14,6 +14,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): NEW. The gap of a forward function, carrying `ForwardRunsEarly` (code run before the body exists) as a compile error.
+//! - 2026-12-22T04:12:11Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `constant` asks `T: Declarable` (`constant<T: Declarable>`), as `Block::constant` does now; an arrow's type always is. `tests/ui/typed/forward_gap_holds_only_arrows.stderr` is re-pinned: the signature line its note quotes is this one.
 
 /// The statements between a forward function's declaration and its body: arrows, `const`s of arrows and other
 /// forward functions only.
@@ -62,7 +63,7 @@ impl<'s, 'b, At: crate::rust::place::Place> Gap<'s, 'b, At> {
   ///
   /// As `Block::constant`: the name's refusals, and `OutOfScope` when the arrow reads a declaration whose scope has
   /// closed.
-  pub fn constant<T: crate::rust::ty::Ty>(
+  pub fn constant<T: crate::rust::declarable::Declarable>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     value: &crate::rust::lambda::Lambda<'s, T>,

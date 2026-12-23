@@ -1,15 +1,18 @@
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsNumber>` is not given where a `TsString` is wanted
   --> tests/ui/typed/module_export_wrong_argument.rs:11:21
    |
 11 |   let _ = key.call1(&b.number(1.0));
-   |               ----- ^^^^^^^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
-   |               |
-   |               arguments to this method are incorrect
+   |                     ^^^^^^^^^^^^^^ not a `TsString`
    |
-   = note: expected reference `&Ex<'_, TsString>`
-              found reference `&Ex<'_, TsNumber>`
-note: method defined here
-  --> src/rust/fn1.rs
+   = help: the trait `Given<'_, TsString>` is not implemented for `Ex<'_, TsNumber>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn call1(&self, arg: &crate::rust::ex::Ex<'s, A>) -> crate::rust::ex::Ex<'s, R> {
-   |          ^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsNumber>` to `&dyn Given<'_, TsString>`

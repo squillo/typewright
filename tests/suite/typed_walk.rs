@@ -33,6 +33,7 @@
 //! - 2026-12-01T18:31:15Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
 //! - 2026-12-03T20:52:41Z @AI(typewright-v1 G9, on the owner's ruling "Later lane (Recommended)"): Pin the item types of the three concrete DOM lists.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T04:15:44Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `visit`, generic over the list it walks, asks that the list's item be `Declarable`, since it declares each item with `constant`, which asks that now; every list it is given has one. No expected value changes.
 
 /// The TypeScript of the program: the listener's parameter and return are annotated.
 const TYPESCRIPT: &str = "(function () {\n  const buttons = document.getElementsByName('choice');\n  for (const button of buttons) {\n    if (button.hasAttribute('disabled')) {\n      continue;\n    }\n    button.addEventListener('click', (event: PointerEvent): void => {\n      button.ariaPressed = 'true';\n    }, false);\n    if (button.hasAttribute('data-last')) {\n      break;\n    }\n  }\n})();\n";
@@ -172,7 +173,10 @@ fn concrete_dom_iterators_supply_nodes_strings_and_files() -> Result<(), Box<dyn
       typewright::rust::in_page::InPage,
     >,
     name: &str,
-  ) -> Result<(), typewright::error::build_error::BuildError> {
+  ) -> Result<(), typewright::error::build_error::BuildError>
+  where
+    L::Item: typewright::rust::declarable::Declarable,
+  {
     let visitor = b.void_arrow1::<L, _>("list", |body, list| {
       body.walk(list, "item", |walk, item| {
         walk.constant("seen", item)?;

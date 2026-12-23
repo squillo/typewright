@@ -22,7 +22,7 @@ error[E0308]: mismatched types
 note: method defined here
   --> src/rust/block.rs
    |
-   |   pub fn constant<T: crate::rust::ty::Ty>(
+   |   pub fn constant<T: crate::rust::declarable::Declarable>(
    |          ^^^^^^^^
 
 error[E0616]: field `cell` of struct `TimerCell` is private

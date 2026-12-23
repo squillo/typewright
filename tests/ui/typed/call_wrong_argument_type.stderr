@@ -1,43 +1,56 @@
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsNumber>` is not given where a `TsString` is wanted
   --> tests/ui/typed/call_wrong_argument_type.rs:18:37
    |
 18 |   let _ = two.call2(&b.number(1.0), &b.number(2.0));
-   |               -----                 ^^^^^^^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
-   |               |
-   |               arguments to this method are incorrect
+   |                                     ^^^^^^^^^^^^^^ not a `TsString`
    |
-   = note: expected reference `&Ex<'_, TsString>`
-              found reference `&Ex<'_, TsNumber>`
-note: method defined here
-  --> src/rust/fn2.rs
+   = help: the trait `Given<'_, TsString>` is not implemented for `Ex<'_, TsNumber>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn call2(
-   |          ^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsNumber>` to `&dyn Given<'_, TsString>`
 
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsNumber>` is not given where a `TsString` is wanted
   --> tests/ui/typed/call_wrong_argument_type.rs:19:70
    |
 19 |   let _ = four.call4(&b.number(1.0), &b.number(2.0), &b.number(3.0), &b.number(4.0));
-   |                ----- arguments to this method are incorrect          ^^^^^^^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
+   |                                                                      ^^^^^^^^^^^^^^ not a `TsString`
    |
-   = note: expected reference `&Ex<'_, TsString>`
-              found reference `&Ex<'_, TsNumber>`
-note: method defined here
-  --> src/rust/fn4.rs
+   = help: the trait `Given<'_, TsString>` is not implemented for `Ex<'_, TsNumber>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn call4(
-   |          ^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsNumber>` to `&dyn Given<'_, TsString>`
 
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsNumber>` is not given where a `TsString` is wanted
   --> tests/ui/typed/call_wrong_argument_type.rs:20:86
    |
 20 |   let _ = five.call5(&b.number(1.0), &b.number(2.0), &b.number(3.0), &b.number(4.0), &b.number(5.0));
-   |                ----- arguments to this method are incorrect                          ^^^^^^^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
+   |                                                                                      ^^^^^^^^^^^^^^ not a `TsString`
    |
-   = note: expected reference `&Ex<'_, TsString>`
-              found reference `&Ex<'_, TsNumber>`
-note: method defined here
-  --> src/rust/fn5.rs
+   = help: the trait `Given<'_, TsString>` is not implemented for `Ex<'_, TsNumber>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn call5(
-   |          ^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsNumber>` to `&dyn Given<'_, TsString>`

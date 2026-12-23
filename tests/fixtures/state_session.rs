@@ -6,6 +6,7 @@
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T15:04:23Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `Shim` and `Run` are declared with `module_contract!` and `module_export!`, the only implementations of the now sealed `ModuleContract` and `ModuleExport`; the same export, name and marker.
+//! - 2026-12-22T04:06:13Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the literal gives its three `P | null` fields a bare `null` as `b.null().into()` (a `NullableInit`), since `Block::null` is a `TsNull` now; the `Text` alias, which only named the null's type, is gone. The program builds the same bytes.
 
 typewright::data_record! {
   #[derive(serde::Deserialize, serde::Serialize)]
@@ -55,7 +56,6 @@ pub fn program() -> std::result::Result<
   typewright::domain::ts_module::module::TsModule,
   typewright::error::build_error::BuildError,
 > {
-  type Text = typewright::rust::ts_string::TsString;
   type Tab = typewright::rust::state::State<Session>;
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
@@ -68,11 +68,11 @@ pub fn program() -> std::result::Result<
           url: b.string("/home"),
           active: b.boolean(true),
           count: b.number(0.0),
-          label: b.null::<Text>(),
+          label: b.null().into(),
           tags: first,
           timer: b.no_timeout(),
-          shim: b.null(),
-          page: b.null(),
+          shim: b.null().into(),
+          page: b.null().into(),
         },
       )?;
       let touch = b.void_arrow1::<Tab, _>("tab", |b, tab| {

@@ -16,6 +16,7 @@
 //! Revision History
 //! - 2026-12-01T01:50:51Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T04:06:38Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the typed program removes `aria-pressed` with `inner.null()`, a bare `null` (`TsNull`), as `tests/suite/typed_aria.rs` now does; it prints the same JavaScript, and no expected value changes.
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;
@@ -316,7 +317,7 @@ fn aria_state() -> Result<
       let read = typewright::rust::dom::core::aria_mixin::AriaMixinMembers::aria_pressed(&*toggle)?;
       let pressed = b.constant("pressed", &read)?;
       b.if_(&pressed.strict_eq_value(&on), |inner| {
-        let cleared = inner.null::<typewright::rust::ts_string::TsString>();
+        let cleared = inner.null();
         typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_pressed(
           &*toggle, inner, &cleared,
         )

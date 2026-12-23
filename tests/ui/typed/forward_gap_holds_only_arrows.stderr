@@ -11,5 +11,5 @@ error[E0308]: mismatched types
 note: method defined here
   --> src/rust/gap.rs
    |
-   |   pub fn constant<T: crate::rust::ty::Ty>(
+   |   pub fn constant<T: crate::rust::declarable::Declarable>(
    |          ^^^^^^^^

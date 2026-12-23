@@ -11,6 +11,7 @@
 //! Revision History
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): NEW.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): each function built through `Block::forward`, its closure returning the body the gap built; the same program, byte for byte.
+//! - 2026-12-22T04:15:44Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the cursor's `ParentNode | null` field is given `into()` of its value, a `NullableInit`, which a state record's `P | null` field holds now so that it can also take a bare `null`; the program builds the same bytes.
 
 typewright::state_record! {
   /// Where the counted walk is, and how many hops it made.
@@ -39,7 +40,7 @@ pub fn program() -> std::result::Result<
       let cursor = b.state::<Cursor>(
         "cursor",
         Cursor {
-          node: leaf.widen::<Parent>().or_null(),
+          node: leaf.widen::<Parent>().or_null().into(),
           hops: b.number(0.0),
         },
       )?;

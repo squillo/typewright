@@ -16,6 +16,7 @@
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None" and "Stop at first unmapped"): `call_trailing`, appended LAST with `dom-core`: a call's trailing arguments, `undefined` for one left out before a later one given, nothing for those left out at the end; its test, appended LAST.
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): `read_index`, appended LAST with `dom-core`: `self[index]` typed `OrUndefined<P>`; its test, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): `strict_eq`'s and `strict_ne`'s operand, and `compare`'s, is a `&dyn Given<'s, T>`, so a `P | null` is compared with a bare `null`; an operand of exactly `T` passes as before, a value of another type is refused as `E0277` (`tests/ui/typed/eq_different_types.rs`, re-pinned) where it was `E0308`, and the printed comparison is unchanged.
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::rust::ty::Ty> {
@@ -49,16 +50,24 @@ impl<'s, T: crate::rust::ty::Ty> Ex<'s, T> {
     &self.refs
   }
 
-  /// `self === other`, for two expressions of the SAME type.
-  pub fn strict_eq(&self, other: &Ex<'s, T>) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
+  /// `self === other`: `other` is given where a `T` is wanted (`Given`), a value of the SAME type, or a bare `null`
+  /// where `T` is `P | null`.
+  pub fn strict_eq(
+    &self,
+    other: &dyn crate::rust::given::Given<'s, T>,
+  ) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
     self.compare(
       crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,
       other,
     )
   }
 
-  /// `self !== other`, for two expressions of the SAME type.
-  pub fn strict_ne(&self, other: &Ex<'s, T>) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
+  /// `self !== other`: `other` is given where a `T` is wanted (`Given`), a value of the SAME type, or a bare `null`
+  /// where `T` is `P | null`.
+  pub fn strict_ne(
+    &self,
+    other: &dyn crate::rust::given::Given<'s, T>,
+  ) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
     self.compare(
       crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,
       other,
@@ -69,10 +78,10 @@ impl<'s, T: crate::rust::ty::Ty> Ex<'s, T> {
   fn compare(
     &self,
     op: crate::domain::ts_module::binary_op::BinaryOp,
-    other: &Ex<'s, T>,
+    other: &dyn crate::rust::given::Given<'s, T>,
   ) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
     Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::binary(op, self.expr.clone(), other.expr.clone()),
+      crate::domain::ts_module::expr::Expr::binary(op, self.expr.clone(), other.expr().clone()),
       [self.refs(), other.refs()].concat(),
     )
   }

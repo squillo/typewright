@@ -28,6 +28,7 @@
 //! - 2026-12-14T15:07:07Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `UnknownKey` is raised by `Namespace::export` alone, and only through a `Listed` mark written by hand through `__private`, the backstop of that bypass: a keyed record's key is a `record_keys!` enum and cannot be outside its set, and a read of an unlisted export fails `cargo check`. Its documentation and message say so (the message named a keyed record, which no longer raises it; it still quotes the name). `DuplicateKey`'s documentation says that for a keyed record it is now only the backstop of a bypassed key set. No test's expected value changes.
 //! - 2026-12-22T02:21:30Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForeignGlobal` removed: `Block::foreign_read` and every `Block::foreign_call*` require the global's places to include the block's place (`Includes<At, I>`), so a read or call in a place it was not declared for does not compile, and nothing raises it (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `Unannotatable` removed, with its message and its row in the message test: every marker is spelled (`Ty::spelling`), so no door refuses a type for having no spelling; a type the model could not spell is a LAST-POSITION `TsType` addition, not a refusal.
+//! - 2026-12-22T04:03:00Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `NullConstant` and `AllNullArray` removed, with their `Display` messages and `a_bare_null_constant_names_its_candidate`: `Block::null` gives a `TsNull`, which is not `Declarable`, so `constant` of a bare `null` and an array whose first element is one do not compile (`tests/ui/typed/constant_of_a_bare_null.rs`, `array_of_bare_nulls.rs`, `array_led_by_a_bare_null.rs`), and nothing constructs either variant. No other test's expected value changes.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -93,19 +94,6 @@ pub enum BuildError {
     #[source]
     reason: crate::domain::environment::environment_refusal::EnvironmentRefusal,
   },
-  /// A constant was given a bare `null`. TypeScript types such a constant `null` alone, so a guard that narrowed it
-  /// would leave the rest of its block typed `never`. Appended last.
-  #[error(
-    "the constant {ident:?} would hold a bare `null`, which TypeScript types as `null` alone; pass `null` where a \
-     `T | null` is wanted instead"
-  )]
-  NullConstant {
-    /// The name the block asked to declare.
-    ident: std::string::String,
-  },
-  /// TypeScript would infer `null[]` for an array made only of bare nulls.
-  #[error("an array needs at least one element other than bare null")]
-  AllNullArray,
   /// A serde trace, view or decoder cannot represent the named Rust type.
   #[error("cannot decode {rust}: {reason}")]
   Data {
@@ -178,17 +166,6 @@ mod tests {
     }
   }
 
-  #[test]
-  fn a_bare_null_constant_names_its_candidate() {
-    // Test: the refusal of a bare `null` constant quotes the name and says what to do instead.
-    // Justification: the caller has to move the `null` to where a `T | null` is wanted, so the message must say so.
-    let refusal = super::BuildError::NullConstant {
-      ident: std::string::String::from("film"),
-    };
-    let message = refusal.to_string();
-    std::assert!(message.contains("\"film\""), "{message}");
-    std::assert!(message.contains("`T | null`"), "{message}");
-  }
   #[test]
   fn a_state_mismatch_names_its_field_and_what_to_do() {
     // Test: the state record's refusal quotes its field and names the macro that fixes it. (The four forward

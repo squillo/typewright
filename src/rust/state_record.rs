@@ -29,8 +29,10 @@
 //! `State<Visit>` names, `Visit { url: .., count: .. }` with values is the literal `Block::state` takes, and
 //! `places()` gives a `Visit` of field handles. So a literal that leaves out a field (E0063), names a field the
 //! record does not have (E0560) or gives a value of another type (E0308) does not compile, and nor does a read or a
-//! write of a field the record does not have (E0609). It also writes the `StateDecl` implementation. Only
-//! documentation attributes are accepted, on the struct and on each field; a struct of no field matches no rule.
+//! write of a field the record does not have (E0609). A `P | null` field is given `into()` of a `P | null` or of a bare
+//! `null` (`label: b.null().into()`, a `NullableInit`), since the record's `const` is annotated; every other field is
+//! given its value. It also writes the `StateDecl` implementation. Only documentation attributes are accepted, on the
+//! struct and on each field; a struct of no field matches no rule.
 //!
 //! `StateDecl` is sealed, and the macro implements its seal too: it is the trait's only implementation. It writes the
 //! shape, the literal and the field handles from the one list of fields, so a record declared with it is never
@@ -40,6 +42,7 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T14:01:25Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the expansion also implements `__private::state_decl_seal::StateDeclSeal`, appended last, so the macro is the only implementation of the now sealed `StateDecl`; the documentation says so.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the expansion writes `StateDecl::LOCAL`, appended last in its impl, from the fields' types, so `module_export!` sees a record that holds a decoded record.
+//! - 2026-12-22T04:04:22Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the documentation says how a `P | null` field is given a value or a bare `null` (`into()`, a `NullableInit`); the macro is unchanged.
 
 /// Writes a state record's struct, its `StateDecl` implementation and the trait's seal; see the module documentation.
 #[macro_export]

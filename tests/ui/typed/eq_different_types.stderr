@@ -1,15 +1,18 @@
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsNumber>` is not given where a `TsString` is wanted
   --> tests/ui/typed/eq_different_types.rs:12:30
    |
 12 |       let _ = text.strict_eq(&number);
-   |                    --------- ^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, TsNumber>`
-   |                    |
-   |                    arguments to this method are incorrect
+   |                              ^^^^^^^ not a `TsString`
    |
-   = note: expected reference `&Ex<'_, TsString>`
-              found reference `&Ex<'_, TsNumber>`
-note: method defined here
-  --> src/rust/ex.rs
+   = help: the trait `Given<'_, TsString>` is not implemented for `Ex<'_, TsNumber>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn strict_eq(&self, other: &Ex<'s, T>) -> Ex<'s, crate::rust::ts_boolean::TsBoolean> {
-   |          ^^^^^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsNumber>` to `&dyn Given<'_, TsString>`

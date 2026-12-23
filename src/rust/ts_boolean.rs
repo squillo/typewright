@@ -16,6 +16,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:52:11Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `not`, appended LAST: `!x` through `Expr::logical_not`, a compound operand kept in its group; its two tests, appended LAST.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
+//! - 2026-12-22T04:03:20Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `choose`'s alternate is a `&dyn Given<'s, T>`, a `T` or, where `T` is `P | null`, a bare `null`; its consequent stays an exact `&Ex<'s, T>`, which supplies the type, so two bare nulls never make a `P | null`. No printed byte changes; a test of `flag ? name : null`, appended LAST in the tests.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -66,12 +67,15 @@ impl<'s> crate::rust::ex::Ex<'s, TsBoolean> {
   /// `self ? consequent : alternate`: one of two values of one type, chosen by this boolean.
   ///
   /// Both arms are a `T`, so the value is a `T` whichever arm runs; an arm of another type is lifted first (a
-  /// `Nullable` arm makes the author lift the other). The value reads every declaration the test and both arms read,
-  /// in that order, so it can be used only where all of them are in scope.
+  /// `Nullable` arm makes the author lift the other). The consequent is a value of `T`, which supplies the type, and
+  /// the alternate is given where a `T` is wanted (`Given`): a `T`, or a bare `null` where `T` is `P | null`, so
+  /// `flag ? name : null` is a `string | null` (the owner's ruling "Where T | null wanted (Recommended)"). The value
+  /// reads every declaration the test and both arms read, in that order, so it can be used only where all of them are
+  /// in scope.
   pub fn choose<T: crate::rust::ty::Ty>(
     &self,
     consequent: &crate::rust::ex::Ex<'s, T>,
-    alternate: &crate::rust::ex::Ex<'s, T>,
+    alternate: &dyn crate::rust::given::Given<'s, T>,
   ) -> crate::rust::ex::Ex<'s, T> {
     crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::conditional(
@@ -284,5 +288,25 @@ mod tests {
         ident: std::string::String::from("inner"),
       })
     );
+  }
+
+  #[test]
+  fn choose_takes_a_bare_null_as_the_alternate_of_a_nullable()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `flag.choose(&name.or_null(), &b.null())` prints `flag ? name : null`.
+    // Justification: a bare `null` is given where a `string | null` is wanted (the owner's ruling "Where T | null
+    // wanted (Recommended)"), and the consequent supplies the type, so TypeScript types the `const` `string | null`,
+    // as the Rust type says.
+    let js = printed(|b| {
+      let flag = b.constant("flag", &b.boolean(true))?;
+      let name = b.constant("name", &b.string("a"))?;
+      b.constant("maybe", &flag.choose(&name.or_null(), &b.null()))?;
+      std::result::Result::Ok(())
+    })?;
+    std::assert_eq!(
+      js,
+      "(function () {\n  const flag = true;\n  const name = 'a';\n  const maybe = flag ? name : null;\n})();\n"
+    );
+    std::result::Result::Ok(())
   }
 }

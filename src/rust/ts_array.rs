@@ -32,6 +32,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `T[]` of the element's spelling with the declarations it names, and `LOCAL`, the element's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the array of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `push`'s value is a `&dyn Given<'s, T>`, so a bare `null` is pushed onto a `(P | null)[]`; an element of exactly `T` passes as before and the printed call is unchanged.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -55,10 +56,11 @@ impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsArray<T> {
 }
 
 impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsArray<T>> {
-  /// `self.push(value)`: appends `value` and gives the new length, the one way an array grows.
+  /// `self.push(value)`: appends `value` and gives the new length, the one way an array grows. `value` is given
+  /// where an element is wanted (`Given`): an element, or a bare `null` where the element is `P | null`.
   pub fn push(
     &self,
-    value: &crate::rust::ex::Ex<'s, T>,
+    value: &dyn crate::rust::given::Given<'s, T>,
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>,
     crate::error::build_error::BuildError,

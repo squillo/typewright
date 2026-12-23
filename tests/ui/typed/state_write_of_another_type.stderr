@@ -1,18 +1,21 @@
-error[E0308]: mismatched types
+error[E0277]: `Ex<'_, TsString>` is not given where a `TsNumber` is wanted
   --> tests/ui/typed/state_write_of_another_type.rs:20:30
    |
 20 |   b.set_field(&fields.count, &b.string("one"))?;
-   |     ---------                ^^^^^^^^^^^^^^^^ expected `&Ex<'_, TsNumber>`, found `&Ex<'_, TsString>`
-   |     |
-   |     arguments to this method are incorrect
+   |                              ^^^^^^^^^^^^^^^^ not a `TsNumber`
    |
-   = note: expected reference `&Ex<'_, TsNumber>`
-              found reference `&Ex<'_, TsString>`
-note: method defined here
-  --> src/rust/state/set_field.rs
+   = help: the trait `Given<'_, TsNumber>` is not implemented for `Ex<'_, TsString>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
    |
-   |   pub fn set_field<F: crate::rust::ty::Ty>(
-   |          ^^^^^^^^^
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, TsString>` to `&dyn Given<'_, TsNumber>`
 
 error[E0609]: no field `total` on type `Visit<StatePlaces<'_>>`
   --> tests/ui/typed/state_write_of_another_type.rs:21:18

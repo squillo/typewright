@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T14:02:14Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `object`'s documentation says its check is the backstop of a `StateDecl` whose seal was bypassed through `__private`, which a record declared with `state_record!` never reaches; no code changed.
+//! - 2026-12-22T04:04:12Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `field` takes the field's `Declarable::Init`, which is its `Ex` for every marker but `P | null`, whose `NullableInit` may hold a bare `null`; it reads the value's expression and reads as before.
 
 /// The values of a state record's object literal, collected by `StateDecl::literal`.
 pub struct StateLiteral {
@@ -21,12 +22,14 @@ impl StateLiteral {
     }
   }
 
-  /// Gives the field `name` the value `value`, of marker `F`.
-  pub fn field<'s, F: crate::rust::ty::Ty>(
+  /// Gives the field `name` the value `value`, of marker `F`: the field's `Declarable::Init`, its `Ex`, or for a
+  /// `P | null` field a `NullableInit`, which may be a bare `null`.
+  pub fn field<'s, F: crate::rust::declarable::Declarable>(
     &mut self,
     name: &str,
-    value: &crate::rust::ex::Ex<'s, F>,
+    value: &F::Init<'s>,
   ) {
+    let value: &dyn crate::rust::given::Given<'s, F> = value;
     self
       .given
       .push((std::string::String::from(name), std::any::TypeId::of::<F>()));

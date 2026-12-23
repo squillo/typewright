@@ -28,6 +28,7 @@
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): the doc says its typed-layer pairs are checked by the strict type check (R6, `verify.sh` step 13), which now runs; no code changed.
+//! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): the second doctest is `compile_fail,E0277`, as `strict_eq`'s operand is now a `&dyn Given`, and its doc says so; the program and the pinned trybuild case it names are unchanged but for that code.
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
@@ -63,9 +64,10 @@
 /// TS2367, but here the mistake has no constructor). This program is the one in
 /// `tests/ui/typed/eq_different_types.rs`, and that trybuild case, run by `tests/suite/typed_compile_fail.rs`
 /// with its expected rustc output pinned in `eq_different_types.stderr`, is the contract. The doctest
-/// below only shows it: it passes on any E0308, while the trybuild case pins the exact message.
+/// below only shows it: it passes on any E0277 (`strict_eq`'s operand is given where the receiver's type is
+/// wanted, and a number is not given where a string is), while the trybuild case pins the exact message.
 ///
-/// ```compile_fail,E0308
+/// ```compile_fail,E0277
 /// let _ = typewright::rust::script::Script::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
 ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,

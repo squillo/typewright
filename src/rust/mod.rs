@@ -88,6 +88,7 @@
 //! - 2026-12-22T02:17:29Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `place_environment`, `distinct`, `places_seal`, `places`, `place_index`, `includes_seal` and `includes`, appended last: a foreign global's places as a type, sealed, and the check that they include the place a block reads or calls it in (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `any_function` is crate-private (the owner's ruling lets a marker with no public value go private rather than be spelled: `AnyFunction` is only the crate's own read of a global it calls at once, or of `Promise`); `spelling` and `annotation`, appended last: `Ty::spelling`'s value, and the one door every annotation passes; the module doc no longer lists an unspellable annotation among the build-time refusals.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `any_function` removed: `AnyFunction`, the one marker with no spelling, held only the crate's own reads of a global it calls at once and of `Promise`, which now read the ambient name's identifier directly (`Block::global_call`, `Block::reject`), so every marker gives its spelling.
+//! - 2026-12-22T04:04:46Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `ts_null`, `declarable`, `given`, `given_parts` (crate-private, the seal of `Given`) and `nullable_init`, appended last: a bare `null`'s own type, the bound `constant` and an array's first element ask for, a value given where a `T` is wanted (a `T`, or a bare `null` where `T` is `P | null`), and what a state record's `P | null` field is given.
 
 pub mod block;
 pub mod click;
@@ -635,3 +636,14 @@ pub mod spelling;
 // `Block::annotation`: the one door every annotation passes, registering what a spelling names and holding the classes
 // it reads by name.
 mod annotation;
+// `TsNull`: the type of a bare `null`, which `Block::null` gives; accepted only where a `T | null` is wanted.
+pub mod ts_null;
+// `Declarable`: a type a declaration can hold, every marker but `TsNull`; `constant` and an array's first element
+// ask it.
+pub mod declarable;
+// `Given<'s, T>`: a value given where a `T` is wanted: a `T`, or a bare `null` where `T` is `P | null`.
+pub mod given;
+// `GivenParts`: a given value's expression and reads, the crate-private seal of `Given`.
+pub(crate) mod given_parts;
+// `NullableInit<'s, P>`: what a state record's literal gives its `P | null` field, a value or a bare `null`.
+pub mod nullable_init;

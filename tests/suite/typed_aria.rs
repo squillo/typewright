@@ -2,11 +2,11 @@
 //! properties (Recommended)").
 //!
 //! A typed program writes a toggle's ARIA state as lib.dom.d.ts types it: `ariaPressed` and `ariaExpanded` are
-//! `string | null`, so the generated setters take a string, and `null` (`Block::null`, a `string | null` here) removes
-//! the attribute. `setAttribute` stays excluded as an attribute writer; these properties are the replacement the tour
-//! programs move to. The program is byte-pinned in both projections and in its audit projection, and written to the
-//! corpus with its typed-layer label. The harness runs the same program (`harness/tests/suite/dom_aria.rs`, which
-//! pins the same JavaScript) and checks the attributes it leaves.
+//! `string | null`, so the generated setters take a string, and a bare `null` (`Block::null`, which a `string | null`
+//! setter takes) removes the attribute. `setAttribute` stays excluded as an attribute writer; these properties are the
+//! replacement the tour programs move to. The program is byte-pinned in both projections and in its audit projection,
+//! and written to the corpus with its typed-layer label. The harness runs the same program
+//! (`harness/tests/suite/dom_aria.rs`, which pins the same JavaScript) and checks the attributes it leaves.
 //!
 //! ```text
 //! (function () {
@@ -30,6 +30,7 @@
 //! Revision History
 //! - 2026-12-01T01:48:00Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T04:06:38Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the toggle's `aria-pressed` is removed with `inner.null()`, a bare `null` (`TsNull`), which the generated `string | null` setter takes (`Assignable`); no type argument names it now. The program prints the same bytes, and no expected value changes.
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const toggle = document.querySelector('button');\n  if (toggle === null) {\n    return;\n  }\n  toggle.ariaPressed = 'true';\n  toggle.ariaExpanded = 'false';\n  const pressed = toggle.ariaPressed;\n  if (pressed === 'true') {\n    toggle.ariaPressed = null;\n  }\n})();\n";
@@ -63,7 +64,7 @@ fn aria_state() -> std::result::Result<
       let read = typewright::rust::dom::core::aria_mixin::AriaMixinMembers::aria_pressed(&*toggle)?;
       let pressed = b.constant("pressed", &read)?;
       b.if_(&pressed.strict_eq_value(&on), |inner| {
-        let cleared = inner.null::<typewright::rust::ts_string::TsString>();
+        let cleared = inner.null();
         typewright::rust::dom::core::aria_mixin::AriaMixinMembers::set_aria_pressed(
           &*toggle, inner, &cleared,
         )

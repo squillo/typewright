@@ -81,6 +81,9 @@
 //! - 2026-12-22T02:20:55Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `foreign_read` and every `foreign_call*` take a `ForeignGlobal<_, P>` with `P: Includes<At, I>`, `I` inferred, so reading or calling a foreign global in a place it was not declared for is a compile error; the run-time check and its `BuildError::ForeignGlobal` are gone, and the three value-arrow tests build their scope with `Scope::new()` (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): every marker is spelled, so no door refuses a type as `Unannotatable`: `record`, `record_with`, `map`, `keyed_record`, `parameter` and `finish_value_arrow` annotate from `Ty::spelling` through `Block::annotation`, which registers the declarations of the script's own a spelling names and holds the classes it queries (`parameter`'s `local_data` and `local_spelling` arms fold into it); `constant` annotates a fresh literal that widens from `Ty::widening`, with no refusal arm, and holds the classes its audit's inferred type queries; `match_literal`'s silent `string` fallback is gone, since every literal set is spelled; the docs say so; the tests that asserted `Unannotatable` (a record, a map and a keyed record of functions, a parameter and a listener of `EventTarget`, a value arrow of an `EventTarget` parameter and of a function result, a record update of a function) now pin the printed TypeScript, and the test markers deliver or spell `EventTarget` and `Document`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a fresh literal of a type that widens is annotated through `Block::annotation` with its `widening` spelling, and `match_literal` asserts the subject's `spelling`, in place of `Spelling::plain_type`, which is gone; `global_call` reads its callee as the ambient name's identifier, as `AnyFunction` is gone; the test probe gives `spelling`.
+//! - 2026-12-22T04:01:08Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's rulings "Where T | null wanted (Recommended)" and "Yes, re-cut as a pin (Recommended)"): `null` gives a bare `null` as `Ex<TsNull>`, with no type argument; `constant` asks `T: Declarable` (`constant<T: Declarable>`) and no longer refuses a bare `null` at run time, since one does not compile there; `array` asks `T: Declarable` of its first element (`array<T: Declarable>`) and takes each later one as a `&dyn Given<'s, T>` (a `T`, or a bare `null` where `T` is `P | null`), and no longer refuses an all-null array, which does not compile either (`BuildError::NullConstant` and `AllNullArray` are gone; `array` still returns a `Result`, never an `Err`, so a caller's `?` stands). In the tests, the null literal's test compares an `Ex<TsNull>` (`a_null_literal_prints_null_and_is_a_bare_null`, its printed expectations unchanged), and `a_constant_refuses_a_bare_null_and_declares_nothing` is removed: `tests/ui/typed/constant_of_a_bare_null.rs` pins the refusal. `tests/ui/typed/timer_cell_value_is_not_an_ex.stderr` is re-pinned: the signature line its note quotes is `constant`'s, now `constant<T: Declarable>`.
+//! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `set_slot`'s and `set_key`'s value is a `&dyn Given<'s, T>`, so a bare `null` is written where the element or value is `P | null`; a value of exactly `T` passes as before and the printed write is unchanged; `null`'s doc lists the new positions.
+//! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): each value of `record` and `record_with` is a `&dyn Given<'s, T>`, so a bare `null` is a value of a `Record<string, P | null>`; a value of exactly `T` passes as before (the badValue case of `tests/ui/typed/computed_record_key_and_value.rs`, re-pinned, is `E0277` where it was `E0308`), and the printed records are unchanged. A test, appended last, of a bare `null` as a record value and as the operand of `strict_eq` and `strict_ne`.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -260,32 +263,26 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `[first, rest...]`: an array of `T`. At least one element, so TypeScript infers `T[]` for the unannotated
   /// `const` that holds it, unless `T` widens (a literal type, or what holds one), when `constant` annotates it.
   ///
-  /// # Errors
-  /// An array of bare nulls would infer `null[]` and refuse a later typed write.
-  pub fn array<T: crate::rust::ty::Ty>(
+  /// `first` supplies the type, so it is an `Ex<T>` of a `Declarable` `T`: an array of bare nulls, or one that starts
+  /// with a bare `null`, does not compile, since TypeScript would infer `null[]` for `[null]` and refuse a later typed
+  /// write (the owner's ruling "Where T | null wanted (Recommended)"). Each later element is given where a `T` is
+  /// wanted (`Given`): a `T`, or a bare `null` where `T` is `P | null`, so `[element, null]` is an
+  /// `(Element | null)[]`. It is never refused: the `Result` is always `Ok`.
+  pub fn array<T: crate::rust::declarable::Declarable>(
     &self,
     first: &crate::rust::ex::Ex<'s, T>,
-    rest: &[&crate::rust::ex::Ex<'s, T>],
+    rest: &[&dyn crate::rust::given::Given<'s, T>],
   ) -> std::result::Result<
     crate::rust::ex::Ex<'s, crate::rust::ts_array::TsArray<T>>,
     crate::error::build_error::BuildError,
   > {
+    let first: &dyn crate::rust::given::Given<'s, T> = first;
     let items = std::iter::once(first).chain(rest.iter().copied());
     let mut exprs = std::vec::Vec::new();
     let mut refs = std::vec::Vec::new();
     for item in items {
       exprs.push(item.expr().clone());
       refs.extend(item.refs().iter().cloned());
-    }
-    if exprs.iter().all(|item| {
-      matches!(
-        item,
-        crate::domain::ts_module::expr::Expr::Literal(
-          crate::domain::ts_module::literal::Literal::Null
-        )
-      )
-    }) {
-      return Err(crate::error::build_error::BuildError::AllNullArray);
     }
     Ok(crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::array(exprs),
@@ -297,11 +294,13 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// returns its handle. This is the one `const` the typed layer annotates (the owner's ruling "Annotated const"):
   /// TypeScript infers a closed object type for the literal, which a run-time string key cannot read, so the
   /// annotation, derived from the marker, says what the record is. A `__proto__` key is refused (it would set the
-  /// prototype, `Print`), and so is a key written twice (`DuplicateKey`).
+  /// prototype, `Print`), and so is a key written twice (`DuplicateKey`). Each value is given where a `T` is wanted
+  /// (`Given`): a `T`, or a bare `null` where `T` is `P | null` (the owner's ruling "Convert all, re-pin
+  /// (Recommended)"); a record of bare nulls alone names its `T` (`record::<Nullable<P>>`).
   pub fn record<T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
-    entries: &[(&str, &crate::rust::ex::Ex<'s, T>)],
+    entries: &[(&str, &dyn crate::rust::given::Given<'s, T>)],
   ) -> std::result::Result<
     crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
     crate::error::build_error::BuildError,
@@ -324,12 +323,13 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// Declares a fresh `Record<string, T>` with one computed data property.
   /// A base of the same type supplies the other own enumerable properties. The new value wins on a repeated key.
+  /// The value is given where a `T` is wanted (`Given`): a `T`, or a bare `null` where `T` is `P | null`.
   pub fn record_with<T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     base: std::option::Option<&crate::rust::ex::Ex<'s, crate::rust::ts_record::TsRecord<T>>>,
     key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
-    value: &crate::rust::ex::Ex<'s, T>,
+    value: &dyn crate::rust::given::Given<'s, T>,
   ) -> std::result::Result<
     crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
     crate::error::build_error::BuildError,
@@ -477,10 +477,11 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `array[index] = value;`, through a slot `if_slot` proved. The slot exists only inside that check's body.
+  /// `value` is given where an element is wanted (`Given`): an element, or a bare `null` where it is `P | null`.
   pub fn set_slot<T: crate::rust::ty::Ty>(
     &mut self,
     slot: &crate::rust::slot::Slot<'s, T>,
-    value: &crate::rust::ex::Ex<'s, T>,
+    value: &dyn crate::rust::given::Given<'s, T>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     self.push(
       crate::domain::ts_module::stmt::Stmt::Expression(
@@ -542,11 +543,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `record[key] = value;`: a write to a keyed record at one of its own keys. The key is typed by the record's
-  /// key set, so the write needs no run-time check (the owner's ruling "Typed key, no guard").
+  /// key set, so the write needs no run-time check (the owner's ruling "Typed key, no guard"). `value` is given
+  /// where the record's value type is wanted (`Given`): a value of it, or a bare `null` where it is `P | null`.
   pub fn set_key<T: crate::rust::ty::Ty>(
     &mut self,
     key: &crate::rust::record_key::RecordKey<'s, T>,
-    value: &crate::rust::ex::Ex<'s, T>,
+    value: &dyn crate::rust::given::Given<'s, T>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     self.push(
       crate::domain::ts_module::stmt::Stmt::Expression(
@@ -606,22 +608,16 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// marker is spelled (the owner's ruling "Spell all (Recommended)"), except a type that names a declaration of the
   /// script's own, which the audit leaves unwritten, as TypeScript does. A class the inferred type queries is held
   /// (`Block::hold_classes`).
-  pub fn constant<T: crate::rust::ty::Ty>(
+  ///
+  /// `T` is `Declarable`, which a bare `null` (`TsNull`) is not: TypeScript would type `const n = null;` as `null`
+  /// alone, so a guard that narrowed it would leave the rest of its block `never`, and such a constant does not
+  /// compile (the owner's ruling "Where T | null wanted (Recommended)").
+  pub fn constant<T: crate::rust::declarable::Declarable>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
     init: &crate::rust::ex::Ex<'s, T>,
   ) -> std::result::Result<crate::rust::var::Var<'s, T>, crate::error::build_error::BuildError> {
     self.scope.check(init.refs())?;
-    if std::matches!(
-      init.expr(),
-      crate::domain::ts_module::expr::Expr::Literal(
-        crate::domain::ts_module::literal::Literal::Null
-      )
-    ) {
-      return std::result::Result::Err(crate::error::build_error::BuildError::NullConstant {
-        ident: std::string::String::from(name.text()),
-      });
-    }
     let literal = match init.expr() {
       crate::domain::ts_module::expr::Expr::As { value, .. } => value.as_ref(),
       expr => expr,
@@ -1499,16 +1495,15 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     ))
   }
 
-  /// `null`, as a `P | null` (`Nullable<P>`): the value that removes a nullable property. A generated setter of a
-  /// `string | null` property takes it (`toggle.ariaPressed = null;` removes `aria-pressed`), and nothing that wants
-  /// a non-null value does. `P` is named at the call (`null::<TsString>()`) where the argument does not fix it.
-  /// TypeScript accepts every comparison with `null`, so it compares as any `P | null` does. It is never a constant:
-  /// TypeScript would type that `const` as `null` alone, so a guard that narrowed it would leave the rest of its block
-  /// typed `never`; `constant` refuses it (`BuildError::NullConstant`, the owner's ruling "constant refuses bare null
-  /// (Recommended)").
-  pub fn null<P: crate::rust::non_null::NonNull>(
-    &self,
-  ) -> crate::rust::ex::Ex<'s, crate::rust::nullable::Nullable<P>> {
+  /// `null`, a bare `null` (`TsNull`): the value that removes a nullable property. It passes exactly where a `T | null`
+  /// is wanted (the owner's ruling "Where T | null wanted (Recommended)"): a generated setter of a `string | null`
+  /// property takes it (`toggle.ariaPressed = null;` removes `aria-pressed`), as does a `P | null` argument of
+  /// `call1` to `call5`, an array element after the first, `choose`'s alternate, a `P | null` value that `set_field`,
+  /// `set_slot`, `set_key`, `push` or a map's `set` writes, and a state record's `P | null` field (the owner's ruling
+  /// "Convert all (Recommended)"), and nothing that wants a non-null value does. It is never a declaration: TypeScript would type `const n = null;` as `null` alone,
+  /// so a guard that narrowed it would leave the rest of its block typed `never`, and `constant` of it does not
+  /// compile. `strict_eq_value` compares it with a non-null value.
+  pub fn null(&self) -> crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull> {
     crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::null(),
       std::vec::Vec::new(),
@@ -3693,23 +3688,19 @@ mod tests {
   }
 
   #[test]
-  fn a_null_literal_prints_null_and_is_a_nullable_of_the_named_type()
+  fn a_null_literal_prints_null_and_is_a_bare_null()
   -> std::result::Result<(), crate::error::build_error::BuildError> {
-    // Test: `Block::null::<TsString>()` is an `Ex<Nullable<TsString>>` and prints `null` in both projections:
-    // `null === 'a'`, kept as a boolean constant, is `const same = null === 'a';`, annotated `boolean` in the audit
-    // projection.
+    // Test: `Block::null()` is an `Ex<TsNull>` and prints `null` in both projections: `null === 'a'`, kept as a boolean
+    // constant, is `const same = null === 'a';`, annotated `boolean` in the audit projection.
     // Justification: `null` is the value a generated setter of a `T | null` property is given to remove it; a
     // literal that printed anything else (`undefined`) would set the property to another value. TypeScript accepts
-    // a comparison of `null` with a string, so offering it on a `string | null` costs no diagnostic. A bare `null` is
-    // never a constant (`BuildError::NullConstant`), so it is shown here as an operand.
+    // a comparison of `null` with a string, so offering it costs no diagnostic. A bare `null` is never a constant (it
+    // is not `Declarable`; `tests/ui/typed/constant_of_a_bare_null.rs`), so it is shown here as an operand.
     let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
-        let null: crate::rust::ex::Ex<
-          '_,
-          crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>,
-        > = b.null::<crate::rust::ts_string::TsString>();
+        let null: crate::rust::ex::Ex<'_, crate::rust::ts_null::TsNull> = b.null();
         let text = b.string("a");
         b.constant("same", &null.strict_eq_value(&text))?;
         std::result::Result::Ok(())
@@ -3726,39 +3717,6 @@ mod tests {
       "(function () {\n  const same: boolean = null === 'a';\n})();\n"
     );
     std::result::Result::Ok(())
-  }
-
-  #[test]
-  fn a_constant_refuses_a_bare_null_and_declares_nothing() {
-    // Test: `constant("gone", &b.null::<TsString>())` is `NullConstant` naming `gone`, the name stays free for a
-    // string constant declared after it, and the program prints only that one; a `null` given to a generated setter
-    // elsewhere is untouched by this check.
-    // Justification: TypeScript types `const gone = null;` as `null` alone, so a guard that narrowed it would type the
-    // rest of its block `never` and the printed program would fail the zero-diagnostic contract; the refusal must come
-    // before the declaration, or the name would be taken by a constant that was never printed.
-    let mut refused = std::option::Option::None;
-    let module = crate::rust::script::Script::iife(
-      crate::domain::artifact::script_kind::ScriptKind::Classic,
-      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
-      |b| {
-        refused = b
-          .constant("gone", &b.null::<crate::rust::ts_string::TsString>())
-          .err();
-        b.constant("gone", &b.string("kept"))?;
-        std::result::Result::Ok(())
-      },
-    )
-    .expect("the program builds once the null is refused");
-    std::assert_eq!(
-      refused,
-      std::option::Option::Some(crate::error::build_error::BuildError::NullConstant {
-        ident: std::string::String::from("gone"),
-      })
-    );
-    std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
-      "(function () {\n  const gone = 'kept';\n})();\n"
-    );
   }
 
   #[test]
@@ -3968,4 +3926,45 @@ mod tests {
 
   // `Bypassed`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
   impl<const CASE: u8> crate::__private::record_keys_seal::RecordKeysSeal for Bypassed<CASE> {}
+
+  #[test]
+  fn a_bare_null_is_a_record_value_and_a_comparison_operand_where_a_nullable_is_wanted()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: in an arrow of a `string | null` parameter, a record holds the parameter and `b.null()`, a computed
+    // record adds a bare `null` at a run-time key, and the parameter compared with `b.null()` prints `label === null`
+    // and `label !== null`; both records are annotated `Record<string, string | null>`.
+    // Justification: a bare `null` is given where a `P | null` is wanted (the owner's ruling "Convert all, re-pin
+    // (Recommended)"), so a nullable record value and a null test print the literal `null`, and the parameter, not the
+    // `null`, gives each record its value type.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let show = b
+          .void_arrow1::<crate::rust::nullable::Nullable<crate::rust::ts_string::TsString>, _>(
+            "label",
+            |b, label| {
+              let labels = b.record("labels", &[("a", label), ("b", &b.null())])?;
+              let key = b.constant("key", &b.string("c"))?;
+              b.record_with("more", std::option::Option::Some(&labels), &key, &b.null())?;
+              b.constant("gone", &label.strict_eq(&b.null()))?;
+              b.constant("held", &label.strict_ne(&b.null()))?;
+              std::result::Result::Ok(())
+            },
+          )?;
+        b.constant("show", &show)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const show = (label: string | null): void => {\n    const labels: Record< string, string | null> = { a: label, b: null };\n    const key = 'c';\n    const more: Record< string, string | null> = { ...labels, [key]: null };\n    const gone = label === null;\n    const held = label !== null;\n  };\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  const show = (label) => {\n    const labels = { a: label, b: null };\n    const key = 'c';\n    const more = { ...labels, [key]: null };\n    const gone = label === null;\n    const held = label !== null;\n  };\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
 }

@@ -1,0 +1,32 @@
+error[E0277]: `Ex<'_, Nullable<typewright::rust::element::Element>>` is not given where a `TsNull` is wanted
+  --> tests/ui/typed/array_led_by_a_bare_null.rs:18:32
+   |
+18 |       let _ = b.array(&null, &[&element])?;
+   |                                ^^^^^^^^ not a `TsNull`
+   |
+   = help: the trait `Given<'_, TsNull>` is not implemented for `Ex<'_, Nullable<typewright::rust::element::Element>>`
+   = note: a value is given where its own type is wanted, and a bare `null` only where a `P | null` is
+help: the following other types implement trait `Given<'s, T>`
+  --> src/rust/given.rs
+   |
+   |   impl<'s, T: crate::rust::ty::Ty> Given<'s, T> for crate::rust::ex::Ex<'s, T> {}
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Ex<'_, T>` implements `Given<'_, T>`
+...
+   | / impl<'s, P: crate::rust::non_null::NonNull> Given<'s, crate::rust::nullable::Nullable<P>>
+   | |   for crate::rust::ex::Ex<'s, crate::rust::ts_null::TsNull>
+   | |___________________________________________________________^ `Ex<'_, TsNull>` implements `Given<'_, Nullable<P>>`
+   = note: required for the cast from `&Ex<'_, Nullable<typewright::rust::element::Element>>` to `&dyn Given<'_, TsNull>`
+
+error[E0277]: `TsNull` cannot be declared: a bare `null` is never declared, since TypeScript would type the declaration `null` alone
+  --> tests/ui/typed/array_led_by_a_bare_null.rs:18:17
+   |
+18 |       let _ = b.array(&null, &[&element])?;
+   |                 ^^^^^ not `Declarable`
+   |
+   = help: the trait `Declarable` is not implemented for `TsNull`
+   = note: give a bare `null` only where a `T | null` is wanted: a setter, a `P | null` argument or state field, or an array element after the first; code generic over a type it declares asks `T: Declarable`
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::array`
+  --> src/rust/block.rs
+   |
+   |   pub fn array<T: crate::rust::declarable::Declarable>(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::array`

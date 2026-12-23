@@ -24,6 +24,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `hook_exports`'s five `set` calls take no `?`: `HookWrites::set` cannot fail now that `hook_entry!` checks each name at `cargo check`. No printed byte changes.
 //! - 2026-12-22T02:22:19Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every foreign global names its place, `InPage`, in its type, and `tell` takes a page global; the constructors take a name alone (census mechanism D). Printed output unchanged.
+//! - 2026-12-22T04:06:13Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the popup's `bare` row passes `t.body().null()`, a bare `null` (`TsNull`), to `call3`, which takes one where its parameter is `string | null`; the printed popup is unchanged.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -350,7 +351,7 @@ pub fn module_calls() -> std::result::Result<
                 "bare",
                 shim.export::<crate::examples::popup_module::Row>()?.call3(
                   &origin,
-                  &t.body().null::<Text>(),
+                  &t.body().null(),
                   &state,
                 ),
               ),
