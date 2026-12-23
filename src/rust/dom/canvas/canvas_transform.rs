@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `CanvasTransform`.
 #[derive(Debug)]
@@ -15,9 +16,12 @@ pub enum CanvasTransform {}
 impl crate::rust::seal::Seal for CanvasTransform {}
 
 impl crate::rust::ty::Ty for CanvasTransform {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::CanvasTransform,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::CanvasTransform,
+      ),
     ))
   }
 }

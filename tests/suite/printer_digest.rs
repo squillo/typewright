@@ -65,6 +65,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a hand pin for `(ty qualified NAME NAME+)`, appended last.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): a hand pin for `(ty import STR NAME)`, appended last.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a hand pin for `(ty typeof NAME)`, appended last.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2729,5 +2730,48 @@ fn an_import_type_digests_with_its_specifier_and_the_name_it_reads() -> Result<(
     "(program (iife (type Page (ty import \"./bindings/Page\" Page)) (let (bind a (ty import \"./it's\" Page)))))"
   );
   std::assert_eq!(of_body(body, false), "(program (iife (let (bind a))))");
+  Ok(())
+}
+
+#[test]
+fn a_type_query_digests_as_typeof_with_its_name() -> Result<(), Failure> {
+  // Test: a `let` typed `typeof globalThis`, one typed `typeof AbortSignal | null` and one typed `typeof AbortSignal[]`
+  // print those three annotations, and in the TypeScript reading digest as `(ty typeof globalThis)`, a union of
+  // `(ty typeof AbortSignal)` and `(ty null)`, and an array of `(ty typeof AbortSignal)`.
+  // Justification: written by hand from the grammar, `(ty typeof NAME)`, the node the oracle reads `typeof NAME` as
+  // (its rows in `oracle/tests/digest.rs` read these texts); a digest that wrote `(ty name ..)` would let a printer
+  // that dropped `typeof`, and so named the instance type in place of the class, agree with the model. No program is
+  // written to the corpus, so its byte comparison is unchanged.
+  let declare = |text: &str, ty: Ty| -> Result<Stmt, Failure> {
+    Ok(Stmt::Let {
+      binding: typed(text, ty)?,
+      init: None,
+    })
+  };
+  let class = || {
+    Ty::TypeofClass(
+      typewright::domain::ts_module::dom_interface::DomInterface::Lib(
+        typewright::domain::ts_module::lib_class::LibClass::AbortSignal,
+      ),
+    )
+  };
+  let body = vec![
+    declare("a", Ty::TypeofGlobalThis)?,
+    declare("b", class().or_null())?,
+    declare("c", Ty::array(class()))?,
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    body.clone(),
+  );
+  std::assert_eq!(
+    typewright::domain::compile_native::compile_native(&module).ts(),
+    "(function () {\n  let a: typeof globalThis;\n  let b: typeof AbortSignal | null;\n  let c: typeof AbortSignal[];\n})();\n"
+  );
+  std::assert_eq!(
+    of_body(body, true),
+    "(program (iife (let (bind a (ty typeof globalThis))) (let (bind b (ty union (ty typeof AbortSignal) (ty null)))) (let (bind c (ty array (ty typeof AbortSignal))))))"
+  );
   Ok(())
 }

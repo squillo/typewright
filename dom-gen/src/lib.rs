@@ -32,6 +32,7 @@
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling_line`, appended last: the revision line of a generated file whose marker gives `spelling`.
 
 #![forbid(unsafe_code)]
 
@@ -349,3 +350,6 @@ pub mod node_writers;
 
 /// The history of the files whose owner lost a node writer.
 pub mod node_writer_line;
+
+/// The history of the files whose marker gives its spelling.
+pub mod spelling_line;

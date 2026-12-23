@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) TagKey, on the owner's rulings "`TagIn<M>` + first-wins TagKey", "Checked ledger" and "Required-parameter shapes"): its members keyed by a tag (`TagIn` for one map, `TagKey` for a lookup), generated.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed content model (Recommended)" and "Type Range now"): its node writers where the parent's content model is not typed (`NODE_WRITERS`) are no longer generated, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `ParentNode`.
 #[derive(Debug)]
@@ -16,9 +17,12 @@ pub enum ParentNode {}
 impl crate::rust::seal::Seal for ParentNode {}
 
 impl crate::rust::ty::Ty for ParentNode {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::ParentNode,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::ParentNode,
+      ),
     ))
   }
 }

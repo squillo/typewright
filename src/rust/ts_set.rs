@@ -6,6 +6,8 @@
 //! Revision History
 //! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `Set<T>` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; `ts_type` is made from it.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `Set<T>`.
 #[derive(Debug)]
@@ -14,17 +16,20 @@ pub struct TsSet<T>(std::marker::PhantomData<fn() -> T>);
 impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsSet<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsSet<T> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    let value = <T as crate::rust::ty::Ty>::ts_type()?;
-    let name = crate::domain::js_literal::js_ident::JsIdent::new(
-      crate::domain::ts_module::host_member::SET_CLASS,
-    )
-    .ok()?;
-    let name = crate::domain::ts_module::type_name::TypeName::new(name).ok()?;
-    crate::domain::ts_module::generic_type::GenericType::new(name, std::vec![value])
-      .ok()
-      .map(crate::domain::ts_module::types::TsType::Generic)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    <T as crate::rust::ty::Ty>::spelling()?.try_map(|value| {
+      let name = crate::domain::js_literal::js_ident::JsIdent::new(
+        crate::domain::ts_module::host_member::SET_CLASS,
+      )?;
+      let name = crate::domain::ts_module::type_name::TypeName::new(name)?;
+      std::result::Result::Ok(crate::domain::ts_module::types::TsType::Generic(
+        crate::domain::ts_module::generic_type::GenericType::new(name, std::vec![value])?,
+      ))
+    })
   }
+
+  const LOCAL: bool = <T as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsSet<T>> {

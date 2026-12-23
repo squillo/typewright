@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): its index read, `self[index]` as `T | undefined`, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `CSSStyleDeclarationBase`.
 #[derive(Debug)]
@@ -16,9 +17,12 @@ pub enum CssStyleDeclarationBase {}
 impl crate::rust::seal::Seal for CssStyleDeclarationBase {}
 
 impl crate::rust::ty::Ty for CssStyleDeclarationBase {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::CssStyleDeclarationBase,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::CssStyleDeclarationBase,
+      ),
     ))
   }
 }

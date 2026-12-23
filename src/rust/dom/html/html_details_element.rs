@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `HTMLDetailsElement`.
 #[derive(Debug)]
@@ -16,10 +17,13 @@ pub enum HtmlDetailsElement {}
 impl crate::rust::seal::Seal for HtmlDetailsElement {}
 
 impl crate::rust::ty::Ty for HtmlDetailsElement {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::HtmlDetailsElement,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::HtmlDetailsElement,
+        ),
       ),
     ))
   }
@@ -93,11 +97,9 @@ impl crate::rust::extends::Extends<crate::rust::dom::core::slottable::Slottable>
 impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for HtmlDetailsElement {}
 
 impl crate::rust::instance_class::InstanceClass for HtmlDetailsElement {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::HtmlDetailsElement,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::HtmlDetailsElement,
     )
   }
 }

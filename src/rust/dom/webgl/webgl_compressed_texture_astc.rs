@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's rulings "Read by name" and "Upper-case it"): its constants, as `DomConstant` associated consts, generated.
 //! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `WEBGL_compressed_texture_astc`.
 #[derive(Debug)]
@@ -14,9 +15,12 @@ pub enum WebglCompressedTextureAstc {}
 impl crate::rust::seal::Seal for WebglCompressedTextureAstc {}
 
 impl crate::rust::ty::Ty for WebglCompressedTextureAstc {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::WebglCompressedTextureAstc,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::WebglCompressedTextureAstc,
+      ),
     ))
   }
 }

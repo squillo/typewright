@@ -93,3 +93,6 @@ G25D05-rest-digest-loses-its-result	tests/corpus/digest.rs	ty(returns, out);	ty(
 TSRD01-import-digests-as-a-bare-name	tests/corpus/digest.rs	out.push_str("(ty import ");	out.push_str("(ty name ");	1	-
 TSRD02-import-digest-loses-its-specifier	tests/corpus/digest.rs	out.push_str(&string(from));	let _ = from;	1	-
 TSRD03-import-digest-loses-its-name	tests/corpus/digest.rs	out.push_str(imported.as_str());	let _ = imported;	1	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": `TsType::TypeofGlobalThis` and `TsType::TypeofClass` digest as `(ty typeof NAME)`; `printer_digest::a_type_query_digests_as_typeof_with_its_name` judges them.
+DCC01-typeof-global-this-digests-as-unknown	tests/corpus/digest.rs	out.push_str("(ty typeof globalThis)");	out.push_str("(ty unknown)");	1	-
+DCC02-a-class-query-digests-as-a-name	tests/corpus/digest.rs	out.push_str(&std::format!("(ty typeof {})", interface.text()));	out.push_str(&std::format!("(ty name {})", interface.text()));	1	-

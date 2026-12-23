@@ -14,6 +14,8 @@
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `local_spelling`, appended last in its `Ty` behind `serde-trace`: `P`'s with `| null`, so a nullable decoded record is spelled `Page | null` where its interface is declared.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `P | null` of the value's spelling with the declarations it names, in every build, in place of `local_spelling`, and `LOCAL`, the value's; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the union of `EventTarget` in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `P | null`.
 #[derive(Debug)]
@@ -22,23 +24,14 @@ pub struct Nullable<P>(std::marker::PhantomData<fn() -> P>);
 impl<P: crate::rust::non_null::NonNull> crate::rust::seal::Seal for Nullable<P> {}
 
 impl<P: crate::rust::non_null::NonNull> crate::rust::ty::Ty for Nullable<P> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <P as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::or_null)
-  }
-
-  #[cfg(feature = "serde-trace")]
-  fn local_spelling() -> std::result::Result<
-    std::option::Option<(
-      crate::domain::ts_module::types::TsType,
-      std::vec::Vec<crate::rust::serde_trace::local_data::LocalData>,
-    )>,
-    crate::error::build_error::BuildError,
-  > {
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
     std::result::Result::Ok(
-      P::local_spelling()?
-        .map(|(ty, needs)| (crate::domain::ts_module::types::TsType::or_null(ty), needs)),
+      <P as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::or_null),
     )
   }
+
+  const LOCAL: bool = <P as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, Nullable<P>> {
@@ -90,8 +83,7 @@ impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, Nullable<P>>
 mod tests {
   #[test]
   fn a_nullable_spells_its_inner_type_or_null() {
-    // Test: `Nullable<Element>` spells `Element | null`, and a nullable of an unspelled type spells
-    // nothing.
+    // Test: `Nullable<Element>` spells `Element | null`, and `Nullable<EventTarget>` `EventTarget | null`.
     // Justification: an annotation is derived from here and must be the union the model prints.
     std::assert_eq!(
       <super::Nullable<crate::rust::element::Element> as crate::rust::ty::Ty>::ts_type(),
@@ -103,7 +95,13 @@ mod tests {
     );
     std::assert_eq!(
       <super::Nullable<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::or_null(
+        crate::domain::ts_module::types::TsType::Dom(
+          crate::domain::ts_module::dom_interface::DomInterface::Lib(
+            crate::domain::ts_module::lib_class::LibClass::EventTarget,
+          ),
+        )
+      ))
     );
   }
 }

@@ -9,6 +9,8 @@
 //! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index, on the owner's ruling "Typed index + Trusted Types"): NEW.
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `P | undefined` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the union of `EventTarget` in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `P | undefined`.
 #[derive(Debug)]
@@ -17,14 +19,17 @@ pub struct OrUndefined<P>(std::marker::PhantomData<fn() -> P>);
 impl<P: crate::rust::non_null::NonNull> crate::rust::seal::Seal for OrUndefined<P> {}
 
 impl<P: crate::rust::non_null::NonNull> crate::rust::ty::Ty for OrUndefined<P> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <P as crate::rust::ty::Ty>::ts_type().map(|inner| {
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(<P as crate::rust::ty::Ty>::spelling()?.map(|inner| {
       crate::domain::ts_module::types::TsType::union(
         inner,
         crate::domain::ts_module::types::TsType::Undefined,
       )
-    })
+    }))
   }
+
+  const LOCAL: bool = <P as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, OrUndefined<P>> {
@@ -45,7 +50,8 @@ impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, OrUndefined<
 mod tests {
   #[test]
   fn an_or_undefined_spells_its_inner_type_or_undefined() {
-    // Test: `OrUndefined<Element>` spells `Element | undefined`, and one of an unspelled type spells nothing.
+    // Test: `OrUndefined<Element>` spells `Element | undefined`, and `OrUndefined<EventTarget>`
+    // `EventTarget | undefined`.
     // Justification: an annotation is derived from here and must be the union the model prints, `undefined` on
     // the right as `null` is in `Nullable`.
     std::assert_eq!(
@@ -64,7 +70,14 @@ mod tests {
     std::assert_eq!(
       <super::OrUndefined<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(
       ),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
+        crate::domain::ts_module::types::TsType::Dom(
+          crate::domain::ts_module::dom_interface::DomInterface::Lib(
+            crate::domain::ts_module::lib_class::LibClass::EventTarget,
+          ),
+        ),
+        crate::domain::ts_module::types::TsType::Undefined,
+      ))
     );
   }
 }

@@ -4,10 +4,14 @@
 //! keyed-record ruling "Object type", from one value type to one per field). A field of a decoded record, `Data<R>`
 //! or `Data<R> | null`, is spelled by its interface's name, which the script declares itself; so the shape keeps
 //! the declarations such a name needs, which the door that annotates the record registers (`Block::state`, an arrow's
-//! parameter), and a record that holds one has no spelling where nothing would register them (`State::ts_type`).
+//! parameter, a record, map or set), and a record that holds one has no plain spelling (`State::ts_type`), so an
+//! unannotated `const` of it is left to TypeScript's inference. Every marker is spelled, so no field is refused for
+//! its type.
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `field` reads the marker's `Ty::spelling`, in every build, so no field is refused as `Unannotatable`; `spelling`, appended last, once for each build: the record's spelling, with the declarations it names when `serde-trace` is on; the doc says so.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `plain_type` removed: `State`'s `ts_type` is made from its `spelling`, as every marker's is.
 
 /// A state record's fields, in declaration order.
 pub struct StateShape {
@@ -40,7 +44,8 @@ impl StateShape {
   /// # Errors
   ///
   /// `DuplicateKey` for a name already added; the member-name check's refusal; `Print` for `__proto__`, which an
-  /// object literal would take as its prototype; `Unannotatable` for a marker with no spelling, naming the field.
+  /// object literal would take as its prototype; the refusal of the marker's spelling (a decoded record's trace).
+  /// Every marker is spelled (the owner's ruling "Spell all (Recommended)"), so no field is refused for its type.
   pub fn field<F: crate::rust::ty::Ty>(
     &mut self,
     name: &str,
@@ -58,21 +63,14 @@ impl StateShape {
         },
       ));
     }
+    let spelled = <F as crate::rust::ty::Ty>::spelling()?;
     #[cfg(feature = "serde-trace")]
-    let spelled = F::local_spelling()?;
-    #[cfg(not(feature = "serde-trace"))]
-    let spelled = F::ts_type().map(|ty| (ty, ()));
-    let std::option::Option::Some((ty, _needs)) = spelled else {
-      return std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name),
-      });
-    };
-    #[cfg(feature = "serde-trace")]
-    self.needs.extend(_needs);
+    self.needs.extend(spelled.needs().iter().cloned());
     self
       .members
       .push(crate::domain::ts_module::type_member::TypeMember::required(
-        member, ty,
+        member,
+        spelled.into_type(),
       ));
     self
       .fields
@@ -98,18 +96,21 @@ impl StateShape {
     crate::domain::ts_module::types::TsType::object(self.members.clone())
   }
 
-  /// The object type of the fields, when it names no script-local declaration.
-  pub(crate) fn plain_type(&self) -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    #[cfg(feature = "serde-trace")]
-    if !self.needs.is_empty() {
-      return std::option::Option::None;
-    }
-    std::option::Option::Some(self.ts_type())
-  }
-
   /// The script-local declarations the fields' spelling names.
   #[cfg(feature = "serde-trace")]
   pub(crate) fn needs(&self) -> std::vec::Vec<crate::rust::serde_trace::local_data::LocalData> {
     self.needs.clone()
+  }
+
+  /// The object type of the fields, with the script-local declarations it names: `State`'s `Ty::spelling`.
+  #[cfg(feature = "serde-trace")]
+  pub(crate) fn spelling(&self) -> crate::rust::spelling::Spelling {
+    crate::rust::spelling::Spelling::local(self.ts_type(), self.needs())
+  }
+
+  /// The object type of the fields, which name no declaration of the script's own without `serde-trace`.
+  #[cfg(not(feature = "serde-trace"))]
+  pub(crate) fn spelling(&self) -> crate::rust::spelling::Spelling {
+    crate::rust::spelling::Spelling::plain(self.ts_type())
   }
 }

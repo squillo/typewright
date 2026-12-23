@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: `HtmlElement`'s.
 
 /// An `HTMLElement` checked to be of the tag `K`.
 pub struct Tagged<K>(std::marker::PhantomData<fn() -> K>);
@@ -16,8 +17,9 @@ pub struct Tagged<K>(std::marker::PhantomData<fn() -> K>);
 impl<K: crate::rust::tag_name::TagName + 'static> crate::rust::seal::Seal for Tagged<K> {}
 
 impl<K: crate::rust::tag_name::TagName + 'static> crate::rust::ty::Ty for Tagged<K> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <crate::rust::html_element::HtmlElement as crate::rust::ty::Ty>::ts_type()
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    <crate::rust::html_element::HtmlElement as crate::rust::ty::Ty>::spelling()
   }
 }
 

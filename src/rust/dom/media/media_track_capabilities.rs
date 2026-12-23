@@ -8,6 +8,7 @@
 //! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-11-29T02:58:35Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): its mixed primitive union members, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `MediaTrackCapabilities`.
 #[derive(Debug)]
@@ -16,9 +17,12 @@ pub enum MediaTrackCapabilities {}
 impl crate::rust::seal::Seal for MediaTrackCapabilities {}
 
 impl crate::rust::ty::Ty for MediaTrackCapabilities {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::MediaTrackCapabilities,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::MediaTrackCapabilities,
+      ),
     ))
   }
 }

@@ -46,6 +46,7 @@
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `Qualified`, appended last: a type reached through a namespace, `chrome.runtime.Port`.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `Never` (G24) and `FunctionWithRest` (G25), appended last: `never`, and a function type whose last parameter is a rest, holding the rest's ELEMENT type so the printer writes `E[]` and no other rest type can be built; its builder `function_with_rest`, appended last.
 //! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `Import`, appended last: `import('specifier').Name`, the type a module exports, named with no import declaration, so a shared decode in a script that cannot import aliases its ts-rs types with it.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TypeofGlobalThis` and `TypeofClass`, appended last: `typeof globalThis` and `typeof C`, the spellings of `GlobalThis` and of a class's value `ClassOf<C>`.
 
 /// A TypeScript type, for an annotation slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -144,6 +145,13 @@ pub enum TsType<
     /// The name the module exports the type under.
     name: crate::domain::js_literal::js_ident::JsIdent,
   },
+  /// `typeof globalThis`: the type of the ambient global object (`GlobalThis`). The script's root frame declares
+  /// `globalThis`, so no declaration of the script's own can stand for it. Appended last.
+  TypeofGlobalThis,
+  /// `typeof C`: the type of the DOM class `C`'s constructor object, the value a class read gives (`ClassOf<C>`), named
+  /// by the interface's one table. The door that writes it holds `C`'s name, as a class read does (the owner's ruling
+  /// "Reserve read class names"), so no declaration of the script's own can stand for it. Appended last.
+  TypeofClass(V::Interface),
 }
 
 impl TsType {

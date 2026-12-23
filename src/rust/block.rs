@@ -79,6 +79,8 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `statements` removed (only `Block::define` read it); each arrow builder's body moves, unchanged in what it builds, into a crate-private builder of the same arrow as a `Lambda` with the parts its function declaration needs, a `GapArrow` (`void_lambda`, `void_lambda1` to `void_lambda5`, `lambda1`, `lambda2`, `async_lambda1`, `async_lambda`, `async_void_lambda`, with `void_lambda_of`, appended last), which `Gap`'s arrow builders return and the block's give as the `Ex` they gave before; `finish_value_arrow` and `async_body` give that `Lambda`; no signature of a public builder and no printed byte changes.
 //! - 2026-12-14T15:05:00Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `keyed_record` is `keyed_record::<K, T>(name, values)`: the keys are a `record_keys!` key set `K`, declared in `K::KEYS`' order, and each value is `values(key)`, a closure whose `match` must name every key (E0004); it returns a `KeyedRecord<'s, K, T>` and keeps no key list. Its `DuplicateKey`, member-name and `__proto__` checks stay, unchanged, as the backstop of a key set whose seal was bypassed through `__private`, since `record_keys!` refuses each at `cargo check`; the documentation says so. In the tests, the keyed records are declared over `record_keys!` key sets, and the refusals of a key set's names are written by hand with their seals, as only that bypass could: the assertions and expected values of those refusals, of `Redeclared` and of `Unannotatable` are unchanged; the `UnknownKey` assertions of a key the record was not declared with are gone, since such a key no longer compiles (`tests/ui/typed/keyed_record_key_of_another_record.rs`).
 //! - 2026-12-22T02:20:55Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `foreign_read` and every `foreign_call*` take a `ForeignGlobal<_, P>` with `P: Includes<At, I>`, `I` inferred, so reading or calling a foreign global in a place it was not declared for is a compile error; the run-time check and its `BuildError::ForeignGlobal` are gone, and the three value-arrow tests build their scope with `Scope::new()` (census mechanism D).
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): every marker is spelled, so no door refuses a type as `Unannotatable`: `record`, `record_with`, `map`, `keyed_record`, `parameter` and `finish_value_arrow` annotate from `Ty::spelling` through `Block::annotation`, which registers the declarations of the script's own a spelling names and holds the classes it queries (`parameter`'s `local_data` and `local_spelling` arms fold into it); `constant` annotates a fresh literal that widens from `Ty::widening`, with no refusal arm, and holds the classes its audit's inferred type queries; `match_literal`'s silent `string` fallback is gone, since every literal set is spelled; the docs say so; the tests that asserted `Unannotatable` (a record, a map and a keyed record of functions, a parameter and a listener of `EventTarget`, a value arrow of an `EventTarget` parameter and of a function result, a record update of a function) now pin the printed TypeScript, and the test markers deliver or spell `EventTarget` and `Document`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a fresh literal of a type that widens is annotated through `Block::annotation` with its `widening` spelling, and `match_literal` asserts the subject's `spelling`, in place of `Spelling::plain_type`, which is gone; `global_call` reads its callee as the ambient name's identifier, as `AnyFunction` is gone; the test probe gives `spelling`.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -304,10 +306,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
     crate::error::build_error::BuildError,
   > {
-    let annotation = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::ts_type()
-      .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name.text()),
-      })?;
+    let spelling = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::spelling()?;
     let mut fields = std::vec::Vec::with_capacity(entries.len());
     let mut refs = std::vec::Vec::new();
     for (index, (key, value)) in entries.iter().enumerate() {
@@ -320,7 +319,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       refs.extend(value.refs().iter().cloned());
     }
     let init = crate::domain::ts_module::expr::Expr::object(fields)?;
-    self.declare_record(name, annotation, init, &refs)
+    self.declare_record(name, spelling, init, &refs)
   }
 
   /// Declares a fresh `Record<string, T>` with one computed data property.
@@ -335,10 +334,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::rust::var::Var<'s, crate::rust::ts_record::TsRecord<T>>,
     crate::error::build_error::BuildError,
   > {
-    let annotation = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::ts_type()
-      .ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name.text()),
-      })?;
+    let spelling = <crate::rust::ts_record::TsRecord<T> as crate::rust::ty::Ty>::spelling()?;
     let mut properties = std::vec::Vec::new();
     let mut refs = std::vec::Vec::new();
     if let std::option::Option::Some(base) = base {
@@ -357,17 +353,17 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     refs.extend_from_slice(value.refs());
     self.declare_record(
       name,
-      annotation,
+      spelling,
       crate::domain::ts_module::expr::Expr::Object(properties),
       &refs,
     )
   }
 
-  /// Checks all reads before reserving the name and emitting the annotated declaration.
+  /// Checks all reads before reserving the name and emitting the declaration, annotated by `spelling`.
   fn declare_record<T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
-    annotation: crate::domain::ts_module::types::TsType,
+    spelling: crate::rust::spelling::Spelling,
     init: crate::domain::ts_module::expr::Expr,
     refs: &[crate::rust::decl_ref::DeclRef],
   ) -> std::result::Result<
@@ -376,6 +372,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   > {
     self.scope.check(refs)?;
     let (ident, id) = self.scope.declare(name)?;
+    let annotation = self.annotation(spelling)?;
     let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
@@ -394,18 +391,14 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::rust::var::Var<'s, crate::rust::ts_map::TsMap<T>>,
     crate::error::build_error::BuildError,
   > {
-    let annotation =
-      <crate::rust::ts_map::TsMap<T> as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
-        crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(name.text()),
-        }
-      })?;
+    let spelling = <crate::rust::ts_map::TsMap<T> as crate::rust::ty::Ty>::spelling()?;
     let constructor = self.scope.map_ref();
     let init = crate::domain::ts_module::expr::Expr::construct(
       crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),
       std::vec::Vec::new(),
     );
     let (ident, id) = self.scope.declare(name)?;
+    let annotation = self.annotation(spelling)?;
     let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
@@ -501,8 +494,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// the key set `K`, in `K::KEYS`' order, each holding `values(key)`, and returns its handle (the owner's rulings
   /// "All three", "Typed key, no guard", "Object type", "Read and write" and "Exhaustive closure"). `values` is
   /// called once per key, so its `match` must name every key, or the program does not compile (E0004), and no key
-  /// can be given twice. A `T` with no spelling is `Unannotatable`. Its keys come from the handle only, so a write
-  /// (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
+  /// can be given twice. Every `T` is spelled (the owner's ruling "Spell all (Recommended)"). Its keys come from the
+  /// handle only, so a write (`set_key`) or a read (`RecordKey::get`) needs no run-time check.
   ///
   /// `record_keys!` refuses at `cargo check` a key's name that is not a member name, is `__proto__`, or is another
   /// key's. The same checks run here, as the backstop of a key set whose seal was bypassed through `__private`, the
@@ -516,11 +509,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::rust::keyed_record::KeyedRecord<'s, K, T>,
     crate::error::build_error::BuildError,
   > {
-    let value_type = <T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
-      crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(name.text()),
-      }
-    })?;
+    let spelled = <T as crate::rust::ty::Ty>::spelling()?;
     let entries = K::KEYS;
     let mut members = std::vec::Vec::with_capacity(entries.len());
     let mut fields = std::vec::Vec::with_capacity(entries.len());
@@ -534,7 +523,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       let value = values(*chosen);
       members.push(crate::domain::ts_module::type_member::TypeMember::required(
         crate::domain::ts_module::member_name::MemberName::new(key)?,
-        value_type.clone(),
+        spelled.ty().clone(),
       ));
       fields.push((*key, value.expr().clone()));
       refs.extend(value.refs().iter().cloned());
@@ -542,10 +531,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     let init = crate::domain::ts_module::expr::Expr::object(fields)?;
     self.scope.check(&refs)?;
     let (ident, id) = self.scope.declare(name)?;
-    let binding = crate::domain::ts_module::binding::Binding::typed(
-      ident.clone(),
-      crate::domain::ts_module::types::TsType::object(members),
-    );
+    let annotation =
+      self.annotation(spelled.map(|_| crate::domain::ts_module::types::TsType::object(members)))?;
+    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
       &refs,
@@ -613,7 +601,11 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// A constant is not annotated: TypeScript infers it, which is the shipped convention. The one exception is an
   /// object or array literal of a type that `widens` (the owner's ruling "Annotate the const"): TypeScript would infer
   /// `{ mode: string }` for `{ mode: 'open' }`, which a `ShadowRootInit` parameter refuses, so the `const` is
-  /// annotated with the type, derived from the marker. A type with no spelling there is `Unannotatable`.
+  /// annotated with the spelling the marker gives it (`Ty::widening`), through `Block::annotation`, as every door
+  /// annotates. The audit projection writes the inferred type of every other `const` (`Binding::inferred`): every
+  /// marker is spelled (the owner's ruling "Spell all (Recommended)"), except a type that names a declaration of the
+  /// script's own, which the audit leaves unwritten, as TypeScript does. A class the inferred type queries is held
+  /// (`Block::hold_classes`).
   pub fn constant<T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
@@ -639,22 +631,22 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       crate::domain::ts_module::expr::Expr::Object(_)
         | crate::domain::ts_module::expr::Expr::Array(_)
     );
-    let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {
-      std::option::Option::Some(<T as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
-        crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(name.text()),
-        }
-      })?)
+    let annotation = if fresh {
+      <T as crate::rust::ty::Ty>::widening()?
     } else {
       std::option::Option::None
     };
     let (ident, id) = self.scope.declare(name)?;
     let binding = match annotation {
-      std::option::Option::Some(ty) => {
-        crate::domain::ts_module::binding::Binding::typed(ident.clone(), ty)
+      std::option::Option::Some(spelling) => {
+        crate::domain::ts_module::binding::Binding::typed(ident.clone(), self.annotation(spelling)?)
       }
       std::option::Option::None => {
-        crate::domain::ts_module::binding::Binding::inferred(ident.clone(), T::ts_type())
+        let inferred = T::ts_type();
+        if let std::option::Option::Some(ty) = &inferred {
+          self.hold_classes(ty)?;
+        }
+        crate::domain::ts_module::binding::Binding::inferred(ident.clone(), inferred)
       }
     };
     self.push(
@@ -724,8 +716,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `target.addEventListener('name', (param: Event): void => { handler }, capture);`.
   ///
   /// The event name and the parameter's type come from `key`, so the handler's parameter is the
-  /// event the name delivers and nothing else. The parameter is annotated from its type; a type the
-  /// model cannot spell yet is refused as `Unannotatable`.
+  /// event the name delivers and nothing else. The parameter is annotated from its type, which every
+  /// type has.
   pub fn add_event_listener<E, F>(
     &mut self,
     target: &crate::rust::var::Var<'s, crate::rust::document::Document>,
@@ -848,8 +840,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// Declares a parameter named `name` of type `A` in the open frame, and returns its binding,
-  /// annotated from `A`, with its handle. A type the model cannot spell yet is refused as
-  /// `Unannotatable`, naming the parameter. A timer cell declares its `let` through it too.
+  /// annotated from `A`, with its handle. Every type is spelled (the owner's ruling "Spell all (Recommended)"); the
+  /// annotation registers the declarations of the script's own it names and holds the classes it queries
+  /// (`Block::annotation`). A timer cell declares its `let` through it too.
   pub(crate) fn parameter<A: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
@@ -861,32 +854,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     crate::error::build_error::BuildError,
   > {
     let (ident, id) = self.scope.declare(name)?;
-    let annotation = <A as crate::rust::ty::Ty>::ts_type();
-    #[cfg(feature = "serde-trace")]
-    let annotation = match A::local_data()? {
-      Some((root, decls)) => {
-        self.scope.data.add(decls, &root, false)?;
-        Some(crate::domain::ts_module::types::TsType::Named(root))
-      }
-      None => annotation,
-    };
-    #[cfg(feature = "serde-trace")]
-    let annotation = match annotation {
-      Some(ty) => Some(ty),
-      None => match A::local_spelling()? {
-        Some((ty, needs)) => {
-          for (root, decls) in needs {
-            self.scope.data.add(decls, &root, false)?;
-          }
-          Some(ty)
-        }
-        None => None,
-      },
-    };
-    let annotation =
-      annotation.ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(ident.as_str()),
-      })?;
+    let annotation = self.annotation(<A as crate::rust::ty::Ty>::spelling()?)?;
     let handle = crate::rust::var::Var::declared(ident.clone(), id);
     std::result::Result::Ok((
       crate::domain::ts_module::binding::Binding::typed(ident, annotation),
@@ -895,8 +863,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `(a: A): void => { body }`: a function of one parameter that returns nothing. The parameter is
-  /// annotated from `A`; a type the model cannot spell yet is refused as `Unannotatable`.
-  /// `add_event_listener` builds its listener with it.
+  /// annotated from `A`, which every type spells. `add_event_listener` builds its listener with it.
   pub fn void_arrow1<A, F>(
     &mut self,
     param: &(impl crate::rust::binding_name::BindingName + ?Sized),
@@ -915,8 +882,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `(a: A, b: B): void => { body }`: a function of two parameters that returns nothing, named by
-  /// `params` in order. Each parameter is annotated from its type; a type the model cannot spell
-  /// yet is refused as `Unannotatable`, and a name given twice is refused as the scope refuses it.
+  /// `params` in order. Each parameter is annotated from its type, which every type spells, and a
+  /// name given twice is refused as the scope refuses it.
   pub fn void_arrow2<A, B, F>(
     &mut self,
     params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
@@ -937,9 +904,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `(a: A, b: B, c: C): void => { body }`: a function of three parameters that returns nothing,
-  /// named by `params` in order. Each parameter is annotated from its type; a type the model cannot
-  /// spell yet is refused as `Unannotatable`, and a name given twice is refused as the scope
-  /// refuses it.
+  /// named by `params` in order. Each parameter is annotated from its type, which every type
+  /// spells, and a name given twice is refused as the scope refuses it.
   pub fn void_arrow3<A, B, C, F>(
     &mut self,
     params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
@@ -962,9 +928,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `(a: A, b: B, c: C, d: D): void => { body }`: a function of four parameters that returns
-  /// nothing, named by `params` in order. Each parameter is annotated from its type; a type the
-  /// model cannot spell yet is refused as `Unannotatable`, and a name given twice is refused as the
-  /// scope refuses it.
+  /// nothing, named by `params` in order. Each parameter is annotated from its type, which every
+  /// type spells, and a name given twice is refused as the scope refuses it.
   pub fn void_arrow4<A, B, C, D, F>(
     &mut self,
     params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
@@ -989,9 +954,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// `(a: A, b: B, c: C, d: D, e: E): void => { body }`: a function of five parameters that returns
-  /// nothing, named by `params` in order. Each parameter is annotated from its type; a type the
-  /// model cannot spell yet is refused as `Unannotatable`, and a name given twice is refused as the
-  /// scope refuses it.
+  /// nothing, named by `params` in order. Each parameter is annotated from its type, which every
+  /// type spells, and a name given twice is refused as the scope refuses it.
   pub fn void_arrow5<A, B, C, D, E, F>(
     &mut self,
     params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
@@ -1123,9 +1087,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     args: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
     arg_refs: &[crate::rust::decl_ref::DeclRef],
   ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
-    let callee = self.global_read::<crate::rust::any_function::AnyFunction>(name)?;
+    let global = self.scope.ambient(name)?;
     std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
-      crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), args),
+      crate::domain::ts_module::expr::Expr::call(
+        crate::domain::ts_module::expr::Expr::ident(global.name().clone()),
+        args,
+      ),
       arg_refs.to_vec(),
     ))
   }
@@ -1134,7 +1101,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   /// `addEventListener` lib.dom.d.ts keys by an event map (`ListenTarget`): the key must be a name of that map
   /// (`EventIn`), and the handler's parameter is the event the map delivers for it, so `Click` on an
   /// `HTMLDivElement` hands it a `PointerEvent`, and `VisibilityChange` is no key of a div. The parameter is annotated
-  /// from its type; a type the model cannot spell yet is refused as `Unannotatable`. The statement's reads are the
+  /// from its type, which every type spells. The statement's reads are the
   /// target's and the listener's, so a target out of scope is refused as `OutOfScope`. `add_event_listener`, over the
   /// hand `Document` and the hand keys, is unchanged beside it.
   #[cfg(feature = "dom-core")]
@@ -1230,15 +1197,12 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
 
   /// Checks the final read before the frame closes. Only preceding statements need a block body.
   fn finish_value_arrow<Return: crate::rust::ty::Ty, L: crate::rust::ty::Ty>(
-    self,
+    mut self,
     params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
     value: crate::rust::ex::Ex<'s, R>,
     asynchronous: bool,
   ) -> crate::rust::gap_arrow::GapArrow<'s, L> {
-    let returns =
-      Return::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from("return"),
-      })?;
+    let returns = self.annotation(<Return as crate::rust::ty::Ty>::spelling()?)?;
     self.scope.check(value.refs())?;
     self.scope.record_used(value.refs());
     std::result::Result::Ok(crate::rust::lambda::Lambda::value(
@@ -1280,7 +1244,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     // to its Rust-proven type so TypeScript admits every case label.
     let discriminant = crate::domain::ts_module::expr::Expr::as_type(
       subject.expr().clone(),
-      L::ts_type().unwrap_or(crate::domain::ts_module::types::TsType::String),
+      <L as crate::rust::ty::Ty>::spelling()?.into_type(),
     );
     self.push(
       crate::domain::ts_module::stmt::Stmt::Match {
@@ -2077,40 +2041,45 @@ impl<'s, 'b, At: crate::rust::place::Place> Block<'s, 'b, crate::rust::ts_void::
 
 #[cfg(test)]
 mod tests {
-  /// An event key whose event type the model cannot spell yet (`EventTarget` has no `DomInterface`).
-  /// Only this crate can write one: the key trait is sealed.
-  struct Unspelled;
+  /// An event key whose event type is `EventTarget`, spelled through its lib class. Only this crate can write one:
+  /// the key trait is sealed.
+  struct Targeted;
 
-  impl crate::rust::seal::Seal for Unspelled {}
+  impl crate::rust::seal::Seal for Targeted {}
 
-  impl crate::rust::event_key::EventKey for Unspelled {
+  impl crate::rust::event_key::EventKey for Targeted {
     type Event = crate::rust::event_target::EventTarget;
 
-    const NAME: &'static str = "unspelled";
+    const NAME: &'static str = "targeted";
   }
 
   #[test]
-  fn a_listener_parameter_the_model_cannot_spell_is_refused() {
-    // Test: registering a listener whose event type has no spelling fails as `Unannotatable`
-    // naming the parameter.
-    // Justification: an annotation is always derived, never guessed or dropped; a type the model
-    // cannot spell must force a model addition instead of printing an unannotated parameter.
-    let built = crate::rust::script::Script::iife(
+  fn a_listener_parameter_of_event_target_is_annotated_event_target()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: registering a listener whose event type is `EventTarget` prints its parameter annotated
+    // `EventTarget`; JavaScript drops the annotation.
+    // Justification: an annotation is always derived, never guessed or dropped, and every marker is spelled (the
+    // owner's ruling "Spell all (Recommended)"), so the parameter carries the type its key delivers.
+    let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
         let document = b.document();
-        b.add_event_listener(&document, Unspelled, "event", true, |_h, _event| {
+        b.add_event_listener(&document, Targeted, "event", true, |_h, _event| {
           std::result::Result::Ok(())
         })
       },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(&module);
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  document.addEventListener('targeted', (event: EventTarget): void => {}, true);\n})();\n"
     );
     std::assert_eq!(
-      built,
-      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from("event"),
-      })
+      artifact.js(),
+      "(function () {\n  document.addEventListener('targeted', (event) => {}, true);\n})();\n"
     );
+    std::result::Result::Ok(())
   }
 
   #[test]
@@ -2238,13 +2207,14 @@ mod tests {
   }
 
   #[test]
-  fn a_record_refuses_a_proto_key_a_key_written_twice_a_taken_name_and_an_unspelled_value() {
+  fn a_record_refuses_a_proto_key_a_key_written_twice_and_a_taken_name_and_holds_a_function()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: `record` refuses a `__proto__` key with the print refusal naming its entry, a key written twice naming
-    // the key, a name already declared, and a value whose type has no spelling (a function) as `Unannotatable`.
+    // the key, and a name already declared; a record of a function is annotated `Record<string, () => void>`.
     // Justification: a `__proto__` entry sets the prototype instead of holding a value; a repeated key is TS1117 and
-    // loses the first value; the annotation is the record's whole type, so a record that cannot be spelled cannot
-    // be declared.
-    let built = crate::rust::script::Script::iife(
+    // loses the first value; the annotation is the record's whole type, and every marker is spelled (the owner's
+    // ruling "Spell all (Recommended)"), so a record of functions is declared with the function type.
+    let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
@@ -2270,17 +2240,16 @@ mod tests {
           })
         );
         let arrow = b.void_arrow(|_| std::result::Result::Ok(()))?;
-        std::assert_eq!(
-          b.record("handlers", &[("a", &arrow)]).err(),
-          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
-            ident: std::string::String::from("handlers"),
-          })
-        );
+        b.record("handlers", &[("a", &arrow)])?;
         b.record("scores", &[("a", &one), ("b", &one)])?;
         std::result::Result::Ok(())
       },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const handlers: Record< string, () => void> = { a: (): void => {} };\n  const scores: Record< string, number> = { a: 1, b: 1 };\n})();\n"
     );
-    std::assert!(built.is_ok(), "{built:?}");
+    std::result::Result::Ok(())
   }
 
   #[test]
@@ -2381,12 +2350,14 @@ mod tests {
   }
 
   #[test]
-  fn a_map_refuses_a_taken_name_and_an_unspelled_value() {
-    // Test: `map` refuses the name `Map` (an ambient global) and a name already declared as `Redeclared`, and a map of
-    // a value whose type has no spelling (a function) as `Unannotatable`.
+  fn a_map_refuses_a_taken_name_and_holds_a_function()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `map` refuses the name `Map` (an ambient global) and a name already declared as `Redeclared`; a map of
+    // functions is annotated `Map< string, () => void>`.
     // Justification: a binding named `Map` would shadow the constructor every map is built with; the annotation is
-    // the map's whole type, so a map that cannot be spelled cannot be declared.
-    let built = crate::rust::script::Script::iife(
+    // the map's whole type, and every marker is spelled (the owner's ruling "Spell all (Recommended)"), so a map of
+    // functions is declared with the function type.
+    let module = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
@@ -2396,13 +2367,7 @@ mod tests {
             ident: std::string::String::from("Map"),
           })
         );
-        std::assert_eq!(
-          b.map::<crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>("handlers")
-            .err(),
-          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
-            ident: std::string::String::from("handlers"),
-          })
-        );
+        b.map::<crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>("handlers")?;
         b.map::<crate::rust::ts_string::TsString>("names")?;
         std::assert_eq!(
           b.map::<crate::rust::ts_string::TsString>("names").err(),
@@ -2412,8 +2377,12 @@ mod tests {
         );
         std::result::Result::Ok(())
       },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const handlers: Map< string, () => void> = new Map();\n  const names: Map< string, string> = new Map();\n})();\n"
     );
-    std::assert!(built.is_ok(), "{built:?}");
+    std::result::Result::Ok(())
   }
 
   #[test]
@@ -2497,12 +2466,14 @@ mod tests {
   fn a_keyed_record_refuses_what_a_record_refuses_and_the_names_of_a_bypassed_key_set() {
     // Test: `keyed_record` refuses, over a key set written by hand, a `__proto__` key with the print refusal naming its
     // entry, a key written twice, and a key that is not a member name with the identifier area's refusal; and, over a
-    // `record_keys!` key set, a name already declared and a value whose type has no spelling (a function). A declared
-    // keyed record hands out its own keys: a read at `b` prints `scores['b']`.
+    // `record_keys!` key set, a name already declared. A keyed record of a function is annotated with the function
+    // type, `{ a: () => void; b: () => void }`. A declared keyed record hands out its own keys: a read at `b` prints
+    // `scores['b']`.
     // Justification: `record_keys!` refuses the three names at `cargo check`, so these refusals are the backstop of a
     // key set whose seal was bypassed through `__private`, the only one that reaches them; a key the record was not
     // declared with no longer compiles (`tests/ui/typed/keyed_record_key_of_another_record.rs`). The other refusals
-    // are a record's, and the object type spells each key as a member name.
+    // are a record's, and the object type spells each key as a member name, each holding the value's spelling, which
+    // every marker has (the owner's ruling "Spell all (Recommended)").
     let built = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -2533,12 +2504,7 @@ mod tests {
           })
         );
         let arrow = b.void_arrow(|_| std::result::Result::Ok(()))?;
-        std::assert_eq!(
-          b.keyed_record("handlers", |_: Pair| arrow.clone()).err(),
-          std::option::Option::Some(crate::error::build_error::BuildError::Unannotatable {
-            ident: std::string::String::from("handlers"),
-          })
-        );
+        b.keyed_record("handlers", |_: Pair| arrow.clone())?;
         let scores = b.keyed_record("scores", |_: Pair| one.clone())?;
         b.constant("copy", &scores.key(Pair::B).get())?;
         std::result::Result::Ok(())
@@ -2546,9 +2512,11 @@ mod tests {
     );
     std::assert!(built.is_ok(), "{built:?}");
     std::assert!(built.is_ok_and(|module| {
-      crate::domain::compile_native::compile_native(&module)
-        .js()
-        .contains("  const copy = scores['b'];\n")
+      let artifact = crate::domain::compile_native::compile_native(&module);
+      artifact.js().contains("  const copy = scores['b'];\n")
+        && artifact
+          .ts()
+          .contains("  const handlers: { a: () => void; b: () => void } = { a: (): void => {}, b: (): void => {} };\n")
     }));
   }
 
@@ -2654,26 +2622,31 @@ mod tests {
   }
 
   #[test]
-  fn an_arrow_parameter_the_model_cannot_spell_or_a_name_given_twice_is_refused() {
-    // Test: a parameter of `EventTarget`, which has no spelling, is refused as `Unannotatable`
-    // naming it; two parameters both named `a` are refused as `Redeclared`.
-    // Justification: an annotation is derived or the arrow is refused, never printed bare; and
-    // TypeScript refuses a duplicate parameter name, so the arrow must not print one.
-    let unspelled = crate::rust::script::Script::iife(
+  fn an_arrow_parameter_of_event_target_is_annotated_and_a_name_given_twice_is_refused()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a parameter of `EventTarget` is annotated `EventTarget`, and one of `Document` `Document`; two parameters
+    // both named `a` are refused as `Redeclared`.
+    // Justification: an annotation is derived, never printed bare, and every marker is spelled (the owner's ruling
+    // "Spell all (Recommended)"); TypeScript refuses a duplicate parameter name, so the arrow must not print one.
+    let spelled = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
-        let _ = b.void_arrow1::<crate::rust::event_target::EventTarget, _>("target", |_, _| {
+        let target = b
+          .void_arrow1::<crate::rust::event_target::EventTarget, _>("target", |_, _| {
+            std::result::Result::Ok(())
+          })?;
+        b.constant("onTarget", &target)?;
+        let document = b.void_arrow1::<crate::rust::document::Document, _>("page", |_, _| {
           std::result::Result::Ok(())
         })?;
+        b.constant("onDocument", &document)?;
         std::result::Result::Ok(())
       },
-    );
+    )?;
     std::assert_eq!(
-      unspelled,
-      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from("target"),
-      })
+      crate::domain::compile_native::compile_native(&spelled).ts(),
+      "(function () {\n  const onTarget = (target: EventTarget): void => {};\n  const onDocument = (page: Document): void => {};\n})();\n"
     );
     let twice = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
@@ -2693,6 +2666,7 @@ mod tests {
         ident: std::string::String::from("a"),
       })
     );
+    std::result::Result::Ok(())
   }
 
   #[test]
@@ -3074,27 +3048,35 @@ mod tests {
       type Event = crate::rust::mouse_event::MouseEvent;
     }
 
-    /// A key of `ProbeMap` whose event the model cannot spell yet (`EventTarget` has no `DomInterface`).
-    struct Unspelled;
+    /// A key of `ProbeMap` whose event is `EventTarget`, spelled through its lib class.
+    struct Targeted;
 
-    impl crate::rust::key_seal::KeySeal for Unspelled {}
+    impl crate::rust::key_seal::KeySeal for Targeted {}
 
-    impl crate::rust::event_name::EventName for Unspelled {
-      const NAME: &'static str = "unspelled";
+    impl crate::rust::event_name::EventName for Targeted {
+      const NAME: &'static str = "targeted";
     }
 
-    impl crate::rust::event_in::EventIn<ProbeMap> for Unspelled {
+    impl crate::rust::event_in::EventIn<ProbeMap> for Targeted {
       type Event = crate::rust::event_target::EventTarget;
     }
 
-    /// A target whose listener `ProbeMap` keys.
+    /// A target whose listener `ProbeMap` keys, spelled as the `document` it is made from.
     enum ProbeTarget {}
 
     impl crate::rust::seal::Seal for ProbeTarget {}
 
     impl crate::rust::ty::Ty for ProbeTarget {
-      fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-        std::option::Option::None
+      fn spelling()
+      -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError>
+      {
+        std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+          crate::domain::ts_module::types::TsType::Dom(
+            crate::domain::ts_module::dom_interface::DomInterface::Lib(
+              crate::domain::ts_module::lib_class::LibClass::Document,
+            ),
+          ),
+        ))
       }
     }
 
@@ -3144,25 +3126,26 @@ mod tests {
     }
 
     #[test]
-    fn a_listener_whose_event_the_model_cannot_spell_is_refused() {
-      // Test: `listen` with `Unspelled`, whose event is `EventTarget`, is `Unannotatable` naming the parameter.
-      // Justification: an annotation is always derived, never guessed or dropped, as for `add_event_listener`.
-      let built = crate::rust::script::Script::iife(
+    fn a_listener_whose_event_is_event_target_is_annotated_event_target()
+    -> std::result::Result<(), crate::error::build_error::BuildError> {
+      // Test: `listen` with `Targeted`, whose event is `EventTarget`, prints its parameter annotated `EventTarget`.
+      // Justification: an annotation is always derived, never guessed or dropped, as for `add_event_listener`, and
+      // every marker is spelled (the owner's ruling "Spell all (Recommended)").
+      let module = crate::rust::script::Script::iife(
         crate::domain::artifact::script_kind::ScriptKind::Classic,
         crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
         |b| {
           let document = b.document();
-          b.listen(&target(&document), Unspelled, "ev", false, |_h, _ev| {
+          b.listen(&target(&document), Targeted, "ev", false, |_h, _ev| {
             std::result::Result::Ok(())
           })
         },
-      );
+      )?;
       std::assert_eq!(
-        built,
-        std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from("ev"),
-        })
+        crate::domain::compile_native::compile_native(&module).ts(),
+        "(function () {\n  document.addEventListener('targeted', (ev: EventTarget): void => {}, false);\n})();\n"
       );
+      std::result::Result::Ok(())
     }
 
     #[test]
@@ -3305,40 +3288,41 @@ mod tests {
   }
 
   #[test]
-  fn array_iteration_a_value_arrow_requires_spellable_types_and_distinct_parameters()
+  fn array_iteration_a_value_arrow_spells_every_parameter_and_result_and_refuses_a_duplicate_parameter()
   -> std::result::Result<(), crate::error::build_error::BuildError> {
-    // Test: refuse an unspellable parameter, an unspellable result and a duplicate parameter name.
-    // Justification: a successful arrow must print its complete TypeScript signature.
-    let mut scope = crate::rust::scope::Scope::new()?;
-    let mut block =
-      super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
-    let bad_param = block
-      .arrow1::<crate::rust::event_target::EventTarget, _, _>("target", |inner, _| {
-        std::result::Result::Ok(inner.number(1.0))
-      });
+    // Test: an arrow of an `EventTarget` parameter returning a number prints `(target: EventTarget): number => 1`, and
+    // one returning a function prints its result grouped, `(p: string): (() => void) => (): void => {}`; a duplicate
+    // parameter name is refused.
+    // Justification: a successful arrow must print its complete TypeScript signature, and every marker is spelled
+    // (the owner's ruling "Spell all (Recommended)"), so no parameter or result leaves it incomplete.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let target = b
+          .arrow1::<crate::rust::event_target::EventTarget, _, _>("target", |inner, _| {
+            std::result::Result::Ok(inner.number(1.0))
+          })?;
+        b.constant("count", &target)?;
+        let maker = b.arrow1::<crate::rust::ts_string::TsString, _, _>("p", |inner, _| {
+          inner.void_arrow(|_| std::result::Result::Ok(()))
+        })?;
+        b.constant("make", &maker)?;
+        let duplicate = b
+          .arrow2::<crate::rust::ts_string::TsString, crate::rust::ts_number::TsNumber, _, _>(
+            ["p", "p"],
+            |_, a, _| std::result::Result::Ok((**a).clone()),
+          );
+        std::assert_eq!(
+          duplicate.unwrap_err(),
+          crate::error::build_error::BuildError::Redeclared { ident: "p".into() }
+        );
+        std::result::Result::Ok(())
+      },
+    )?;
     std::assert_eq!(
-      bad_param.unwrap_err(),
-      crate::error::build_error::BuildError::Unannotatable {
-        ident: "target".into()
-      }
-    );
-    let bad_return = block.arrow1::<crate::rust::ts_string::TsString, _, _>("p", |inner, _| {
-      inner.void_arrow(|_| std::result::Result::Ok(()))
-    });
-    std::assert_eq!(
-      bad_return.unwrap_err(),
-      crate::error::build_error::BuildError::Unannotatable {
-        ident: "return".into()
-      }
-    );
-    let duplicate = block
-      .arrow2::<crate::rust::ts_string::TsString, crate::rust::ts_number::TsNumber, _, _>(
-        ["p", "p"],
-        |_, a, _| std::result::Result::Ok((**a).clone()),
-      );
-    std::assert_eq!(
-      duplicate.unwrap_err(),
-      crate::error::build_error::BuildError::Redeclared { ident: "p".into() }
+      crate::domain::compile_native::compile_native(&module).ts(),
+      "(function () {\n  const count = (target: EventTarget): number => 1;\n  const make = (p: string): (() => void) => (): void => {};\n})();\n"
     );
     std::result::Result::Ok(())
   }
@@ -3501,13 +3485,8 @@ mod tests {
             })
           );
         }
-        let unspelled = b.void_arrow(|_| Ok(()))?;
-        std::assert_eq!(
-          b.record_with("result", None, &k, &unspelled).err(),
-          Some(crate::error::build_error::BuildError::Unannotatable {
-            ident: std::string::String::from("result")
-          })
-        );
+        let handler = b.void_arrow(|_| Ok(()))?;
+        b.record_with("handlers", None, &k, &handler)?;
         b.record_with("result", None, &k, &v)?;
         Ok(())
       },

@@ -6,6 +6,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-12T22:10:17Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the summary names a global the page sets as well as a module, now that the untyped escape is retired; docs only.
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `contract_mismatch`, appended last in the impl: the held `const` and the test that a value does not meet its contract, moved out of `narrow` so `narrow_or_null` builds the same check; `narrow` prints the same bytes.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `narrow` annotates from `Namespace`'s spelling through `Block::annotation`, so a contract the macros declare is never refused as `Unannotatable`; only a bypassed seal's backstop refuses; the errors say so.
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   /// `const t = self;`, then `if (typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !==
@@ -15,8 +16,10 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   ///
   /// # Errors
   ///
-  /// `Unannotatable` when an export's parameter or result has no spelling; `Redeclared` while the script holds
-  /// `Reflect` or `TypeError`, or when `name` is taken; `OutOfScope` when `self` reads a closed declaration.
+  /// `Redeclared` while the script holds `Reflect` or `TypeError`, when `name` is taken, or when a class an export's
+  /// type queries is; `OutOfScope` when `self` reads a closed declaration; and the refusal of a contract whose export's
+  /// seal was bypassed through `__private` (`Namespace`'s spelling, the backstop of that bypass). Every export the
+  /// macros declare is spelled (the owner's ruling "Spell all (Recommended)").
   pub fn narrow<C: crate::rust::module_contract::ModuleContract>(
     &self,
     b: &mut crate::rust::block::Block<
@@ -31,11 +34,8 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
     crate::error::build_error::BuildError,
   > {
     type Expr = crate::domain::ts_module::expr::Expr;
-    let ty = <crate::rust::namespace::Namespace<C> as crate::rust::ty::Ty>::ts_type().ok_or_else(
-      || crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from(std::any::type_name::<C>()),
-      },
-    )?;
+    let ty =
+      b.annotation(<crate::rust::namespace::Namespace<C> as crate::rust::ty::Ty>::spelling()?)?;
     b.scope.check(self.refs())?;
     let error = b.scope.ambient("TypeError")?;
     let (value, test, read_by_test) = self.contract_mismatch::<C>(b)?;

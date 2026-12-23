@@ -10,6 +10,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): every source is declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`. Two run-time refusals became compile-fail pins, as the census lists: the bad-URL half of `each_source_is_listed_once_and_bad_urls_fail_before_emission` (renamed `each_source_is_listed_once`; its policy assertions are unchanged) is `tests/ui/typed/script_url_relative.rs`, and `a_malformed_digest_fails_before_emission` (deleted) is `tests/ui/typed/script_url_bad_integrity.rs`, with the same three digests.
 //! - 2026-12-22T02:28:11Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every contract names its places in its type (`Global<T, P>`, `Page` for `InPage`) and its constructor takes a name alone. Two run-time refusals became compile-fail pins: the worker read of a page contract in `contracts_preserve_names_types_and_scope` is `tests/ui/typed/foreign_read_in_another_place.rs`, and `the_four_typed_places_read_only_their_own_contracts` keeps its four allowed reads, each now asserting the declaration lists its place alone, while its twelve refused reads are in the same pin. `a_contract_for_several_places_is_read_in_each_of_them`, appended last, reads a two-place and a four-place contract in each of their places. No other expected value changes (census mechanism D).
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): in `contracts_preserve_names_types_and_scope`, a global of a function marker, and a function global whose parameter or result is one, are declared (`is_ok`) where they were refused as `Unannotatable`: every marker is spelled, so the three asserts flip; no printed value changes.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -189,8 +190,8 @@ fn a_foreign_read_needs_its_declaration_at_the_execution_site() -> Result<(), Fa
 
 #[test]
 fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
-  // Test: reject existing names, unspellable types, conflicting declarations and capture. A read in a place the
-  // contract was not declared for does not compile (`tests/ui/typed/foreign_read_in_another_place.rs`).
+  // Test: reject existing names, conflicting declarations and capture; declare a function marker. A read in a place
+  // the contract was not declared for does not compile (`tests/ui/typed/foreign_read_in_another_place.rs`).
   // Justification: a typed handle must always read the host value of the very type it advertises.
   for name in [
     "",
@@ -217,10 +218,10 @@ fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
   ] {
     assert!(Global::<Text, Page>::value(name).is_err(), "{name}");
   }
-  type Unspelled = typewright::rust::fn0::Fn0<Number>;
-  assert!(Global::<Unspelled, Page>::value("Widget").is_err());
-  assert!(Global::<typewright::rust::fn1::Fn1<Text, Unspelled>, Page>::function("Widget").is_err());
-  assert!(Global::<typewright::rust::fn1::Fn1<Unspelled, Text>, Page>::function("Widget").is_err());
+  type Spelled = typewright::rust::fn0::Fn0<Number>;
+  assert!(Global::<Spelled, Page>::value("Widget").is_ok());
+  assert!(Global::<typewright::rust::fn1::Fn1<Text, Spelled>, Page>::function("Widget").is_ok());
+  assert!(Global::<typewright::rust::fn1::Fn1<Spelled, Text>, Page>::function("Widget").is_ok());
   let widget = Widget::function("Widget")?;
   for first in [false, true] {
     assert!(

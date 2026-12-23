@@ -6,12 +6,12 @@
 //! - `owner-subtype`: the member sits on a descendant of the interface that declares it (fewer receivers);
 //! - `ancestors-subset`: the marker extends some of the file's ancestors, not all (fewer upcasts);
 //! - `redeclared`: as `owner-subtype`, and an identical hand member sits on the hand ancestor that names the
-//!   declaring interface (the hand repeats a member its non-generic impl does not pass down);
-//! - `no-spelling`: the marker's `ts_type` is `None` (it is never written in an annotation).
+//!   declaring interface (the hand repeats a member its non-generic impl does not pass down).
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `no-spelling` removed: every marker gives its `spelling`, so no marker's spelling is `None` for the kind to excuse, and the ledger refuses it; the test says so.
 
 /// A ledger entry's soundness kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize)]
@@ -27,8 +27,6 @@ pub enum DeviationKind {
   AncestorsSubset,
   /// The member repeats an identical hand member of an ancestor marker.
   Redeclared,
-  /// The marker has no spelling.
-  NoSpelling,
 }
 
 impl DeviationKind {
@@ -40,7 +38,6 @@ impl DeviationKind {
       DeviationKind::OwnerSubtype => "owner-subtype",
       DeviationKind::AncestorsSubset => "ancestors-subset",
       DeviationKind::Redeclared => "redeclared",
-      DeviationKind::NoSpelling => "no-spelling",
     }
   }
 }
@@ -62,12 +59,12 @@ mod tests {
       super::DeviationKind::OwnerSubtype,
       super::DeviationKind::AncestorsSubset,
       super::DeviationKind::Redeclared,
-      super::DeviationKind::NoSpelling,
     ] {
       let read = toml::from_str::<Entry>(&std::format!("kind = \"{}\"", kind.text()))
         .map(|entry| entry.kind);
       std::assert_eq!(read, std::result::Result::Ok(kind));
     }
     std::assert!(toml::from_str::<Entry>("kind = \"owner_subtype\"").is_err());
+    std::assert!(toml::from_str::<Entry>("kind = \"no-spelling\"").is_err());
   }
 }

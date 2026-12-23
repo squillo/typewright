@@ -7,6 +7,7 @@
 //! - 2026-11-23T00:44:05Z @AI(typewright-v1 TW-7 (c) dictionaries, on the owner's rulings "Plan's builder", "Read trait", "Extends edges" and "Skip unmapped"): NEW, generated.
 //! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-27T23:08:51Z @AI(typewright-v1 security landing SEC-9, on the owner's ruling "Exclude in dom-gen"): no member whose name `MemberName` refuses (`HTML_SINK_NAMES`) is generated here, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `AuthenticationExtensionsLargeBlobInputsJSON`.
 #[derive(Debug)]
@@ -15,9 +16,12 @@ pub enum AuthenticationExtensionsLargeBlobInputsJson {}
 impl crate::rust::seal::Seal for AuthenticationExtensionsLargeBlobInputsJson {}
 
 impl crate::rust::ty::Ty for AuthenticationExtensionsLargeBlobInputsJson {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::AuthenticationExtensionsLargeBlobInputsJson,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::AuthenticationExtensionsLargeBlobInputsJson,
+      ),
     ))
   }
 }

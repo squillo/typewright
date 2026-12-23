@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-29T20:10:57Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the union of `string` and the other arm's spelling.
 
 /// A string (including a string-literal type) or a DOM Algorithm dictionary.
 #[derive(Debug)]
@@ -11,11 +12,18 @@ pub enum StringOrAlgorithm {}
 impl crate::rust::seal::Seal for StringOrAlgorithm {}
 
 impl crate::rust::ty::Ty for StringOrAlgorithm {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
-      crate::domain::ts_module::types::TsType::String,
-      <crate::rust::dom::crypto::algorithm::Algorithm as crate::rust::ty::Ty>::ts_type()?,
-    ))
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(
+      <crate::rust::dom::crypto::algorithm::Algorithm as crate::rust::ty::Ty>::spelling()?.map(
+        |arm| {
+          crate::domain::ts_module::types::TsType::union(
+            crate::domain::ts_module::types::TsType::String,
+            arm,
+          )
+        },
+      ),
+    )
   }
 }
 

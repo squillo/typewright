@@ -13,6 +13,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:45:13Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): the builders that make one include `Block::json_field_at` (G15); docs only.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `unknown`'s doc names `Ex<Unknown>::narrow` in place of the removed `Block::if_unknown_function`; docs only.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 
 /// JSON data of a shape not known yet.
 #[derive(Debug)]
@@ -21,8 +22,11 @@ pub enum JsonValue {}
 impl crate::rust::seal::Seal for JsonValue {}
 
 impl crate::rust::ty::Ty for JsonValue {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Unknown,
+    ))
   }
 }
 

@@ -8,6 +8,7 @@
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-29T21:34:53Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): its string or URLPatternInit support, generated.
 //! - 2026-11-29T21:37:39Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `URLPattern`.
 #[derive(Debug)]
@@ -16,10 +17,13 @@ pub enum UrlPattern {}
 impl crate::rust::seal::Seal for UrlPattern {}
 
 impl crate::rust::ty::Ty for UrlPattern {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::UrlPattern,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::UrlPattern,
+        ),
       ),
     ))
   }
@@ -28,11 +32,9 @@ impl crate::rust::ty::Ty for UrlPattern {
 impl crate::rust::non_null::NonNull for UrlPattern {}
 
 impl crate::rust::instance_class::InstanceClass for UrlPattern {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::UrlPattern,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::UrlPattern,
     )
   }
 }

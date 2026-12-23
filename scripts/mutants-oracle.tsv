@@ -359,3 +359,6 @@ TSRO4-an-import-type-loses-its-specifier	oracle/src/digest.rs	out.push_str(&stri
 TSRO5-an-import-type-loses-its-name	oracle/src/digest.rs	out.push_str(read.name.as_str());	let _ = read;	1	-
 TSRO6-an-import-type-with-options-is-read	oracle/src/digest.rs	if imported.options.is_none() && imported.type_arguments.is_none() =>	if imported.type_arguments.is_none() =>	1	-
 TSRO7-an-import-type-with-type-arguments-is-read	oracle/src/digest.rs	if imported.options.is_none() && imported.type_arguments.is_none() =>	if imported.options.is_none() =>	1	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": a type query of one name with no type arguments is `(ty typeof NAME)`; its rows in `tests/digest.rs` judge it.
+OCC01-a-type-query-reads-as-a-name	oracle/src/digest.rs	out.push_str("(ty typeof ");	out.push_str("(ty name ");	1	-
+OCC02-a-type-query-with-arguments-is-read	oracle/src/digest.rs	if query.type_arguments.is_none() =>	if true =>	1	-

@@ -56,6 +56,8 @@
 //!          | (ty import STR NAME)   `import('STR').NAME`, a type a module exports named with no import declaration: the
 //!            specifier, then the one name read from it; one with import options, type arguments, no name or a dotted
 //!            name is `(unsupported import-type)`
+//!          | (ty typeof NAME)   a type query of one name with no type arguments, `typeof globalThis` or `typeof C`; any
+//!            other query is `(unsupported type-query)`
 //! NUM     := NaN | 0x and the 16 hex digits of the f64's IEEE-754 bits         STR := " ... " (see `string`)
 //! ```
 //!
@@ -126,6 +128,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a qualified type name with no type arguments (`chrome.runtime.Port`) is `(ty qualified NAME NAME+)`, the leftmost name then each member, as the model's digest writes `TsType::Qualified` (`qualified_name`, NEW, appended last); one with type arguments stays `(unsupported type-reference)`.
 //! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): an import type with one name and nothing else (`import('./bindings/Page').Page`) is `(ty import STR NAME)`, the specifier then the name, as the model's digest writes `TsType::Import`; one with import options, type arguments, no name or a dotted name is `(unsupported import-type)`; no existing node changes.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a type query of one name with no type arguments (`typeof globalThis`, `typeof AbortSignal`) is `(ty typeof NAME)`, a new grammar node; any other query is `(unsupported type-query)`; no existing node changes; five rows in `tests/digest.rs`.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1613,6 +1616,16 @@ fn ty(annotation: &oxc::ast::ast::TSType, out: &mut Sink<'_>) {
         out.push(')');
       }
       _ => out.push_str("(unsupported import-type)"),
+    },
+    oxc::ast::ast::TSType::TSTypeQuery(query) => match &query.expr_name {
+      oxc::ast::ast::TSTypeQueryExprName::IdentifierReference(name)
+        if query.type_arguments.is_none() =>
+      {
+        out.push_str("(ty typeof ");
+        out.push_str(name.name.as_str());
+        out.push(')');
+      }
+      _ => out.push_str("(unsupported type-query)"),
     },
     _ => out.push_str("(unsupported type)"),
   }

@@ -6,6 +6,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): NEW.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's rulings "Spell all (Recommended)" and "Yes, audit only (Recommended)"): `PRINTED_AUDIT` re-cut: the audit projection annotates `count`, a function, `(a: number) => number`, since every marker is spelled; the TypeScript and JavaScript pins are unchanged.
 
 #[path = "../fixtures/nested_forward.rs"]
 mod nested_forward;
@@ -17,7 +18,7 @@ const PRINTED_TS: &str = "(function () {\n  if (true) {\n    function ping(depth
 const PRINTED_JS: &str = "(function () {\n  if (true) {\n    function ping(depth) {\n      return depth === 0 ? 'end' : 'ping>' + pong(depth);\n    }\n    function pong(depth) {\n      return 'pong>' + ping(depth + -1);\n    }\n    const inner = pong(2);\n  }\n  const count = (from) => {\n    function down(n) {\n      return n === 0 ? 0 : down(n + -1) + 1;\n    }\n    return down(from);\n  };\n  const steps = count(3);\n})();\n";
 
 /// The audit projection: the TypeScript with `inner` and `steps` annotated (a `const` holding an arrow keeps its own).
-const PRINTED_AUDIT: &str = "(function () {\n  if (true) {\n    function ping(depth: number): string {\n      return depth === 0 ? 'end' : 'ping>' + pong(depth);\n    }\n    function pong(depth: number): string {\n      return 'pong>' + ping(depth + -1);\n    }\n    const inner: string = pong(2);\n  }\n  const count = (from: number): number => {\n    function down(n: number): number {\n      return n === 0 ? 0 : down(n + -1) + 1;\n    }\n    return down(from);\n  };\n  const steps: number = count(3);\n})();\n";
+const PRINTED_AUDIT: &str = "(function () {\n  if (true) {\n    function ping(depth: number): string {\n      return depth === 0 ? 'end' : 'ping>' + pong(depth);\n    }\n    function pong(depth: number): string {\n      return 'pong>' + ping(depth + -1);\n    }\n    const inner: string = pong(2);\n  }\n  const count: (a: number) => number = (from: number): number => {\n    function down(n: number): number {\n      return n === 0 ? 0 : down(n + -1) + 1;\n    }\n    return down(from);\n  };\n  const steps: number = count(3);\n})();\n";
 
 #[test]
 fn forwards_in_an_if_and_an_arrow_print_in_their_blocks_alike_in_both_kinds_and_are_emitted_for_the_oracle()

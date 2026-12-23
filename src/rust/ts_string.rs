@@ -13,6 +13,7 @@
 //! - 2026-12-01T01:35:14Z @AI(typewright-v1 tour gap G1, on the owner's ruling "`Ex<TsString>::concat` (Recommended)"): `concat`, `left + right` on two strings, appended LAST; its tests, appended LAST.
 //! - 2026-12-01T18:08:01Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): `includes`, `self.includes(search)` on two strings, appended LAST; the module doc names it; its tests, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 
 /// TypeScript's `string`.
 #[derive(Debug)]
@@ -21,8 +22,11 @@ pub enum TsString {}
 impl crate::rust::seal::Seal for TsString {}
 
 impl crate::rust::ty::Ty for TsString {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::String)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::String,
+    ))
   }
 }
 

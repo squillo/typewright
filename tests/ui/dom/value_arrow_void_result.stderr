@@ -1,13 +1,12 @@
 error[E0277]: the trait bound `TsVoid: ValueTy` is not satisfied
- --> tests/ui/typed/value_arrow_void_result.rs:8:65
+ --> tests/ui/dom/value_arrow_void_result.rs:9:65
   |
-8 |   let _ = block.arrow1::<typewright::rust::ts_number::TsNumber, typewright::rust::ts_void::TsVoid, _>("n", |_, _| unreachable!());
+9 |   let _ = block.arrow1::<typewright::rust::ts_number::TsNumber, typewright::rust::ts_void::TsVoid, _>("n", |_, _| unreachable!());
   |                 ------                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `typewright::rust::non_null::NonNull` is not implemented for `TsVoid`
   |                 |
   |                 required by a bound introduced by this call
   |
   = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
-            AnyFunction
             Fn0<R>
             Fn1<A, R>
             Fn2<A, B, R>
@@ -15,6 +14,7 @@ error[E0277]: the trait bound `TsVoid: ValueTy` is not satisfied
             Fn4<A, B, C, D, R>
             Fn5<A, B, C, D, E, R>
             GlobalThis
+            Made<E>
           and $N others
   = note: required for `TsVoid` to implement `ValueTy`
 note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::arrow1`

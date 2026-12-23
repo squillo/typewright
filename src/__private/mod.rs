@@ -21,6 +21,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW. The three seals and the three checks the sealed macros name.
 //! - 2026-12-14T14:00:32Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `state_decl_seal`, appended last: the seal of `StateDecl`, implemented by `state_record!` only; the module documentation says that a seal written by hand reaches the generation-time check.
 //! - 2026-12-14T15:00:22Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `module_contract_seal`, `module_export_seal`, `listed`, `record_keys_seal`, `valid_export_name`, `valid_record_keys` and `distinct_names`, appended last: the seals and checks `module_contract!`, `module_export!` and `record_keys!` name, and the mark of a listed export; the module documentation says what a seal written by hand still meets.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `literal_decl_seal`, appended last: the seal of `LiteralDecl`, implemented by `literal_enum!` only.
 
 // `ScriptUrlSeal`: the seal of `ScriptUrl`, implemented by `script_url!` only.
 pub mod script_url_seal;
@@ -50,3 +51,5 @@ pub mod valid_export_name;
 pub mod valid_record_keys;
 // `distinct_names`: `module_contract!`'s and `record_keys!`'s check that no two names are the same.
 pub mod distinct_names;
+// `LiteralDeclSeal`: the seal of `LiteralDecl`, implemented by `literal_enum!` only.
+pub mod literal_decl_seal;

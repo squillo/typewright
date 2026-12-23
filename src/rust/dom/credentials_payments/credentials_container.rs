@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`): its members take or give promises (`Promise<T>`), generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `CredentialsContainer`.
 #[derive(Debug)]
@@ -13,10 +14,13 @@ pub enum CredentialsContainer {}
 impl crate::rust::seal::Seal for CredentialsContainer {}
 
 impl crate::rust::ty::Ty for CredentialsContainer {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::CredentialsContainer,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::CredentialsContainer,
+        ),
       ),
     ))
   }
@@ -25,11 +29,9 @@ impl crate::rust::ty::Ty for CredentialsContainer {
 impl crate::rust::non_null::NonNull for CredentialsContainer {}
 
 impl crate::rust::instance_class::InstanceClass for CredentialsContainer {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::CredentialsContainer,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::CredentialsContainer,
     )
   }
 }

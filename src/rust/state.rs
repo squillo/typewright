@@ -17,6 +17,8 @@
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW. `State`, its `Ty` and `NonNull`, and `places`; `Block::state` and `Block::set_field` in `state/`.
 //! - 2026-12-14T14:02:42Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the test declaration `Liar` implements the now sealed `StateDecl`'s seal by hand, appended last in the tests, as a bypass through `__private` would; `a_hand_written_declaration_that_disagrees_with_its_shape_is_refused` is the backstop's test, and only its comment changed: its assertions and expected values are unchanged.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling` (the record's shape with the declarations it names, in every build) in place of `local_spelling`, and `LOCAL`, the declaration's; the field test adds a function field, spelled, in place of its `Unannotatable` refusal.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// A state record of the declaration `S`.
 pub struct State<S>(std::marker::PhantomData<fn() -> S>);
@@ -24,23 +26,12 @@ pub struct State<S>(std::marker::PhantomData<fn() -> S>);
 impl<S: crate::rust::state_decl::StateDecl> crate::rust::seal::Seal for State<S> {}
 
 impl<S: crate::rust::state_decl::StateDecl> crate::rust::ty::Ty for State<S> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    crate::rust::state_shape::StateShape::of::<S>()
-      .ok()?
-      .plain_type()
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::state_shape::StateShape::of::<S>()?.spelling())
   }
 
-  #[cfg(feature = "serde-trace")]
-  fn local_spelling() -> std::result::Result<
-    std::option::Option<(
-      crate::domain::ts_module::types::TsType,
-      std::vec::Vec<crate::rust::serde_trace::local_data::LocalData>,
-    )>,
-    crate::error::build_error::BuildError,
-  > {
-    let shape = crate::rust::state_shape::StateShape::of::<S>()?;
-    std::result::Result::Ok(std::option::Option::Some((shape.ts_type(), shape.needs())))
-  }
+  const LOCAL: bool = S::LOCAL;
 }
 
 impl<S: crate::rust::state_decl::StateDecl> crate::rust::non_null::NonNull for State<S> {}
@@ -267,13 +258,14 @@ mod tests {
   }
 
   #[test]
-  fn a_field_named_twice_named_proto_or_with_no_spelling_is_refused()
+  fn a_field_named_twice_or_named_proto_is_refused_and_a_function_field_is_spelled()
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: a shape that adds `url` twice is `DuplicateKey`; a field named `__proto__` is the print refusal of a
-    // prototype key, at its position; a field of a function marker, which has no spelling, is `Unannotatable` naming
-    // the field; a name that is no member name is the identifier check's refusal.
+    // prototype key, at its position; a field of a function marker is added, spelled `(a: string) => string`; a name
+    // that is no member name is the identifier check's refusal.
     // Justification: an object literal's `__proto__` sets the prototype rather than a field, and an annotation is
-    // derived from the markers, never guessed.
+    // derived from the markers, never guessed; every marker is spelled (the owner's ruling "Spell all
+    // (Recommended)"), so a record may hold a function.
     let mut shape = crate::rust::state_shape::StateShape::of::<Visit>()?;
     std::assert_eq!(
       shape.field::<Text>("url"),
@@ -287,18 +279,37 @@ mod tests {
         crate::error::print_error::PrintError::ProtoKey { entry: 2 }
       ))
     );
-    std::assert_eq!(
-      shape.field::<crate::rust::fn1::Fn1<Text, Text>>("callback"),
-      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from("callback"),
-      })
-    );
+    shape.field::<crate::rust::fn1::Fn1<Text, Text>>("callback")?;
     std::assert!(std::matches!(
       shape.field::<Text>("not a name"),
       std::result::Result::Err(crate::error::build_error::BuildError::Ident(_))
     ));
     std::assert!(shape.has::<Text>("url") && shape.has::<Number>("count"));
+    std::assert!(shape.has::<crate::rust::fn1::Fn1<Text, Text>>("callback"));
     std::assert!(!shape.has::<Number>("url") && !shape.has::<Text>("callback"));
+    std::assert_eq!(
+      shape.ts_type(),
+      crate::domain::ts_module::types::TsType::object(std::vec![
+        crate::domain::ts_module::type_member::TypeMember::required(
+          crate::domain::ts_module::member_name::MemberName::new("url")?,
+          crate::domain::ts_module::types::TsType::String,
+        ),
+        crate::domain::ts_module::type_member::TypeMember::required(
+          crate::domain::ts_module::member_name::MemberName::new("count")?,
+          crate::domain::ts_module::types::TsType::Number,
+        ),
+        crate::domain::ts_module::type_member::TypeMember::required(
+          crate::domain::ts_module::member_name::MemberName::new("callback")?,
+          crate::domain::ts_module::types::TsType::function(
+            std::vec![(
+              crate::domain::js_literal::js_ident::JsIdent::fixed("a"),
+              crate::domain::ts_module::types::TsType::String,
+            )],
+            crate::domain::ts_module::types::TsType::String,
+          ),
+        ),
+      ])
+    );
     std::result::Result::Ok(())
   }
 

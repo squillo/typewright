@@ -10,9 +10,9 @@
 //! The printed form is a function declaration, not `let name: T;` assigned once: this module's own choice, for three
 //! reasons. A declaration is bound and initialized when its block starts, before any of the block's statements runs, so
 //! reading the name never throws a temporal-dead-zone `ReferenceError` and never calls `undefined`; it adds no mutable
-//! binding (TypeScript refuses an assignment to a function, TS2630); and it needs no spelling of a function type, which
-//! the `FnN` markers do not have. The body is the arrow's own: its parameters, its return annotation and its
-//! statements; an expression body becomes `return value;`.
+//! binding (TypeScript refuses an assignment to a function, TS2630); and it needs no annotation of the function's
+//! type, which a `let` would. The body is the arrow's own: its parameters, its return annotation and its statements;
+//! an expression body becomes `return value;`.
 //!
 //! What hoisting does not cover is the body's reads: a body that reads a `const` declared after the point where it is
 //! first called would throw. So no statement may run code while a forward function has no body, and the types say so:
@@ -34,6 +34,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW. `ForwardFn`, its `Deref` to the function's value, and `Block::forward`; `define`, `function_of` and `runs_no_code` in `forward/`.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardFn`, `Block::define` and `forward/` (`define`, `function_of`, `runs_no_code`) removed; `Block::forward` takes the body in the same call: its closure gets a `Gap` and the handle and returns the body, a `Lambda`, so a function never defined (`ForwardUndefined`), a body that is no arrow (`ForwardBody`) and code run before the body exists (`ForwardRunsEarly`) do not compile (tests/ui/typed/forward_*); and since a function declared in a nested block is block-scoped and called only after its declaration, `forward` is any block's, so `ForwardNotTopLevel` has nothing left to refuse; the module is private; the tests build through the closure; the refusal tests of the first three are ui pins now, the fourth's a test that a nested forward prints in its block.
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): the module docs say why a forward in a nested block is safe in a sloppy classic script; a test, appended last, that a read of it after its block is `OutOfScope`.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the doc no longer says the `FnN` markers have no spelling: they are spelled `(a: A, …) => R`; a declaration needs no annotation of that type, which a `let` would. No code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>

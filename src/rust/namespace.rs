@@ -3,13 +3,18 @@
 //! Made only by `Ex<Unknown>::narrow`, which checks at run time that every export `C` lists is a function. It is
 //! spelled as the object type of those exports (`{ name: (a: string) => string; … }`), and `export` reads one of
 //! them as its function marker, so a call takes the declared parameter types and gives the declared result. An
-//! `Unknown` has no export reads (pinned by `tests/ui`).
+//! `Unknown` has no export reads (pinned by `tests/ui`). `module_export!` refuses at `cargo check` a name that is not a
+//! member name and a signature that names a decoded record's interface, so every contract the macros declare is
+//! spelled; one whose export's seal was bypassed through `__private` is refused by `spelling`, the backstop of that
+//! bypass (`ExportSpec::member`).
 //!
 //! Revision History
 //! - 2026-12-05T09:37:26Z @AI(typewright-v1 16-module-contract, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `NonNull`, appended last: a module namespace is an object, never `null`, so a state record's field may hold `Namespace<C> | null` until the import settles.
 //! - 2026-12-14T15:03:06Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `export` also asks `__private::listed::Listed<C>`, which `module_contract!` implements for each export it lists, so a read of an unlisted export fails `cargo check` (`tests/ui/typed/module_export_unlisted.rs`); its run-time membership check stays, unchanged, as the backstop of a mark written by hand through `__private`, and its documentation says so. The tests' contract and exports are declared with the macros; `Unlisted`'s mark is written by hand, as only that bypass could, so the backstop's test keeps its assertions and expected values.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, the object type of the exports, or the backstop's refusal of an export whose seal was bypassed (`ExportSpec::member`: the name's identifier refusal, or `Data` for a signature naming a decoded record), so `narrow` refuses such a contract by that refusal in place of `Unannotatable`; `ts_type` is made from it; the doc says so.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// A module namespace checked against the contract `C`.
 pub struct Namespace<C>(std::marker::PhantomData<fn() -> C>);
@@ -17,16 +22,18 @@ pub struct Namespace<C>(std::marker::PhantomData<fn() -> C>);
 impl<C: crate::rust::module_contract::ModuleContract> crate::rust::seal::Seal for Namespace<C> {}
 
 impl<C: crate::rust::module_contract::ModuleContract> crate::rust::ty::Ty for Namespace<C> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
     let mut members = std::vec::Vec::new();
     for spec in C::exports() {
-      let name = crate::domain::ts_module::member_name::MemberName::new(spec.name()).ok()?;
+      let (name, ty) = spec.member()?;
       members.push(crate::domain::ts_module::type_member::TypeMember::required(
-        name,
-        spec.ty()?.clone(),
+        name, ty,
       ));
     }
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::object(members))
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::object(members),
+    ))
   }
 }
 

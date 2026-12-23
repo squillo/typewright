@@ -12,6 +12,7 @@
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate): the two setters take a block at any place (a video element already came through the DOM).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`, and `InstanceClass::interface` in place of `class_read`.
 
 /// The DOM's `HTMLVideoElement`.
 #[derive(Debug)]
@@ -20,9 +21,12 @@ pub enum HtmlVideoElement {}
 impl crate::rust::seal::Seal for HtmlVideoElement {}
 
 impl crate::rust::ty::Ty for HtmlVideoElement {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
+      ),
     ))
   }
 }
@@ -36,10 +40,8 @@ impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for H
 impl crate::rust::extends::Extends<crate::rust::html_element::HtmlElement> for HtmlVideoElement {}
 
 impl crate::rust::instance_class::InstanceClass for HtmlVideoElement {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement,
-    )
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::HtmlVideoElement
   }
 }
 

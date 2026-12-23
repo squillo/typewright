@@ -6,8 +6,8 @@
 //! a whole module is `Script::iife`. Rust refuses the type errors (adding a string to a number,
 //! reading a member through a possibly-null value, a handler whose parameter does not match its
 //! event); a build-time `BuildError` refuses what Rust cannot see (a re-declared or out-of-scope
-//! name, an annotation the model cannot spell). Annotations are DERIVED from the marker and never
-//! supplied, so one cannot lie.
+//! name). Every marker is spelled, and annotations are DERIVED from the marker and never supplied, so one
+//! cannot lie.
 //!
 //! What is deliberately not here: `any`, `as`, `!`, a caller-supplied type argument, a mutable
 //! binding (so narrowing cannot be invalidated by assignment). The one exception is the sealed timer
@@ -86,8 +86,9 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `forward` is private (it holds `Block::forward` only; `ForwardFn` is gone); `lambda`, `forward_definition`, `gap` and `gap_arrow`, appended last: a forward function's body, what its closure returns, where the body is built and what building its arrow gives.
 //! - 2026-12-14T15:02:28Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `record_keys`, `record_keys_macro`, `module_contract_macro`, `module_export_macro`, `same_text`, `valid_member_name`, `valid_record_keys` and `distinct_names`, appended last: a keyed record's sealed key set and its macro, the two sealed macros of a module contract, and the `const fn` checks they run.
 //! - 2026-12-22T02:17:29Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `place_environment`, `distinct`, `places_seal`, `places`, `place_index`, `includes_seal` and `includes`, appended last: a foreign global's places as a type, sealed, and the check that they include the place a block reads or calls it in (census mechanism D).
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `any_function` is crate-private (the owner's ruling lets a marker with no public value go private rather than be spelled: `AnyFunction` is only the crate's own read of a global it calls at once, or of `Promise`); `spelling` and `annotation`, appended last: `Ty::spelling`'s value, and the one door every annotation passes; the module doc no longer lists an unspellable annotation among the build-time refusals.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `any_function` removed: `AnyFunction`, the one marker with no spelling, held only the crate's own reads of a global it calls at once and of `Promise`, which now read the ambient name's identifier directly (`Block::global_call`, `Block::reject`), so every marker gives its spelling.
 
-pub mod any_function;
 pub mod block;
 pub mod click;
 pub mod decl_id;
@@ -629,3 +630,8 @@ pub mod place_index;
 pub(crate) mod includes_seal;
 // `Includes<At, I>`: a foreign global's places include the place a block runs at.
 pub mod includes;
+// `Spelling`: a type's annotation with the script-local declarations it names, the value of `Ty::spelling`.
+pub mod spelling;
+// `Block::annotation`: the one door every annotation passes, registering what a spelling names and holding the classes
+// it reads by name.
+mod annotation;

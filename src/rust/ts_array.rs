@@ -30,6 +30,8 @@
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-11-27T23:15:12Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: the code span `Extends<TsReadonlyArray<T>>` is whole again; the line before split it in two, which rustdoc read as an unclosed HTML tag.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `T[]` of the element's spelling with the declarations it names, and `LOCAL`, the element's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the array of `EventTarget` in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -38,13 +40,18 @@ pub struct TsArray<T>(std::marker::PhantomData<fn() -> T>);
 impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsArray<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsArray<T> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::array)
-  }
-
   fn widens() -> bool {
     <T as crate::rust::ty::Ty>::widens()
   }
+
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(
+      <T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::array),
+    )
+  }
+
+  const LOCAL: bool = <T as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsArray<T>> {
@@ -87,9 +94,9 @@ impl<T: crate::rust::ty::Ty>
 mod tests {
   #[test]
   fn an_array_spells_its_element_type_with_brackets() {
-    // Test: `TsArray<Element>` spells `Element[]`, and an array of a type with no spelling spells nothing.
-    // Justification: an annotation is derived from here; an array of an unspelled element must stay unannotatable,
-    // never print a guess.
+    // Test: `TsArray<Element>` spells `Element[]`, and `TsArray<EventTarget>` `EventTarget[]`.
+    // Justification: an annotation is derived from here; every element is spelled (the owner's ruling "Spell all
+    // (Recommended)"), never guessed.
     std::assert_eq!(
       <super::TsArray<crate::rust::element::Element> as crate::rust::ty::Ty>::ts_type(),
       <crate::rust::element::Element as crate::rust::ty::Ty>::ts_type()
@@ -100,7 +107,13 @@ mod tests {
     );
     std::assert_eq!(
       <super::TsArray<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::array(
+        crate::domain::ts_module::types::TsType::Dom(
+          crate::domain::ts_module::dom_interface::DomInterface::Lib(
+            crate::domain::ts_module::lib_class::LibClass::EventTarget,
+          ),
+        )
+      ))
     );
   }
 

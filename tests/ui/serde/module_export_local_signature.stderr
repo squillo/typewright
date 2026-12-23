@@ -1,0 +1,12 @@
+error[E0080]: evaluation panicked: module_export!: the signature names a decoded record (`Data<R>`), whose interface only the script that declares it can spell, so the module's declaration file could not name it
+  --> tests/ui/serde/module_export_local_signature.rs:18:1
+   |
+18 | / typewright::module_export! {
+19 | |   impl ModuleExport for Keep {
+20 | |     type Contract = Sheets;
+21 | |     type Signature = typewright::rust::fn1::Fn1<
+...  |
+27 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::module_export` (in Nightly builds, run with -Z macro-backtrace for more info)

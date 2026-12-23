@@ -10,6 +10,7 @@
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): its `ContentModel` impl, naming the content model of its tags, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `HTMLSlotElement`.
 #[derive(Debug)]
@@ -18,10 +19,13 @@ pub enum HtmlSlotElement {}
 impl crate::rust::seal::Seal for HtmlSlotElement {}
 
 impl crate::rust::ty::Ty for HtmlSlotElement {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::HtmlSlotElement,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::HtmlSlotElement,
+        ),
       ),
     ))
   }
@@ -95,11 +99,9 @@ impl crate::rust::extends::Extends<crate::rust::dom::core::slottable::Slottable>
 impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for HtmlSlotElement {}
 
 impl crate::rust::instance_class::InstanceClass for HtmlSlotElement {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::HtmlSlotElement,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::HtmlSlotElement,
     )
   }
 }

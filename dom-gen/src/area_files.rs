@@ -28,6 +28,8 @@
 //!
 //! A generated class whose constructor is overloaded ends its file with its checked constructor arguments
 //! (`MemberCode::constructors`), after everything else. No line but the `constructor_line` is derived from them.
+//! Every file that holds a `Ty` impl, an eponym's included, ends its history with the `spelling_line`, derived from
+//! the whole file.
 //!
 //! Every dictionary a script can build, and every string-literal type, has a file of its own too, placed by
 //! `dictionary_areas` in one call: with the declarations that mention it when they agree, in the core otherwise. A
@@ -94,6 +96,7 @@
 //! - 2026-11-29T21:39:16Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): a generated class's checked constructor arguments close its file's full text, out of every earlier view, and the file (or its area module, for an eponym) carries the `constructor_line`.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): a concrete element marker (`element_models`) ends its file's full text with its `ContentModel` impl, after its constructors and out of every earlier view, and the file carries the `content_model_line`, last; this replaces the text door's earlier `PlainTextElement` impl.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): each file holding a marker's `Ty` impl, an area module's eponym included, ends its history with `spelling_line`, which the tests' marker files expect last; the tests' markers are spelled `Other`, as `Absent` is gone.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -646,7 +649,7 @@ pub fn area_files(
               + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + crate::spelling_line::spelling_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -760,7 +763,8 @@ pub fn area_files(
           )
           + crate::overload_line::overload_line(eponym_whole, false)
           + url_pattern_line(eponym_whole)
-          + crate::constructor_line::constructor_line(eponym_whole)),
+          + crate::constructor_line::constructor_line(eponym_whole)
+          + crate::spelling_line::spelling_line(eponym_whole)),
       ) + &collection_modules,
     ));
     files.extend(own_files);
@@ -824,7 +828,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("Element"),
         lib: std::string::String::from("Element"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/element.rs"),
       }],
@@ -930,7 +934,9 @@ mod tests {
         "Probe",
         3,
         true,
-        &(std::string::String::from(trailing) + crate::index_line::index_line("self.read_index(")),
+        &(std::string::String::from(trailing)
+          + crate::index_line::index_line("self.read_index(")
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )),
       "{probe}"
     );
@@ -948,7 +954,12 @@ mod tests {
     let fresh = file("src/rust/dom/core/fresh.rs");
     std::assert!(
       fresh.starts_with(&crate::render_marker_doc::render_marker_doc(
-        "Fresh", "Fresh", 4, false, trailing,
+        "Fresh",
+        "Fresh",
+        4,
+        false,
+        &(std::string::String::from(trailing)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )),
       "{fresh}"
     );
@@ -959,7 +970,8 @@ mod tests {
         &[],
         std::option::Option::None,
         false,
-        trailing,
+        &(std::string::String::from(trailing)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )),
       "{html}"
     );
@@ -1038,7 +1050,12 @@ mod tests {
     let probe = file("src/rust/dom/core/probe.rs");
     std::assert!(
       probe.starts_with(&crate::render_marker_doc::render_marker_doc(
-        "Probe", "Probe", 2, true, promise,
+        "Probe",
+        "Probe",
+        2,
+        true,
+        &(std::string::String::from(promise)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )) && probe.contains("fn ready(")
         && probe.contains("fn load<"),
       "{probe}"
@@ -1046,7 +1063,12 @@ mod tests {
     let waiting = file("src/rust/dom/core/waiting.rs");
     std::assert!(
       waiting.starts_with(&crate::render_marker_doc::render_marker_doc(
-        "Waiting", "Waiting", 3, false, promise,
+        "Waiting",
+        "Waiting",
+        3,
+        false,
+        &(std::string::String::from(promise)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )) && waiting.contains("crate::rust::assignable::Assignable<"),
       "{waiting}"
     );
@@ -1057,7 +1079,8 @@ mod tests {
         &[],
         std::option::Option::None,
         false,
-        promise,
+        &(std::string::String::from(promise)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )) && html.contains("fn done<"),
       "{html}"
     );
@@ -1219,6 +1242,7 @@ mod tests {
         .collect()
     };
     let array = crate::array_line::array_line("crate::rust::ts_array::TsArray<", &[], false);
+    let spelled = crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ");
     for (path, lib, line, members, named) in [
       ("src/rust/dom/core/cache.rs", "Cache", 8, false, "fn keys("),
       (
@@ -1239,7 +1263,11 @@ mod tests {
       let text = file(path);
       std::assert!(
         text.starts_with(&crate::render_marker_doc::render_marker_doc(
-          lib, lib, line, members, array,
+          lib,
+          lib,
+          line,
+          members,
+          &(std::string::String::from(array) + crate::spelling_line::spelling_line(&text)),
         )) && text.contains(named),
         "{text}"
       );
@@ -1251,7 +1279,8 @@ mod tests {
         &[],
         std::option::Option::None,
         true,
-        array,
+        &(std::string::String::from(array)
+          + crate::spelling_line::spelling_line("impl crate::rust::ty::Ty for ")),
       )) && html.contains("pub mod born;")
         && html.contains("pub mod entry;")
         && html.contains("fn build<")
@@ -1274,9 +1303,10 @@ mod tests {
     );
     let born = history(&file("src/rust/dom/html/born.rs"));
     std::assert!(
-      born.len() == 1
+      born.len() == 2
         && born[0].contains("TW-7 (c) arrays,")
-        && born[0].contains("): NEW, generated"),
+        && born[0].contains("): NEW, generated")
+        && born[1] == spelled,
       "{born:?}"
     );
     std::assert!(file("src/rust/dom/core/entry.rs").is_empty());
@@ -1288,25 +1318,30 @@ mod tests {
     ] {
       let lines = history(&file(path));
       std::assert!(
-        lines.len() == 3
+        lines.len() == 4
           && lines[0].contains("TW-7 (c) dictionaries, on")
           && lines[1].contains("its builder")
-          && lines[2] == array,
+          && lines[2] == array
+          && lines[3] == spelled,
         "{path}: {lines:?}"
       );
     }
     let picked = history(&file("src/rust/dom/core/picked.rs"));
     std::assert!(
-      picked.len() == 2 && picked[0].contains("TW-7 (c) literal enums,") && picked[1] == array,
+      picked.len() == 3
+        && picked[0].contains("TW-7 (c) literal enums,")
+        && picked[1] == array
+        && picked[2] == spelled,
       "{picked:?}"
     );
     std::assert!(file("src/rust/dom/core/kind.rs").is_empty());
     let kind = history(&file("src/rust/dom/html/kind.rs"));
     std::assert!(
-      kind.len() == 2
+      kind.len() == 3
         && kind[0].contains("TW-7 (c) literal enums,")
         && kind[0].contains("): NEW, generated")
-        && kind[1] == array,
+        && kind[1] == array
+        && kind[2] == spelled,
       "{kind:?}"
     );
   }

@@ -239,10 +239,7 @@ DG229-a-string-literal-reads-as-empty	dom-gen/src/syn_string_literal.rs	}) => st
 DG230-a-path-ends-at-its-start	dom-gen/src/syn_path_end.rs	      .last()	      .first()	1	-
 DG231-a-trailing-statement-is-the-tail	dom-gen/src/syn_trailing_expr.rs	std::option::Option::Some(syn::Stmt::Expr(expr, std::option::Option::None)) =>	std::option::Option::Some(syn::Stmt::Expr(expr, _)) =>	1	-
 DG232-the-first-statement-is-the-tail	dom-gen/src/syn_trailing_expr.rs	match function.block.stmts.last() {	match function.block.stmts.first() {	1	-
-DG233-none-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("None") =>	== std::option::Option::Some("Nothing") =>	1	-
-DG234-some-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Some") =>	== std::option::Option::Some("Just") =>	1	-
 DG235-dom-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Dom") =>	== std::option::Option::Some("Html") =>	1	-
-DG236-an-unread-spelling-is-absent	dom-gen/src/read_spelling.rs	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Other)	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Absent)	1	-
 DG237-a-parameter-of-another-wrapper	dom-gen/src/read_member_fn.rs	if name == "Ex" =>	if name != "Ex" =>	1	-
 DG238-a-call-takes-two-arguments	dom-gen/src/read_member_fn.rs	("call_method", 3) =>	("call_method", 2) =>	1	-
 DG239-a-read-takes-two-arguments	dom-gen/src/read_member_fn.rs	("read_member", 1) =>	("read_member", 2) =>	1	-
@@ -284,7 +281,6 @@ DG274-the-listener-target-has-another-name	dom-gen/src/read_hand_surface.rs	if n
 DG275-the-listener-target-is-not-a-var	dom-gen/src/read_hand_surface.rs	crate::hand_type::HandType { name, arguments } if name == "Var" => {	crate::hand_type::HandType { name, arguments } if name == "Ex" => {	1	-
 DG276-the-dom-interface-enum-is-not-read	dom-gen/src/read_hand_surface.rs	syn::Item::Enum(enumeration) if enumeration.ident == "DomInterface" => {	syn::Item::Enum(enumeration) if enumeration.ident == "TsType" => {	1	-
 DG277-a-ty-impl-is-not-a-marker	dom-gen/src/read_hand_surface.rs	if implemented.name == "Ty" =>	if implemented.name == "Typed" =>	1	-
-DG278-the-ts-type-fn-is-not-found	dom-gen/src/read_hand_surface.rs	.find(|function| function.sig.ident == "ts_type")	.find(|function| function.sig.ident == "ts_name")	1	-
 DG279-an-extends-impl-is-not-an-edge	dom-gen/src/read_hand_surface.rs	if implemented.name == "Extends" =>	if implemented.name == "Extend" =>	1	-
 DG280-every-type-is-a-dom-marker	dom-gen/src/read_hand_surface.rs	let lib = lib_names.get(&subject.name);	let lib = lib_names.get(&subject.name).or(lib_names.get("Element"));	1	-
 DG281-an-event-key-impl-is-not-read	dom-gen/src/read_hand_surface.rs	if implemented.name == "EventKey" =>	if implemented.name == "Event" =>	1	-
@@ -313,11 +309,9 @@ DG303-a-marker-keeps-its-rust-name	dom-gen/src/hand_lib_type.rs	name: lib.clone(
 DG304-a-bare-hand-type-gets-brackets	dom-gen/src/hand_type_text.rs	if hand.arguments.is_empty() {	if hand.arguments.len() > 9 {	1	-
 DG305-hand-arguments-are-unspaced	dom-gen/src/hand_type_text.rs	std::format!("{}<{}>", hand.name, arguments.join(", "))	std::format!("{}<{}>", hand.name, arguments.join(","))	1	-
 DG306-a-dom-spelling-is-unprefixed	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Dom(variant) => std::format!("DomInterface::{variant}"),	crate::hand_spelling::HandSpelling::Dom(variant) => std::format!("{variant}"),	1	-
-DG307-an-absent-spelling-reads-none-capitalised	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Absent => std::string::String::from("none"),	crate::hand_spelling::HandSpelling::Absent => std::string::String::from("None"),	1	-
 DG308-another-spelling-is-unnamed	dom-gen/src/check_markers.rs	crate::hand_spelling::HandSpelling::Other => std::string::String::from("another TsType"),	crate::hand_spelling::HandSpelling::Other => std::string::String::from("another"),	1	-
-DG309-the-spelling-is-expected-by-lib-name	dom-gen/src/check_markers.rs	let expected = std::format!("DomInterface::{}", marker.name);	let expected = std::format!("DomInterface::{}", marker.lib);	1	-
+DG309-the-spelling-is-expected-by-lib-name	dom-gen/src/check_markers.rs	_ => std::format!("DomInterface::{}", marker.name),	_ => std::format!("DomInterface::{}", marker.lib),	1	-
 DG310-the-spelling-agreement-is-inverted	dom-gen/src/check_markers.rs	agrees: spelled == expected,	agrees: spelled != expected,	1	-
-DG311-no-spelling-is-proved-for-a-dom-spelling	dom-gen/src/check_markers.rs	sound: if marker.spelling == crate::hand_spelling::HandSpelling::Absent {	sound: if marker.spelling != crate::hand_spelling::HandSpelling::Other {	1	-
 DG312-an-edge-is-named-by-its-rust-name	dom-gen/src/check_markers.rs	let named = lib_names.get(edge).cloned().unwrap_or_else(|| edge.clone());	let named = edge.clone();	1	-
 DG313-an-edge-is-found-inverted	dom-gen/src/check_markers.rs	let found = lib_ancestors.contains(&named);	let found = !lib_ancestors.contains(&named);	1	-
 DG314-an-edge-lib-text-is-inverted	dom-gen/src/check_markers.rs	lib: if found {	lib: if !found {	1	-
@@ -398,7 +392,6 @@ DG388-the-parameter-subtype-text-is-wrong	dom-gen/src/deviation_kind.rs	Deviatio
 DG389-the-owner-subtype-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::OwnerSubtype => "owner-subtype",	DeviationKind::OwnerSubtype => "owner-subtypes",	1	-
 DG390-the-ancestors-subset-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::AncestorsSubset => "ancestors-subset",	DeviationKind::AncestorsSubset => "ancestors-subsets",	1	-
 DG391-the-redeclared-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::Redeclared => "redeclared",	DeviationKind::Redeclared => "redeclareds",	1	-
-DG392-the-no-spelling-text-is-wrong	dom-gen/src/deviation_kind.rs	DeviationKind::NoSpelling => "no-spelling",	DeviationKind::NoSpelling => "no-spellings",	1	-
 DG393-the-call-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Call => "call",	HandAccess::Call => "calls",	1	-
 DG394-the-read-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Read => "read",	HandAccess::Read => "reads",	1	-
 DG395-the-write-access-text-is-wrong	dom-gen/src/hand_access.rs	HandAccess::Write => "write",	HandAccess::Write => "writes",	1	-
@@ -1324,3 +1317,23 @@ TXT52-earlier-views-drop-the-node-writers	dom-gen/src/member_files.rs	call: excl
 TXT53-unwritten-never-recorded	dom-gen/src/member_files.rs	if earlier_members.len() != members.len() {	if false {	1	-
 TXT54-a-node-writer-forgotten	dom-gen/src/node_writers.rs	("Range", "insertNode"),	("Range", "insertNodeX"),	1	-
 TXT55-node-writer-history-on-the-wrong-files	dom-gen/src/node_writer_line.rs	if lost {	if !lost {	1	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": Document and EventTarget are spelled through `LibClass` (`HandSpelling::Lib`), and `LibType` is rendered with `is_element`. DG309 is retargeted onto the expected spelling of a `Dom` marker; the rows below are new.
+DGC01-a-lib-spelling-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Lib") =>	== std::option::Option::Some("Dom") =>	1	-
+DGC02-a-lib-spelling-reads-as-dom	dom-gen/src/read_spelling.rs	.map(crate::hand_spelling::HandSpelling::Lib)	.map(crate::hand_spelling::HandSpelling::Dom)	1	-
+DGC03-a-lib-spelling-is-expected-by-lib-name	dom-gen/src/check_markers.rs	std::format!("DomInterface::Lib(LibClass::{})", marker.name)	std::format!("DomInterface::Lib(LibClass::{})", marker.lib)	1	-
+DGC04-a-lib-spelling-renders-as-dom	dom-gen/src/check_markers.rs	std::format!("DomInterface::Lib(LibClass::{class})")	std::format!("DomInterface::{class}")	1	-
+DGC05-the-type-file-has-no-is-element	dom-gen/src/generated_files.rs	        true	        false	6	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)": a marker gives `spelling` (`Ok(Spelling::plain(..))`) and a class `interface`. DG233, DG234, DG236 and DG278 read the old `ts_type` shape and DG307, DG311 and DG392 the `Absent` spelling and the `no-spelling` kind, all gone; the rows below are new.
+DGT01-ok-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("Ok") =>	== std::option::Option::Some("Some") =>	1	-
+DGT02-plain-is-not-recognised	dom-gen/src/read_spelling.rs	== std::option::Option::Some("plain") =>	== std::option::Option::Some("local") =>	1	-
+DGT03-an-unread-spelling-is-dom	dom-gen/src/read_spelling.rs	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Other)	spelled.unwrap_or(crate::hand_spelling::HandSpelling::Dom(std::string::String::new()))	1	-
+DGT04-the-spelling-fn-is-not-found	dom-gen/src/read_hand_surface.rs	.find(|function| function.sig.ident == "spelling")	.find(|function| function.sig.ident == "ts_type")	1	-
+DGT05-a-spelling-is-proved-redeclared	dom-gen/src/check_markers.rs	      sound: std::vec::Vec::new(),	      sound: std::vec![crate::deviation_kind::DeviationKind::Redeclared],	1	-
+DGT06-a-marker-is-spelled-never	dom-gen/src/render_marker.rs	Spelling::plain({ts_type})	Spelling::plain(crate::domain::ts_module::types::TsType::Never)	1	-
+DGT07-a-class-names-another-interface	dom-gen/src/render_marker.rs	DomInterface {{\n    {class}\n  }}	DomInterface {{\n    crate::domain::ts_module::dom_interface::DomInterface::Element\n  }}	1	-
+DGT08-a-literal-type-is-spelled-another	dom-gen/src/render_literal_enum.rs	crate::domain::ts_module::lib_type::LibType::{rust},\n	crate::domain::ts_module::lib_type::LibType::String,\n	1	-
+DGT09-a-collection-skips-the-model-check	dom-gen/src/render_generic_marker.rs	std::result::Result::Ok(crate::domain::ts_module::types::TsType::dom_of(crate::domain::ts_module::lib_generic::LibGeneric::{rust},std::vec![element])?)	std::result::Result::Ok(element)	1	-
+DGT10-a-ty-file-gets-no-spelling-line	dom-gen/src/spelling_line.rs	if !items.contains("impl crate::rust::ty::Ty for ") {	if items.contains("impl crate::rust::ty::Ty for ") {	1	-
+DGT11-a-class-file-gets-the-plain-line	dom-gen/src/spelling_line.rs	} else if items.contains("impl crate::rust::instance_class::InstanceClass for ") {	} else if false {	1	-
+DGT12-a-marker-file-ends-without-the-spelling-line	dom-gen/src/area_files.rs	+ crate::spelling_line::spelling_line(&all)	+ ""	1	-
+DGT13-an-eponym-ends-without-the-spelling-line	dom-gen/src/area_files.rs	+ crate::spelling_line::spelling_line(eponym_whole)	+ ""	1	-

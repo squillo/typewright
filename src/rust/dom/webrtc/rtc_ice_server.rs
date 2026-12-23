@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-28T22:22:05Z @AI(typewright-v1 TW-7 unions, on the owner's ruling "All of §2, arrays first (Recommended)"): NEW, generated: its required scalar-or-array member maps.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `RTCIceServer`.
 #[derive(Debug)]
@@ -13,9 +14,12 @@ pub enum RtcIceServer {}
 impl crate::rust::seal::Seal for RtcIceServer {}
 
 impl crate::rust::ty::Ty for RtcIceServer {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::RtcIceServer,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::RtcIceServer,
+      ),
     ))
   }
 }

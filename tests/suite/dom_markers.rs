@@ -10,6 +10,7 @@
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/dom_markers.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once; no test body or expected value changes otherwise. The per-item feature gates are gone: `main.rs` gates the module.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): check canonical spellings and promise resolution.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): in `type_only_cell_elements_follow_the_checked_model_bound`, an element collection of either cell is spelled (`is_some`, where it was `None`): `DomGeneric` admits a type-only element.
 
 /// The narrowing program's TypeScript projection, byte for byte.
 const NARROWED_TS: &str = r#"(function () {
@@ -137,8 +138,10 @@ fn collection_elements_select_one_tree_and_resolve_to_themselves() {
 
 #[test]
 fn type_only_cell_elements_follow_the_checked_model_bound() {
-  // Test: the deprecated type-only cell interfaces spell in node lists. A collection that requires an element class has no annotation for them.
-  // Justification: both markers extend Element in Rust, while their model spelling belongs to LibType.
+  // Test: the deprecated type-only cell interfaces spell in node lists and in element collections.
+  // Justification: both markers extend Element in Rust, while their model spelling belongs to LibType; lib.dom's
+  // `HTMLCollectionOf<T extends Element>` admits them, so every marker is spelled (the owner's ruling "Spell all
+  // (Recommended)").
   type DataCell =
     typewright::rust::dom::html::html_table_data_cell_element::HtmlTableDataCellElement;
   type HeaderCell =
@@ -147,12 +150,6 @@ fn type_only_cell_elements_follow_the_checked_model_bound() {
   type Elements<T> = typewright::rust::dom::core::html_collection_of::HtmlCollectionOf<T>;
   assert!(<Nodes<DataCell> as typewright::rust::ty::Ty>::ts_type().is_some());
   assert!(<Nodes<HeaderCell> as typewright::rust::ty::Ty>::ts_type().is_some());
-  assert_eq!(
-    <Elements<DataCell> as typewright::rust::ty::Ty>::ts_type(),
-    None
-  );
-  assert_eq!(
-    <Elements<HeaderCell> as typewright::rust::ty::Ty>::ts_type(),
-    None
-  );
+  assert!(<Elements<DataCell> as typewright::rust::ty::Ty>::ts_type().is_some());
+  assert!(<Elements<HeaderCell> as typewright::rust::ty::Ty>::ts_type().is_some());
 }

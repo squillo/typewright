@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the element's spelling as the model's checked collection of it, whose refusal is the spelling's, generated.
 
 /// A DOM collection of the exact element type `T`.
 #[derive(Debug)]
@@ -17,13 +18,13 @@ impl<
   T: crate::rust::extends::Extends<crate::rust::element::Element> + crate::rust::non_null::NonNull,
 > crate::rust::ty::Ty for HtmlCollectionOf<T>
 {
-  fn ts_type() -> Option<crate::domain::ts_module::types::TsType> {
-    T::ts_type().and_then(|element| {
-      crate::domain::ts_module::types::TsType::dom_of(
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    T::spelling()?.try_map(|element| {
+      std::result::Result::Ok(crate::domain::ts_module::types::TsType::dom_of(
         crate::domain::ts_module::lib_generic::LibGeneric::HtmlCollectionOf,
         std::vec![element],
-      )
-      .ok()
+      )?)
     })
   }
 }

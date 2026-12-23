@@ -1,11 +1,10 @@
 error[E0277]: the trait bound `Nullable<TsNumber>: typewright::rust::non_null::NonNull` is not satisfied
-  --> tests/ui/typed/find_nullable_element.rs:13:14
+  --> tests/ui/dom/find_nullable_element.rs:14:14
    |
-13 |   let _ = xs.find(predicate);
+14 |   let _ = xs.find(predicate);
    |              ^^^^ the trait `typewright::rust::non_null::NonNull` is not implemented for `Nullable<TsNumber>`
    |
    = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
-             AnyFunction
              Fn0<R>
              Fn1<A, R>
              Fn2<A, B, R>
@@ -13,6 +12,7 @@ error[E0277]: the trait bound `Nullable<TsNumber>: typewright::rust::non_null::N
              Fn4<A, B, C, D, R>
              Fn5<A, B, C, D, E, R>
              GlobalThis
+             Made<E>
            and $N others
 note: required by a bound in `array_of::<impl Ex<'s, A>>::find`
   --> src/rust/array_of.rs
@@ -24,9 +24,9 @@ note: required by a bound in `array_of::<impl Ex<'s, A>>::find`
    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `array_of::<impl Ex<'s, A>>::find`
 
 error[E0308]: mismatched types
-  --> tests/ui/typed/find_nullable_element.rs:13:19
+  --> tests/ui/dom/find_nullable_element.rs:14:19
    |
-13 |   let _ = xs.find(predicate);
+14 |   let _ = xs.find(predicate);
    |              ---- ^^^^^^^^^ expected `&Ex<'_, Fn1<OrUndefined<...>, ...>>`, found `&Ex<'_, Fn1<Nullable<TsNumber>, ...>>`
    |              |
    |              arguments to this method are incorrect

@@ -15,6 +15,7 @@
 //! - 2026-11-30T18:23:01Z @AI(typewright-v1 tour gap G2, on the owner's ruling "`Ex<TsBoolean>::choose` (Recommended)"): `choose`, the value conditional `test ? consequent : alternate`, appended LAST; its tests, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:52:11Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `not`, appended LAST: `!x` through `Expr::logical_not`, a compound operand kept in its group; its two tests, appended LAST.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -23,8 +24,11 @@ pub enum TsBoolean {}
 impl crate::rust::seal::Seal for TsBoolean {}
 
 impl crate::rust::ty::Ty for TsBoolean {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Boolean,
+    ))
   }
 }
 

@@ -16,6 +16,7 @@
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T14:00:52Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): sealed by `__private::state_decl_seal::StateDeclSeal`; `state_record!` is its only implementation. The three methods are unchanged, and the module documentation says that `StateMismatch` is now reached only through a seal bypassed through `__private`.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `LOCAL`, appended last: whether a field names a decoded record, which `state_record!` writes from the fields' types, for `State`'s `Ty::LOCAL`.
 
 /// A consumer-declared state record; written by `state_record!`.
 ///
@@ -51,4 +52,9 @@ pub trait StateDecl: crate::__private::state_decl_seal::StateDeclSeal + Sized + 
     Self::With<crate::rust::state_places::StatePlaces<'s>>,
     crate::error::build_error::BuildError,
   >;
+
+  /// Whether a field's spelling names a declaration of the script's own (a decoded record's interface), so the
+  /// record is spelled only inside a script (`Ty::LOCAL`). `state_record!` writes it from the fields' types.
+  #[doc(hidden)]
+  const LOCAL: bool = false;
 }

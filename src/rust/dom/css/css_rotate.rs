@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-29T03:00:49Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
 //! - 2026-11-29T21:37:39Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): its checked constructor arguments by supplied width, for `Block::construct`, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `CSSRotate`.
 #[derive(Debug)]
@@ -16,10 +17,13 @@ pub enum CssRotate {}
 impl crate::rust::seal::Seal for CssRotate {}
 
 impl crate::rust::ty::Ty for CssRotate {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::CssRotate,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::CssRotate,
+        ),
       ),
     ))
   }
@@ -35,11 +39,9 @@ impl
 }
 
 impl crate::rust::instance_class::InstanceClass for CssRotate {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::CssRotate,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::CssRotate,
     )
   }
 }

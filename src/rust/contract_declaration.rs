@@ -18,23 +18,22 @@
 //! - 2026-12-12T16:58:10Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): NEW. The
 //!   declaration the strict TypeScript check of a program that imports a contracted module reads beside it.
 //! - 2026-12-14T15:04:03Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the tests' contracts and exports are declared with `module_contract!` and `module_export!`, the only implementations of the now sealed traits, except `InnerHtml`, whose name `module_export!` refuses at `cargo check`: it implements the trait and its seal by hand, as only a bypass through `__private` could, so the refused-name half of its test is the backstop's; no assertion or expected value changes, and the function is unchanged.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): each export is read by `ExportSpec::member`, which `Namespace`'s spelling shares, so the function never refuses as `Unannotatable`: only a bypassed seal's backstop refuses (a name's identifier refusal, or `Data` for a signature naming a decoded record); the errors say so; the `Document` contract's test pins its declaration in place of the refusal, the `innerHTML` backstop asserts its identifier refusal, and a test of a bypassed signature naming a decoded record, appended last.
 
 /// The `.d.ts` text of the module whose namespace the contract `C` describes, ending with one newline.
 ///
 /// # Errors
 ///
-/// `Unannotatable`, naming `C`, when an export's parameter or result has no spelling, or its name is not a member
-/// name (`Namespace<C>` has no type then either, so `narrow` refuses the same contract).
+/// Only the refusal of an export whose seal was bypassed through `__private`, the backstop of that bypass
+/// (`ExportSpec::member`, which `Namespace<C>`'s spelling shares, so `narrow` refuses the same contract): the
+/// identifier area's refusal of a name that is not a member name, and `Data` for a signature that names a decoded record's
+/// interface, which no declaration file can spell. `module_export!` refuses both at `cargo check`, and every export it
+/// declares is spelled (the owner's ruling "Spell all (Recommended)").
 pub fn contract_declaration<C: crate::rust::module_contract::ModuleContract>()
 -> std::result::Result<std::string::String, crate::error::build_error::BuildError> {
-  let unannotatable = || crate::error::build_error::BuildError::Unannotatable {
-    ident: std::string::String::from(std::any::type_name::<C>()),
-  };
   let mut exports = std::vec::Vec::new();
   for spec in C::exports() {
-    let name = crate::domain::ts_module::member_name::MemberName::new(spec.name())
-      .map_err(|_| unannotatable())?;
-    exports.push((name, spec.ty().ok_or_else(unannotatable)?.clone()));
+    exports.push(spec.member()?);
   }
   let mut writer = crate::domain::ts_module::script_writer::ScriptWriter::new(
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -129,21 +128,21 @@ mod tests {
     }
   }
 
-  /// A contract whose one export takes a parameter with no spelling.
-  struct Unspelled;
+  /// A contract whose one export takes a `Document`.
+  struct Pages;
 
   crate::module_contract! {
-    impl ModuleContract for Unspelled {
+    impl ModuleContract for Pages {
       exports = [Open];
     }
   }
 
-  /// `open(a: Document): string`, whose parameter has no spelling.
+  /// `open(a: Document): string`.
   struct Open;
 
   crate::module_export! {
     impl ModuleExport for Open {
-      type Contract = Unspelled;
+      type Contract = Pages;
       type Signature = crate::rust::fn1::Fn1<crate::rust::document::Document, Text>;
       const NAME = "open";
     }
@@ -198,32 +197,89 @@ mod tests {
   }
 
   #[test]
-  fn an_export_with_no_spelling_or_a_refused_name_is_unannotatable() {
-    // Test: `Unspelled` (a `Document` parameter) and `Sink` (an export named `innerHTML`) are each `Unannotatable`,
-    // naming the contract.
-    // Justification: `Namespace<C>` has no type for either, so `narrow` refuses the contract; a declaration printed
-    // without the export would describe a module the program cannot use. `module_export!` refuses the name
-    // `innerHTML` at `cargo check`, so `Sink`'s half is the backstop of an export whose seal was bypassed through
-    // `__private`.
-    for (result, contract) in [
-      (
-        super::contract_declaration::<Unspelled>(),
-        std::any::type_name::<Unspelled>(),
-      ),
-      (
-        super::contract_declaration::<Sink>(),
-        std::any::type_name::<Sink>(),
-      ),
-    ] {
-      std::assert_eq!(
-        result,
-        std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(contract),
-        })
-      );
-    }
+  fn an_export_of_a_document_is_declared_and_a_refused_name_is_the_backstops() {
+    // Test: `Pages` (a `Document` parameter) declares `(a: Document) => string`; `Sink` (an export named `innerHTML`)
+    // is refused with the identifier area's refusal of that member name.
+    // Justification: every marker is spelled (the owner's ruling "Spell all (Recommended)"), so a contract of a
+    // `Document` parameter is declared as `narrow` asserts it; a declaration printed without the export would describe
+    // a module the program cannot use. `module_export!` refuses the name `innerHTML` at `cargo check`, so `Sink`'s
+    // half is the backstop of an export whose seal was bypassed through `__private`.
+    std::assert_eq!(
+      super::contract_declaration::<Pages>(),
+      std::result::Result::Ok(std::string::String::from(
+        "declare const typewright$export0: (a: Document) => string;\n\
+         export { typewright$export0 as open };\n"
+      ))
+    );
+    std::assert_eq!(
+      super::contract_declaration::<Sink>(),
+      std::result::Result::Err(
+        crate::domain::ts_module::member_name::MemberName::new("innerHTML")
+          .map(|_| ())
+          .map_err(crate::error::build_error::BuildError::from)
+          .unwrap_err()
+      )
+    );
   }
 
   // `InnerHtml`'s seal, written by hand as only a bypass through `__private` could: what lets it reach the backstop.
   impl crate::__private::module_export_seal::ModuleExportSeal for InnerHtml {}
+
+  // A decoded record, which only the script that declares it can spell.
+  #[cfg(feature = "serde-trace")]
+  crate::data_record! {
+    #[derive(serde::Deserialize, serde::Serialize)]
+    pub struct Sheet {
+      pub title: String,
+    }
+  }
+
+  /// A contract whose one export takes a decoded record.
+  #[cfg(feature = "serde-trace")]
+  struct Records;
+
+  #[cfg(feature = "serde-trace")]
+  crate::module_contract! {
+    impl ModuleContract for Records {
+      exports = [Keep];
+    }
+  }
+
+  /// `keep(a: Sheet): string`. `module_export!` refuses a signature that names a decoded record at `cargo check`, so
+  /// it implements the trait and its seal by hand, as a program could only through `__private`: what lets it reach
+  /// the backstop.
+  #[cfg(feature = "serde-trace")]
+  struct Keep;
+
+  #[cfg(feature = "serde-trace")]
+  impl crate::rust::module_export::ModuleExport for Keep {
+    type Contract = Records;
+    type Signature = crate::rust::fn1::Fn1<crate::rust::serde_trace::data::Data<Sheet>, Text>;
+    const NAME: &'static str = "keep";
+  }
+
+  #[cfg(feature = "serde-trace")]
+  impl crate::__private::module_export_seal::ModuleExportSeal for Keep {}
+
+  #[cfg(feature = "serde-trace")]
+  #[test]
+  fn an_export_that_names_a_decoded_record_is_the_backstops_data_refusal() {
+    // Test: `Records`, whose one export takes a `Data<Sheet>`, is refused as `Data` naming the export `keep`, and so
+    // is `narrow`'s namespace type of it.
+    // Justification: the record's interface is declared only inside a script, so a declaration file that named it
+    // would leave TypeScript a name it cannot find; `module_export!` refuses the signature at `cargo check`, so this
+    // is the backstop of an export whose seal was bypassed through `__private`.
+    let refused = std::result::Result::Err(crate::error::build_error::BuildError::Data {
+      rust: std::string::String::from("keep"),
+      reason: std::string::String::from(
+        "the export's signature names a decoded record's interface, which only the script that declares the record \
+         can spell: declare the export with `module_export!`, which refuses it",
+      ),
+    });
+    std::assert_eq!(super::contract_declaration::<Records>(), refused);
+    std::assert_eq!(
+      <crate::rust::namespace::Namespace<Records> as crate::rust::ty::Ty>::spelling().map(|_| ()),
+      refused.map(|_: std::string::String| ())
+    );
+  }
 }

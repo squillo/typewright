@@ -20,8 +20,8 @@ note: required by a bound in `ts_type`
    |
    | pub trait Ty: crate::rust::seal::Seal + 'static {
    |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Ty::ts_type`
-   |   /// The model's spelling of this type, or `None` when the model cannot spell it yet.
-   |   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType>;
+...
+   |   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
    |      ------- required by a bound in this associated function
 
 error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typewright::rust::non_null::NonNull` is not satisfied
@@ -31,7 +31,6 @@ error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typ
    |            ^^^^ the trait `typewright::rust::non_null::NonNull` is not implemented for `Nullable<typewright::rust::element::Element>`
    |
    = help: the following other types implement trait `typewright::rust::non_null::NonNull`:
-             AnyFunction
              Fn0<R>
              Fn1<A, R>
              Fn2<A, B, R>
@@ -39,6 +38,7 @@ error[E0277]: the trait bound `Nullable<typewright::rust::element::Element>: typ
              Fn4<A, B, C, D, R>
              Fn5<A, B, C, D, E, R>
              GlobalThis
+             Made<E>
            and $N others
    = note: required for `typewright::rust::dom::core::node_list_of::NodeListOf<Nullable<typewright::rust::element::Element>>` to implement `rust::seal::Seal`
 note: required by a bound in `ts_type`
@@ -46,6 +46,6 @@ note: required by a bound in `ts_type`
    |
    | pub trait Ty: crate::rust::seal::Seal + 'static {
    |               ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Ty::ts_type`
-   |   /// The model's spelling of this type, or `None` when the model cannot spell it yet.
-   |   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType>;
+...
+   |   fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
    |      ------- required by a bound in this associated function

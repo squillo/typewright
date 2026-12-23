@@ -4,7 +4,7 @@
 //! part of the surface. A marker is a type whose name is the naming rule's name for a lib type (`lib_names`); the
 //! language markers (`TsString`, `Nullable`, `Promise`, ..) name no lib.dom type and are not read as markers.
 //! What is read:
-//! - `impl Ty for M`: the marker `M` and the spelling its `ts_type` returns;
+//! - `impl Ty for M`: the marker `M` and the spelling its `spelling` returns;
 //! - `impl Extends<A> for M`: an edge of `M` (the reflexive blanket `impl<T> Extends<T> for T` is for `T`, which
 //!   names no lib type);
 //! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
@@ -24,6 +24,7 @@
 //! - 2026-11-28T20:57:53Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): keep methods restricted to an array out of the methods every value has.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through read hand surface.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a marker's spelling is read from `spelling`, the one required `Ty` item, and an impl without one is refused naming it; the test's markers give `spelling`, `EventTarget`'s through `LibClass`.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -129,18 +130,18 @@ pub fn read_hand_surface(
         (std::option::Option::Some(implemented), std::option::Option::Some(lib))
           if implemented.name == "Ty" =>
         {
-          let ts_type = functions(block)
-            .find(|function| function.sig.ident == "ts_type")
+          let spelling = functions(block)
+            .find(|function| function.sig.ident == "spelling")
             .ok_or_else(|| {
               refused(std::format!(
-                "`impl Ty for {}` has no `ts_type`",
+                "`impl Ty for {}` has no `spelling`",
                 subject.name
               ))
             })?;
           surface.markers.push(crate::hand_marker::HandMarker {
             name: subject.name.clone(),
             lib: lib.clone(),
-            spelling: crate::read_spelling::read_spelling(ts_type),
+            spelling: crate::read_spelling::read_spelling(spelling),
             extends: std::vec::Vec::new(),
             file: file.clone(),
           });
@@ -323,7 +324,7 @@ mod tests {
 
   const ELEMENT: &str = "
     pub enum Element {}
-    impl crate::rust::ty::Ty for Element { fn ts_type() -> Option<TsType> { Some(TsType::Dom(DomInterface::Element)) } }
+    impl crate::rust::ty::Ty for Element { fn spelling() -> Result<Spelling, E> { Ok(Spelling::plain(TsType::Dom(DomInterface::Element))) } }
     impl crate::rust::seal::Seal for Element {}
     impl crate::rust::extends::Extends<crate::rust::event_target::EventTarget> for Element {}
     impl<'s, I: crate::rust::extends::Extends<Element>> crate::rust::ex::Ex<'s, I> {
@@ -334,14 +335,14 @@ mod tests {
     impl<'s, T: Ty> std::clone::Clone for crate::rust::ex::Ex<'s, T> { fn clone(&self) -> Self { todo() } }
     impl<'s, T: Ty> crate::rust::var::Var<'s, T> { pub fn name(&self) -> &JsIdent { &self.name } }
     impl<'s, T> crate::rust::var::Var<'s, T, U> { pub fn two(&self) {} }
-    impl crate::rust::ty::Ty for TsString { fn ts_type() -> Option<TsType> { Some(TsType::String) } }
+    impl crate::rust::ty::Ty for TsString { fn spelling() -> Result<Spelling, E> { Ok(Spelling::plain(TsType::String)) } }
     impl<T: NonNull> Extends<T> for T {}
     #[cfg(test)]
     mod tests { impl crate::rust::event_key::EventKey for Unspelled { type Event = Event; const NAME: &'static str = \"x\"; } }
   ";
   const TARGET: &str = "
     pub enum EventTarget {}
-    impl crate::rust::ty::Ty for EventTarget { fn ts_type() -> Option<TsType> { None } }
+    impl crate::rust::ty::Ty for EventTarget { fn spelling() -> Result<Spelling, E> { Ok(Spelling::plain(TsType::Dom(DomInterface::Lib(LibClass::EventTarget)))) } }
     impl crate::rust::ex::Ex<'s, EventTarget> { const N: u8 = 1; }
   ";
   const KEYS: &str = "
@@ -365,7 +366,7 @@ mod tests {
 
   #[test]
   fn each_kind_of_item_is_read_into_its_place() {
-    // Test: two markers (one spelled, one not) with the edge attached to its marker, one member of an
+    // Test: two markers (one spelled by a table variant, one through `LibClass`) with the edge attached to its marker, one member of an
     // `Extends`-bounded impl, a key, the listener target, a two-variant table, and the methods of the impls for every
     // `Ex` and every `Var` (a trait impl's included) are read; a language marker, its impls, the reflexive blanket,
     // a consts-only impl, a `Seal` impl, an `Extends`-bounded impl's method as an every-value one, a two-argument
@@ -412,7 +413,7 @@ mod tests {
             (
               "EventTarget",
               "EventTarget",
-              &crate::hand_spelling::HandSpelling::Absent,
+              &crate::hand_spelling::HandSpelling::Lib(std::string::String::from("EventTarget")),
               std::vec::Vec::new(),
               "src/rust/event_target.rs"
             ),
@@ -502,7 +503,7 @@ mod tests {
 
   #[test]
   fn a_shape_the_reader_cannot_read_is_refused_naming_its_file() {
-    // Test: a file that does not parse, a `Ty` impl with no `ts_type`, an `Extends` with no argument, a key with no
+    // Test: a file that does not parse, a `Ty` impl with no `spelling`, an `Extends` with no argument, a key with no
     // `NAME` or no `Event`, a listener with no `target` and a second listener, an `Extends` for a marker with no `Ty`,
     // a member the member reader refuses, and a table variant missing from `text`, `is_node` or `has_class` are each
     // refused with their file.
@@ -515,7 +516,7 @@ mod tests {
       (std::vec![("a.rs", "fn")], "a.rs: does not parse"),
       (
         std::vec![("a.rs", "impl Ty for Element { fn other() {} }")],
-        "a.rs: `impl Ty for Element` has no `ts_type`",
+        "a.rs: `impl Ty for Element` has no `spelling`",
       ),
       (
         std::vec![("a.rs", "impl Extends for Element {}")],

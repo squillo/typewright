@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `set_of` annotates from `Ty::spelling` through `Block::annotation`, so it never refuses a type as `Unannotatable`; the errors say so; the test pins a set of functions' annotation in place of the refusal.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -11,7 +12,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///
   /// # Errors
   ///
-  /// `Unannotatable` when `T` has no spelling, `Redeclared` when `name` or `Set` is taken.
+  /// `Redeclared` when `name` or `Set` is taken, or when a class `T`'s spelling queries is; `T`'s spelling's own
+  /// refusal (a decoded record's trace). Every `T` is spelled (the owner's ruling "Spell all (Recommended)").
   pub fn set_of<T: crate::rust::ty::Ty>(
     &mut self,
     name: &(impl crate::rust::binding_name::BindingName + ?Sized),
@@ -19,12 +21,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
     crate::rust::var::Var<'s, crate::rust::ts_set::TsSet<T>>,
     crate::error::build_error::BuildError,
   > {
-    let annotation =
-      <crate::rust::ts_set::TsSet<T> as crate::rust::ty::Ty>::ts_type().ok_or_else(|| {
-        crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from(name.text()),
-        }
-      })?;
+    let spelling = <crate::rust::ts_set::TsSet<T> as crate::rust::ty::Ty>::spelling()?;
     let constructor = self
       .scope
       .ambient(crate::domain::ts_module::host_member::SET_CLASS)?;
@@ -33,6 +30,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
       std::vec::Vec::new(),
     );
     let (ident, id) = self.scope.declare(name)?;
+    let annotation = self.annotation(spelling)?;
     let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);
     self.push(
       crate::domain::ts_module::stmt::Stmt::Const { binding, init },
@@ -45,24 +43,29 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
 #[cfg(test)]
 mod tests {
   #[test]
-  fn a_set_of_an_unspelled_type_is_unannotatable_and_set_is_held() {
-    // Test: a set of a function type with no spelling is refused as `Unannotatable`; after a set is declared, a
-    // constant named `Set` is `Redeclared`.
-    // Justification: an unannotated `new Set()` is `Set<any>`, and a script's own `Set` would be what `new Set()`
-    // reads.
-    let refused = crate::rust::script::Script::iife(
+  fn a_set_of_functions_is_annotated_and_set_is_held() {
+    // Test: a set of a function type is annotated `Set<() => unknown>`; after a set is declared, a constant named
+    // `Set` is `Redeclared`.
+    // Justification: an unannotated `new Set()` is `Set<any>`, so the annotation is the set's whole type, and every
+    // marker is spelled (the owner's ruling "Spell all (Recommended)"); a script's own `Set` would be what
+    // `new Set()` reads.
+    let spelled = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       |b| {
-        b.set_of::<crate::rust::fn0::Fn0<crate::rust::unknown::Unknown>>("bad")?;
+        b.set_of::<crate::rust::fn0::Fn0<crate::rust::unknown::Unknown>>("handlers")?;
         std::result::Result::Ok(())
       },
     );
     std::assert_eq!(
-      refused.map(|_| ()),
-      std::result::Result::Err(crate::error::build_error::BuildError::Unannotatable {
-        ident: std::string::String::from("bad"),
-      })
+      spelled.map(
+        |module| crate::domain::compile_native::compile_native(&module)
+          .ts()
+          .to_owned()
+      ),
+      std::result::Result::Ok(std::string::String::from(
+        "(function () {\n  const handlers: Set<() => unknown> = new Set();\n})();\n"
+      ))
     );
     let held = crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,

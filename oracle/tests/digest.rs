@@ -67,6 +67,7 @@
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): four type rows, appended last: a qualified type name (`chrome.runtime.Port`, `a.B`, `a.b.C`) is `(ty qualified NAME NAME+)`, and one with type arguments is outside the grammar.
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the white-space literals `/\s+/g` and `/\s+/` digest their escaped pattern and their flags, none for the second, and a call's regex argument digests in place; the test, appended last.
 //! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): seven type rows, appended last: an import type with one name (`import('./bindings/Page').Page`), as an alias and as an annotation, is `(ty import STR NAME)` and not a qualified name; one with type arguments, import options, a dotted name or no name is outside the grammar.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): five type rows, appended last: a type query of one name (`typeof globalThis`, `typeof AbortSignal`, as a union member and as an array element) is `(ty typeof NAME)`, and a qualified one, or one with type arguments, is outside the grammar.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1828,6 +1829,41 @@ fn rows() -> std::vec::Vec<Row> {
       "(let (bind u (unsupported import-type)))",
       "import('./x')",
       "import('./x').B"
+    ),
+    ts(
+      "a type query of globalThis keeps typeof",
+      "let u: typeof globalThis;",
+      "(let (bind u (ty typeof globalThis)))",
+      "typeof globalThis",
+      "globalThis"
+    ),
+    ts(
+      "a type query of a class keeps its name",
+      "let u: typeof AbortSignal | null;",
+      "(let (bind u (ty union (ty typeof AbortSignal) (ty null))))",
+      "typeof AbortSignal",
+      "typeof AbortController"
+    ),
+    ts(
+      "an array of a type query is an array of the class",
+      "let u: typeof AbortSignal[];",
+      "(let (bind u (ty array (ty typeof AbortSignal))))",
+      "typeof AbortSignal[]",
+      "typeof AbortSignal"
+    ),
+    ts(
+      "a qualified type query is outside the grammar",
+      "let u: typeof a.B;",
+      "(let (bind u (unsupported type-query)))",
+      "typeof a.B",
+      "typeof B"
+    ),
+    ts(
+      "a type query with type arguments is outside the grammar",
+      "let u: typeof f<number>;",
+      "(let (bind u (unsupported type-query)))",
+      "typeof f<number>",
+      "typeof f"
     ),
   ]
 }

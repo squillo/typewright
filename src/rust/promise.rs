@@ -1,7 +1,8 @@
 //! `Promise<T>`: TypeScript's `Promise<T>`, and its one handled-rejection form.
 //!
-//! `ts_type` is `Promise<T>` when `T` has a spelling and `None` when it has none (the owner's ruling "Spell it"), so a
-//! promise is annotated exactly when its value can be. `then` is offered for `Promise<T>` when `T` is already settled, with a
+//! `ts_type` is `Promise<T>` of `T`'s spelling (the owner's ruling "Spell it"); every value is spelled (the owner's
+//! ruling "Spell all (Recommended)"), and a promise of a decoded record is spelled by `spelling`, with the record's
+//! declarations. `then` is offered for `Promise<T>` when `T` is already settled, with a
 //! `(value: T) => void` handler only (the owner's ruling "Exact `then`"); its result is exactly `Promise<void>`, the
 //! promise `catch` is offered on. `catch` is offered for `Promise<void>` with a `() => void` handler only, the form
 //! whose result type is exactly `Promise<void>`. A wider `then` or `catch` needs a value-returning arrow or a union
@@ -14,6 +15,8 @@
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) Promise spelling and `then`, on the owner's rulings "Spell it" and "Exact `then`"): `ts_type` spells `Promise<T>` from `T`'s spelling; `then`, appended LAST; the spelling test is re-pinned by the first ruling and renamed for what it now pins; the `then` tests, appended LAST.
 //! - 2026-11-29T17:38:20Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Require the fulfilment parameter to equal the adopted value.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `Promise<T>` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; the doc says every value is spelled; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins `Promise<EventTarget>` in place of `None`, and the test is renamed for what it pins.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `Promise<T>`.
 #[derive(Debug)]
@@ -22,9 +25,14 @@ pub struct Promise<T>(std::marker::PhantomData<fn() -> T>);
 impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for Promise<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for Promise<T> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(
+      <T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::promise),
+    )
   }
+
+  const LOCAL: bool = <T as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<T: crate::rust::ty::Ty> crate::rust::non_null::NonNull for Promise<T> {}
@@ -64,13 +72,12 @@ impl<'s, T: crate::rust::awaited::Awaited<Value = T>> crate::rust::ex::Ex<'s, Pr
 #[cfg(test)]
 mod tests {
   #[test]
-  fn a_promise_spells_its_value_type_and_an_unspelled_value_spells_nothing() {
-    // Test: `Promise<TsVoid>` spells `Promise<void>` and `Promise<TsNumber>` `Promise<number>`; `Promise<EventTarget>`,
-    // whose value has no spelling, reports none.
+  fn a_promise_spells_its_value_type() {
+    // Test: `Promise<TsVoid>` spells `Promise<void>`, `Promise<TsNumber>` `Promise<number>` and `Promise<EventTarget>`
+    // `Promise<EventTarget>`.
     // Justification: an annotation is always derived, never guessed. A promise is spelled from its value's spelling
-    // (the owner's ruling "Spell it"), so a promise of a type the model cannot spell must still read `None`, and declaring
-    // a parameter of it must still fail as `Unannotatable`. A marker that claimed a spelling would print a type
-    // TypeScript never checked.
+    // (the owner's ruling "Spell it"), and every value is spelled (the owner's ruling "Spell all (Recommended)"). A
+    // marker that claimed another spelling would print a type TypeScript never checked.
     std::assert_eq!(
       <super::Promise<crate::rust::ts_void::TsVoid> as crate::rust::ty::Ty>::ts_type(),
       std::option::Option::Some(crate::domain::ts_module::types::TsType::promise(
@@ -85,7 +92,13 @@ mod tests {
     );
     std::assert_eq!(
       <super::Promise<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::promise(
+        crate::domain::ts_module::types::TsType::Dom(
+          crate::domain::ts_module::dom_interface::DomInterface::Lib(
+            crate::domain::ts_module::lib_class::LibClass::EventTarget,
+          ),
+        )
+      ))
     );
   }
 

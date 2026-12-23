@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-29T03:00:49Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): its unions of a primitive and a named DOM type, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
 
 /// The DOM's `AnimationPlaybackEvent`.
 #[derive(Debug)]
@@ -13,10 +14,13 @@ pub enum AnimationPlaybackEvent {}
 impl crate::rust::seal::Seal for AnimationPlaybackEvent {}
 
 impl crate::rust::ty::Ty for AnimationPlaybackEvent {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::AnimationPlaybackEvent,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::AnimationPlaybackEvent,
+        ),
       ),
     ))
   }
@@ -27,11 +31,9 @@ impl crate::rust::non_null::NonNull for AnimationPlaybackEvent {}
 impl crate::rust::extends::Extends<crate::rust::event::Event> for AnimationPlaybackEvent {}
 
 impl crate::rust::instance_class::InstanceClass for AnimationPlaybackEvent {
-  fn class_read() -> crate::domain::ts_module::expr::Expr {
-    crate::domain::ts_module::expr::Expr::dom_class(
-      crate::domain::ts_module::dom_interface::DomInterface::Lib(
-        crate::domain::ts_module::lib_class::LibClass::AnimationPlaybackEvent,
-      ),
+  fn interface() -> crate::domain::ts_module::dom_interface::DomInterface {
+    crate::domain::ts_module::dom_interface::DomInterface::Lib(
+      crate::domain::ts_module::lib_class::LibClass::AnimationPlaybackEvent,
     )
   }
 }

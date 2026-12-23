@@ -16,6 +16,8 @@
 //! - 2026-12-01T15:49:21Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the harness's reflected ARIA list (`harness/src/dom/aria_reflected.rs`, read through `crate_root`) is exactly lib.dom's `ARIAMixin` `string | null` properties in order; the test, appended LAST.
 //! - 2026-12-01T18:15:32Z @AI(typewright-v1 tour gap G9, on the owner's ruling "Typed list recursion (Recommended)"): a test, appended last: `NodeListOf` and `HTMLCollectionOf` each declare `[Symbol.iterator]()` yielding their own type parameter, the parameter `src/rust/iterable.rs` gives each as its `Item`, and a widened iterator, made in memory, is refused.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): Document and EventTarget are spelled through `LibClass`, so their two `no-spelling` entries left the ledger: 140 facts agree (was 138) and the kinds lose `no-spelling`; the break of Document's spelling is now to the lib class `Window`, an unledgered disagreement, and the three ledger breaks use the first entry left, `ancestors of Document`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the `no-spelling` kind is gone with every marker's `None`, so the main test says so and the stale entry claims `ancestors-subset`; Document's break reads its `spelling`, one level deeper inside `Spelling::plain`.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -69,9 +71,11 @@ fn check(
 #[test]
 fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
   // Test: over the seven hand markers (21 members, 5 event keys, the 10-variant DomInterface table), the check
-  // compares 160 facts (including the ten hand element answers); 138 agree exactly and the 22 that differ are exactly the ledger's entries, each of a kind
-  // the check proved: 2 no-spelling, 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3
-  // event-supertype. That corrects the study's count of 7 (the ledger's header maps them).
+  // compares 160 facts (including the ten hand element answers); 140 agree exactly and the 20 that differ are exactly the ledger's entries, each of a kind
+  // the check proved: 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3 event-supertype.
+  // Document and EventTarget are spelled through `LibClass` (the owner's ruling "Spell all (Recommended)"), so their
+  // spellings agree, and every marker gives its spelling (the owner's ruling "Make it total (Recommended)"), so no
+  // `no-spelling` kind is left. That corrects the study's count of 7 (the ledger's header maps them).
   // Justification: this is step (a)'s proof that each hand marker is a sound narrowing of the file; a count that
   // moved means a fact was added, lost or reclassified, and the ledger must say which.
   let declarations = lib_dom("lib.dom.d.ts");
@@ -135,7 +139,7 @@ fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
       .iter()
       .filter(|finding| finding.agrees)
       .count(),
-    138
+    140
   );
   let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(LEDGER) {
     std::result::Result::Ok(ledger) => ledger,
@@ -150,7 +154,6 @@ fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
     std::collections::BTreeMap::from([
       ("ancestors-subset", 5),
       ("event-supertype", 3),
-      ("no-spelling", 2),
       ("owner-subtype", 10),
       ("parameter-subtype", 1),
       ("redeclared", 1),
@@ -188,7 +191,7 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
   // - Ended delivering MouseEvent (a subtype): no kind excuses it;
   // - `button` reading `buttons`: the name no longer folds;
   // - HtmlElement extending MouseEvent: not an ancestor;
-  // - `DomInterface::Response` spelt `Request`, and Document spelt as Element;
+  // - `DomInterface::Response` spelt `Request`, and Document spelt as the lib class `Window`;
   // - the ledger with a kind the check cannot prove, a blank reason, a duplicated entry, and an entry for a fact that
   //   agrees.
   // Justification: the check is only worth its pass if a hand marker that changes without its ledger, or a ledger
@@ -305,14 +308,14 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
       &broken(
         &sources,
         "src/rust/document.rs",
-        "std::option::Option::None",
-        "std::option::Option::Some(crate::domain::ts_module::types::TsType::Dom(crate::domain::ts_module::dom_interface::DomInterface::Element))",
+        "lib_class::LibClass::Document,\n        ),\n      ),\n    ))",
+        "lib_class::LibClass::Window,\n        ),\n      ),\n    ))",
       ),
       LEDGER,
     ),
-    "`spelling of Document`: the ledger pins `none` against `DomInterface::Document`, but the hand now says `DomInterface::Element` and the file `DomInterface::Document`",
+    "`spelling of Document`: the hand says `DomInterface::Lib(LibClass::Window)` and the file says `DomInterface::Lib(LibClass::Document)`, and no ledger entry names it",
   );
-  let first = "[[deviation]]\nfact = \"spelling of Document\"";
+  let first = "[[deviation]]\nfact = \"ancestors of Document\"";
   std::assert_eq!(LEDGER.matches(first).count(), 1);
   let start = LEDGER.find(first).unwrap_or_default();
   let entry = &LEDGER[start
@@ -326,23 +329,23 @@ fn breaking_a_hand_marker_or_the_ledger_fails_the_check() {
   fails_with(
     failures(
       &sources,
-      &LEDGER.replacen("kind = \"no-spelling\"", "kind = \"owner-subtype\"", 1),
+      &LEDGER.replacen("kind = \"ancestors-subset\"", "kind = \"owner-subtype\"", 1),
     ),
-    "`spelling of Document`: the ledger calls it owner-subtype, which the check cannot prove (it proves: no-spelling)",
+    "`ancestors of Document`: the ledger calls it owner-subtype, which the check cannot prove (it proves: ancestors-subset)",
   );
   fails_with(
     failures(&sources, &LEDGER.replacen(entry, &blank, 1)),
-    "`spelling of Document`: the ledger entry gives no reason",
+    "`ancestors of Document`: the ledger entry gives no reason",
   );
   fails_with(
     failures(&sources, &std::format!("{LEDGER}\n{entry}\n")),
-    "`spelling of Document`: the ledger names it twice",
+    "`ancestors of Document`: the ledger names it twice",
   );
   fails_with(
     failures(
       &sources,
       &std::format!(
-        "{LEDGER}\n[[deviation]]\nfact = \"spelling of Element\"\nkind = \"no-spelling\"\nhand = \"DomInterface::Element\"\nlib = \"DomInterface::Element\"\nreason = \"r\"\n"
+        "{LEDGER}\n[[deviation]]\nfact = \"spelling of Element\"\nkind = \"ancestors-subset\"\nhand = \"DomInterface::Element\"\nlib = \"DomInterface::Element\"\nreason = \"r\"\n"
       ),
     ),
     "`spelling of Element`: the ledger names a fact that agrees or does not exist",

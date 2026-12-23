@@ -77,6 +77,7 @@
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `Expr::DynamicImportComputed` arm, appended last: the specifier is audited as the expression it is, and one that is a string literal naming a Node.js built-in is `NodeModule`; a test, appended last.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` needs no capability (G24); `TsType::FunctionWithRest` is judged by its parameters, its rest's element and its result, as `FunctionOf` is by its parameters and result (G25); a test, appended last.
 //! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import`, appended last, needs no capability: it names a type another module exports and is erased from the JavaScript, as `Named` is.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TsType::TypeofGlobalThis` needs no capability, and `TsType::TypeofClass` is judged as the class's `Dom` type is, by its interface (a class a worker lacks is refused there); a test, appended last.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -1026,6 +1027,12 @@ pub(crate) fn ty<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       ty(returns, environment)
     }
     crate::domain::ts_module::types::TsType::Import { .. } => std::result::Result::Ok(()),
+    crate::domain::ts_module::types::TsType::TypeofGlobalThis => std::result::Result::Ok(()),
+    crate::domain::ts_module::types::TsType::TypeofClass(interface) => host_type(
+      environment,
+      V::interface_text(interface),
+      V::interface_in_worker(interface),
+    ),
   }
 }
 
@@ -2507,5 +2514,40 @@ mod tests {
         "{environment}"
       );
     }
+  }
+
+  #[test]
+  fn a_type_query_is_judged_by_the_class_it_names() {
+    // Test: a binding typed `typeof globalThis` is read in a service worker, a worker and a page; one typed
+    // `typeof HTMLDivElement` is refused in a service worker naming `HTMLDivElement` and read in a page; one typed
+    // `typeof Event` is read in a service worker, since a worker has that class.
+    // Justification: `typeof C` names the class `C` exactly as its `instanceof` read does, so it needs what the class
+    // needs; `globalThis` is every environment's, so its query needs nothing.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let typed = |ty| Stmt::Let {
+      binding: crate::domain::ts_module::binding::Binding::typed(name("found"), ty),
+      init: std::option::Option::None,
+    };
+    let div = typed(Ty::TypeofClass(
+      crate::domain::ts_module::dom_interface::DomInterface::Lib(
+        crate::domain::ts_module::lib_class::LibClass::HtmlDivElement,
+      ),
+    ));
+    let event = typed(Ty::TypeofClass(
+      crate::domain::ts_module::dom_interface::DomInterface::Event,
+    ));
+    let worker = Environment::ServiceWorker;
+    for environment in [worker, Environment::Worker, Environment::Page] {
+      std::assert_eq!(
+        audited(std::vec![typed(Ty::TypeofGlobalThis)], environment),
+        OK
+      );
+    }
+    std::assert_eq!(
+      audited(std::vec![div.clone()], worker),
+      host_type(worker, "HTMLDivElement")
+    );
+    std::assert_eq!(audited(std::vec![div], Environment::Page), OK);
+    std::assert_eq!(audited(std::vec![event], worker), OK);
   }
 }

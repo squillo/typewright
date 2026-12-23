@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a collection's `Ty` gives `spelling`, the element's spelling as the model's checked collection of it, in place of a `ts_type` that dropped the model's refusal; its file gains the revision line that says so.
 
 /// Renders the checked generic head, its base edge and its declared members.
 pub fn render_generic_marker(
@@ -68,6 +69,7 @@ pub fn render_generic_marker(
 //!
 //! Revision History
 //! - 2026-11-29T19:21:47Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW, generated.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the element's spelling as the model's checked collection of it, whose refusal is the spelling's, generated.
 
 /// A DOM collection of the exact element type `{parameter}`.
 #[derive(Debug)]
@@ -75,8 +77,8 @@ pub struct {rust}<{parameter}>(std::marker::PhantomData<fn() -> {parameter}>);
 
 impl<{bounded}> crate::rust::seal::Seal for {marker} {{}}
 impl<{bounded}> crate::rust::ty::Ty for {marker} {{
- fn ts_type() -> Option<crate::domain::ts_module::types::TsType> {{
-   {parameter}::ts_type().and_then(|element| crate::domain::ts_module::types::TsType::dom_of(crate::domain::ts_module::lib_generic::LibGeneric::{rust},std::vec![element]).ok())
+ fn spelling() -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {{
+   {parameter}::spelling()?.try_map(|element| std::result::Result::Ok(crate::domain::ts_module::types::TsType::dom_of(crate::domain::ts_module::lib_generic::LibGeneric::{rust},std::vec![element])?))
  }}
 }}
 impl<{bounded}> crate::rust::non_null::NonNull for {marker} {{}}

@@ -10,6 +10,7 @@
 //! - 2026-12-05T02:11:44Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:53:42Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `ts_type` spells `chrome.runtime.Port` (`TsType::Qualified`), so a port can be an arrow parameter and sit in a map, array or record; `NonNull`, appended last, so a map's `get` of one is guarded; a test, appended last.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: `chrome.runtime.Port`, whose names a refusal propagates.
 
 /// A long-lived connection to another part of the extension.
 #[derive(Debug)]
@@ -18,17 +19,19 @@ pub enum RuntimePort {}
 impl crate::rust::seal::Seal for RuntimePort {}
 
 impl crate::rust::ty::Ty for RuntimePort {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).ok();
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    let ident = crate::domain::js_literal::js_ident::JsIdent::new;
     let chrome = crate::domain::ts_module::type_name::TypeName::new(ident(
       crate::domain::ts_module::host_member::CHROME,
-    )?)
-    .ok()?;
+    )?)?;
     let runtime = ident(crate::domain::ts_module::host_member::RUNTIME)?;
     let port = ident("Port")?;
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Qualified(
-      crate::domain::ts_module::qualified_type_name::QualifiedTypeName::new(chrome, runtime)
-        .member(port),
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Qualified(
+        crate::domain::ts_module::qualified_type_name::QualifiedTypeName::new(chrome, runtime)
+          .member(port),
+      ),
     ))
   }
 }

@@ -37,6 +37,7 @@
 //! - 2026-12-10T02:53:19Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` prints its namespace and each member joined by `.` (`chrome.runtime.Port`), never grouped; a byte pin, appended last; no existing byte changes.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` prints `never` (G24); `TsType::FunctionWithRest` prints `(a: A, ...rest: E[]) => R` (G25) through `print_function`, the one function-type printer `FunctionOf` now calls too, and writes its rest's `E[]` through `print_array_of`, the one array printer `ArrayOf` now calls too, so `E` is grouped exactly as an array element is; `is_function` holds both function variants, so a function with a rest is grouped wherever a function type is. `print_array_of` and `print_function`, NEW, appended last; no existing byte changes.
 //! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import` prints `import('specifier').Name`, the specifier through the one string encoder, never grouped; a byte pin, appended last; no existing byte changes.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TsType::TypeofGlobalThis` prints `typeof globalThis` and `TsType::TypeofClass` `typeof C`, the class's name from the vocabulary's `interface_text`, the table its class read prints from; a type query is a primary type, so neither is grouped (`typeof C[]` is an array of the class); no existing byte changes; a test, appended last.
 
 /// Writes `ty`'s TypeScript syntax.
 pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -177,6 +178,16 @@ pub(crate) fn print_type<V: crate::domain::ts_module::vocabulary::Vocabulary>(
       writer.token(crate::domain::ts_module::token::Token::CloseParen);
       writer.token(crate::domain::ts_module::token::Token::Dot);
       writer.ident(exported);
+    }
+    crate::domain::ts_module::types::TsType::TypeofGlobalThis => {
+      writer.token(crate::domain::ts_module::token::Token::TypeOf);
+      writer.space();
+      writer.fixed("globalThis");
+    }
+    crate::domain::ts_module::types::TsType::TypeofClass(interface) => {
+      writer.token(crate::domain::ts_module::token::Token::TypeOf);
+      writer.space();
+      writer.fixed(V::interface_text(interface));
     }
   }
 }
@@ -780,5 +791,43 @@ mod tests {
       typed(&Ty::function(std::vec![(ident("page"), page)], Ty::Void)),
       "(page: import('./bindings/Page').Page) => void"
     );
+  }
+
+  #[test]
+  fn a_type_query_prints_typeof_and_its_name_ungrouped() {
+    // Test: `TypeofGlobalThis` prints `typeof globalThis` and `TypeofClass(AbortSignal)` `typeof AbortSignal`; each
+    // prints ungrouped as a union member, an array element, a readonly array element, a parameter and a type argument.
+    // Justification: a type query is a primary type, so `typeof C[]` is an array of the class and `typeof C | null`
+    // a union with it; a group would be noise, and a missing `typeof` would name the instance type, not the class.
+    type Ty = crate::domain::ts_module::types::TsType;
+    let ident = |text: &str| crate::domain::js_literal::js_ident::JsIdent::new(text).unwrap();
+    for (ty, text) in [
+      (Ty::TypeofGlobalThis, "typeof globalThis"),
+      (
+        Ty::TypeofClass(crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::AbortSignal,
+        )),
+        "typeof AbortSignal",
+      ),
+    ] {
+      assert_eq!(typed(&ty), text);
+      assert_eq!(typed(&ty.clone().or_null()), std::format!("{text} | null"));
+      assert_eq!(typed(&Ty::array(ty.clone())), std::format!("{text}[]"));
+      assert_eq!(
+        typed(&Ty::readonly_array(ty.clone())),
+        std::format!("readonly {text}[]")
+      );
+      assert_eq!(
+        typed(&Ty::function(
+          std::vec![(ident("of"), ty.clone())],
+          Ty::Void
+        )),
+        std::format!("(of: {text}) => void")
+      );
+      assert_eq!(
+        typed(&Ty::record(ty)),
+        std::format!("Record< string, {text}>")
+      );
+    }
   }
 }

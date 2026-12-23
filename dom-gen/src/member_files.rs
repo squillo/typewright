@@ -96,6 +96,7 @@
 //! - 2026-11-29T21:38:41Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): each generated class's overloaded constructor, by supplied width, into `MemberCode::constructors`, apart from every earlier view.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): a concrete hand marker (`element_models`) ends its members file with its `ContentModel` impl, out of every earlier view, and the file carries the `content_model_line`, last; its test, appended LAST; this replaces the text door's earlier `PlainTextElement` impl.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the tests' markers are spelled `Other`, as `Absent` is gone.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -804,7 +805,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("HandMarker"),
         lib: std::string::String::from("Hand"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/hand.rs"),
       }],
@@ -899,7 +900,7 @@ mod tests {
     let hand = |lib: &str, extends: &[&str]| crate::hand_marker::HandMarker {
       name: std::format!("{lib}Marker"),
       lib: std::string::String::from(lib),
-      spelling: crate::hand_spelling::HandSpelling::Absent,
+      spelling: crate::hand_spelling::HandSpelling::Other,
       extends: extends
         .iter()
         .map(|rust| std::string::String::from(*rust))
@@ -1013,7 +1014,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("HandMarker"),
         lib: std::string::String::from("Hand"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/hand.rs"),
       }],
@@ -1138,7 +1139,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("HandMarker"),
         lib: std::string::String::from("Hand"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/hand.rs"),
       }],
@@ -1280,7 +1281,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("HandMarker"),
         lib: std::string::String::from("Hand"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/hand.rs"),
       }],
@@ -1461,7 +1462,7 @@ mod tests {
     let hand = |name: &str, file: &str| crate::hand_marker::HandMarker {
       name: std::string::String::from(name),
       lib: std::string::String::from(name),
-      spelling: crate::hand_spelling::HandSpelling::Absent,
+      spelling: crate::hand_spelling::HandSpelling::Other,
       extends: std::vec::Vec::new(),
       file: std::string::String::from(file),
     };
@@ -1634,7 +1635,7 @@ mod tests {
       markers: std::vec![crate::hand_marker::HandMarker {
         name: std::string::String::from("HMarker"),
         lib: std::string::String::from("H"),
-        spelling: crate::hand_spelling::HandSpelling::Absent,
+        spelling: crate::hand_spelling::HandSpelling::Other,
         extends: std::vec::Vec::new(),
         file: std::string::String::from("src/rust/h.rs"),
       }],
@@ -2105,7 +2106,7 @@ declare var Hand: {
     let hand = |name: &str, lib: &str, file: &str| crate::hand_marker::HandMarker {
       name: std::string::String::from(name),
       lib: std::string::String::from(lib),
-      spelling: crate::hand_spelling::HandSpelling::Absent,
+      spelling: crate::hand_spelling::HandSpelling::Other,
       extends: std::vec::Vec::new(),
       file: std::string::String::from(file),
     };

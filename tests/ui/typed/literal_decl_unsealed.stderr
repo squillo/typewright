@@ -1,0 +1,22 @@
+error[E0277]: `Mode` is not a literal set declared with `typewright::literal_enum!`
+  --> tests/ui/typed/literal_decl_unsealed.rs:12:54
+   |
+12 | impl typewright::rust::literal_decl::LiteralDecl for Mode {
+   |                                                      ^^^^ `LiteralDecl` is sealed
+   |
+help: the trait `typewright::__private::literal_decl_seal::LiteralDeclSeal` is not implemented for `Mode`
+  --> tests/ui/typed/literal_decl_unsealed.rs:8:1
+   |
+ 8 | enum Mode {
+   | ^^^^^^^^^
+   = note: `typewright::literal_enum!` is the only implementation of `LiteralDecl`: it writes the enum, its texts and their order from one list of variants
+note: required by a bound in `LiteralDecl`
+  --> src/rust/literal_decl.rs
+   |
+   | pub trait LiteralDecl:
+   |           ----------- required by a bound in this trait
+   |   crate::__private::literal_decl_seal::LiteralDeclSeal + Copy + 'static
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `LiteralDecl`
+   = note: `LiteralDecl` is a "sealed trait", because to implement it you also need to implement `typewright::__private::literal_decl_seal::LiteralDeclSeal`, which is not accessible; this is usually done to force you to use one of the provided types that already implement it
+   = help: the following type implements the trait:
+             typewright::examples::verb::Verb

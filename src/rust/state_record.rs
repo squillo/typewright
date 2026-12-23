@@ -39,6 +39,7 @@
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T14:01:25Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the expansion also implements `__private::state_decl_seal::StateDeclSeal`, appended last, so the macro is the only implementation of the now sealed `StateDecl`; the documentation says so.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the expansion writes `StateDecl::LOCAL`, appended last in its impl, from the fields' types, so `module_export!` sees a record that holds a decoded record.
 
 /// Writes a state record's struct, its `StateDecl` implementation and the trait's seal; see the module documentation.
 #[macro_export]
@@ -89,6 +90,8 @@ macro_rules! state_record {
           $( $field: $crate::rust::state_field::StateField::of::<$name>(object, ::std::stringify!($field))?, )+
         })
       }
+
+      const LOCAL: bool = false $( || <$ty as $crate::rust::ty::Ty>::LOCAL )+;
     }
 
     // Unlisted in diagnostics: an unsealed impl's error names the macro, not the types that used it.

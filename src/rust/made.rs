@@ -9,6 +9,8 @@
 //! Revision History
 //! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling` and `LOCAL`, the made value's, appended last.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// An element this script built, of marker `E`.
 pub struct Made<E>(std::marker::PhantomData<fn() -> E>);
@@ -16,9 +18,12 @@ pub struct Made<E>(std::marker::PhantomData<fn() -> E>);
 impl<E: crate::rust::ty::Ty> crate::rust::seal::Seal for Made<E> {}
 
 impl<E: crate::rust::ty::Ty> crate::rust::ty::Ty for Made<E> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    E::ts_type()
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    E::spelling()
   }
+
+  const LOCAL: bool = E::LOCAL;
 }
 
 impl<E: crate::rust::ty::Ty> crate::rust::non_null::NonNull for Made<E> {}

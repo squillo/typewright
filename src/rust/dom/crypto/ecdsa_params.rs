@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): NEW, generated. Its required algorithm identifier maps.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
 
 /// The DOM's `EcdsaParams`.
 #[derive(Debug)]
@@ -13,9 +14,12 @@ pub enum EcdsaParams {}
 impl crate::rust::seal::Seal for EcdsaParams {}
 
 impl crate::rust::ty::Ty for EcdsaParams {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::Lib(
-      crate::domain::ts_module::lib_type::LibType::EcdsaParams,
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+      crate::domain::ts_module::types::TsType::Lib(
+        crate::domain::ts_module::lib_type::LibType::EcdsaParams,
+      ),
     ))
   }
 }

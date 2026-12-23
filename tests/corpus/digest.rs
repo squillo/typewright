@@ -55,6 +55,7 @@
 //!           | (ty readonlyarray TYPE)                             `readonly T[]`
 //!           | (ty qualified NAME NAME+)                           `a.b.C`: the namespace, then each member in order
 //!           | (ty import STR NAME)                                `import('STR').NAME`: the specifier, then the name read
+//!           | (ty typeof NAME)                                    `typeof globalThis`, `typeof C`: the name queried
 //! NUM      := NaN | 0x followed by the 16 hex digits of the f64's IEEE-754 bits (so 0 and -0 differ)
 //! STR      := " ... " where `"` and `\` are escaped with a backslash and every char below U+0020 or above
 //!             U+007E is written \u{hex} (lowercase hex, no padding)
@@ -138,6 +139,7 @@
 //! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `TsType::Qualified` is `(ty qualified NAME NAME+)`, the namespace then each member, a new grammar node the oracle's walker restates; no existing node changes.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` is `(ty never)` (G24), and `TsType::FunctionWithRest` is `(ty fn (params (bind NAME TYPE)* (rest (bind NAME (ty array TYPE)))) (returns TYPE))`, the rest last inside the parameters with its array type (G25); new grammar nodes, no existing node changes.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import` is `(ty import STR NAME)`, the specifier then the name read from it, a new grammar node the oracle's walker restates; no existing node changes.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TsType::TypeofGlobalThis` is `(ty typeof globalThis)` and `TsType::TypeofClass` `(ty typeof NAME)`, the class's name, a new grammar node the oracle's walker restates; no existing node changes.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -1499,6 +1501,12 @@ fn ty(annotation: &typewright::domain::ts_module::types::TsType, out: &mut Strin
       out.push(' ');
       out.push_str(imported.as_str());
       out.push(')');
+    }
+    typewright::domain::ts_module::types::TsType::TypeofGlobalThis => {
+      out.push_str("(ty typeof globalThis)");
+    }
+    typewright::domain::ts_module::types::TsType::TypeofClass(interface) => {
+      out.push_str(&std::format!("(ty typeof {})", interface.text()));
     }
   }
 }

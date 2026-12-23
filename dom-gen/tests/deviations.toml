@@ -12,35 +12,21 @@
 #   - `owner-subtype`: the member sits on a descendant of the interface that declares it;
 #   - `ancestors-subset`: the marker extends some of the file's ancestors, not all;
 #   - `redeclared`: as `owner-subtype`, with an identical hand member on the hand ancestor that names the declarer;
-#   - `no-spelling`: the marker's `ts_type` is `None`;
 # - gives a `reason`.
 # An entry for a fact that agrees, or that the check does not have, is stale and fails the check too.
 #
-# The study (plan §0.2) counted 7 deviations. As facts they are 11 entries here: Click, TransitionEnd and
+# The study (plan §0.2) counted 7 deviations. As facts they were 11 entries here: Click, TransitionEnd and
 # TransitionCancel; `contains` (its owner and its parameter); Element's ancestors; `play` and `pause`; MouseEvent's
-# `target`; and the two spellings. The check finds 11 more, and the study's list did not name them:
+# `target`; and the two spellings, `no-spelling` for Document and EventTarget, which went when every marker was
+# spelled (the owner's ruling "Spell all (Recommended)", 0.2.0 Phase C C): both are `DomInterface::Lib(LibClass::_)`
+# now, so 9 remain. The kind went too when every marker had to give its spelling (the owner's ruling "Make it total
+# (Recommended)"). The check finds 11 more, and the study's list did not name them:
 # - `set_muted` and `set_current_time`, which sit on HTMLMediaElement as `play` and `pause` do;
 # - `focus` (on the HTMLOrSVGElement mixin) and `query_selector` (on the ParentNode mixin);
 # - the three DocumentOrShadowRoot reads on Document;
 # - the ancestor subsets of HtmlElement, HtmlVideoElement, MouseEvent and Document.
 # The ancestors are compared with the file's full closure, mixins included, and an owner is the nearest interface
 # that declares the member. Both are written in TypeScript as `extends`, so the check treats a mixin as an interface.
-
-# no-spelling: the two markers whose `ts_type` is `None`.
-
-[[deviation]]
-fact = "spelling of Document"
-kind = "no-spelling"
-hand = "none"
-lib = "DomInterface::Document"
-reason = "The core's DomInterface has no Document variant. A Document value is only ever the typed `document` global, never written in an annotation, and a binding that would need one is refused as Unannotatable."
-
-[[deviation]]
-fact = "spelling of EventTarget"
-kind = "no-spelling"
-hand = "none"
-lib = "DomInterface::EventTarget"
-reason = "EventTarget is the Extends root of Element and Document and the target type of Event::target. It has no DomInterface variant, so a binding that would annotate it is refused as Unannotatable rather than spelled."
 
 # ancestors-subset: each marker extends only the ancestors that have a hand marker.
 

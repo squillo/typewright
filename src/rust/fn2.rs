@@ -1,13 +1,17 @@
 //! `Fn2<A, B, R>`: a function of two parameters of types `A` and `B`, returning `R`.
 //!
-//! `ts_type` is `None`, as for `Fn0` (the model has no function type): an arrow's annotations are derived from its
-//! parameter types and `R`, not from this. A generated member that takes or returns a function of two parameters
-//! names this marker, and only that exact type passes (the owner's ruling "Exact type only").
+//! It is spelled `(a: A, b: B) => R` (`TsType::FunctionOf`, its parameters named by place as an export's signature
+//! names them; the owner's ruling "Spell all (Recommended)"), so a record, a map, a parameter or a constant of it is
+//! annotated; an arrow's own annotations are derived from its parameter types and `R`, not from this. A generated
+//! member that takes or returns a function of two parameters names this marker, and only that exact type passes (the
+//! owner's ruling "Exact type only").
 //!
 //! Revision History
 //! - 2026-11-22T22:10:42Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T02:51:32Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `call2`, appended last: call a function of two parameters with its exact parameter types.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `(a: A, b: B) => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// A function of two parameters of types `A` and `B`, returning `R`.
 #[derive(Debug)]
@@ -21,9 +25,15 @@ impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty> cra
 impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty> crate::rust::ty::Ty
   for Fn2<A, B, R>
 {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::None
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(crate::rust::spelling::Spelling::function(
+      std::vec![A::spelling()?, B::spelling()?],
+      R::spelling()?,
+    ))
   }
+
+  const LOCAL: bool = A::LOCAL || B::LOCAL || R::LOCAL;
 }
 
 impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
@@ -54,18 +64,30 @@ impl<'s, A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
 #[cfg(test)]
 mod tests {
   #[test]
-  fn the_marker_has_no_spelling_so_a_parameter_of_it_is_refused_as_unannotatable() {
-    // Test: the marker reports no spelling.
-    // Justification: an annotation is always derived, never guessed: a type the model cannot spell must read
-    // `None`, so declaring a parameter of it fails as `Unannotatable` instead of printing a type TypeScript never
-    // checked.
+  fn the_marker_is_spelled_as_a_function_type_its_parameters_named_by_place() {
+    // Test: `Fn2` of number, string and void is spelled `(a: number, b: string) => void`.
+    // Justification: a function is a value a record, a map, a parameter or a constant holds, so the marker must have
+    // the type TypeScript checks it by; each parameter's name is its place, so a swapped pair of parameter types
+    // would spell another function.
     std::assert_eq!(
       <super::Fn2<
         crate::rust::ts_number::TsNumber,
-        crate::rust::ts_number::TsNumber,
+        crate::rust::ts_string::TsString,
         crate::rust::ts_void::TsVoid,
       > as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::function(
+        std::vec![
+          (
+            crate::domain::js_literal::js_ident::JsIdent::fixed("a"),
+            crate::domain::ts_module::types::TsType::Number,
+          ),
+          (
+            crate::domain::js_literal::js_ident::JsIdent::fixed("b"),
+            crate::domain::ts_module::types::TsType::String,
+          ),
+        ],
+        crate::domain::ts_module::types::TsType::Void,
+      ))
     );
   }
 }

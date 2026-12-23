@@ -17,6 +17,7 @@
 //! Revision History
 //! - 2026-12-01T18:07:13Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the test's function probe is `Fn0<number>`, as `AnyFunction` is gone.
 
 /// A type whose `String(value)` is plain data: `TsNumber` and `TsBoolean`, and nothing else.
 pub trait PlainText: crate::rust::ty::Ty {}
@@ -87,7 +88,10 @@ mod tests {
     );
     std::assert!(!(&Probe::<crate::rust::unknown::Unknown>(std::marker::PhantomData)).plain());
     std::assert!(
-      !(&Probe::<crate::rust::any_function::AnyFunction>(std::marker::PhantomData)).plain()
+      !(&Probe::<crate::rust::fn0::Fn0<crate::rust::ts_number::TsNumber>>(
+        std::marker::PhantomData
+      ))
+        .plain()
     );
     std::assert!(!(&Probe::<crate::rust::ts_void::TsVoid>(std::marker::PhantomData)).plain());
     #[cfg(feature = "dom-core")]

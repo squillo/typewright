@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-28T20:38:57Z @AI(typewright-v1 iteration landing I2, on the owner's ruling "Expression body when it can"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a class marker is spelled `typeof C`, so the test's `ClassOf<Element>` has a spelling (`is_some`, where it was `is_none`).
 
 /// A typed value other than `void`. Only a void block has early-return guards.
 pub trait ValueTy: crate::rust::ty::Ty {}
@@ -33,7 +34,7 @@ mod tests {
     std::assert!(value::<crate::rust::ts_map::TsMap<N>>().is_some());
     #[cfg(feature = "dom-core")]
     std::assert!(
-      value::<crate::rust::class_of::ClassOf<crate::rust::element::Element>>().is_none()
+      value::<crate::rust::class_of::ClassOf<crate::rust::element::Element>>().is_some()
     );
   }
 }

@@ -8,6 +8,7 @@
 //! - 2026-11-29T21:31:02Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): settle the URL pattern input and admit it as a non-callable record entry.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:22:02Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `JsonValue` is settled data, appended last (G15): `chrome.storage.local.get`'s promise of JSON data takes a `then` handler of exactly a `JsonValue`; a test, appended last.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `AnyFunction`'s settlement removed with the marker; the tests' callable entry is `Fn0<number>`, which settles as itself and is not `NonCallable`, as `AnyFunction` was.
 
 /// The value after JavaScript recursively adopts promises. The marker set is sealed by `Ty`.
 pub trait Awaited: crate::rust::ty::Ty {
@@ -100,10 +101,6 @@ impl<T: crate::rust::non_callable::NonCallable> Awaited for crate::rust::ts_reco
   type Value = Self;
 }
 
-impl Awaited for crate::rust::any_function::AnyFunction {
-  type Value = Self;
-}
-
 macro_rules! settled_function {
   ($module:ident::$function:ident<$($param:ident),+>) => {
     impl<$($param: crate::rust::ty::Ty),+> Awaited for crate::rust::$module::$function<$($param),+> {
@@ -192,7 +189,6 @@ mod tests {
     assert!(identity::<crate::rust::document::Document>());
     assert!(identity::<crate::rust::event_target::EventTarget>());
     assert!(identity::<crate::rust::global_this::GlobalThis>());
-    assert!(identity::<crate::rust::any_function::AnyFunction>());
     assert!(identity::<crate::rust::fn0::Fn0<N>>());
     assert!(identity::<crate::rust::fn1::Fn1<N, N>>());
     assert!(identity::<crate::rust::fn2::Fn2<N, N, N>>());
@@ -231,7 +227,7 @@ mod tests {
     type N = crate::rust::ts_number::TsNumber;
     type P<T> = crate::rust::promise::Promise<T>;
     type Record<T> = crate::rust::ts_record::TsRecord<T>;
-    type F = crate::rust::any_function::AnyFunction;
+    type F = crate::rust::fn0::Fn0<N>;
     type Handler<T> = crate::rust::fn1::Fn1<T, crate::rust::ts_void::TsVoid>;
     // An available inherent method wins over this test-only fallback and returns Ok.
     trait MissingThen<'s, T: crate::rust::ty::Ty> {

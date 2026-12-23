@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-29T03:00:49Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the union of the dictionary's spelling and `boolean`.
 
 /// The union `T | boolean`. The lib alias `ConstrainBoolean` uses `ConstrainBooleanParameters` for `T`.
 #[derive(Debug)]
@@ -18,11 +19,14 @@ impl<T: crate::rust::boolean_dictionary::BooleanDictionary> crate::rust::seal::S
 impl<T: crate::rust::boolean_dictionary::BooleanDictionary> crate::rust::ty::Ty
   for ValueOrBoolean<T>
 {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    std::option::Option::Some(crate::domain::ts_module::types::TsType::union(
-      T::ts_type()?,
-      crate::domain::ts_module::types::TsType::Boolean,
-    ))
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(T::spelling()?.map(|value| {
+      crate::domain::ts_module::types::TsType::union(
+        value,
+        crate::domain::ts_module::types::TsType::Boolean,
+      )
+    }))
   }
 
   fn widens() -> bool {

@@ -14,6 +14,7 @@
 //! - 2026-11-28T21:16:20Z @AI(typewright-v1 CRIT-1, on the owner's ruling "we NEVER hardcord a vendor into typewright"): Generate the extra browser and worker global names from the two pinned declaration models.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): emit the generated collection-bound tables.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `lib_type.rs` is rendered with `is_element`, and its documentation gains the history line that says so, so `DomGeneric` admits a type-only element as an `HTMLCollectionOf` argument.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
@@ -58,6 +59,7 @@ const LIB_TYPE_DOC: &str = "//! `LibType`: every type name of lib.dom.d.ts that 
 //! Revision History\n\
 //! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings \"Refuse every lib name\" and \"Two tables\"): NEW, generated.\n\
 //! - 2026-11-29T19:19:37Z @AI(typewright-v1 TW-7 collections, on the owner's ruling \"One tree, checked\"): generate the collection bound.\n\
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling \"Spell all (Recommended)\"): generate `is_element`, so a type-only element (`HTMLTableDataCellElement`) is an `HTMLCollectionOf` argument.\n\
 \n\
 /// A lib.dom type name with no global class.\n\
 ";
@@ -167,7 +169,7 @@ pub fn generated_files(
         &tables.types,
         true,
         true,
-        false
+        true
       ),
     ),
     (

@@ -17,6 +17,8 @@
 //! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): NEW.
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `readonly T[]` of the element's spelling with the declarations it names, and `LOCAL`, the element's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the readonly array of `EventTarget` in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `readonly T[]`.
 #[derive(Debug)]
@@ -25,10 +27,15 @@ pub struct TsReadonlyArray<T>(std::marker::PhantomData<fn() -> T>);
 impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsReadonlyArray<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsReadonlyArray<T> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    <T as crate::rust::ty::Ty>::ts_type()
-      .map(crate::domain::ts_module::types::TsType::readonly_array)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    std::result::Result::Ok(
+      <T as crate::rust::ty::Ty>::spelling()?
+        .map(crate::domain::ts_module::types::TsType::readonly_array),
+    )
   }
+
+  const LOCAL: bool = <T as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<T: crate::rust::ty::Ty> crate::rust::non_null::NonNull for TsReadonlyArray<T> {}
@@ -53,10 +60,10 @@ impl<'s, T: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, TsReadonlyAr
 mod tests {
   #[test]
   fn a_readonly_array_spells_readonly_and_its_element_type_with_brackets() {
-    // Test: `TsReadonlyArray<Element>` spells `readonly Element[]`, never `Element[]`, and a readonly array of a type
-    // with no spelling spells nothing.
+    // Test: `TsReadonlyArray<Element>` spells `readonly Element[]`, never `Element[]`, and
+    // `TsReadonlyArray<EventTarget>` `readonly EventTarget[]`.
     // Justification: an annotation is derived from here; `Element[]` would let a script push to an array lib.dom
-    // gives as readonly, and an unspelled element must stay unannotatable, never print a guess.
+    // gives as readonly, and every element is spelled (the owner's ruling "Spell all (Recommended)"), never guessed.
     let element = <crate::rust::element::Element as crate::rust::ty::Ty>::ts_type()
       .expect("an element has a spelling");
     std::assert_eq!(
@@ -67,7 +74,13 @@ mod tests {
     );
     std::assert_eq!(
       <super::TsReadonlyArray<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      std::option::Option::Some(crate::domain::ts_module::types::TsType::readonly_array(
+        crate::domain::ts_module::types::TsType::Dom(
+        crate::domain::ts_module::dom_interface::DomInterface::Lib(
+          crate::domain::ts_module::lib_class::LibClass::EventTarget,
+        ),
+      )
+      ))
     );
   }
 }

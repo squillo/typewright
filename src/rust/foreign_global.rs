@@ -12,6 +12,7 @@
 //! - 2026-11-29T17:31:17Z @AI(typewright-v1 foreign function arity, on the owner's ruling "Fn0 to Fn3 (Recommended)"): Derive nullary, binary and ternary host signatures from their markers.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T02:17:55Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForeignGlobal<T, P>`: its places are the type `P: Places`, whose environments the declaration and the annotation audit use, so every constructor drops its `&[Environment]` argument; module doc says where it is read.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the one change the removal of `BuildError::Unannotatable` forces here: `annotation` refuses a type with no plain spelling, which is now only one that names a decoded record (`Data<R>`, or what holds one; its ambient declaration is deferred to the foreign-globals lane), as `Data` naming the type and the global, in place of `Unannotatable` naming the global; every other marker is spelled, so its declaration is made as before.
 
 /// A host contract. Only constructors that derive the TypeScript annotation can mint a typed handle. `P` is the
 /// places the host supplies the global in, one place marker or a tuple of different ones; `Block::foreign_read` and
@@ -35,8 +36,11 @@ impl<T: crate::rust::ty::Ty, P: crate::rust::places::Places> ForeignGlobal<T, P>
     crate::domain::ts_module::types::TsType,
     crate::error::build_error::BuildError,
   > {
-    U::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-      ident: name.to_owned(),
+    U::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Data {
+      rust: std::string::String::from(std::any::type_name::<U>()),
+      reason: std::format!(
+        "the global `{name}`'s type names a decoded record's interface, which an ambient declaration cannot spell"
+      ),
     })
   }
 

@@ -264,7 +264,6 @@ X260-an-optional-call-is-not-wrapped-in-the-digest	tests/corpus/digest.rs	typewr
 X261-the-spread-token-is-misspelt	src/domain/ts_module/token.rs	Token::Spread => "...",	Token::Spread => "..",	1	-
 X262-a-spread-prints-no-dots	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::Spread);	();	1	-
 X263-the-digest-word-for-a-spread	tests/corpus/digest.rs	out.push_str("(spread ");	out.push_str("(splat ");	1	-
-X264-the-unknown-marker-has-no-spelling	src/rust/unknown.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	std::option::Option::None	1	-
 X265-the-digest-word-for-a-type-name-is-dom	tests/corpus/digest.rs	std::format!("(ty name {})", interface.text())	std::format!("(ty dom {})", interface.text())	1	-
 X266-a-named-type-prints-nothing	src/domain/ts_module/type_printer.rs	TsType::Named(name) => writer.ident(name.ident()),	TsType::Named(name) => (),	1	-
 X267-a-generic-prints-its-arguments-reversed	src/domain/ts_module/type_printer.rs	arguments.iter().enumerate()	arguments.iter().rev().enumerate()	1	-
@@ -370,7 +369,6 @@ X366-the-defined-guard-returns-never	src/rust/block.rs	    self.push_early_retur
 X367-the-array-drops-its-first-element	src/rust/block.rs	    let items = std::iter::once(first).chain(rest.iter().copied());	    let items = rest.iter().copied();	1	-
 X368-an-array-keeps-no-reads	src/rust/block.rs	      refs.extend(item.refs().iter().cloned());	      let _ = item.refs();	1	-
 X369-the-index-keeps-no-reads	src/rust/ts_array.rs	      [self.refs(), index.refs()].concat(),	      self.refs().to_vec(),	1	-
-X370-an-unannotatable-record-names-another-binding	src/rust/block.rs	ident: std::string::String::from(name.text()),	ident: std::string::String::from("record"),	1	-
 X371-a-record-keeps-a-key-written-twice	src/rust/block.rs	      if entries[..index].iter().any(|(earlier, _)| earlier == key) {	      if index > entries.len() {	1	-
 X372-a-record-holds-null-values	src/rust/block.rs	      fields.push((*key, value.expr().clone()));	      fields.push((*key, crate::domain::ts_module::expr::Expr::null()));	1	-
 X373-a-record-keeps-no-reads	src/rust/block.rs	      refs.extend(value.refs().iter().cloned());	      let _ = value.refs();	1	-
@@ -382,10 +380,6 @@ X378-the-guard-falls-back-to-null	src/rust/block.rs	        crate::domain::ts_mo
 X379-the-record-read-keeps-no-record-reads	src/rust/block.rs	    refs.extend(record.refs().iter().cloned());	    let _ = record.refs();	1	-
 X380-the-record-read-keeps-no-key-reads	src/rust/block.rs	    refs.extend(key.refs().iter().cloned());	    let _ = key.refs();	2	-
 X381-object-is-not-ambient	src/rust/scope.rs	    root.declare(ids[4], object.clone());	    let _ = &object;	1	-
-X382-a-record-spells-an-array	src/rust/ts_record.rs	    <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::record)	    <T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::array)	1	-
-X383-a-string-has-no-spelling	src/rust/ts_string.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	    std::option::Option::None	1	-
-X384-a-number-has-no-spelling	src/rust/ts_number.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	    std::option::Option::None	1	-
-X385-a-boolean-has-no-spelling	src/rust/ts_boolean.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Boolean)	    std::option::Option::None	1	-
 X386-a-map-has-no-key-type	src/rust/ts_map.rs	      std::vec![crate::domain::ts_module::types::TsType::String, value],	      std::vec![value],	1	-
 X387-has-asks-get	src/rust/ts_map.rs	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	    self.call_method("get", std::vec![key.expr().clone()], key.refs())	1	-
 X388-set-is-add	src/rust/ts_map.rs	      "set",	      "add",	1	-
@@ -394,7 +388,6 @@ X390-set-keeps-only-key-reads	src/rust/ts_map.rs	      &[key.refs(), value.refs(
 X391-get-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("get", std::vec![key.expr().clone()], key.refs())	    self.call_method("get", std::vec![key.expr().clone()], &[])	1	-
 X392-has-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	    self.call_method("has", std::vec![key.expr().clone()], &[])	1	-
 X393-a-map-is-not-annotated	src/rust/block.rs	    let binding = crate::domain::ts_module::binding::Binding::typed(ident.clone(), annotation);	    let binding = crate::domain::ts_module::binding::Binding::untyped(ident.clone()); let _ = annotation;	2	-
-X394-an-unannotatable-map-names-another-binding	src/rust/block.rs	ident: std::string::String::from(name.text()),	ident: std::string::String::from("map"),	2	-
 X395-map-is-not-ambient	src/rust/scope.rs	    root.declare(ids[5], map.clone());	    let _ = &map;	1	-
 X396-the-map-constructs-an-object	src/rust/block.rs	      crate::domain::ts_module::expr::Expr::ident(constructor.name().clone()),	      crate::domain::ts_module::expr::Expr::ident(crate::domain::js_literal::js_ident::JsIdent::new("Object")?),	1	-
 X397-the-slot-checks-finite-not-integer	src/rust/block.rs	      crate::domain::ts_module::member_name::MemberName::new("isInteger")?,	      crate::domain::ts_module::member_name::MemberName::new("isFinite")?,	1	-
@@ -406,8 +399,8 @@ X402-the-slot-write-keeps-no-value-reads	src/rust/block.rs	      &[slot.refs(), 
 X403-push-is-unshift	src/rust/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("unshift", std::vec![value.expr().clone()], value.refs())	1	-
 X404-push-keeps-no-reads	src/rust/ts_array.rs	    self.call_method("push", std::vec![value.expr().clone()], value.refs())	    self.call_method("push", std::vec![value.expr().clone()], &[])	1	-
 X405-number-is-not-ambient	src/rust/scope.rs	    root.declare(ids[6], number.clone());	    let _ = &number;	1	-
-X406-a-keyed-record-is-annotated-as-a-plain-record	src/rust/block.rs	      crate::domain::ts_module::types::TsType::object(members),	      crate::domain::ts_module::types::TsType::record(crate::domain::ts_module::types::TsType::Number),	1	-
-X407-a-keyed-record-member-has-another-type	src/rust/block.rs	        value_type.clone(),	        crate::domain::ts_module::types::TsType::String,	1	-
+X406-a-keyed-record-is-annotated-as-a-plain-record	src/rust/block.rs	self.annotation(spelled.map(|_| crate::domain::ts_module::types::TsType::object(members)))?;	self.annotation(spelled.map(|_| crate::domain::ts_module::types::TsType::record(crate::domain::ts_module::types::TsType::Number)))?;	1	-
+X407-a-keyed-record-member-has-another-type	src/rust/block.rs	        spelled.ty().clone(),	        crate::domain::ts_module::types::TsType::String,	1	-
 X408-a-keyed-record-keeps-no-reads	src/rust/block.rs	      refs.extend(value.refs().iter().cloned());	      let _ = value.refs();	2	-
 X411-choose-picks-the-first-key-twice	src/rust/keyed_record.rs	      Self::literal(second),	      Self::literal(first),	1	-
 X412-choose-keeps-no-test-reads	src/rust/keyed_record.rs	      [self.refs.as_slice(), test.refs()].concat(),	      self.refs.clone(),	1	-
@@ -553,7 +546,6 @@ X552-a-lib-generic-is-a-type-name	src/domain/ts_module/type_name.rs	.any(|generi
 X553-a-page-lib-type-is-spelled-empty	src/domain/ts_module/page.rs	crate::domain::ts_module::lib_type::LibType::text(*ty)	""	1	-
 X554-a-lib-type-prints-empty	src/domain/ts_module/type_printer.rs	TsType::Lib(lib) => writer.fixed(V::lib_type_text(lib)),	TsType::Lib(_) => writer.fixed(""),	1	-
 X555-a-lib-type-is-read-anywhere	src/domain/environment/audit.rs	V::lib_type_in_worker(lib),	true,	1	-
-X556-an-unannotatable-parameter-names-another-binding	src/rust/block.rs	ident: std::string::String::from(ident.as_str()),	ident: std::string::String::from("parameter"),	1	-
 X557-an-arrow-parameter-is-not-annotated	src/rust/block.rs	crate::domain::ts_module::binding::Binding::typed(ident, annotation),	crate::domain::ts_module::binding::Binding::untyped(ident),	1	-
 X558-an-arrow-keeps-no-reads	src/rust/block.rs	    .reading(free)	    .reading(std::vec::Vec::new())	1	-
 X559-an-arrow-returns-unannotated	src/rust/block.rs	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type(),	std::option::Option::None,	1	-
@@ -569,8 +561,8 @@ X568-a-member-keeps-no-reads	src/rust/dictionary.rs	value.refs().to_vec()	std::v
 X569-the-literal-reads-nothing	src/rust/dictionary.rs	refs.extend(reads);	std::mem::drop(reads);	1	-
 X570-the-literal-is-in-reverse-order	src/rust/dictionary.rs	self.members.into_values()	self.members.into_values().rev()	1	-
 X571-a-literal-prints-no-text	src/rust/block.rs	crate::domain::ts_module::expr::Expr::string(value.text()),	crate::domain::ts_module::expr::Expr::string(""),	1	-
-X580-every-fresh-literal-const-is-annotated	src/rust/block.rs	let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {	let annotation = if fresh {	1	-
-X581-every-widening-const-is-annotated	src/rust/block.rs	let annotation = if fresh && <T as crate::rust::ty::Ty>::widens() {	let annotation = if <T as crate::rust::ty::Ty>::widens() {	1	-
+X580-every-fresh-literal-const-is-annotated	src/rust/block.rs	      <T as crate::rust::ty::Ty>::widening()	      <T as crate::rust::ty::Ty>::spelling().map(std::option::Option::Some)	1	-
+X581-every-widening-const-is-annotated	src/rust/block.rs	    let annotation = if fresh {	    let annotation = if true {	1	-
 X582-an-array-never-widens	src/rust/ts_array.rs	<T as crate::rust::ty::Ty>::widens()	false	1	-
 X583-every-type-widens	src/rust/ty.rs	    false	    true	1	-
 X584-a-class-constant-prints-another-name	src/rust/block.rs	MemberName::new(constant.name())?;	MemberName::new("NAME")?;	1	-
@@ -583,8 +575,7 @@ X593-an-index-read-reads-no-index	src/rust/ex.rs	[self.refs(), index.refs()].con
 X594-an-index-read-is-at-the-receiver	src/rust/ex.rs	IndexKey::computed(index.expr().clone()),	IndexKey::computed(self.expr.clone()),	1	-
 X595-a-given-optional-is-left-out	src/rust/optional_parts.rs	std::option::Option::Some((self.expr().clone(), self.refs().to_vec()))	std::option::Option::None	1	-
 X596-a-given-some-optional-is-left-out	src/rust/optional_parts.rs	self.and_then(OptionalParts::parts)	self.and(std::option::Option::None)	1	-
-X600-a-promise-is-never-spelled	src/rust/promise.rs	<T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)	std::option::Option::None	1	-
-X601-a-promise-is-spelled-as-its-value	src/rust/promise.rs	<T as crate::rust::ty::Ty>::ts_type().map(crate::domain::ts_module::types::TsType::promise)	<T as crate::rust::ty::Ty>::ts_type()	1	-
+X600-a-promise-is-never-spelled	src/rust/promise.rs	<T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::promise),	<T as crate::rust::ty::Ty>::spelling().and(std::result::Result::<crate::rust::spelling::Spelling, crate::error::build_error::BuildError>::Err(crate::error::build_error::BuildError::AllNullArray))?.map(crate::domain::ts_module::types::TsType::promise),	1	-
 X602-then-calls-finally	src/rust/promise.rs	crate::domain::ts_module::host_member::PROMISE_THEN,	"finally",	1	-
 X603-then-drops-its-handler	src/rust/promise.rs	std::vec![on_fulfilled.expr().clone()],	std::vec::Vec::new(),	1	-
 X604-then-keeps-no-handler-reads	src/rust/promise.rs	on_fulfilled.refs(),	&[],	1	-
@@ -596,7 +587,7 @@ X609-a-guard-or-holds-no-name	src/rust/block.rs	self.read_class::<C>()?,	<C as c
 X610-a-class-is-read-as-null	src/rust/block.rs	let read = <C as crate::rust::instance_class::InstanceClass>::class_read();	let read = crate::domain::ts_module::expr::Expr::null();	1	-
 X611-a-class-constant-holds-no-name	src/rust/block.rs	self.read_class::<O>()?	<O as crate::rust::instance_class::InstanceClass>::class_read()	1	-
 X612-a-global-reads-another-name	src/rust/block.rs	crate::domain::ts_module::expr::Expr::ident(global.name().clone()),	crate::domain::ts_module::expr::Expr::ident({ let _ = &global; crate::domain::js_literal::js_ident::JsIdent::new("globalThis")? }),	1	-
-X613-a-global-call-drops-its-arguments	src/rust/block.rs	crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), args),	crate::domain::ts_module::expr::Expr::call(callee.expr().clone(), { let _ = args; std::vec::Vec::new() }),	1	-
+X613-a-global-call-drops-its-arguments	src/rust/block.rs	        args,	        { let _ = args; std::vec::Vec::new() },	1	-
 X614-a-global-call-keeps-no-argument-reads	src/rust/block.rs	arg_refs.to_vec(),	{ let _ = arg_refs; std::vec::Vec::new() },	1	-
 X615-a-global-is-never-held	src/rust/scope.rs	root.declare(id, name.clone());	let _ = &root;	1	-
 X616-a-global-read-twice-is-two-declarations	src/rust/scope.rs	self.ambients.iter().find(|global| *global.name() == name)	self.ambients.iter().find(|_| false)	1	-
@@ -674,8 +665,7 @@ X679-arity-2-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(
 X680-binary-first-name	src/rust/block.rs	me.parameter::<A>(params[0])	me.parameter::<A>(params[1])	1	-
 X681-binary-second-name	src/rust/block.rs	me.parameter::<B>(params[1])	me.parameter::<B>(params[0])	1	-
 X682-binary-bindings-reversed	src/rust/block.rs	std::vec![first, second], value	std::vec![second, first], value	1	-
-X683-return-type-from-void	src/rust/block.rs	Return::ts_type().ok_or_else	<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
-X684-unspellable-result-misnamed	src/rust/block.rs	String::from("return")	String::from("parameter")	1	-
+X683-return-type-from-void	src/rust/block.rs	let returns = self.annotation(<Return as crate::rust::ty::Ty>::spelling()?)?;	let returns = self.annotation(<crate::rust::ts_void::TsVoid as crate::rust::ty::Ty>::spelling()?)?;	1	-
 X685-unchecked-return	src/rust/block.rs	self.scope.check(value.refs())?;	self.scope.check(&[])?;	1	-
 X686-uncaptured-return	src/rust/block.rs	self.scope.record_used(value.refs());	self.scope.record_used(&[]);	1	-
 X687-result-replaced	src/rust/block.rs	      value.expr().clone(),	      crate::domain::ts_module::expr::Expr::undefined(),	1	-
@@ -734,7 +724,7 @@ X740-match-drops-arm-captures	src/rust/block.rs	refs.extend(free);	drop(free);	4
 X741-match-skips-a-variant	src/rust/block.rs	for &variant in L::ALL {	for &variant in L::ALL.iter().skip(1) {	1	-
 X742-match-callback-gets-the-first-variant	src/rust/block.rs	arm(child, variant)	arm(child, L::ALL[0])	1	-
 X743-match-test-has-no-literal	src/rust/block.rs	Expr::string(variant.text()),	Expr::string(""),	1	-
-X744-match-widens-to-string	src/rust/block.rs	L::ts_type().unwrap_or(crate::domain::ts_module::types::TsType::String),	crate::domain::ts_module::types::TsType::String,	1	-
+X744-match-widens-to-string	src/rust/block.rs	      <L as crate::rust::ty::Ty>::spelling()?.into_type(),	      crate::domain::ts_module::types::TsType::String,	1	-
 X745-typed-match-gets-a-fallback	src/rust/block.rs	MatchArms::new(cases, None)	MatchArms::new(cases, Some(std::vec![]))	1	-
 X746-match-neglects-a-pending-exit	src/domain/ts_module/match_arms.rs	else if Self::reaches(body, true, false, true) {	else if false {	1	-
 X747-match-does-not-schedule-the-break	src/domain/ts_module/match_arms.rs	block: std::vec![crate::domain::ts_module::stmt::Stmt::Break],	block: std::vec![],	1	-
@@ -768,7 +758,6 @@ X773-static-value-not-audited	src/domain/environment/audit.rs	expr(entry.value()
 X774-spread-source-not-audited	src/domain/environment/audit.rs	expr(source, environment, port, bound)	std::result::Result::Ok(())	1	-
 X775-computed-key-not-audited	src/domain/environment/audit.rs	expr(key, environment, port, bound)?;	let _ = key;	1	-
 X776-computed-value-not-audited	src/domain/environment/audit.rs	expr(value, environment, port, bound)	std::result::Result::Ok(())	9	-
-X777-update-misnames-unannotatable	src/rust/block.rs	ident: std::string::String::from(name.text())	ident: std::string::String::new()	2	-
 X778-update-forgets-base-scope	src/rust/block.rs	refs.extend_from_slice(base.refs());	let _ = base;	1	-
 X779-update-forgets-key-scope	src/rust/block.rs	refs.extend_from_slice(key.refs());	let _ = key;	1	-
 X780-update-forgets-value-scope	src/rust/block.rs	refs.extend_from_slice(value.refs());	let _ = value;	1	-
@@ -895,7 +884,7 @@ X899-number-pair-loses-string	src/rust/string_or_number.rs	crate::domain::ts_mod
 X900-number-pair-loses-number	src/rust/string_or_number.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::Null,	1	-
 X901-boolean-pair-loses-string	src/rust/string_or_boolean.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Null,	1	-
 X902-boolean-pair-loses-boolean	src/rust/string_or_boolean.rs	crate::domain::ts_module::types::TsType::Boolean,	crate::domain::ts_module::types::TsType::Null,	1	-
-X903-boolean-union-loses-dictionary	src/rust/value_or_boolean.rs	T::ts_type()?,	crate::domain::ts_module::types::TsType::Number,	1	-
+X903-boolean-union-loses-dictionary	src/rust/value_or_boolean.rs	        value,	        { let _ = value; crate::domain::ts_module::types::TsType::Number },	1	-
 X904-boolean-union-loses-boolean	src/rust/value_or_boolean.rs	crate::domain::ts_module::types::TsType::Boolean,	crate::domain::ts_module::types::TsType::Null,	1	-
 X905-dictionary-widening-is-lost	src/rust/value_or_boolean.rs	T::widens()	false	1	-
 X906-css-union-loses-number	src/rust/number_or_css_numeric_value.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::String,	1	-
@@ -913,11 +902,11 @@ X916-3-parameter-a	src/rust/foreign_global.rs	("a", Self::annotation::<A>(name)?
 X917-3-parameter-b	src/rust/foreign_global.rs	("b", Self::annotation::<B>(name)?)	("b", Self::annotation::<C>(name)?)	2	-
 X918-3-parameter-c	src/rust/foreign_global.rs	("c", Self::annotation::<C>(name)?)	("c", Self::annotation::<A>(name)?)	1	-
 X919-nullary-call	src/rust/block.rs	Ok(self.foreign_read(global)?.call0())	Ok(crate::rust::ex::Ex::from_parts(self.foreign_read(global)?.expr().clone(), std::vec![]))	1	-
-X920-2-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	3	-
+X920-2-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	2	-
 X921-2-call-order	src/rust/block.rs	std::vec![a.expr().clone(), b.expr().clone()]	std::vec![b.expr().clone(), b.expr().clone()]	1	-
 X922-2-reads-a	src/rust/block.rs	[a.refs(), b.refs()].concat()	[b.refs()].concat()	1	-
 X923-2-reads-b	src/rust/block.rs	[a.refs(), b.refs()].concat()	[a.refs()].concat()	1	-
-X924-3-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	4	-
+X924-3-callee	src/rust/block.rs	callee.expr().clone(),	crate::domain::ts_module::expr::Expr::undefined(),	3	-
 X925-3-call-order	src/rust/block.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()]	std::vec![b.expr().clone(), b.expr().clone(), c.expr().clone()]	1	-
 X926-3-reads-a	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[b.refs(), c.refs()].concat()	1	-
 X927-3-reads-b	src/rust/block.rs	[a.refs(), b.refs(), c.refs()].concat()	[a.refs(), c.refs()].concat()	1	-
@@ -983,18 +972,15 @@ X980-bare-unary	src/rust/array_of.rs	let receiver = self.combinator_receiver()?;
 X981-bare-reduce	src/rust/array_of.rs	self.combinator_receiver()?.call_method(	self.call_method(	1	-
 X982-ascribe-plain	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if true	1	-
 X983-ascribe-name	src/rust/array_of.rs	&& matches!(self.expr(), crate::domain::ts_module::expr::Expr::Array(_))	&& true	1	-
-X984-wrong-annotation	src/rust/array_of.rs	as_type(self.expr().clone(), ty)	as_type(self.expr().clone(), crate::domain::ts_module::types::TsType::Number)	1	-
-X985-empty-receiver	src/rust/array_of.rs	as_type(self.expr().clone(), ty)	as_type(crate::domain::ts_module::expr::Expr::array(vec![]), ty)	1	-
+X984-wrong-annotation	src/rust/array_of.rs	          <A as crate::rust::ty::Ty>::spelling()?.into_type(),	          crate::domain::ts_module::types::TsType::Number,	1	-
+X985-empty-receiver	src/rust/array_of.rs	          self.expr().clone(),	          crate::domain::ts_module::expr::Expr::array(vec![]),	1	-
 X986-drop-receiver-reads	src/rust/array_of.rs	self.refs().to_vec(),	vec![],	1	-
-X987-unnamed-refusal	src/rust/array_of.rs	String::from("array receiver")	String::from("value")	1	-
-X988-forge-unspellable	src/rust/array_of.rs	A::ts_type().ok_or_else	A::ts_type().or(Some(crate::domain::ts_module::types::TsType::Number)).ok_or_else	1	-
 X989-data-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	10	refuses E0599 src/examples/toggle_read.rs
 X990-record-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	11	-
-X991-function-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	12	-
-X992-arrow-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	13	-
-X993-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	14	-
-X994-scalar-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	15	-
-X995-boolean-dictionary-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	16	-
+X992-arrow-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	12	-
+X993-class-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	13	-
+X994-scalar-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	14	-
+X995-boolean-dictionary-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	15	-
 X996-function-record-settles	src/rust/awaited.rs	impl<T: crate::rust::non_callable::NonCallable> Awaited	impl<T: crate::rust::ty::Ty> Awaited	1	-
 X997-promised-scalar-arm-settles	src/rust/awaited.rs	NonNull + Awaited<Value = T>> Awaited	NonNull + Awaited> Awaited	1	-
 X998-callable-nullable	src/rust/non_callable.rs	NonNull + NonCallable> NonCallable	NonNull> NonCallable	1	-
@@ -1013,7 +999,7 @@ X1010-reject-callable-elements-TsRecord	src/rust/non_callable.rs	impl<T: crate::
 X1011-lose-boolean-dictionary-entry	src/rust/non_callable.rs	impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	#[cfg(any())] impl<T: crate::rust::boolean_dictionary::BooleanDictionary> NonCallable	1	-
 X1012-lose-data-entry	src/rust/awaited.rs	impl crate::rust::non_callable::NonCallable for $ty {}	#[cfg(any())] impl crate::rust::non_callable::NonCallable for $ty {}	1	refuses E0277 src/rust/awaited.rs
 X1013-readonly-widens-by-container	src/rust/array_of.rs	if <A::Item as crate::rust::ty::Ty>::widens()	if A::widens()	1	-
-X1014-readonly-cast-as-mutable	src/rust/array_of.rs	A::ts_type().ok_or_else	<crate::rust::ts_array::TsArray<A::Item> as crate::rust::ty::Ty>::ts_type().ok_or_else	1	-
+X1014-readonly-cast-as-mutable	src/rust/array_of.rs	<A as crate::rust::ty::Ty>::spelling()?.into_type()	<crate::rust::ts_array::TsArray<A::Item> as crate::rust::ty::Ty>::spelling()?.into_type()	1	-
 # --- TW-7 string or URL: exact arms, feature placement and destination exclusions.
 X1015-annotation-string	src/rust/string_or_url.rs	crate::domain::ts_module::types::TsType::String,	crate::domain::ts_module::types::TsType::Number,	1	-
 X1016-annotation-url	src/rust/string_or_url.rs	<crate::rust::dom::net::url::Url as crate::rust::ty::Ty>	<crate::rust::ts_boolean::TsBoolean as crate::rust::ty::Ty>	1	-
@@ -1037,7 +1023,7 @@ X1032-worker-reports-element	src/domain/environment/audit.rs	host_type(environme
 X1033-class-table-uses-node	src/domain/ts_module/dom_interface.rs	LibClass::is_element(class)	LibClass::is_node(class)	1	-
 # --- Audit TypeScript: derived slots, artifact bytes and independent corpus checks.
 X1034-audit-erases-all-types	src/domain/ts_module/projection.rs	Projection::AuditTypeScript => true	Projection::AuditTypeScript => false	1	-
-X1035-inferred-const-loses-marker	src/rust/block.rs	Binding::inferred(ident.clone(), T::ts_type())	Binding::inferred(ident.clone(), None)	1	-
+X1035-inferred-const-loses-marker	src/rust/block.rs	crate::domain::ts_module::binding::Binding::inferred(ident.clone(), inferred)	crate::domain::ts_module::binding::Binding::inferred(ident.clone(), None)	1	-
 X1036-ship-inferred-annotation	src/domain/ts_module/binding.rs	audit_only: annotation.is_some()	audit_only: false	1	-
 X1037-hide-explicit-annotation	src/domain/ts_module/binding.rs	annotation: std::option::Option::Some(annotation),	annotation: std::option::Option::None,	1	-
 X1038-ignore-binding-policy	src/domain/ts_module/binding.rs	self.annotation.as_ref().filter(|_| !self.audit_only)	self.annotation.as_ref()	1	-
@@ -1117,7 +1103,7 @@ CNV14-a-string-test-drops-its-search	src/rust/ts_string.rs	std::vec![search.expr
 CNV15-a-string-test-drops-the-receiver-reads	src/rust/ts_string.rs	[self.refs(), search.refs()].concat()	search.refs().to_vec()	1	-
 CNV16-a-string-test-drops-the-search-reads	src/rust/ts_string.rs	[self.refs(), search.refs()].concat()	self.refs().to_vec()	1	-
 CNV17-an-array-test-finds-the-index	src/rust/array_of.rs	MemberName::fixed("includes")	MemberName::fixed("indexOf")	1	-
-CNV18-an-array-test-searches-its-item	src/rust/array_of.rs	        self.expr().clone(),	        item.expr().clone(),	1	-
+CNV18-an-array-test-searches-its-item	src/rust/array_of.rs	        self.expr().clone(),	        item.expr().clone(),	2	-
 CNV19-an-array-test-drops-its-item	src/rust/array_of.rs	std::vec![item.expr().clone()]	std::vec![]	1	-
 CNV20-an-array-test-drops-the-array-reads	src/rust/array_of.rs	[self.refs(), item.refs()].concat()	item.refs().to_vec()	1	-
 CNV21-an-array-test-drops-the-item-reads	src/rust/array_of.rs	[self.refs(), item.refs()].concat()	self.refs().to_vec()	1	-
@@ -1147,9 +1133,9 @@ WLK19-when-tests-true	src/rust/when.rs	test: test.expr().clone(),	test: crate::d
 WLK20-when-prints-an-empty-arm	src/rust/when.rs	        consequent,	        consequent: std::vec::Vec::new(),	1	-
 WLK21-when-prints-an-empty-else	src/rust/when.rs	alternate: std::option::Option::None,	alternate: std::option::Option::Some(std::vec::Vec::new()),	1	-
 WLK22-a-walk-body-loses-its-statements	src/rust/walk_body.rs	self.block.into_stmts()	std::vec::Vec::new()	1	-
-WLK23-a-walk-body-is-spelled-void	src/rust/in_walk.rs	std::option::Option::None	std::option::Option::Some(crate::domain::ts_module::types::TsType::Void)	1	-
+WLK23-a-walk-body-is-spelled-void	src/rust/in_walk.rs	      crate::domain::ts_module::types::TsType::Never,	      crate::domain::ts_module::types::TsType::Void,	1	-
 # --- tour gaps G5 and G6: the typed timer door (`set_timeout`, `clear_timeout`, the sealed `TimeoutId`) and the sealed timer cell (`timer_cell`, `restart`, `cancel`), on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"
-TMR01-a-timeout-id-is-spelled-string	src/rust/timeout_id.rs	std::option::Option::Some(crate::domain::ts_module::types::TsType::Number)	std::option::Option::Some(crate::domain::ts_module::types::TsType::String)	1	-
+TMR01-a-timeout-id-is-spelled-string	src/rust/timeout_id.rs	      crate::domain::ts_module::types::TsType::Number,	      crate::domain::ts_module::types::TsType::String,	1	-
 TMR02-a-stale-delay-is-not-refused-before-the-read	src/rust/set_timer.rs	self.scope.check(delay.refs())?;	self.scope.check(&[])?;	1	-
 TMR03-a-callback-loses-its-body	src/rust/set_timer.rs	let callback = self.void_arrow(body)?;	let callback = self.void_arrow(|_| { std::mem::drop(body); std::result::Result::Ok(()) })?;	1	-
 TMR04-a-timeout-calls-clear-timeout	src/rust/set_timeout.rs	crate::domain::ts_module::host_member::SET_TIMEOUT,	crate::domain::ts_module::host_member::CLEAR_TIMEOUT,	1	-
@@ -1412,7 +1398,7 @@ STC72-port-post-sends-nothing	src/rust/runtime_port.rs	        std::vec![message
 STC73-insert-before-no-reference-check	src/rust/insert_before.rs	            crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	            crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	1	-
 STC74-insert-before-reference-dropped	src/rust/insert_before.rs	            std::vec![node.expr().clone(), reference.expr().clone()],	            std::vec![node.expr().clone(), crate::domain::ts_module::expr::Expr::null()],	1	-
 STC75-insert-before-checks-node-parent	src/rust/insert_before.rs	        let holder = reference.read_member	        let holder = node.read_member	1	-
-STC76-json-value-not-unknown	src/rust/json_value.rs	    std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)	    std::option::Option::None	1	-
+STC76-json-value-not-unknown	src/rust/json_value.rs	      crate::domain::ts_module::types::TsType::Unknown,	      crate::domain::ts_module::types::TsType::String,	1	-
 STCG01-api-permission-misspelled	src/rust/api_permission.rs	ApiPermission::Debugger => "debugger",	ApiPermission::Debugger => "debuggers",	1	-
 STCG02-api-permissions-dropped	src/rust/chrome_permissions.rs	if !apis.is_empty() {	if false {	1	-
 STCG03-api-permissions-key	src/rust/chrome_permissions.rs	"permissions",	"permission",	1	-
@@ -1441,11 +1427,11 @@ G4M03-namespace-check-function	src/rust/narrow_namespace.rs	Expr::string("object
 G4M04-contract-message	src/rust/narrow_namespace.rs	Expr::string("module contract")	Expr::string("contract")	1	-
 G4M05-namespace-not-asserted	src/rust/narrow_namespace.rs	Expr::as_type(read(), ty)	read()	1	-
 G4M06-null-namespace-passes	src/rust/narrow_namespace.rs	Expr::null(),	Expr::string("null"),	1	-
-G4M07-first-label	src/rust/export_signature.rs	std::vec![("a", A::ts_type())]	std::vec![("b", A::ts_type())]	1	-
-G4M08-third-label	src/rust/export_signature.rs	("c", C::ts_type())	("b", C::ts_type())	1	-
+G4M07-first-label	src/rust/spelling.rs	["a", "b", "c", "d", "e"]	["b", "b", "c", "d", "e"]	1	-
+G4M08-third-label	src/rust/spelling.rs	["a", "b", "c", "d", "e"]	["a", "b", "b", "d", "e"]	1	-
 G4M09-call3-order	src/rust/export_calls.rs	std::vec![a.expr().clone(), b.expr().clone(), c.expr().clone()],	std::vec![a.expr().clone(), c.expr().clone(), b.expr().clone()],	1	-
 G4M10-async-catch-binds	src/rust/async_try.rs	param: std::option::Option::None,	param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
-G4M11-made-unannotated	src/rust/made.rs	    E::ts_type()	    std::option::Option::None	1	-
+G4M11-made-unannotated	src/rust/made.rs	    E::spelling()	    E::spelling().and(std::result::Result::Err(crate::error::build_error::BuildError::AllNullArray))	1	-
 R3T01-tag-check-inverted	src/rust/guard_tag.rs	crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	1	-
 R3T02-tag-check-another-tag	src/rust/guard_tag.rs	crate::domain::ts_module::expr::Expr::string(K::NAME),	crate::domain::ts_module::expr::Expr::string("div"),	1	-
 G5H01-hook-test-or	src/rust/export_hooks.rs	crate::domain::ts_module::binary_op::BinaryOp::And,	crate::domain::ts_module::binary_op::BinaryOp::Or,	1	-
@@ -1636,9 +1622,8 @@ STR02-a-proto-field-is-accepted	src/rust/state_shape.rs	    if name == "__proto_
 STR03-the-proto-refusal-names-the-first-entry	src/rust/state_shape.rs	          entry: self.fields.len(),	          entry: 0,	1	-
 STR04-a-field-of-another-marker-is-the-same-field	src/rust/state_shape.rs	      .any(|(held, marker)| held == name && *marker == std::any::TypeId::of::<F>())	      .any(|(held, _)| held == name)	1	-
 STR05-a-marker-is-a-field-of-any-name	src/rust/state_shape.rs	      .any(|(held, marker)| held == name && *marker == std::any::TypeId::of::<F>())	      .any(|(_, marker)| *marker == std::any::TypeId::of::<F>())	1	-
-STR06-a-record-holding-data-has-a-plain-spelling	src/rust/state_shape.rs	    if !self.needs.is_empty() {	    if false {	1	-
 STR07-the-record-type-has-no-member	src/rust/state_shape.rs	    crate::domain::ts_module::types::TsType::object(self.members.clone())	    crate::domain::ts_module::types::TsType::object(std::vec::Vec::new())	1	-
-STR08-the-declarations-a-field-names-are-dropped	src/rust/state_shape.rs	    self.needs.extend(_needs);	    let _ = _needs;	1	-
+STR08-the-declarations-a-field-names-are-dropped	src/rust/state_shape.rs	self.needs.extend(spelled.needs().iter().cloned());	let _ = spelled.needs();	1	-
 STR09-a-field-is-recorded-at-no-marker	src/rust/state_shape.rs	      .push((std::string::String::from(name), std::any::TypeId::of::<F>()));	      .push((std::string::String::from(name), std::any::TypeId::of::<()>()));	1	-
 STR10-a-literal-out-of-order-is-accepted	src/rust/state_literal.rs	      if declared.get(index) != std::option::Option::Some(given) {	      if false {	1	-
 STR11-a-literal-may-leave-a-field-out	src/rust/state_literal.rs	    if let std::option::Option::Some((missing, _)) = declared.get(self.given.len()) {	    if let std::option::Option::Some((missing, _)) = declared.get(usize::MAX) {	1	-
@@ -1650,19 +1635,17 @@ STR16-a-field-read-reads-nothing	src/rust/state_field.rs	      self.refs.clone()
 STR17-a-literal-gives-no-value	src/rust/state/declare_state.rs	    S::literal(&init, &mut literal);	    let _ = &init;	1	-
 STR18-a-write-reads-not-its-record	src/rust/state/set_field.rs	    let refs = [field.refs(), value.refs()].concat();	    let refs = value.refs().to_vec();	1	-
 STR19-a-write-reads-not-its-value	src/rust/state/set_field.rs	    let refs = [field.refs(), value.refs()].concat();	    let refs = field.refs().to_vec();	1	-
-STR20-a-plain-record-has-no-spelling	src/rust/state.rs	      .plain_type()	      .plain_type().filter(|_| false)	1	-
-STR21-a-record-holding-data-names-no-declaration	src/rust/state.rs	    std::result::Result::Ok(std::option::Option::Some((shape.ts_type(), shape.needs())))	    std::result::Result::Ok(std::option::Option::Some((shape.ts_type(), std::vec::Vec::new())))	1	-
+STR21-a-record-holding-data-names-no-declaration	src/rust/state_shape.rs	crate::rust::spelling::Spelling::local(self.ts_type(), self.needs())	crate::rust::spelling::Spelling::local(self.ts_type(), std::vec::Vec::new())	1	-
 STR22-no-timeout-is-one	src/rust/no_timeout.rs	      crate::domain::ts_module::expr::Expr::number(0.0),	      crate::domain::ts_module::expr::Expr::number(1.0),	1	-
-STR23-a-plain-type-has-no-local-spelling	src/rust/ty.rs	    Ok(Self::ts_type().map(|ty| (ty, Vec::new())))	    Ok(None)	1	-
-STR24-a-nullable-local-spelling-loses-its-null	src/rust/nullable.rs	        .map(|(ty, needs)| (crate::domain::ts_module::types::TsType::or_null(ty), needs)),	        .map(|(ty, needs)| (ty, needs)),	1	-
-STR25-decoded-data-names-no-declaration	src/rust/serde_trace/data.rs	      vec![(name, Self::declarations()?)],	      vec![],	1	-
-STR26-a-parameter-registers-no-local-declaration	src/rust/block.rs	        self.scope.data.add(decls, &root, false)?;	        let _ = (decls, root);	2	-
+STR24-a-nullable-local-spelling-loses-its-null	src/rust/nullable.rs	<P as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::or_null),	<P as crate::rust::ty::Ty>::spelling()?.map(|ty| ty),	1	-
+STR25-decoded-data-names-no-declaration	src/rust/serde_trace/data.rs	std::vec![(name, Self::declarations()?)],	std::vec![],	1	-
+STR26-a-parameter-registers-no-local-declaration	src/rust/annotation.rs	self.scope.data.add(decls.clone(), root, false)?;	let _ = (decls, root);	1	-
 STR27-the-mismatch-message-names-no-field	src/error/build_error.rs	    "the state record's field {field:?} is not one	    "the state record's field is not one	1	-
 SLC01-a-slice-drops-its-end	src/rust/array_of.rs	      args.push(end.expr().clone());	      let _ = end.expr();	1	-
 SLC02-a-slice-reads-not-its-end	src/rust/array_of.rs	      refs.extend_from_slice(end.refs());	      let _ = end.refs();	1	-
 SLC03-a-slice-reads-not-its-start	src/rust/array_of.rs	    let mut refs = start.refs().to_vec();	    let mut refs = std::vec::Vec::new();	1	-
 SLC04-a-fresh-widening-receiver-is-not-typed	src/rust/array_of.rs	      .combinator_receiver()?	      .clone()	1	-
-SLC05-a-slice-splices	src/rust/array_of.rs	      .call_method("slice", args, &refs)	      .call_method("splice", args, &refs)	1	-
+SLC05-a-slice-splices	src/rust/array_of.rs	.call_method("slice", args, &refs)	.call_method("splice", args, &refs)	1	-
 SLC06-a-negation-prints-its-operand	src/rust/negate_number.rs	      crate::domain::ts_module::expr::Expr::negate(self.expr().clone()),	      self.expr().clone(),	1	-
 SLC07-a-negation-reads-nothing	src/rust/negate_number.rs	      self.refs().to_vec(),	      std::vec::Vec::new(),	1	-
 # --- 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)": the declaration file of a module contract (`contract_declaration`), which the strict TypeScript check reads beside a program that imports the module, and its export temporaries.
@@ -1673,8 +1656,8 @@ PA04-exported-under-its-temporary	src/rust/contract_declaration.rs	writer.member
 PA05-first-export-unseparated	src/rust/contract_declaration.rs	if index > 0 {	if index > 1 {	1	-
 PA06-export-list-not-an-export	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Export);	writer.token(crate::domain::ts_module::token::Token::Declare);	1	-
 PA07-export-list-unterminated	src/rust/contract_declaration.rs	writer.token(crate::domain::ts_module::token::Token::Semicolon);	writer.space();	2	-
-PA08-sink-name-declared	src/rust/contract_declaration.rs	crate::domain::ts_module::member_name::MemberName::new(spec.name())	crate::domain::ts_module::member_name::MemberName::shaped(spec.name())	1	-
-PA09-unspelled-export-declared-unknown	src/rust/contract_declaration.rs	spec.ty().ok_or_else(unannotatable)?.clone()	spec.ty().cloned().unwrap_or(crate::domain::ts_module::types::TsType::Unknown)	1	-
+PA08-sink-name-declared	src/rust/export_spec.rs	crate::domain::ts_module::member_name::MemberName::new(self.name)	crate::domain::ts_module::member_name::MemberName::shaped(self.name)	1	-
+PA09-unspelled-export-declared-unknown	src/rust/export_spec.rs	let ty = self.ty.clone().ok_or_else(	let ty = self.ty.clone().or(std::option::Option::Some(crate::domain::ts_module::types::TsType::Unknown)).ok_or_else(	1	-
 PA10-export-temporary-is-held	src/domain/js_literal/js_ident.rs	text: format!("typewright$export{index}"),	text: format!("typewright$held{index}"),	1	-
 # --- 0.2.0 Phase A, on the owner's ruling "Fix it and update both pins (Recommended)", by card 2026-12-12: `register_content_scripts` asserts `chrome.scripting.RegisteredContentScript[]` (`TsType::Qualified`), the type `@types/chrome` gives the argument; the popup's and the storage program's TypeScript pins in `printer_roundtrip` judge it.
 PA11-registered-scripts-asserted-unknown	src/rust/chrome_scripting.rs	crate::domain::ts_module::types::TsType::Qualified(registered),	{ std::mem::drop(registered); crate::domain::ts_module::types::TsType::Unknown },	1	-
@@ -1735,3 +1718,37 @@ FGP08-three-places-lose-the-third	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::E
 FGP09-three-places-lose-the-first	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::ENVIRONMENT, C::ENVIRONMENT];	&[B::ENVIRONMENT, B::ENVIRONMENT, C::ENVIRONMENT];	1	-
 FGP10-four-places-lose-the-first	src/rust/places_seal.rs	    A::ENVIRONMENT,	    B::ENVIRONMENT,	1	-
 FGP11-four-places-lose-the-last	src/rust/places_seal.rs	    D::ENVIRONMENT,	    C::ENVIRONMENT,	1	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": every marker is spelled (`Ty::spelling`) and `BuildError::Unannotatable` is gone. X370, X394, X777, X556, X684, X987 and X988 went with the refusals they named, and STR23 with `Ty::local_spelling`. Retargeted onto the code that replaced theirs: X406-X407 (the keyed record's annotation through `Block::annotation`), X580-X581 (`constant`'s `Ty::widening`), X683 (the value arrow's result spelling), X744 (`match_literal`'s spelling, now total), X1035 (the inferred `const`), STR08, STR21, STR24-STR26 (the declarations a spelling names, registered by `Block::annotation`), X980-X981, X984-X985, X1014, SLC04-SLC05 and CNV18 (`combinator_receiver`, now infallible), WLK23 (`InWalk` is `never`), G4M07-G4M08 (`Spelling::function` names the parameters), PA08-PA09 (`ExportSpec::member`, the backstop of a bypassed export's seal). The rows below are new.
+PCC01-a-plain-spelling-is-never-plain	src/rust/spelling.rs	if !self.needs.is_empty() {	if self.needs.is_empty() {	1	-
+PCC02-a-function-drops-its-parameters-declarations	src/rust/spelling.rs	needs.extend(param.needs);	std::mem::drop(param.needs);	1	-
+PCC03-a-wrapped-spelling-drops-its-declarations	src/rust/spelling.rs	needs: self.needs,	needs: std::vec::Vec::new(),	1	-
+PCC04-a-checked-wrap-drops-its-declarations	src/rust/spelling.rs	needs: self.needs,	needs: std::vec::Vec::new(),	2	-
+PCC05-no-type-widens-its-annotation	src/rust/ty.rs	Self::widens().then(Self::spelling).transpose()	std::result::Result::Ok(std::option::Option::None)	1	-
+PCC06-an-annotation-holds-no-class	src/rust/annotation.rs	self.hold_classes(spelling.ty())?;	let _ = spelling.ty();	1	-
+PCC07-a-queried-class-is-not-held	src/rust/annotation.rs	self.scope.ambient(interface.text())?;	let _ = interface;	1	-
+PCC08-an-inferred-const-holds-no-class	src/rust/block.rs	self.hold_classes(ty)?;	let _ = ty;	1	-
+PCC09-a-class-is-spelled-as-its-instance	src/rust/class_of.rs	crate::domain::ts_module::types::TsType::TypeofClass(	crate::domain::ts_module::types::TsType::Dom(	1	-
+PCC10-global-this-is-unknown	src/rust/global_this.rs	crate::domain::ts_module::types::TsType::TypeofGlobalThis	crate::domain::ts_module::types::TsType::Unknown	1	-
+PCC11-an-empty-literal-set-is-a-string	src/rust/literal.rs	.unwrap_or(crate::domain::ts_module::types::TsType::Never),	.unwrap_or(crate::domain::ts_module::types::TsType::String),	1	-
+PCC12-document-is-spelled-window	src/rust/document.rs	crate::domain::ts_module::lib_class::LibClass::Document,	crate::domain::ts_module::lib_class::LibClass::Window,	1	-
+PCC13-event-target-is-spelled-window	src/rust/event_target.rs	crate::domain::ts_module::lib_class::LibClass::EventTarget,	crate::domain::ts_module::lib_class::LibClass::Window,	1	-
+PCC14-global-this-query-names-window	src/domain/ts_module/type_printer.rs	writer.fixed("globalThis");	writer.fixed("window");	1	-
+PCC15-a-class-query-drops-typeof	src/domain/ts_module/type_printer.rs	writer.token(crate::domain::ts_module::token::Token::TypeOf);	writer.fixed("");	2	-
+PCC16-a-class-query-is-in-every-worker	src/domain/environment/audit.rs	      V::interface_in_worker(interface),	      true,	3	-
+PCC17-a-type-only-node-is-a-collection-element	src/domain/ts_module/dom_generic.rs	if element.is_element()	if element.is_node()	1	-
+PCC18-a-function-takes-its-result	src/rust/fn1.rs	std::vec![A::spelling()?],	std::vec![R::spelling()?],	1	-
+PCC19-a-function-of-a-record-is-not-local	src/rust/fn1.rs	const LOCAL: bool = A::LOCAL || R::LOCAL;	const LOCAL: bool = R::LOCAL;	1	-
+PCC20-a-decoded-record-is-not-local	src/rust/serde_trace/data.rs	const LOCAL: bool = true;	const LOCAL: bool = false;	1	-
+PCC21-a-state-record-is-never-local	src/rust/state_record.rs	const LOCAL: bool = false $( || <$ty as $crate::rust::ty::Ty>::LOCAL )+;	const LOCAL: bool = false;	1	-
+PCC22-a-namespace-has-no-exports	src/rust/namespace.rs	crate::domain::ts_module::types::TsType::object(members),	crate::domain::ts_module::types::TsType::object(std::vec::Vec::new()),	1	-
+PCC23-an-array-is-spelled-readonly	src/rust/ts_array.rs	<T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::array),	<T as crate::rust::ty::Ty>::spelling()?.map(crate::domain::ts_module::types::TsType::readonly_array),	1	-
+PCC24-a-promise-is-spelled-as-its-value	src/rust/promise.rs	.map(crate::domain::ts_module::types::TsType::promise)	.map(|ty| ty)	1	-
+PCC25-a-record-is-spelled-an-array	src/rust/ts_record.rs	.map(crate::domain::ts_module::types::TsType::record)	.map(crate::domain::ts_module::types::TsType::array)	1	-
+# --- 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)": `spelling` is the one required `Ty` item. X382, X601 and X991 went with code they duplicated or that is gone, STR06 and STR20 with `plain_type`, and X264, X383, X384 and X385 (a primitive with no spelling, which no marker can now be) for PCT01 to PCT04; the rows above that read `ts_type` or `plain_type` are retargeted onto `spelling`, and the rows below are new.
+PCT01-the-unknown-marker-is-spelled-never	src/rust/unknown.rs	      crate::domain::ts_module::types::TsType::Unknown,	      crate::domain::ts_module::types::TsType::Never,	1	-
+PCT02-a-string-is-spelled-unknown	src/rust/ts_string.rs	      crate::domain::ts_module::types::TsType::String,	      crate::domain::ts_module::types::TsType::Unknown,	1	-
+PCT03-a-number-is-spelled-string	src/rust/ts_number.rs	      crate::domain::ts_module::types::TsType::Number,	      crate::domain::ts_module::types::TsType::String,	1	-
+PCT04-a-boolean-is-spelled-number	src/rust/ts_boolean.rs	      crate::domain::ts_module::types::TsType::Boolean,	      crate::domain::ts_module::types::TsType::Number,	1	-
+PCT05-a-local-spelling-is-a-plain-ts-type	src/rust/ty.rs	.and_then(crate::rust::spelling::Spelling::into_plain)	.map(crate::rust::spelling::Spelling::into_type)	1	-
+PCT06-a-class-read-names-another-class	src/rust/instance_class.rs	crate::domain::ts_module::expr::Expr::dom_class(Self::interface())	crate::domain::ts_module::expr::Expr::dom_class(crate::domain::ts_module::dom_interface::DomInterface::Element)	1	-
+PCT07-an-html-collection-is-checked-as-a-node-list	src/rust/dom/core/html_collection_of.rs	        crate::domain::ts_module::lib_generic::LibGeneric::HtmlCollectionOf,	        crate::domain::ts_module::lib_generic::LibGeneric::NodeListOf,	1	-

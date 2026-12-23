@@ -16,6 +16,8 @@
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-11-26T13:38:59Z @AI(typewright-v1 TW-7 arrays, on the owner's ruling "Make it NonNull"): docs only: `TsArray` is `NonNull` now, so the reason a map is not is stated on its own.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `Map<string, T>` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; `ts_type` is made from it; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the map of `EventTarget` in place of `None`.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 
 /// `Map<string, T>`.
 #[derive(Debug)]
@@ -24,17 +26,21 @@ pub struct TsMap<T>(std::marker::PhantomData<fn() -> T>);
 impl<T: crate::rust::ty::Ty> crate::rust::seal::Seal for TsMap<T> {}
 
 impl<T: crate::rust::ty::Ty> crate::rust::ty::Ty for TsMap<T> {
-  fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-    let value = <T as crate::rust::ty::Ty>::ts_type()?;
-    let name = crate::domain::js_literal::js_ident::JsIdent::new("Map").ok()?;
-    let name = crate::domain::ts_module::type_name::TypeName::new(name).ok()?;
-    crate::domain::ts_module::generic_type::GenericType::new(
-      name,
-      std::vec![crate::domain::ts_module::types::TsType::String, value],
-    )
-    .ok()
-    .map(crate::domain::ts_module::types::TsType::Generic)
+  fn spelling()
+  -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError> {
+    <T as crate::rust::ty::Ty>::spelling()?.try_map(|value| {
+      let name = crate::domain::js_literal::js_ident::JsIdent::new("Map")?;
+      let name = crate::domain::ts_module::type_name::TypeName::new(name)?;
+      std::result::Result::Ok(crate::domain::ts_module::types::TsType::Generic(
+        crate::domain::ts_module::generic_type::GenericType::new(
+          name,
+          std::vec![crate::domain::ts_module::types::TsType::String, value],
+        )?,
+      ))
+    })
   }
+
+  const LOCAL: bool = <T as crate::rust::ty::Ty>::LOCAL;
 }
 
 impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsMap<T>> {
@@ -81,10 +87,10 @@ impl<'s, T: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, TsMap<T>> {
 mod tests {
   #[test]
   fn a_map_spells_map_of_string_and_its_value_type() {
-    // Test: `TsMap<TsNumber>` spells the generic `Map<string, number>`, and a map of a type with no spelling spells
-    // nothing.
-    // Justification: the map's annotated `const` is derived from here; the key type is always `string`, and a map of
-    // an unspelled value must stay unannotatable, never print a guess.
+    // Test: `TsMap<TsNumber>` spells the generic `Map<string, number>`, and `TsMap<EventTarget>` is spelled from
+    // `EventTarget`'s spelling.
+    // Justification: the map's annotated `const` is derived from here; the key type is always `string`, and every
+    // value is spelled (the owner's ruling "Spell all (Recommended)"), never guessed.
     let spelled =
       <super::TsMap<crate::rust::ts_number::TsNumber> as crate::rust::ty::Ty>::ts_type();
     let expected = crate::domain::js_literal::js_ident::JsIdent::new("Map")
@@ -105,7 +111,25 @@ mod tests {
     std::assert_eq!(spelled, expected);
     std::assert_eq!(
       <super::TsMap<crate::rust::event_target::EventTarget> as crate::rust::ty::Ty>::ts_type(),
-      std::option::Option::None
+      expected.map(|_| {
+        crate::domain::ts_module::types::TsType::Generic(
+          crate::domain::ts_module::generic_type::GenericType::new(
+            crate::domain::ts_module::type_name::TypeName::new(
+              crate::domain::js_literal::js_ident::JsIdent::fixed("Map"),
+            )
+            .expect("`Map` is a type name"),
+            std::vec![
+              crate::domain::ts_module::types::TsType::String,
+              crate::domain::ts_module::types::TsType::Dom(
+                crate::domain::ts_module::dom_interface::DomInterface::Lib(
+                  crate::domain::ts_module::lib_class::LibClass::EventTarget,
+                ),
+              ),
+            ],
+          )
+          .expect("two arguments"),
+        )
+      })
     );
   }
 }

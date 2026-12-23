@@ -19,6 +19,7 @@
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T00:43:54Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a constant, a reordered union and each arity bound are read as the file declares them (kills DG320, DG325, DG351-354).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the test's markers give `spelling`, the one required `Ty` item, in place of `ts_type`.
 
 fn same(
   hand: std::option::Option<&crate::lib_type::LibType>,
@@ -491,7 +492,7 @@ interface WheelEvent extends MouseEvent {}
     // Justification: these are the hand's narrowings; each must be a deviation the ledger has to name, and each kind
     // the ledger claims must be one the check proved, or a false claim would pass.
     let rust = std::format!(
-      "impl Ty for MouseEvent {{ fn ts_type() -> X {{ None }} }}\nimpl Extends<Event> for MouseEvent {{}}\nimpl Ty for UiEvent {{ fn ts_type() -> X {{ None }} }}\nimpl Ty for PointerEvent {{ fn ts_type() -> X {{ None }} }}\nimpl Extends<UiEvent> for PointerEvent {{}}\nimpl Ty for WheelEvent {{ fn ts_type() -> X {{ None }} }}\nimpl Extends<Event> for WheelEvent {{}}\nimpl<'s, I: Extends<Element>> Ex<'s, I> {{\n{}{}}}\nimpl<'s> Ex<'s, Event> {{\n{}}}\nimpl<'s> Ex<'s, MouseEvent> {{\n{}}}\nimpl<'s> Ex<'s, UiEvent> {{\n{}}}\nimpl<'s> Ex<'s, PointerEvent> {{\n{}}}\nimpl<'s> Ex<'s, WheelEvent> {{\n{}}}\n",
+      "impl Ty for MouseEvent {{ fn spelling() -> X {{ f() }} }}\nimpl Extends<Event> for MouseEvent {{}}\nimpl Ty for UiEvent {{ fn spelling() -> X {{ f() }} }}\nimpl Ty for PointerEvent {{ fn spelling() -> X {{ f() }} }}\nimpl Extends<UiEvent> for PointerEvent {{}}\nimpl Ty for WheelEvent {{ fn spelling() -> X {{ f() }} }}\nimpl Extends<Event> for WheelEvent {{}}\nimpl<'s, I: Extends<Element>> Ex<'s, I> {{\n{}{}}}\nimpl<'s> Ex<'s, Event> {{\n{}}}\nimpl<'s> Ex<'s, MouseEvent> {{\n{}}}\nimpl<'s> Ex<'s, UiEvent> {{\n{}}}\nimpl<'s> Ex<'s, PointerEvent> {{\n{}}}\nimpl<'s> Ex<'s, WheelEvent> {{\n{}}}\n",
       call("contains", "contains", "Nullable<Element>", "TsBoolean"),
       call("focus", "focus", "", "TsVoid"),
       read("target", "target", "Nullable<EventTarget>"),

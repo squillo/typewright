@@ -15,6 +15,7 @@
 //! - 2026-11-28T20:38:53Z @AI(typewright-v1 iteration landing I4, on the owner's ruling "Replace with a match"): literal matches can visit every variant.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the test probe gives `spelling`, the one required `Ty` item.
 
 /// A string-literal type whose values are `Self`'s variants.
 pub trait LiteralEnum: crate::rust::non_null::NonNull + Copy {
@@ -37,8 +38,12 @@ mod tests {
   impl crate::rust::seal::Seal for Probe {}
 
   impl crate::rust::ty::Ty for Probe {
-    fn ts_type() -> std::option::Option<crate::domain::ts_module::types::TsType> {
-      std::option::Option::Some(crate::domain::ts_module::types::TsType::String)
+    fn spelling()
+    -> std::result::Result<crate::rust::spelling::Spelling, crate::error::build_error::BuildError>
+    {
+      std::result::Result::Ok(crate::rust::spelling::Spelling::plain(
+        crate::domain::ts_module::types::TsType::String,
+      ))
     }
 
     fn widens() -> bool {

@@ -7,6 +7,8 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `slice`, appended last: `items.slice(start)` and `items.slice(start, end)`, a new array of the same element type.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `combinator_receiver` is infallible: an element that widens holds a literal type, so the array is spelled and the assertion is never refused (its `Unannotatable` arm is gone, and the callers drop their `?`); its test keeps the reads and the readonly assertion, without the unspelled probe.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `combinator_receiver` asserts the array's own `spelling`, so it propagates the spelling's refusal (`?`, as its callers do again) in place of reading `ts_type` through `Spelling::plain_type`, which is gone; its test reads the spelling.
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {
@@ -132,19 +134,20 @@ impl<'s, A: ArrayOf> crate::rust::ex::Ex<'s, A> {
     receiver.call_method(method, std::vec![callback.expr().clone()], callback.refs())
   }
 
-  /// Gives a fresh widening literal its proven array type before TypeScript checks the callback.
+  /// Gives a fresh widening literal its proven array type before TypeScript checks the callback: the array's
+  /// spelling (the owner's ruling "Make it total (Recommended)"), which names nothing the script declares, since an
+  /// element that widens holds a literal type.
   fn combinator_receiver(
     &self,
   ) -> std::result::Result<std::borrow::Cow<'_, Self>, crate::error::build_error::BuildError> {
     if <A::Item as crate::rust::ty::Ty>::widens()
       && matches!(self.expr(), crate::domain::ts_module::expr::Expr::Array(_))
     {
-      let ty =
-        A::ts_type().ok_or_else(|| crate::error::build_error::BuildError::Unannotatable {
-          ident: std::string::String::from("array receiver"),
-        })?;
       return std::result::Result::Ok(std::borrow::Cow::Owned(Self::from_parts(
-        crate::domain::ts_module::expr::Expr::as_type(self.expr().clone(), ty),
+        crate::domain::ts_module::expr::Expr::as_type(
+          self.expr().clone(),
+          <A as crate::rust::ty::Ty>::spelling()?.into_type(),
+        ),
         self.refs().to_vec(),
       )));
     }
@@ -294,31 +297,12 @@ mod tests {
   }
 
   #[test]
-  fn a_fresh_receiver_preserves_reads_and_refuses_a_missing_annotation()
+  fn a_fresh_receiver_preserves_reads_and_is_asserted_as_its_array_type()
   -> Result<(), crate::error::build_error::BuildError> {
-    // Test: mark a literal with a declaration read and require its type ascription to retain that read.
-    // Justification: skipping a read would let a fresh array escape its scope. An unspellable type must refuse.
-    enum Unspelled {}
-    impl crate::rust::seal::Seal for Unspelled {}
-    impl crate::rust::ty::Ty for Unspelled {
-      fn ts_type() -> Option<crate::domain::ts_module::types::TsType> {
-        None
-      }
-      fn widens() -> bool {
-        true
-      }
-    }
-    type UnspelledArray = crate::rust::ts_array::TsArray<Unspelled>;
-    let array = crate::rust::ex::Ex::<UnspelledArray>::from_parts(
-      crate::domain::ts_module::expr::Expr::array(vec![]),
-      vec![],
-    );
-    assert_eq!(
-      array.combinator_receiver().unwrap_err(),
-      crate::error::build_error::BuildError::Unannotatable {
-        ident: "array receiver".into()
-      }
-    );
+    // Test: mark a literal with a declaration read and require its type ascription to retain that read; a readonly
+    // marker's fresh literal is asserted as its own spelling.
+    // Justification: skipping a read would let a fresh array escape its scope; every marker gives its spelling (the
+    // owner's ruling "Make it total (Recommended)"), and the assertion is the array's own.
     #[cfg(feature = "dom-core")]
     crate::rust::script::Script::iife(
       crate::domain::artifact::script_kind::ScriptKind::Classic,
@@ -337,7 +321,7 @@ mod tests {
           asserted.expr(),
           &crate::domain::ts_module::expr::Expr::as_type(
             array.expr().clone(),
-            <Readonly as crate::rust::ty::Ty>::ts_type().expect("RequestMode has a spelling")
+            <Readonly as crate::rust::ty::Ty>::spelling()?.into_type()
           )
         );
         Ok(())

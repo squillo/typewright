@@ -5,14 +5,19 @@
 //! the sealed `Ty`, spelled as the union of the texts' string-literal types (`"a" | "b"`, through the type printer's
 //! one string-literal spelling), `NonNull`, and (with `dom-core`) a `LiteralEnum` whose `ALL` is the declaration
 //! order. The macro accepts string literals only, refuses an empty enum (no rule matches) and a text written twice
-//! (a compile-time assertion).
+//! (a compile-time assertion). The trait is sealed by `__private::literal_decl_seal::LiteralDeclSeal`: `literal_enum!`
+//! is its only implementation, so every set is non-empty and every text distinct (the owner's ruling "Spell all
+//! (Recommended)"); a set whose seal was bypassed through `__private` with no text is still spelled, `never`.
 //!
 //! Revision History
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): sealed by `__private::literal_decl_seal::LiteralDeclSeal`; the expansion of `literal_enum!` implements the seal, appended last, so the macro is its only implementation (`tests/ui/typed/literal_decl_unsealed.rs`); the documentation says so.
 
 /// A consumer-declared closed set of string literals; written by `literal_enum!`.
-pub trait LiteralDecl: Copy + 'static {
+pub trait LiteralDecl:
+  crate::__private::literal_decl_seal::LiteralDeclSeal + Copy + 'static
+{
   /// Every text, in declaration order.
   const TEXTS: &'static [&'static str];
   /// Every variant, as a `Literal`, in declaration order.
@@ -68,6 +73,10 @@ macro_rules! literal_enum {
       !$crate::rust::literal_decl::has_duplicate(<$name as $crate::rust::literal_decl::LiteralDecl>::TEXTS),
       "literal_enum!: a text is written twice"
     );
+
+    // Unlisted in diagnostics: an unsealed impl's error names the macro, not the types that used it.
+    #[diagnostic::do_not_recommend]
+    impl $crate::__private::literal_decl_seal::LiteralDeclSeal for $name {}
   };
 }
 

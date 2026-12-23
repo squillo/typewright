@@ -1,14 +1,17 @@
 //! `check_markers`: each hand marker's spelling and ancestry against its lib interface.
 //!
 //! For a marker `M` naming the lib interface `L`:
-//! - `spelling of M`: `ts_type` is `Dom(DomInterface::M)` (whose `text` the DomInterface facts check is `L`); a
-//!   `None` is `no-spelling`;
+//! - `spelling of M`: `spelling` is `Dom(DomInterface::M)` (whose `text` the DomInterface facts check is `L`), or,
+//!   for a class the core's table does not name, `Dom(DomInterface::Lib(LibClass::M))` (generated from the file, so
+//!   its text is `L`); no kind excuses another;
 //! - `M extends A`: each hand edge names one of `L`'s ancestors (the full closure, mixins included);
 //! - `ancestors of M`: the hand's edges are all of `L`'s ancestors; a proper subset is `ancestors-subset`.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a marker spelled through `LibClass` (`HandSpelling::Lib`) agrees when the class is its own: its expected spelling is `DomInterface::Lib(LibClass::M)`; the test adds one that agrees and one that names another class.
+//! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a spelling is `Dom` or `Lib` of a variant, or another `TsType`: `Absent` and the `no-spelling` kind are gone, so no kind excuses a spelling that disagrees; the doc says so, and the test's `Node` is spelled as itself.
 
 /// The findings for every marker of `surface` against `declarations`.
 pub fn check_markers(
@@ -20,20 +23,23 @@ pub fn check_markers(
   for marker in &surface.markers {
     let spelled = match &marker.spelling {
       crate::hand_spelling::HandSpelling::Dom(variant) => std::format!("DomInterface::{variant}"),
-      crate::hand_spelling::HandSpelling::Absent => std::string::String::from("none"),
       crate::hand_spelling::HandSpelling::Other => std::string::String::from("another TsType"),
+      crate::hand_spelling::HandSpelling::Lib(class) => {
+        std::format!("DomInterface::Lib(LibClass::{class})")
+      }
     };
-    let expected = std::format!("DomInterface::{}", marker.name);
+    let expected = match &marker.spelling {
+      crate::hand_spelling::HandSpelling::Lib(_) => {
+        std::format!("DomInterface::Lib(LibClass::{})", marker.name)
+      }
+      _ => std::format!("DomInterface::{}", marker.name),
+    };
     findings.push(crate::finding::Finding {
       fact: std::format!("spelling of {}", marker.name),
       agrees: spelled == expected,
       hand: spelled,
       lib: expected,
-      sound: if marker.spelling == crate::hand_spelling::HandSpelling::Absent {
-        std::vec![crate::deviation_kind::DeviationKind::NoSpelling]
-      } else {
-        std::vec::Vec::new()
-      },
+      sound: std::vec::Vec::new(),
     });
     let lib_ancestors: std::collections::BTreeSet<std::string::String> =
       crate::ancestors::ancestors(declarations, &marker.lib)
@@ -83,8 +89,9 @@ mod tests {
   #[test]
   fn spellings_edges_and_ancestor_sets_are_compared_with_the_closure() {
     // Test: with HTMLElement extends Element, Mixin and Element extends Node extends EventTarget: a marker spelled
-    // as itself with every ancestor agrees; one with only some is `ancestors-subset`; `None` is `no-spelling`; a
-    // spelling of another variant or another TsType disagrees with no kind; an edge to a non-ancestor disagrees and
+    // as itself with every ancestor agrees; one with only some is `ancestors-subset`; a spelling of another variant
+    // or another TsType disagrees with no kind; a marker spelled through `LibClass` agrees
+    // when the class is its own and disagrees with no kind when it is another; an edge to a non-ancestor disagrees and
     // makes the set no subset.
     // Justification: these are the marker facts the ledger names; a superset or a wrong edge would let a value be
     // upcast to a type it is not, which no kind may excuse.
@@ -127,13 +134,20 @@ mod tests {
           dom("HtmlElement"),
           &["Element", "EventTarget"]
         ),
-        marker(
-          "Node",
-          "Node",
-          crate::hand_spelling::HandSpelling::Absent,
-          &["EventTarget"]
-        ),
+        marker("Node", "Node", dom("Node"), &["EventTarget"]),
         marker("Mixin", "Mixin", dom("Element"), &[]),
+        marker(
+          "EventTarget",
+          "EventTarget",
+          crate::hand_spelling::HandSpelling::Lib(std::string::String::from("EventTarget")),
+          &[]
+        ),
+        marker(
+          "Node2",
+          "Node",
+          crate::hand_spelling::HandSpelling::Lib(std::string::String::from("Node")),
+          &[]
+        ),
         marker(
           "Event",
           "Event",
@@ -193,9 +207,9 @@ mod tests {
     std::assert_eq!(
       verdict("spelling of Node"),
       std::option::Option::Some((
-        false,
-        std::vec![crate::deviation_kind::DeviationKind::NoSpelling],
-        "none",
+        true,
+        none.clone(),
+        "DomInterface::Node",
         "DomInterface::Node"
       ))
     );
@@ -232,8 +246,26 @@ mod tests {
     );
     std::assert_eq!(
       verdict("ancestors of Event"),
-      std::option::Option::Some((false, none, "EventTarget", ""))
+      std::option::Option::Some((false, none.clone(), "EventTarget", ""))
     );
-    std::assert_eq!(findings.len(), 16);
+    std::assert_eq!(
+      verdict("spelling of EventTarget"),
+      std::option::Option::Some((
+        true,
+        none.clone(),
+        "DomInterface::Lib(LibClass::EventTarget)",
+        "DomInterface::Lib(LibClass::EventTarget)"
+      ))
+    );
+    std::assert_eq!(
+      verdict("spelling of Node2"),
+      std::option::Option::Some((
+        false,
+        none,
+        "DomInterface::Lib(LibClass::Node)",
+        "DomInterface::Lib(LibClass::Node2)"
+      ))
+    );
+    std::assert_eq!(findings.len(), 20);
   }
 }

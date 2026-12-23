@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-29T19:20:19Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `HTMLCollectionOf` admits a type-only element (`TsType::Lib` whose `is_element` holds, `HTMLTableDataCellElement`), as lib.dom does, so every `HtmlCollectionOf<T>` marker is spelled; the test accepts one.
 
 /// A generic DOM annotation with a checked head, arity and element bound.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -45,6 +46,10 @@ impl DomGeneric {
         crate::domain::ts_module::lib_generic::LibGeneric::HtmlCollectionOf,
         crate::domain::ts_module::types::TsType::Dom(class),
       ) if class.is_element() => Ok(Self { name, arguments }),
+      (
+        crate::domain::ts_module::lib_generic::LibGeneric::HtmlCollectionOf,
+        crate::domain::ts_module::types::TsType::Lib(element),
+      ) if element.is_element() => Ok(Self { name, arguments }),
       _ => Err(crate::error::print_error::PrintError::DomArgumentBound { name }),
     }
   }
@@ -65,7 +70,7 @@ impl<V: crate::domain::ts_module::vocabulary::Vocabulary> DomGeneric<V> {
 mod tests {
   #[test]
   fn collection_arguments_are_checked_before_construction() {
-    // Test: exercise each refusal and both accepted argument kinds.
+    // Test: exercise each refusal and the accepted argument kinds, a type-only element (`LibType`) among them.
     // Justification: a direct model caller must obey the same bound and canonical form as a typed caller.
     type Ty = crate::domain::ts_module::types::TsType;
     type Head = crate::domain::ts_module::lib_generic::LibGeneric;
@@ -105,6 +110,10 @@ mod tests {
     for (name, element) in [
       (Head::NodeListOf, Ty::Lib(Lib::ChildNode)),
       (Head::HtmlCollectionOf, Ty::Dom(Class::Element)),
+      (
+        Head::HtmlCollectionOf,
+        Ty::Lib(Lib::HtmlTableDataCellElement),
+      ),
     ] {
       let checked = super::DomGeneric::new(name, vec![element.clone()]).expect("valid element");
       assert_eq!(checked.name(), &name);
