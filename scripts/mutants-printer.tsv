@@ -789,7 +789,6 @@ X793-different-value-type	src/rust/foreign_global.rs	Self::annotation::<T>(name)
 X794-wrong-argument-type	src/rust/foreign_global.rs	Self::annotation::<A>(name)?	Self::annotation::<R>(name)?	1	-
 X795-wrong-return-type	src/rust/foreign_global.rs	Box::new(Self::annotation::<R>(name)?)	Box::new(Self::annotation::<A>(name)?)	1	-
 X796-forget-contracts	src/rust/script.rs	module.foreign = scope.foreign;	module.foreign.clear();	1	-
-X797-read-in-wrong-place	src/rust/block.rs	if !declaration.available_in(self.scope.environment) {	if false {	1	-
 X798-capture-host-name	src/rust/block.rs	self.scope.ambient(name.as_str())?;	let _ = name;	1	-
 X799-forget-read-contract	src/rust/block.rs	declaration.register(&mut self.scope.foreign)?;	let _ = declaration;	1	-
 X800-lose-argument-reads	src/rust/block.rs	argument.refs().to_vec(),	vec![],	1	-
@@ -809,10 +808,6 @@ X814-lose-module-declaration	src/domain/ts_module/trusted_types_declaration_prin
 X815-omit-classic-declare	src/domain/ts_module/trusted_types_declaration_printer.rs	if !in_module {	if false {	1	-
 X816-empty-module-declares-local	src/domain/ts_module/module_item_printer.rs	let in_module = shown.is_empty() ||	let in_module = false ||	1	-
 X817-omit-url-policy	src/rust/script.rs	if !urls.is_empty() {	if false {	1	-
-X818-wrong-content-script-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ContentScript,	crate::domain::environment::target_environment::Environment::Page,	1	-
-X819-wrong-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Worker,	crate::domain::environment::target_environment::Environment::ServiceWorker,	1	-
-X820-wrong-page-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::Page,	crate::domain::environment::target_environment::Environment::ContentScript,	1	-
-X821-wrong-service-worker-place	src/rust/script.rs	crate::domain::environment::target_environment::Environment::ServiceWorker,	crate::domain::environment::target_environment::Environment::Worker,	1	-
 X822-script-name-unreserved	src/domain/js_literal/generator_name.rs	text.starts_with("typewright$")	text != Self::ScriptElement.text() && text.starts_with("typewright$")	1	-
 X823-policy-name-unreserved	src/domain/js_literal/generator_name.rs	text.starts_with("typewright$")	text != Self::ScriptPolicy.text() && text.starts_with("typewright$")	1	-
 X824-accept-unavailable-annotation	src/rust/foreign_global.rs	for &environment in environments {	for &environment in environments.iter().take(0) {	1	-
@@ -909,9 +904,9 @@ X907-css-union-loses-numeric-class	src/rust/number_or_css_numeric_value.rs	crate
 X908-parameter-label	src/rust/foreign_global.rs	JsIdent::fixed(label)	JsIdent::fixed("x")	1	-
 X909-parameter-order	src/rust/foreign_global.rs	::function(params, Self::annotation::<R>(name)?)	::function({ let mut reversed: std::vec::Vec<_> = params; reversed.reverse(); reversed }, Self::annotation::<R>(name)?)	1	-
 X910-result-type	src/rust/foreign_global.rs	Self::annotation::<R>(name)?	crate::domain::ts_module::types::TsType::Null	1	-
-X911-contract-name	src/rust/foreign_global.rs	Self::new(name, signature, environments)	Self::new("Widget", signature, environments)	1	-
-X912-contract-environment	src/rust/foreign_global.rs	Self::new(name, signature, environments)	Self::new(name, signature, &[crate::domain::environment::target_environment::Environment::Page])	1	-
-X913-nullary-declaration	src/rust/foreign_global.rs	Self::declare_function::<R>(name, environments, [])	Self::declare_function::<R>(name, environments, [("a", crate::domain::ts_module::types::TsType::Number)])	1	-
+X911-contract-name	src/rust/foreign_global.rs	Self::new(name, signature)	Self::new("Widget", signature)	1	-
+X912-contract-environment	src/rust/foreign_global.rs	ForeignDecl::new(name, ty, environments)	ForeignDecl::new(name, ty, &[crate::domain::environment::target_environment::Environment::Page])	1	-
+X913-nullary-declaration	src/rust/foreign_global.rs	Self::declare_function::<R>(name, [])	Self::declare_function::<R>(name, [("a", crate::domain::ts_module::types::TsType::Number)])	1	-
 X914-2-parameter-a	src/rust/foreign_global.rs	("a", Self::annotation::<A>(name)?)	("a", Self::annotation::<B>(name)?)	1	-
 X915-2-parameter-b	src/rust/foreign_global.rs	("b", Self::annotation::<B>(name)?)	("b", Self::annotation::<A>(name)?)	1	-
 X916-3-parameter-a	src/rust/foreign_global.rs	("a", Self::annotation::<A>(name)?)	("a", Self::annotation::<B>(name)?)	2	-
@@ -1728,3 +1723,15 @@ TSR64-an-alias-declares-another-name	src/rust/serde_trace/data_registry.rs	crate
 TSR65-a-classic-script-aliases-nothing	src/rust/script.rs	let mut local = scope.data.aliases()?;	let mut local = std::vec::Vec::new();	1	-
 TSR66-a-module-script-aliases-instead-of-importing	src/rust/script.rs	scope.top_level_imports = true;	scope.top_level_imports = false;	1	-
 TSR67-an-import-type-needs-the-dom	src/domain/environment/audit.rs	crate::domain::ts_module::types::TsType::Import { .. } => std::result::Result::Ok(()),	crate::domain::ts_module::types::TsType::Import { .. } => host_type(environment, "Page", false),	1	-
+# --- 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)": a foreign global's places are its type `P` (`ForeignGlobal<T, P>`, one place marker or a tuple of different ones), and `foreign_read` and every `foreign_call*` ask `P: Includes<At, I>` of the block's place, so a read or a call in a place the global was not declared for is a compile error. X797 (the run-time place check) went with the code it broke, and X818-X821 with the environment each `Script` constructor gave its scope, which only that check read. X911 and X913 are retargeted onto `declare_function` without its environments, and X912 onto the environments `new` gives the declaration. The `Places`, `Distinct` and `Includes` implementations are judged by the `typed_compile_fail` pins alone (`foreign_read_in_another_place`, `foreign_call_in_another_place`, `foreign_global_place_named_twice`), so they have no rows. FGP01-04 judge the environment each place marker gives (`PlaceEnvironment`), FGP05-11 the list `PlacesSeal` gives one to four places.
+FGP01-the-page-declares-for-a-content-script	src/rust/in_page.rs	crate::domain::environment::target_environment::Environment::Page;	crate::domain::environment::target_environment::Environment::ContentScript;	1	-
+FGP02-a-content-script-declares-for-the-page	src/rust/in_content_script.rs	crate::domain::environment::target_environment::Environment::ContentScript;	crate::domain::environment::target_environment::Environment::Page;	1	-
+FGP03-a-service-worker-declares-for-a-worker	src/rust/in_service_worker.rs	crate::domain::environment::target_environment::Environment::ServiceWorker;	crate::domain::environment::target_environment::Environment::Worker;	1	-
+FGP04-a-worker-declares-for-a-service-worker	src/rust/in_worker.rs	crate::domain::environment::target_environment::Environment::Worker;	crate::domain::environment::target_environment::Environment::ServiceWorker;	1	-
+FGP05-one-place-declares-for-none	src/rust/places_seal.rs	&[A::ENVIRONMENT];	&[];	1	-
+FGP06-two-places-declare-the-first-twice	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::ENVIRONMENT];	&[A::ENVIRONMENT, A::ENVIRONMENT];	1	-
+FGP07-two-places-declare-in-reverse	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::ENVIRONMENT];	&[B::ENVIRONMENT, A::ENVIRONMENT];	1	-
+FGP08-three-places-lose-the-third	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::ENVIRONMENT, C::ENVIRONMENT];	&[A::ENVIRONMENT, B::ENVIRONMENT, B::ENVIRONMENT];	1	-
+FGP09-three-places-lose-the-first	src/rust/places_seal.rs	&[A::ENVIRONMENT, B::ENVIRONMENT, C::ENVIRONMENT];	&[B::ENVIRONMENT, B::ENVIRONMENT, C::ENVIRONMENT];	1	-
+FGP10-four-places-lose-the-first	src/rust/places_seal.rs	    A::ENVIRONMENT,	    B::ENVIRONMENT,	1	-
+FGP11-four-places-lose-the-last	src/rust/places_seal.rs	    D::ENVIRONMENT,	    C::ENVIRONMENT,	1	-

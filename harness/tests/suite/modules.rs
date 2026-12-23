@@ -21,6 +21,7 @@
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `dynamic_import_session` delegates to `import_session`, which takes the import call of either form, and its script's parts are `load_arrow` and `run_load` (the printed script is byte for byte what it was; no existing test or expected value changes); appended last: a specifier computed at run time from `base` is served by what it evaluates to and refused into the catch otherwise, one printed import run twice asks for what `base` holds at each call, a specifier holding a quote, a double quote and `</script>` reaches the loader exactly while the printed script holds only the encoded text, and a specifier that throws is caught before any module is requested.
 //! - 2026-12-10T13:27:12Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): appended last: the calls of two to five arguments (G11), the negation (G12), a `chrome.runtime.Port` through an arrow and a map against the stand-in `chrome` (G14), and the toggle read by a computed key with its boolean guard over a true, a false, a missing, a non-boolean, a `__proto__` and a `constructor` read (G15, `toggle_values`).
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the stand-in `chrome` also has `storage.onChanged`, whose `addListener` calls the listener at once with a fixed change and the area `sync` (the popup calls no `onChanged`, so its test is unchanged); appended last: the typed storage-change listener of `tests/suite/typed_content_text.rs` run against it.
+//! - 2026-12-22T02:29:01Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): the four `report` and `publish` globals name their place in their type (three `InPage`, the content script's `InContentScript`), and `function2` takes a name alone. No expected value changes (census mechanism D).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -962,10 +963,8 @@ fn a_typed_try_whose_attempt_does_not_throw_skips_its_catch() -> std::result::Re
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
-  >::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::Page],
-  )?;
+    typewright::rust::in_page::InPage,
+  >::function2("report")?;
   let program = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -1010,10 +1009,8 @@ fn a_parsed_value_that_matches_its_data_model_decodes_and_one_that_does_not_is_c
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
-  >::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::Page],
-  )?;
+    typewright::rust::in_page::InPage,
+  >::function2("report")?;
   let program = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -1084,10 +1081,8 @@ fn the_typed_dynamic_import_is_served_its_stub_and_rejects_without_one()
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
-  >::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::Page],
-  )?;
+    typewright::rust::in_page::InPage,
+  >::function2("report")?;
   let program = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -1829,10 +1824,8 @@ fn the_typed_storage_change_listener_gets_the_changes_as_json_and_the_area_from_
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
-  >::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::ContentScript],
-  )?;
+    typewright::rust::in_content_script::InContentScript,
+  >::function2("report")?;
   let program = typewright::rust::script::Script::content_script_iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,

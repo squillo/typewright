@@ -37,6 +37,7 @@
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the `function` field and `function_ref` removed with `Block::if_unknown_function`, their one reader; the root frame still declares `Function`, so it stays an ambient name no script re-declares.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): the `forwards` field, `at_top_level`, `open_forward`, `close_forward` and `undefined_forward` removed: a forward function is declared and defined in one call (`Block::forward`), in any block, so nothing is left open and nothing asks where a statement is.
 //! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): the `shared` field removed: a shared decode takes its bindings at the call (`then_decode_shared::<R>(b, &shared)`), so no script holds them; `top_level_imports`, a field appended last behind the `ts-rs` feature in its place: whether the script imports its shared types at its top level (`Script::module_iife`) or aliases them at the top of its body (every other script).
+//! - 2026-12-22T02:20:56Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): the `environment` field and `new`'s parameter are gone: `Block::foreign_read` was their only reader, and a foreign global's place is now checked at compile time (census mechanism D).
 
 /// The open scopes of one typed script.
 pub(crate) struct Scope<'s> {
@@ -54,7 +55,6 @@ pub(crate) struct Scope<'s> {
   #[cfg(feature = "serde-trace")]
   pub(crate) data: crate::rust::serde_trace::data_registry::DataRegistry,
   pub(crate) foreign: std::vec::Vec<crate::domain::ts_module::decl::ForeignDecl>,
-  pub(crate) environment: crate::domain::environment::target_environment::Environment,
   /// Whether the script imports the types its shared decodes take from ts-rs's bindings at its top level, as
   /// `import type`s (`Script::module_iife`, an ES module); `false` for every other script, which has no top level to
   /// import at and aliases each one at the top of its body (`type N = import('…').N;`). Appended last.
@@ -64,9 +64,7 @@ pub(crate) struct Scope<'s> {
 
 impl<'s> Scope<'s> {
   /// A scope whose root frame declares the ambient globals.
-  pub(crate) fn new(
-    environment: crate::domain::environment::target_environment::Environment,
-  ) -> std::result::Result<Scope<'s>, crate::error::build_error::BuildError> {
+  pub(crate) fn new() -> std::result::Result<Scope<'s>, crate::error::build_error::BuildError> {
     let document: crate::domain::js_literal::name::Name =
       crate::domain::js_literal::js_ident::JsIdent::new("document")?.into();
     let global_this: crate::domain::js_literal::name::Name =
@@ -111,7 +109,6 @@ impl<'s> Scope<'s> {
       #[cfg(feature = "serde-trace")]
       data: Default::default(),
       foreign: std::vec::Vec::new(),
-      environment,
       #[cfg(feature = "ts-rs")]
       top_level_imports: false,
     })
@@ -306,7 +303,7 @@ impl Scope<'_> {
 #[cfg(test)]
 mod tests {
   fn script_scope<'s>() -> super::Scope<'s> {
-    match super::Scope::new(crate::domain::environment::target_environment::Environment::Page) {
+    match super::Scope::new() {
       std::result::Result::Ok(scope) => scope,
       std::result::Result::Err(refusal) => std::panic!("the root scope: {refusal}"),
     }

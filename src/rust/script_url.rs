@@ -5,6 +5,7 @@
 //! - 2026-11-29T01:02:50Z @AI(typewright-v1 CRIT-1 integrity, on the owner's ruling "Optional SHA-384 (Recommended)"): the optional `INTEGRITY` digest, appended last, defaulting to `None`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): sealed by `__private::script_url_seal::ScriptUrlSeal`; `script_url!` is its only implementation, and both doctests declare their source with it. A malformed digest fails `cargo check` (`BuildError::InvalidScriptIntegrity` is gone).
+//! - 2026-12-22T02:21:44Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): the example declares `Widget` for `InPage` in its type, and `Widget::function` takes its name alone (census mechanism D).
 
 /// A consumer type that authorizes one script source. The loader accepts
 /// absolute HTTPS URLs with an ASCII DNS host, optional port and an unescaped path.
@@ -28,8 +29,9 @@
 /// }
 /// type Widget = typewright::rust::foreign_global::ForeignGlobal<
 ///   typewright::rust::fn1::Fn1<typewright::rust::ts_string::TsString, typewright::rust::ts_void::TsVoid>,
+///   typewright::rust::in_page::InPage,
 /// >;
-/// let widget = Widget::function("Widget", &[typewright::domain::environment::target_environment::Environment::Page])?;
+/// let widget = Widget::function("Widget")?;
 /// let module = typewright::rust::script::Script::iife(
 ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
 ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,

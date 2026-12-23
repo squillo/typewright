@@ -9,6 +9,7 @@
 //! Revision History
 //! - 2026-12-05T03:12:52Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and G8 "Guard NaN and blank (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T02:22:19Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InPage`, in its type, and `tell` takes a page global; `function2` takes a name alone (census mechanism D). Printed output unchanged.
 
 /// The program.
 ///
@@ -21,10 +22,10 @@ pub fn program() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -43,6 +44,7 @@ pub fn program() -> std::result::Result<
             crate::rust::ts_string::TsString,
             crate::rust::ts_void::TsVoid,
           >,
+          crate::rust::in_page::InPage,
         >,
         key: &str,
         value: &crate::rust::ex::Ex<'s, T>,

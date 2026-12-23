@@ -1,0 +1,75 @@
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_call_in_another_place.rs:31:63
+   |
+31 |   let _ = Script::worker_iife(KIND, STYLE, |b| b.foreign_call(&one, &b.string("a")).map(drop));
+   |                                                  ------------ ^^^^ its places, `InPage`, do not include `InWorker`
+   |                                                  |
+   |                                                  required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `InPage`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_call`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_call`
+
+error[E0277]: this foreign global was not declared for `InServiceWorker`
+  --> tests/ui/typed/foreign_call_in_another_place.rs:32:72
+   |
+32 |   let _ = Script::service_worker_iife(KIND, STYLE, |b| b.foreign_call0(&none).map(drop));
+   |                                                          ------------- ^^^^^ its places, `(InPage, InContentScript)`, do not include `InServiceWorker`
+   |                                                          |
+   |                                                          required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InServiceWorker, _>` is not implemented for `(InPage, InContentScript)`
+   = note: a foreign global is read and called only in the places its type names: name `InServiceWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_call0`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_call0<T: crate::rust::ty::Ty, P, I>(
+   |          ------------- required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_call0`
+
+error[E0277]: this foreign global was not declared for `InContentScript`
+  --> tests/ui/typed/foreign_call_in_another_place.rs:34:21
+   |
+34 |     b.foreign_call2(&two, &b.string("a"), &b.string("b")).map(drop)
+   |       ------------- ^^^^ its places, `(InPage, InWorker)`, do not include `InContentScript`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InContentScript, _>` is not implemented for `(InPage, InWorker)`
+   = note: a foreign global is read and called only in the places its type names: name `InContentScript` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_call2`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_call2<
+   |          ------------- required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_call2`
+
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_call_in_another_place.rs:37:21
+   |
+37 |     b.foreign_call3(&three, &b.string("a"), &b.string("b"), &b.string("c")).map(drop)
+   |       ------------- ^^^^^^ its places, `(InPage, InContentScript, InServiceWorker)`, do not include `InWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `(InPage, InContentScript, InServiceWorker)`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_call3`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_call3<
+   |          ------------- required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_call3`

@@ -9,6 +9,7 @@
 //! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): the pairs built through the typed layer (`foreign_script`, `foreign_script_integrity`, `foreign_arities`, `discarded_loader`, `committed_loaders`) are written by `corpus_typed::emit_typed`, labelled; the model-built pairs (`foreign_empty`, `foreign_import_only`, `foreign_mixed_policies`) stay on `corpus::emit`. No expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): every source is declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`. Two run-time refusals became compile-fail pins, as the census lists: the bad-URL half of `each_source_is_listed_once_and_bad_urls_fail_before_emission` (renamed `each_source_is_listed_once`; its policy assertions are unchanged) is `tests/ui/typed/script_url_relative.rs`, and `a_malformed_digest_fails_before_emission` (deleted) is `tests/ui/typed/script_url_bad_integrity.rs`, with the same three digests.
+//! - 2026-12-22T02:28:11Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every contract names its places in its type (`Global<T, P>`, `Page` for `InPage`) and its constructor takes a name alone. Two run-time refusals became compile-fail pins: the worker read of a page contract in `contracts_preserve_names_types_and_scope` is `tests/ui/typed/foreign_read_in_another_place.rs`, and `the_four_typed_places_read_only_their_own_contracts` keeps its four allowed reads, each now asserting the declaration lists its place alone, while its twelve refused reads are in the same pin. `a_contract_for_several_places_is_read_in_each_of_them`, appended last, reads a two-place and a four-place contract in each of their places. No other expected value changes (census mechanism D).
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -21,8 +22,9 @@ type Ident = typewright::domain::js_literal::js_ident::JsIdent;
 type Script = typewright::rust::script::Script;
 type Text = typewright::rust::ts_string::TsString;
 type Number = typewright::rust::ts_number::TsNumber;
-type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
-type Widget = Global<typewright::rust::fn1::Fn1<Text, Number>>;
+type Global<T, P> = typewright::rust::foreign_global::ForeignGlobal<T, P>;
+type Page = typewright::rust::in_page::InPage;
+type Widget = Global<typewright::rust::fn1::Fn1<Text, Number>, Page>;
 const KIND: typewright::domain::artifact::script_kind::ScriptKind =
   typewright::domain::artifact::script_kind::ScriptKind::Classic;
 const STYLE: typewright::domain::ts_module::print_style::PrintStyle =
@@ -39,8 +41,8 @@ typewright::script_url! {
 fn classic_loader_and_foreign_callback_round_trip() -> Result<(), Failure> {
   // Test: both projections of a load and its typed callback go through the independent oracle.
   // Justification: installation order, policy use, declaration order and erasure all affect the contract.
-  let widget = Widget::function("Widget", &[Env::Page])?;
-  let label = Global::<Text>::value("widgetLabel", &[Env::Page])?;
+  let widget = Widget::function("Widget")?;
+  let label = Global::<Text, Page>::value("widgetLabel")?;
   let module = Script::iife(KIND, STYLE, |b| {
     let ready = b.void_arrow(|b| {
       let label = b.foreign_read(&label)?;
@@ -187,7 +189,8 @@ fn a_foreign_read_needs_its_declaration_at_the_execution_site() -> Result<(), Fa
 
 #[test]
 fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
-  // Test: reject existing names, unspellable types, conflicting declarations, capture and wrong places.
+  // Test: reject existing names, unspellable types, conflicting declarations and capture. A read in a place the
+  // contract was not declared for does not compile (`tests/ui/typed/foreign_read_in_another_place.rs`).
   // Justification: a typed handle must always read the host value of the very type it advertises.
   for name in [
     "",
@@ -212,20 +215,13 @@ fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
     "HTMLScriptElement",
     "RequestInit",
   ] {
-    assert!(Global::<Text>::value(name, &[Env::Page]).is_err(), "{name}");
+    assert!(Global::<Text, Page>::value(name).is_err(), "{name}");
   }
   type Unspelled = typewright::rust::fn0::Fn0<Number>;
-  assert!(Global::<Unspelled>::value("Widget", &[Env::Page]).is_err());
-  assert!(
-    Global::<typewright::rust::fn1::Fn1<Text, Unspelled>>::function("Widget", &[Env::Page])
-      .is_err()
-  );
-  assert!(
-    Global::<typewright::rust::fn1::Fn1<Unspelled, Text>>::function("Widget", &[Env::Page])
-      .is_err()
-  );
-  let widget = Widget::function("Widget", &[Env::Page])?;
-  assert!(Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&widget).map(drop)).is_err());
+  assert!(Global::<Unspelled, Page>::value("Widget").is_err());
+  assert!(Global::<typewright::rust::fn1::Fn1<Text, Unspelled>, Page>::function("Widget").is_err());
+  assert!(Global::<typewright::rust::fn1::Fn1<Unspelled, Text>, Page>::function("Widget").is_err());
+  let widget = Widget::function("Widget")?;
   for first in [false, true] {
     assert!(
       Script::iife(KIND, STYLE, |b| {
@@ -239,7 +235,7 @@ fn contracts_preserve_names_types_and_scope() -> Result<(), Failure> {
       .is_err()
     );
   }
-  let conflicting = Global::<Number>::value("Widget", &[Env::Page])?;
+  let conflicting = Global::<Number, Page>::value("Widget")?;
   assert!(
     Script::iife(KIND, STYLE, |b| {
       b.foreign_read(&widget)?;
@@ -354,7 +350,7 @@ fn a_marked_read_digests_as_the_declared_bare_value() -> Result<(), Failure> {
 fn a_foreign_call_and_a_loader_keep_their_captured_reads() -> Result<(), Failure> {
   // Test: an argument and a ready callback that escaped a closed frame both fail when used.
   // Justification: crossing the host boundary must not drop the typed scope's reference checks.
-  let widget = Widget::function("Widget", &[Env::Page])?;
+  let widget = Widget::function("Widget")?;
   for loading in [false, true] {
     let refused = Script::iife(KIND, STYLE, |b| {
       let mut escaped = None;
@@ -385,18 +381,31 @@ fn a_foreign_call_and_a_loader_keep_their_captured_reads() -> Result<(), Failure
 
 #[test]
 fn the_four_typed_places_read_only_their_own_contracts() -> Result<(), Failure> {
-  // Test: allow exactly one of the four builders per contract, including the two isolated worlds.
+  // Test: allow exactly one of the four builders per contract, including the two isolated worlds: each builder
+  // reads the contract declared for its place, whose declaration lists that place alone. The other three builders'
+  // reads of it do not compile (`tests/ui/typed/foreign_read_in_another_place.rs`).
   // Justification: a page and its extension content script have a shared DOM and different globals.
-  for env in Env::ALL {
-    let global = Global::<Text>::value("Widget", &[env])?;
-    let visits = [
-      Script::iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
-      Script::content_script_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
-      Script::service_worker_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
-      Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&global).map(drop)),
-    ];
+  let page = Global::<Text, Page>::value("Widget")?;
+  let content_script =
+    Global::<Text, typewright::rust::in_content_script::InContentScript>::value("Widget")?;
+  let service_worker =
+    Global::<Text, typewright::rust::in_service_worker::InServiceWorker>::value("Widget")?;
+  let worker = Global::<Text, typewright::rust::in_worker::InWorker>::value("Widget")?;
+  let visits = [
+    Script::iife(KIND, STYLE, |b| b.foreign_read(&page).map(drop))?,
+    Script::content_script_iife(KIND, STYLE, |b| b.foreign_read(&content_script).map(drop))?,
+    Script::service_worker_iife(KIND, STYLE, |b| b.foreign_read(&service_worker).map(drop))?,
+    Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&worker).map(drop))?,
+  ];
+  for (visit, env) in visits.iter().zip(Env::ALL) {
+    let [declaration] = visit.foreign_globals() else {
+      panic!(
+        "one declaration in the {env} script: {:?}",
+        visit.foreign_globals()
+      );
+    };
     assert_eq!(
-      visits.map(|visit| visit.is_ok()),
+      Env::ALL.map(|place| declaration.available_in(place)),
       Env::ALL.map(|place| place == env)
     );
   }
@@ -408,7 +417,15 @@ fn foreign_annotations_are_checked_in_the_place_that_reads_them() -> Result<(), 
   // Test: the consumer lists the worker but supplies a page-only annotation.
   // Justification: admitting a value does not make its DOM-only type available to a worker.
   assert!(matches!(
-    Global::<typewright::rust::html_video_element::HtmlVideoElement>::value("Widget", &Env::ALL),
+    Global::<
+      typewright::rust::html_video_element::HtmlVideoElement,
+      (
+        Page,
+        typewright::rust::in_content_script::InContentScript,
+        typewright::rust::in_service_worker::InServiceWorker,
+        typewright::rust::in_worker::InWorker,
+      ),
+    >::value("Widget"),
     Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
   ));
   let decl = Decl::new(
@@ -437,7 +454,7 @@ fn foreign_annotations_are_checked_in_the_place_that_reads_them() -> Result<(), 
 fn html_and_script_url_policies_share_a_module_with_a_foreign_callback() -> Result<(), Failure> {
   // Test: exercise the two policies and the foreign function in one exported module and emit it for the oracle.
   // Justification: a page may install its external SDK and render HTML in the same script.
-  let widget = Widget::function("Widget", &[Env::Page])?;
+  let widget = Widget::function("Widget")?;
   let typed = Script::iife(KIND, STYLE, |b| {
     let ready = b.void_arrow(|b| {
       let call = b.foreign_call(&widget, &b.string("ready"))?;
@@ -542,15 +559,11 @@ fn foreign_calls_print_the_declared_parameters_and_results() -> Result<(), Failu
   // Justification: each result feeds a typed position and the oracle sees the exact parameter order and erasure.
   type Bool = typewright::rust::ts_boolean::TsBoolean;
   type Void = typewright::rust::ts_void::TsVoid;
-  let start = Global::<typewright::rust::fn0::Fn0<Number>>::function0("widgetStart", &[Env::Page])?;
-  let check = Global::<typewright::rust::fn2::Fn2<Text, Number, Bool>>::function2(
-    "widgetCheck",
-    &[Env::Page],
-  )?;
-  let setup = Global::<typewright::rust::fn3::Fn3<Number, Bool, Text, Void>>::function3(
-    "widgetSetup",
-    &[Env::Page],
-  )?;
+  let start = Global::<typewright::rust::fn0::Fn0<Number>, Page>::function0("widgetStart")?;
+  let check =
+    Global::<typewright::rust::fn2::Fn2<Text, Number, Bool>, Page>::function2("widgetCheck")?;
+  let setup =
+    Global::<typewright::rust::fn3::Fn3<Number, Bool, Text, Void>, Page>::function3("widgetSetup")?;
   let module = Script::iife(KIND, STYLE, |b| {
     let start = b.foreign_call0(&start)?;
     let size = b.constant("size", &start)?;
@@ -581,14 +594,12 @@ fn foreign_calls_print_the_declared_parameters_and_results() -> Result<(), Failu
 fn each_foreign_argument_keeps_its_own_reads() -> Result<(), Failure> {
   // Test: let one closed binding reach each argument position while the other arguments are literals.
   // Justification: a call that drops just one argument's reads would admit a use outside its lexical scope.
-  let pair = Global::<typewright::rust::fn2::Fn2<Number, Number, Number>>::function2(
-    "widgetPair",
-    &[Env::Page],
-  )?;
-  let triple = Global::<typewright::rust::fn3::Fn3<Number, Number, Number, Number>>::function3(
-    "widgetTriple",
-    &[Env::Page],
-  )?;
+  let pair =
+    Global::<typewright::rust::fn2::Fn2<Number, Number, Number>, Page>::function2("widgetPair")?;
+  let triple =
+    Global::<typewright::rust::fn3::Fn3<Number, Number, Number, Number>, Page>::function3(
+      "widgetTriple",
+    )?;
   for arity in [2, 3] {
     for closed in 0..arity {
       let refused = Script::iife(KIND, STYLE, |b| {
@@ -620,13 +631,15 @@ fn foreign_signatures_check_types_in_every_advertised_environment() {
   // Test: place a page-only type in the result or a later parameter and include a worker in the contract.
   // Justification: a function available in several environments must have a usable signature in all of them.
   type Video = typewright::rust::html_video_element::HtmlVideoElement;
-  let places = &[Env::Page, Env::Worker];
+  type PageAndWorker = (Page, typewright::rust::in_worker::InWorker);
   for result in [
-    Global::<typewright::rust::fn0::Fn0<Video>>::function0("Widget", places).map(drop),
-    Global::<typewright::rust::fn2::Fn2<Text, Video, Number>>::function2("Widget", places)
+    Global::<typewright::rust::fn0::Fn0<Video>, PageAndWorker>::function0("Widget").map(drop),
+    Global::<typewright::rust::fn2::Fn2<Text, Video, Number>, PageAndWorker>::function2("Widget")
       .map(drop),
-    Global::<typewright::rust::fn3::Fn3<Text, Number, Video, Number>>::function3("Widget", places)
-      .map(drop),
+    Global::<typewright::rust::fn3::Fn3<Text, Number, Video, Number>, PageAndWorker>::function3(
+      "Widget",
+    )
+    .map(drop),
   ] {
     assert!(matches!(
       result,
@@ -786,5 +799,50 @@ fn a_worker_checks_even_an_unused_printed_foreign_type() -> Result<(), Failure> 
     "{audit:?}\n{}",
     artifact.ts()
   );
+  Ok(())
+}
+
+#[test]
+fn a_contract_for_several_places_is_read_in_each_of_them() -> Result<(), Failure> {
+  // Test: a contract declared for the page and a worker is read by both builders, and one declared for all four
+  // places, named in another order, by all four; each declaration lists exactly the places its type names. A read
+  // by a builder whose place the type does not name does not compile
+  // (`tests/ui/typed/foreign_call_in_another_place.rs`).
+  // Justification: a tuple of places is one contract in each of them, so every place it names must read it and
+  // print it declared, whichever position the place has in the tuple.
+  type Worker = typewright::rust::in_worker::InWorker;
+  type Every = (
+    Worker,
+    typewright::rust::in_service_worker::InServiceWorker,
+    typewright::rust::in_content_script::InContentScript,
+    Page,
+  );
+  let both = Global::<Text, (Page, Worker)>::value("Widget")?;
+  let every = Global::<Text, Every>::value("Widget")?;
+  let reads = [
+    Script::iife(KIND, STYLE, |b| b.foreign_read(&both).map(drop))?,
+    Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&both).map(drop))?,
+    Script::iife(KIND, STYLE, |b| b.foreign_read(&every).map(drop))?,
+    Script::content_script_iife(KIND, STYLE, |b| b.foreign_read(&every).map(drop))?,
+    Script::service_worker_iife(KIND, STYLE, |b| b.foreign_read(&every).map(drop))?,
+    Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&every).map(drop))?,
+  ];
+  let expected = [
+    [true, false, false, true],
+    [true, false, false, true],
+    [true; 4],
+    [true; 4],
+    [true; 4],
+    [true; 4],
+  ];
+  for (read, places) in reads.iter().zip(expected) {
+    let [declaration] = read.foreign_globals() else {
+      panic!("one declaration: {:?}", read.foreign_globals());
+    };
+    assert_eq!(
+      Env::ALL.map(|place| declaration.available_in(place)),
+      places
+    );
+  }
   Ok(())
 }

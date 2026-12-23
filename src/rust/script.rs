@@ -25,6 +25,7 @@
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `finished` refuses a forward function declared and never defined (`BuildError::ForwardUndefined`), after the build closure and before the body is used.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `finished` no longer refuses a forward function declared and never defined: `Block::forward` takes its body in the same call, so one never defined does not compile; no printed byte changes.
 //! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `module_iife` loses its `shared` parameter (a shared decode takes its bindings at the call) and marks its scope as importing at its top level; `finished` prints the shared types as top-level `import type`s for that script, as before, and as local aliases at the top of the IIFE for every other (`type N = import('…').N;`); no existing printed byte changes.
+//! - 2026-12-22T02:20:56Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `built` drops its `environment` parameter, which only `Scope::new` took, and the four constructors and `module_iife` build their scope without it; a foreign global's place is now checked at compile time (census mechanism D).
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -71,12 +72,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(
-      kind,
-      style,
-      build,
-      crate::domain::environment::target_environment::Environment::Page,
-    )
+    Script::built(kind, style, build)
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's content script: the page's DOM, in
@@ -114,12 +110,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(
-      kind,
-      style,
-      build,
-      crate::domain::environment::target_environment::Environment::ContentScript,
-    )
+    Script::built(kind, style, build)
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's service worker: no DOM, so its
@@ -157,12 +148,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(
-      kind,
-      style,
-      build,
-      crate::domain::environment::target_environment::Environment::ServiceWorker,
-    )
+    Script::built(kind, style, build)
   }
 
   /// The house IIFE around the statements `build` writes, for a plain worker: no DOM and no extension API.
@@ -199,12 +185,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(
-      kind,
-      style,
-      build,
-      crate::domain::environment::target_environment::Environment::Worker,
-    )
+    Script::built(kind, style, build)
   }
 
   /// The one builder behind the four constructors: the root block at `At`, then the house IIFE around it.
@@ -212,7 +193,6 @@ impl Script {
     kind: crate::domain::artifact::script_kind::ScriptKind,
     style: crate::domain::ts_module::print_style::PrintStyle,
     build: F,
-    environment: crate::domain::environment::target_environment::Environment,
   ) -> std::result::Result<
     crate::domain::ts_module::module::TsModule,
     crate::error::build_error::BuildError,
@@ -223,7 +203,7 @@ impl Script {
       &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let scope = crate::rust::scope::Scope::new(environment)?;
+    let scope = crate::rust::scope::Scope::new()?;
     Script::finished(kind, style, build, scope)
   }
 
@@ -268,9 +248,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    let mut scope = crate::rust::scope::Scope::new(
-      crate::domain::environment::target_environment::Environment::Page,
-    )?;
+    let mut scope = crate::rust::scope::Scope::new()?;
     scope.top_level_imports = true;
     Script::finished(
       crate::domain::artifact::script_kind::ScriptKind::Module,

@@ -8,6 +8,7 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): both sources are declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`; URLs, digest and expected values unchanged.
+//! - 2026-12-22T02:29:01Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every foreign global names its place, `InPage`, in its type (the `Global<T>` aliases fix it), and its constructor takes a name alone; the `page` lists are gone. No expected value changes (census mechanism D).
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -32,10 +33,10 @@ fn program() -> Result<Module, Failure> {
     typewright::rust::ts_string::TsString,
     typewright::rust::ts_void::TsVoid,
   >;
-  let global = typewright::rust::foreign_global::ForeignGlobal::<F>::function(
-    "Widget",
-    &[typewright::domain::environment::target_environment::Environment::Page],
-  )?;
+  let global = typewright::rust::foreign_global::ForeignGlobal::<
+    F,
+    typewright::rust::in_page::InPage,
+  >::function("Widget")?;
   Ok(typewright::rust::script::Script::iife(KIND, STYLE, |b| {
     let call = b.foreign_call(&global, &b.string("before load"))?;
     b.run(&call)?;
@@ -231,7 +232,8 @@ fn a_pinned_digest_reaches_the_attached_script_with_cors() -> Result<(), Failure
 fn a_nullary_host_result_reaches_the_middle_of_a_ternary_call() -> Result<(), Failure> {
   // Test: the host returns a number from widgetStart and records the arguments received by widgetSetup.
   // Justification: Boa observes both the result crossing back into the script and the order of the three values.
-  type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
+  type Global<T> =
+    typewright::rust::foreign_global::ForeignGlobal<T, typewright::rust::in_page::InPage>;
   type Number = typewright::rust::ts_number::TsNumber;
   type Setup = typewright::rust::fn3::Fn3<
     typewright::rust::ts_string::TsString,
@@ -240,9 +242,8 @@ fn a_nullary_host_result_reaches_the_middle_of_a_ternary_call() -> Result<(), Fa
     typewright::rust::ts_void::TsVoid,
   >;
   type Ty = typewright::domain::ts_module::types::TsType;
-  let page = &[typewright::domain::environment::target_environment::Environment::Page];
-  let start = Global::<typewright::rust::fn0::Fn0<Number>>::function0("widgetStart", page)?;
-  let setup = Global::<Setup>::function3("widgetSetup", page)?;
+  let start = Global::<typewright::rust::fn0::Fn0<Number>>::function0("widgetStart")?;
+  let setup = Global::<Setup>::function3("widgetSetup")?;
   let script = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
     let size = b.foreign_call0(&start)?;
     let call = b.foreign_call3(&setup, &b.string("ready"), &size, &b.boolean(true))?;
@@ -301,10 +302,10 @@ fn find_calls_its_non_null_predicate_only_for_present_rows() -> Result<(), Failu
   type N = typewright::rust::ts_number::TsNumber;
   type Row = typewright::rust::ts_array::TsArray<N>;
   type Rows = typewright::rust::ts_array::TsArray<Row>;
-  type Global<T> = typewright::rust::foreign_global::ForeignGlobal<T>;
-  let page = [typewright::domain::environment::target_environment::Environment::Page];
-  let rows = Global::<Rows>::value("sampleRows", &page)?;
-  let output = Global::<typewright::rust::ts_array::TsArray<Row>>::value("chosenRows", &page)?;
+  type Global<T> =
+    typewright::rust::foreign_global::ForeignGlobal<T, typewright::rust::in_page::InPage>;
+  let rows = Global::<Rows>::value("sampleRows")?;
+  let output = Global::<typewright::rust::ts_array::TsArray<Row>>::value("chosenRows")?;
   let program = typewright::rust::script::Script::iife(KIND, STYLE, |b| {
     let data = b.foreign_read(&rows)?;
     let chosen = b.foreign_read(&output)?;

@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-11-20T06:29:23Z @AI(typewright-v1 TW-10 E3, the typed environment typestate, per the ENV-BIFURCATION plan §3.1 guard 1): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-22T02:17:30Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `PlaceEnvironment` (`Environment::Worker`) and `Distinct` from the other three place markers, appended last, so a foreign global's places can name this place (census mechanism D).
 
 /// The place of a plain worker global scope: no DOM.
 #[derive(Debug)]
@@ -11,3 +12,14 @@ pub enum InWorker {}
 impl crate::rust::place_seal::PlaceSeal for InWorker {}
 
 impl crate::rust::place::Place for InWorker {}
+
+impl crate::rust::place_environment::PlaceEnvironment for InWorker {
+  const ENVIRONMENT: crate::domain::environment::target_environment::Environment =
+    crate::domain::environment::target_environment::Environment::Worker;
+}
+
+impl crate::rust::distinct::Distinct<crate::rust::in_page::InPage> for InWorker {}
+
+impl crate::rust::distinct::Distinct<crate::rust::in_content_script::InContentScript> for InWorker {}
+
+impl crate::rust::distinct::Distinct<crate::rust::in_service_worker::InServiceWorker> for InWorker {}

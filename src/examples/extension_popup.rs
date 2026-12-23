@@ -23,6 +23,7 @@
 //! - 2026-12-05T21:59:19Z @AI(typewright-v1 21-literal-guard, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `verb_dispatch`, appended last: a requested verb narrowed by `guard_literal` and matched exhaustively.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `hook_exports`'s five `set` calls take no `?`: `HookWrites::set` cannot fail now that `hook_entry!` checks each name at `cargo check`. No printed byte changes.
+//! - 2026-12-22T02:22:19Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every foreign global names its place, `InPage`, in its type, and `tell` takes a page global; the constructors take a name alone (census mechanism D). Printed output unchanged.
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -49,10 +50,10 @@ pub fn program() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -71,6 +72,7 @@ pub fn program() -> std::result::Result<
             crate::rust::ts_string::TsString,
             crate::rust::ts_void::TsVoid,
           >,
+          crate::rust::in_page::InPage,
         >,
         key: &str,
         text: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
@@ -273,10 +275,10 @@ pub fn module_calls() -> std::result::Result<
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   type Contract = crate::examples::popup_module::PopupModule;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -445,10 +447,10 @@ pub fn hook_exports() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -505,14 +507,14 @@ pub fn site_key() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
-  let origin = crate::rust::foreign_global::ForeignGlobal::<Text>::value(
-    "siteOrigin",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
+  let origin =
+    crate::rust::foreign_global::ForeignGlobal::<Text, crate::rust::in_page::InPage>::value(
+      "siteOrigin",
+    )?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -543,10 +545,10 @@ pub fn toggle_listener() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -602,14 +604,14 @@ pub fn verb_dispatch() -> std::result::Result<
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   type Verb = crate::rust::literal::Literal<crate::examples::verb::Verb>;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
-  let requested = crate::rust::foreign_global::ForeignGlobal::<Text>::value(
-    "requestedVerb",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
+  let requested =
+    crate::rust::foreign_global::ForeignGlobal::<Text, crate::rust::in_page::InPage>::value(
+      "requestedVerb",
+    )?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,

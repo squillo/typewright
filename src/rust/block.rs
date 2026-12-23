@@ -78,6 +78,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `load_script` no longer refuses a source at run time: `script_url!` checks the URL and the digest at `cargo check`, and `load_script` asserts the same `const fn` checks after monomorphization, the backstop of a source that bypassed the seal (`BuildError::InvalidScriptUrl` and `InvalidScriptIntegrity` are gone). Nothing else in this file changed.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `statements` removed (only `Block::define` read it); each arrow builder's body moves, unchanged in what it builds, into a crate-private builder of the same arrow as a `Lambda` with the parts its function declaration needs, a `GapArrow` (`void_lambda`, `void_lambda1` to `void_lambda5`, `lambda1`, `lambda2`, `async_lambda1`, `async_lambda`, `async_void_lambda`, with `void_lambda_of`, appended last), which `Gap`'s arrow builders return and the block's give as the `Ex` they gave before; `finish_value_arrow` and `async_body` give that `Lambda`; no signature of a public builder and no printed byte changes.
 //! - 2026-12-14T15:05:00Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `keyed_record` is `keyed_record::<K, T>(name, values)`: the keys are a `record_keys!` key set `K`, declared in `K::KEYS`' order, and each value is `values(key)`, a closure whose `match` must name every key (E0004); it returns a `KeyedRecord<'s, K, T>` and keeps no key list. Its `DuplicateKey`, member-name and `__proto__` checks stay, unchanged, as the backstop of a key set whose seal was bypassed through `__private`, since `record_keys!` refuses each at `cargo check`; the documentation says so. In the tests, the keyed records are declared over `record_keys!` key sets, and the refusals of a key set's names are written by hand with their seals, as only that bypass could: the assertions and expected values of those refusals, of `Redeclared` and of `Unannotatable` are unchanged; the `UnknownKey` assertions of a key the record was not declared with are gone, since such a key no longer compiles (`tests/ui/typed/keyed_record_key_of_another_record.rs`).
+//! - 2026-12-22T02:20:55Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `foreign_read` and every `foreign_call*` take a `ForeignGlobal<_, P>` with `P: Includes<At, I>`, `I` inferred, so reading or calling a foreign global in a place it was not declared for is a compile error; the run-time check and its `BuildError::ForeignGlobal` are gone, and the three value-arrow tests build their scope with `Scope::new()` (census mechanism D).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1290,19 +1291,19 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     )
   }
 
-  /// Reads a host value with its declared type and reserves its name against shadowing.
-  pub fn foreign_read<T: crate::rust::ty::Ty>(
+  /// Reads a host value with its declared type and reserves its name against shadowing. The global's places must
+  /// include the block's place (`Includes<At, I>`, with `I` inferred), so a read in a place the host does not supply
+  /// it in does not compile.
+  pub fn foreign_read<T, P, I>(
     &mut self,
-    global: &crate::rust::foreign_global::ForeignGlobal<T>,
-  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    global: &crate::rust::foreign_global::ForeignGlobal<T, P>,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>
+  where
+    T: crate::rust::ty::Ty,
+    P: crate::rust::includes::Includes<At, I>,
+  {
     let declaration = &global.declaration;
     let name = declaration.name();
-    if !declaration.available_in(self.scope.environment) {
-      return Err(crate::error::build_error::BuildError::ForeignGlobal {
-        ident: name.as_str().to_owned(),
-        environment: self.scope.environment,
-      });
-    }
     self.scope.ambient(name.as_str())?;
     declaration.register(&mut self.scope.foreign)?;
     Ok(crate::rust::ex::Ex::from_parts(
@@ -1312,11 +1313,14 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// Calls a unary foreign function. Its contract fixes both the argument and the result.
-  pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+  pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty, P, I>(
     &mut self,
-    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn1::Fn1<A, T>>,
+    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn1::Fn1<A, T>, P>,
     argument: &crate::rust::ex::Ex<'s, A>,
-  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>
+  where
+    P: crate::rust::includes::Includes<At, I>,
+  {
     let callee = self.foreign_read(global)?;
     Ok(crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::call(
@@ -1437,20 +1441,32 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
   }
 
   /// Calls a foreign function of no arguments with its declared result type.
-  pub fn foreign_call0<T: crate::rust::ty::Ty>(
+  pub fn foreign_call0<T: crate::rust::ty::Ty, P, I>(
     &mut self,
-    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn0::Fn0<T>>,
-  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn0::Fn0<T>, P>,
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>
+  where
+    P: crate::rust::includes::Includes<At, I>,
+  {
     Ok(self.foreign_read(global)?.call0())
   }
 
   /// Calls a foreign function of two arguments with its declared result type.
-  pub fn foreign_call2<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+  pub fn foreign_call2<
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    T: crate::rust::ty::Ty,
+    P,
+    I,
+  >(
     &mut self,
-    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn2::Fn2<A, B, T>>,
+    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn2::Fn2<A, B, T>, P>,
     a: &crate::rust::ex::Ex<'s, A>,
     b: &crate::rust::ex::Ex<'s, B>,
-  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>
+  where
+    P: crate::rust::includes::Includes<At, I>,
+  {
     let callee = self.foreign_read(global)?;
     Ok(crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::call(
@@ -1467,13 +1483,18 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     B: crate::rust::ty::Ty,
     C: crate::rust::ty::Ty,
     T: crate::rust::ty::Ty,
+    P,
+    I,
   >(
     &mut self,
-    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn3::Fn3<A, B, C, T>>,
+    global: &crate::rust::foreign_global::ForeignGlobal<crate::rust::fn3::Fn3<A, B, C, T>, P>,
     a: &crate::rust::ex::Ex<'s, A>,
     b: &crate::rust::ex::Ex<'s, B>,
     c: &crate::rust::ex::Ex<'s, C>,
-  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError>
+  where
+    P: crate::rust::includes::Includes<At, I>,
+  {
     let callee = self.foreign_read(global)?;
     Ok(crate::rust::ex::Ex::from_parts(
       crate::domain::ts_module::expr::Expr::call(
@@ -3226,9 +3247,7 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: returning a const from an already closed branch fails, even if its name is declared again.
     // Justification: the arrow's final expression must pass the same declaration-id check as its statements.
-    let mut scope = crate::rust::scope::Scope::new(
-      crate::domain::environment::target_environment::Environment::Page,
-    )?;
+    let mut scope = crate::rust::scope::Scope::new()?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let refused = block.arrow1::<crate::rust::ts_number::TsNumber, _, _>("item", |inner, item| {
@@ -3255,9 +3274,7 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: a unary expression reads an outer const. A binary block reads it through a listener and a second const in its return.
     // Justification: an arrow must retain each outer declaration while dropping its own parameters and locals.
-    let mut scope = crate::rust::scope::Scope::new(
-      crate::domain::environment::target_environment::Environment::Page,
-    )?;
+    let mut scope = crate::rust::scope::Scope::new()?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let x = block.constant("x", &block.number(1.0))?;
@@ -3292,9 +3309,7 @@ mod tests {
   -> std::result::Result<(), crate::error::build_error::BuildError> {
     // Test: refuse an unspellable parameter, an unspellable result and a duplicate parameter name.
     // Justification: a successful arrow must print its complete TypeScript signature.
-    let mut scope = crate::rust::scope::Scope::new(
-      crate::domain::environment::target_environment::Environment::Page,
-    )?;
+    let mut scope = crate::rust::scope::Scope::new()?;
     let mut block =
       super::Block::<crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>::root(&mut scope);
     let bad_param = block

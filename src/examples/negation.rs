@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:21:34Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): NEW (G12).
+//! - 2026-12-22T02:22:21Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InPage`, in its type, and `function2` takes a name alone (census mechanism D). Printed output unchanged.
 
 /// The program, as a classic script: `report` of `String(!yes)` under `plain`, of `String(!(yes && no))` under
 /// `both`, of `String(!(no || yes))` under `either` and of `String(!!no)` under `twice`, where `yes` is `true` and
@@ -17,10 +18,10 @@ pub fn program() -> std::result::Result<
 > {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
-  let report = crate::rust::foreign_global::ForeignGlobal::<crate::rust::fn2::Fn2<Text, Text, Void>>::function2(
-    "report",
-    &[crate::domain::environment::target_environment::Environment::Page],
-  )?;
+  let report = crate::rust::foreign_global::ForeignGlobal::<
+    crate::rust::fn2::Fn2<Text, Text, Void>,
+    crate::rust::in_page::InPage,
+  >::function2("report")?;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

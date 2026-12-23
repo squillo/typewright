@@ -85,6 +85,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `valid_hook_name`, `script_url_macro`, `hook_contract_macro` and `hook_entry_macro`, appended last: the `const fn` check of a hook name, and the three sealed macros, the only implementations of `ScriptUrl`, `HookContract` and `HookEntry`.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `forward` is private (it holds `Block::forward` only; `ForwardFn` is gone); `lambda`, `forward_definition`, `gap` and `gap_arrow`, appended last: a forward function's body, what its closure returns, where the body is built and what building its arrow gives.
 //! - 2026-12-14T15:02:28Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `record_keys`, `record_keys_macro`, `module_contract_macro`, `module_export_macro`, `same_text`, `valid_member_name`, `valid_record_keys` and `distinct_names`, appended last: a keyed record's sealed key set and its macro, the two sealed macros of a module contract, and the `const fn` checks they run.
+//! - 2026-12-22T02:17:29Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `place_environment`, `distinct`, `places_seal`, `places`, `place_index`, `includes_seal` and `includes`, appended last: a foreign global's places as a type, sealed, and the check that they include the place a block reads or calls it in (census mechanism D).
 
 pub mod any_function;
 pub mod block;
@@ -614,3 +615,17 @@ pub(crate) mod valid_member_name;
 pub(crate) mod valid_record_keys;
 // `distinct_names`: the `const fn` check that no two names of a list are the same.
 pub(crate) mod distinct_names;
+// `PlaceEnvironment`: the environment a script at a place runs in.
+pub(crate) mod place_environment;
+// `Distinct<B>`: two different places, so a foreign global's places name each one once.
+pub mod distinct;
+// The seal behind `Places`, and the environments a foreign global's places give its declaration.
+pub(crate) mod places_seal;
+// `Places`: the places a foreign global exists in, one place marker or a tuple of different ones.
+pub mod places;
+// `PlaceIndex<N>`: where a place stands among a foreign global's places.
+pub mod place_index;
+// The seal behind `Includes`.
+pub(crate) mod includes_seal;
+// `Includes<At, I>`: a foreign global's places include the place a block runs at.
+pub mod includes;

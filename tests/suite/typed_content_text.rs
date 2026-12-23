@@ -37,6 +37,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-22T02:29:10Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InContentScript`, in its return type, as `tell`'s parameter does, and `function2` takes a name alone. No expected value changes (census mechanism D).
 
 /// The consumer's `report(key, text)`, declared for a content script.
 fn report() -> std::result::Result<
@@ -46,13 +47,11 @@ fn report() -> std::result::Result<
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
+    typewright::rust::in_content_script::InContentScript,
   >,
   typewright::error::build_error::BuildError,
 > {
-  typewright::rust::foreign_global::ForeignGlobal::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::ContentScript],
-  )
+  typewright::rust::foreign_global::ForeignGlobal::function2("report")
 }
 
 /// `report(key, text);`.
@@ -69,6 +68,7 @@ fn tell<'s>(
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
+    typewright::rust::in_content_script::InContentScript,
   >,
   key: &str,
   text: &typewright::rust::ex::Ex<'s, typewright::rust::ts_string::TsString>,

@@ -1,0 +1,68 @@
+error[E0277]: `(InPage, InPage)` is not the places of a foreign global
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:17:11
+   |
+17 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Text, (Page, Page)>::value("widgetTwice")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a place marker or a tuple of different ones
+   |
+   = help: the trait `Places` is not implemented for `(InPage, InPage)`
+   = note: a foreign global's places are one place marker (`InPage`) or a tuple of two to four different ones (`(InPage, InContentScript)`)
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal`
+  --> src/rust/foreign_global.rs
+   |
+   | pub struct ForeignGlobal<T: crate::rust::ty::Ty, P: crate::rust::places::Places> {
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal`
+
+error[E0599]: the associated function or constant `value` exists for struct `typewright::rust::foreign_global::ForeignGlobal<TsString, (InPage, InPage)>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:17:82
+   |
+17 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Text, (Page, Page)>::value("widgetTwice")?;
+   |                                                                                  ^^^^^ associated function or constant cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `(InPage, InPage): Places`
+
+error[E0277]: `(InPage, InContentScript, InPage)` is not the places of a foreign global
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:18:11
+   |
+18 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Text, (Page, ContentScript, Page)>::value("widgetThrice")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a place marker or a tuple of different ones
+   |
+   = help: the trait `Places` is not implemented for `(InPage, InContentScript, InPage)`
+   = note: a foreign global's places are one place marker (`InPage`) or a tuple of two to four different ones (`(InPage, InContentScript)`)
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal`
+  --> src/rust/foreign_global.rs
+   |
+   | pub struct ForeignGlobal<T: crate::rust::ty::Ty, P: crate::rust::places::Places> {
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal`
+
+error[E0599]: the associated function or constant `value` exists for struct `typewright::rust::foreign_global::ForeignGlobal<TsString, (InPage, InContentScript, InPage)>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:18:97
+   |
+18 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Text, (Page, ContentScript, Page)>::value("widgetThrice")?;
+   |                                                                                                 ^^^^^ associated function or constant cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `(InPage, InContentScript, InPage): Places`
+
+error[E0277]: `(InPage, InContentScript, InServiceWorker, InContentScript)` is not the places of a foreign global
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:19:11
+   |
+19 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Text, (Page, ContentScript, ServiceWorker, ContentScript)>::value("widge...
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a place marker or a tuple of different ones
+   |
+   = help: the trait `Places` is not implemented for `(InPage, InContentScript, InServiceWorker, InContentScript)`
+   = note: a foreign global's places are one place marker (`InPage`) or a tuple of two to four different ones (`(InPage, InContentScript)`)
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal`
+  --> src/rust/foreign_global.rs
+   |
+   | pub struct ForeignGlobal<T: crate::rust::ty::Ty, P: crate::rust::places::Places> {
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal`
+
+error[E0599]: the associated function or constant `value` exists for struct `typewright::rust::foreign_global::ForeignGlobal<TsString, (InPage, InContentScript, InServiceWorker, InContentScript)>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/foreign_global_place_named_twice.rs:19:121
+   |
+19 | ...er, ContentScript)>::value("widgetFour")?;
+   |                         ^^^^^ associated function or constant cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `(InPage, InContentScript, InServiceWorker, InContentScript): Places`

@@ -11,5 +11,5 @@ error[E0308]: mismatched types
 note: method defined here
   --> src/rust/block.rs
    |
-   |   pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+   |   pub fn foreign_call<A: crate::rust::ty::Ty, T: crate::rust::ty::Ty, P, I>(
    |          ^^^^^^^^^^^^

@@ -7,7 +7,7 @@ error[E0061]: this method takes 3 arguments but 2 arguments were supplied
 note: method defined here
   --> src/rust/block.rs
    |
-   |   pub fn foreign_call2<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, T: crate::rust::ty::Ty>(
+   |   pub fn foreign_call2<
    |          ^^^^^^^^^^^^^
 help: provide the argument
    |

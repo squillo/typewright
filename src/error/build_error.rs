@@ -26,6 +26,7 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardUndefined`, `ForwardNotTopLevel`, `ForwardBody` and `ForwardRunsEarly` removed: `Block::forward` takes the body in the same call, so a closure that returns no body, a body that is no `Lambda` and a statement that runs code in the `Gap` do not compile, and a `forward` off the top level prints a block-scoped declaration, valid where it stands; nothing raises them; the forward message test keeps the state record's case alone, its expected text unchanged, as `a_state_mismatch_names_its_field_and_what_to_do`.
 //! - 2026-12-14T14:02:31Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): `StateMismatch`'s documentation says that, with `StateDecl` sealed, only a seal bypassed through `__private` reaches it, as the backstop, and a program written through `state_record!` cannot; its message and every test are unchanged.
 //! - 2026-12-14T15:07:07Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `UnknownKey` is raised by `Namespace::export` alone, and only through a `Listed` mark written by hand through `__private`, the backstop of that bypass: a keyed record's key is a `record_keys!` enum and cannot be outside its set, and a read of an unlisted export fails `cargo check`. Its documentation and message say so (the message named a keyed record, which no longer raises it; it still quotes the name). `DuplicateKey`'s documentation says that for a keyed record it is now only the backstop of a bypassed key set. No test's expected value changes.
+//! - 2026-12-22T02:21:30Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForeignGlobal` removed: `Block::foreign_read` and every `Block::foreign_call*` require the global's places to include the block's place (`Includes<At, I>`), so a read or call in a place it was not declared for does not compile, and nothing raises it (census mechanism D).
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -90,14 +91,6 @@ pub enum BuildError {
   UnknownKey {
     /// The export's name, as its `ModuleExport` gives it.
     key: std::string::String,
-  },
-  /// A foreign read is unavailable in the block's place.
-  #[error("the foreign global {ident:?} is unavailable in a {environment}")]
-  ForeignGlobal {
-    /// The name the block asked to read.
-    ident: std::string::String,
-    /// Where the block executes.
-    environment: crate::domain::environment::target_environment::Environment,
   },
   /// A host contract uses a type unavailable in one of its declared environments.
   #[error("invalid declaration for {ident:?}: {reason}")]

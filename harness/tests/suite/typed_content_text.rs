@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-22T02:29:02Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InContentScript`, in its type, as `tell`'s parameter does, and `function2` takes a name alone. No expected value changes (census mechanism D).
 
 type Failure = crate::common::Failure;
 type Module = typewright::domain::ts_module::module::TsModule;
@@ -44,6 +45,7 @@ fn tell<'s>(
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
+    typewright::rust::in_content_script::InContentScript,
   >,
   key: &str,
   text: &typewright::rust::ex::Ex<'s, typewright::rust::ts_string::TsString>,
@@ -65,10 +67,8 @@ fn content_text(
       typewright::rust::ts_string::TsString,
       typewright::rust::ts_void::TsVoid,
     >,
-  >::function2(
-    "report",
-    &[typewright::domain::environment::target_environment::Environment::ContentScript],
-  )?;
+    typewright::rust::in_content_script::InContentScript,
+  >::function2("report")?;
   typewright::rust::script::Script::content_script_iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,

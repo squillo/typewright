@@ -1,0 +1,246 @@
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:25:63
+   |
+25 |   let _ = Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&widget).map(drop));
+   |                                                  ------------ ^^^^^^^ its places, `InPage`, do not include `InWorker`
+   |                                                  |
+   |                                                  required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `InPage`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InPage`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:27:20
+   |
+27 |     b.foreign_read(&content_script)?;
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InContentScript`, do not include `InPage`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InPage, _>` is not implemented for `InContentScript`
+   = note: a foreign global is read and called only in the places its type names: name `InPage` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InPage`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:28:20
+   |
+28 |     b.foreign_read(&service_worker)?;
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InServiceWorker`, do not include `InPage`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InPage, _>` is not implemented for `InServiceWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InPage` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InPage`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:29:20
+   |
+29 |     b.foreign_read(&worker).map(drop)
+   |       ------------ ^^^^^^^ its places, `InWorker`, do not include `InPage`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InPage, _>` is not implemented for `InWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InPage` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InContentScript`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:32:20
+   |
+32 |     b.foreign_read(&page)?;
+   |       ------------ ^^^^^ its places, `InPage`, do not include `InContentScript`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InContentScript, _>` is not implemented for `InPage`
+   = note: a foreign global is read and called only in the places its type names: name `InContentScript` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InContentScript`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:33:20
+   |
+33 |     b.foreign_read(&service_worker)?;
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InServiceWorker`, do not include `InContentScript`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InContentScript, _>` is not implemented for `InServiceWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InContentScript` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InContentScript`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:34:20
+   |
+34 |     b.foreign_read(&worker).map(drop)
+   |       ------------ ^^^^^^^ its places, `InWorker`, do not include `InContentScript`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InContentScript, _>` is not implemented for `InWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InContentScript` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InServiceWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:37:20
+   |
+37 |     b.foreign_read(&page)?;
+   |       ------------ ^^^^^ its places, `InPage`, do not include `InServiceWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InServiceWorker, _>` is not implemented for `InPage`
+   = note: a foreign global is read and called only in the places its type names: name `InServiceWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InServiceWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:38:20
+   |
+38 |     b.foreign_read(&content_script)?;
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InContentScript`, do not include `InServiceWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InServiceWorker, _>` is not implemented for `InContentScript`
+   = note: a foreign global is read and called only in the places its type names: name `InServiceWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InServiceWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:39:20
+   |
+39 |     b.foreign_read(&worker).map(drop)
+   |       ------------ ^^^^^^^ its places, `InWorker`, do not include `InServiceWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InServiceWorker, _>` is not implemented for `InWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InServiceWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:42:20
+   |
+42 |     b.foreign_read(&page)?;
+   |       ------------ ^^^^^ its places, `InPage`, do not include `InWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `InPage`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:43:20
+   |
+43 |     b.foreign_read(&content_script)?;
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InContentScript`, do not include `InWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `InContentScript`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
+
+error[E0277]: this foreign global was not declared for `InWorker`
+  --> tests/ui/typed/foreign_read_in_another_place.rs:44:20
+   |
+44 |     b.foreign_read(&service_worker).map(drop)
+   |       ------------ ^^^^^^^^^^^^^^^ its places, `InServiceWorker`, do not include `InWorker`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = help: the trait `Includes<InWorker, _>` is not implemented for `InServiceWorker`
+   = note: a foreign global is read and called only in the places its type names: name `InWorker` among them if the host supplies the global there
+note: required by a bound in `typewright::rust::block::Block::<'s, 'b, R, At>::foreign_read`
+  --> src/rust/block.rs
+   |
+   |   pub fn foreign_read<T, P, I>(
+   |          ------------ required by a bound in this associated function
+...
+   |     P: crate::rust::includes::Includes<At, I>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Block::<'s, 'b, R, At>::foreign_read`
