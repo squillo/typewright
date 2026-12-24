@@ -18,6 +18,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): Document and EventTarget are spelled through `LibClass`, so their two `no-spelling` entries left the ledger: 140 facts agree (was 138) and the kinds lose `no-spelling`; the break of Document's spelling is now to the lib class `Window`, an unledgered disagreement, and the three ledger breaks use the first entry left, `ancestors of Document`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the `no-spelling` kind is gone with every marker's `None`, so the main test says so and the stale entry claims `ancestors-subset`; Document's break reads its `spelling`, one level deeper inside `Spelling::plain`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): the main test counts the seven hand markers' reach facts, which `check_reach` adds: 160 facts are 167 and the 140 that agree are 147 (the two expected values the ruling lists), and a new assertion, before the counts, says each marker's reach and that it agrees.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -71,7 +72,8 @@ fn check(
 #[test]
 fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
   // Test: over the seven hand markers (21 members, 5 event keys, the 10-variant DomInterface table), the check
-  // compares 160 facts (including the ten hand element answers); 140 agree exactly and the 20 that differ are exactly the ledger's entries, each of a kind
+  // compares 167 facts (including the ten hand element answers and the seven markers' reaches, all agreeing); 147
+  // agree exactly and the 20 that differ are exactly the ledger's entries, each of a kind
   // the check proved: 5 ancestors-subset, 10 owner-subtype, 1 redeclared, 1 parameter-subtype and 3 event-supertype.
   // Document and EventTarget are spelled through `LibClass` (the owner's ruling "Spell all (Recommended)"), so their
   // spellings agree, and every marker gives its spelling (the owner's ruling "Make it total (Recommended)"), so no
@@ -132,14 +134,36 @@ fn the_hand_markers_agree_with_lib_dom_through_the_ledger() {
     ]
   );
   std::assert_eq!((members, keys, variants), (21, 5, 10));
-  std::assert_eq!(agreement.findings.len(), 160);
+  let reaches: std::vec::Vec<(&str, &str, bool)> = agreement
+    .findings
+    .iter()
+    .filter_map(|finding| {
+      finding
+        .fact
+        .strip_prefix("reach of ")
+        .map(|marker| (marker, finding.hand.as_str(), finding.agrees))
+    })
+    .collect();
+  std::assert_eq!(
+    reaches,
+    [
+      ("Document", "DomOnly", true),
+      ("Element", "DomOnly", true),
+      ("Event", "Everywhere", true),
+      ("EventTarget", "Everywhere", true),
+      ("HtmlElement", "DomOnly", true),
+      ("HtmlVideoElement", "DomOnly", true),
+      ("MouseEvent", "DomOnly", true)
+    ]
+  );
+  std::assert_eq!(agreement.findings.len(), 167);
   std::assert_eq!(
     agreement
       .findings
       .iter()
       .filter(|finding| finding.agrees)
       .count(),
-    140
+    147
   );
   let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(LEDGER) {
     std::result::Result::Ok(ledger) => ledger,

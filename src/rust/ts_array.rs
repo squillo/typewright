@@ -33,6 +33,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `T[]` of the element's spelling with the declarations it names, and `LOCAL`, the element's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the array of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `push`'s value is a `&dyn Given<'s, T>`, so a bare `null` is pushed onto a `(P | null)[]`; an element of exactly `T` passes as before and the printed call is unchanged.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
 
 /// `T[]`.
 #[derive(Debug)]
@@ -90,6 +91,11 @@ impl<T: crate::rust::ty::Ty> crate::rust::non_null::NonNull for TsArray<T> {}
 impl<T: crate::rust::ty::Ty>
   crate::rust::extends::Extends<crate::rust::ts_readonly_array::TsReadonlyArray<T>> for TsArray<T>
 {
+}
+
+#[diagnostic::do_not_recommend]
+impl<T: crate::rust::ambient::Ambient> crate::rust::ambient::Ambient for TsArray<T> {
+  type Reach = <T as crate::rust::ambient::Ambient>::Reach;
 }
 
 #[cfg(test)]

@@ -22,6 +22,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-22T04:05:54Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): in the tests, the literals give their `P | null` fields a bare `null` as `b.null().into()` (a `NullableInit`), since `Block::null` is a `TsNull` now; no expected value changes.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): docs: `set_field` takes a bare `null` for a `P | null` field; a test, appended last, of a nullable field written a bare `null`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): `Ambient`, appended last: a record is one with the reach `state_record!` writes from its fields (`__private::ambient_fields::AmbientFields`), so a record holding a decoded record is not one.
 
 /// A state record of the declaration `S`.
 pub struct State<S>(std::marker::PhantomData<fn() -> S>);
@@ -59,6 +60,13 @@ impl<'s, S: crate::rust::state_decl::StateDecl> crate::rust::ex::Ex<'s, State<S>
 mod declare_state;
 // `Block::set_field`: `state.field = value;`.
 mod set_field;
+
+#[diagnostic::do_not_recommend]
+impl<S: crate::__private::ambient_fields::AmbientFields> crate::rust::ambient::Ambient
+  for State<S>
+{
+  type Reach = <S as crate::__private::ambient_fields::AmbientFields>::Reach;
+}
 
 #[cfg(test)]
 mod tests {

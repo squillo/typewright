@@ -17,6 +17,7 @@
 //! - 2026-12-10T02:52:11Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): `not`, appended LAST: `!x` through `Expr::logical_not`, a compound operand kept in its group; its two tests, appended LAST.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 //! - 2026-12-22T04:03:20Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `choose`'s alternate is a `&dyn Given<'s, T>`, a `T` or, where `T` is `P | null`, a bare `null`; its consequent stays an exact `&Ex<'s, T>`, which supplies the type, so two bare nulls never make a `P | null`. No printed byte changes; a test of `flag ? name : null`, appended LAST in the tests.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -95,6 +96,11 @@ impl<'s> crate::rust::ex::Ex<'s, TsBoolean> {
       self.refs().to_vec(),
     )
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for TsBoolean {
+  type Reach = crate::rust::everywhere::Everywhere;
 }
 
 #[cfg(test)]

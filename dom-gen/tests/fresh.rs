@@ -12,6 +12,7 @@
 //! - 2026-11-29T18:14:21Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Require the generated promise payload table.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): pin collection output and history.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): the generator must also emit `src/rust/dom_reach.rs`, which is outside the directory scanned for orphan files, as `dom_settled.rs` is; a new assertion, after that one's.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -40,6 +41,14 @@ fn every_generated_file_is_what_the_generator_writes() {
       .iter()
       .any(|(path, _)| path == "src/rust/dom_settled.rs"),
     "the generator must emit the DOM promise payload table"
+  );
+  // So is the reach table, which no other file names.
+  std::assert!(
+    generated
+      .files
+      .iter()
+      .any(|(path, _)| path == "src/rust/dom_reach.rs"),
+    "the generator must emit the generated markers' reach table"
   );
   let generated_text = |path: &str| {
     generated

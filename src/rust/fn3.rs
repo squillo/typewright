@@ -11,6 +11,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `(a: A, b: B, c: C) => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when each parameter and the result are, with their reaches joined, as the audit walks a function type's parameters and result.
 
 /// A function of three parameters of types `A`, `B` and `C`, returning `R`.
 #[derive(Debug)]
@@ -38,6 +39,23 @@ impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, C: crate::rust::ty::Ty, R: 
 impl<A: crate::rust::ty::Ty, B: crate::rust::ty::Ty, C: crate::rust::ty::Ty, R: crate::rust::ty::Ty>
   crate::rust::non_null::NonNull for Fn3<A, B, C, R>
 {
+}
+
+#[diagnostic::do_not_recommend]
+impl<
+  A: crate::rust::ambient::Ambient,
+  B: crate::rust::ambient::Ambient,
+  C: crate::rust::ambient::Ambient,
+  R: crate::rust::ambient::Ambient,
+> crate::rust::ambient::Ambient for Fn3<A, B, C, R>
+{
+  type Reach = <<A as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+    <<B as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+      <<C as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+        <R as crate::rust::ambient::Ambient>::Reach,
+      >,
+    >,
+  >;
 }
 
 #[cfg(test)]

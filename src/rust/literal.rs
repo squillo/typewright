@@ -10,6 +10,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a set with no text is spelled `never`, so the type always has a spelling; the doc says so; a test, appended last.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the union of the texts, or `never` for none.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since a union of string literals names no DOM interface.
 
 /// A value of the consumer's literal set `L`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +61,11 @@ impl<L: crate::rust::literal_decl::LiteralDecl> crate::rust::literal_enum::Liter
   }
 
   const ALL: &'static [Self] = L::ALL;
+}
+
+#[diagnostic::do_not_recommend]
+impl<L: crate::rust::literal_decl::LiteralDecl> crate::rust::ambient::Ambient for Literal<L> {
+  type Reach = crate::rust::everywhere::Everywhere;
 }
 
 #[cfg(test)]

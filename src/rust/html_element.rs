@@ -9,6 +9,7 @@
 //! - 2026-11-19T14:55:20Z @AI(typewright-v1, the typed layer's move, on the owner's rulings "Move and re-pin" and "Move now, first"): `src/domain/typed` is `src/rust`, and every `domain::typed` path is `rust` (path only; no behaviour change).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`, and `InstanceClass::interface` in place of `class_read`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `DomOnly`, since lib.webworker.d.ts does not declare it, so a foreign global of it can be declared only for a place with the DOM.
 
 /// The DOM's `HTMLElement`.
 #[derive(Debug)]
@@ -49,6 +50,11 @@ impl<'s, I: crate::rust::extends::Extends<HtmlElement>> crate::rust::ex::Ex<'s, 
   > {
     self.call_method("focus", std::vec::Vec::new(), &[])
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for HtmlElement {
+  type Reach = crate::rust::dom_only::DomOnly;
 }
 
 #[cfg(test)]

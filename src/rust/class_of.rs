@@ -16,6 +16,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled `typeof C` (`TsType::TypeofClass`, from the interface its class read names), and the door that writes it holds the name; the doc says so; the first test asserts the spelling in place of `None`, and two tests, appended last: an annotation holds the name, and so does a `const` of a foreign class's read.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): spelled `typeof C` from `C`'s `InstanceClass::interface`, which every class gives, in place of a match on its class read whose other arm answered `None`.
 //! - 2026-12-23T02:52:29Z @AI(typewright-v1 0.2.0 Phase C C merged onto D, on the owner's rulings "Spell all (Recommended)" and "Yes, all of Phase C (Recommended)"): `a_constant_of_a_foreign_class_holds_its_name` declares its page global as D's `ForeignGlobal::<T, InPage>::value(name)`; no assertion changes.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its class's instance type is, with that type's reach, since the audit reads a class query of a name as it reads the name.
 
 /// The class of `C`.
 #[derive(Debug)]
@@ -32,6 +33,13 @@ impl<C: crate::rust::instance_class::InstanceClass> crate::rust::ty::Ty for Clas
       ),
     ))
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl<C: crate::rust::instance_class::InstanceClass + crate::rust::ambient::Ambient>
+  crate::rust::ambient::Ambient for ClassOf<C>
+{
+  type Reach = <C as crate::rust::ambient::Ambient>::Reach;
 }
 
 #[cfg(test)]

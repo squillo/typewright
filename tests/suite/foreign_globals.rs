@@ -11,6 +11,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): every source is declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`. Two run-time refusals became compile-fail pins, as the census lists: the bad-URL half of `each_source_is_listed_once_and_bad_urls_fail_before_emission` (renamed `each_source_is_listed_once`; its policy assertions are unchanged) is `tests/ui/typed/script_url_relative.rs`, and `a_malformed_digest_fails_before_emission` (deleted) is `tests/ui/typed/script_url_bad_integrity.rs`, with the same three digests.
 //! - 2026-12-22T02:28:11Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every contract names its places in its type (`Global<T, P>`, `Page` for `InPage`) and its constructor takes a name alone. Two run-time refusals became compile-fail pins: the worker read of a page contract in `contracts_preserve_names_types_and_scope` is `tests/ui/typed/foreign_read_in_another_place.rs`, and `the_four_typed_places_read_only_their_own_contracts` keeps its four allowed reads, each now asserting the declaration lists its place alone, while its twelve refused reads are in the same pin. `a_contract_for_several_places_is_read_in_each_of_them`, appended last, reads a two-place and a four-place contract in each of their places. No other expected value changes (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): in `contracts_preserve_names_types_and_scope`, a global of a function marker, and a function global whose parameter or result is one, are declared (`is_ok`) where they were refused as `Unannotatable`: every marker is spelled, so the three asserts flip; no printed value changes.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): a `Global` of a page-only type for a worker, as a value or in a function's signature, no longer compiles, so its run-time assertions move to ui pins: the first assertion of `foreign_annotations_are_checked_in_the_place_that_reads_them` (now `tests/ui/typed/foreign_global_dom_type_in_a_worker.rs`; the module audit it also checks stays) and `foreign_signatures_check_types_in_every_advertised_environment`, removed whole (now `tests/ui/typed/foreign_global_dom_type_in_a_signature.rs`); the run-time refusal stays the backstop of a reach carrier written by hand, tested in `src/rust/foreign_global.rs`.
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -415,20 +416,10 @@ fn the_four_typed_places_read_only_their_own_contracts() -> Result<(), Failure> 
 
 #[test]
 fn foreign_annotations_are_checked_in_the_place_that_reads_them() -> Result<(), Failure> {
-  // Test: the consumer lists the worker but supplies a page-only annotation.
+  // Test: a declaration of a page-only annotation for every environment, in a module audited for a worker, is
+  // refused. A `Global` of a page-only type for a worker does not compile
+  // (`tests/ui/typed/foreign_global_dom_type_in_a_worker.rs`).
   // Justification: admitting a value does not make its DOM-only type available to a worker.
-  assert!(matches!(
-    Global::<
-      typewright::rust::html_video_element::HtmlVideoElement,
-      (
-        Page,
-        typewright::rust::in_content_script::InContentScript,
-        typewright::rust::in_service_worker::InServiceWorker,
-        typewright::rust::in_worker::InWorker,
-      ),
-    >::value("Widget"),
-    Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
-  ));
   let decl = Decl::new(
     "Widget",
     Type::Dom(typewright::domain::ts_module::dom_interface::DomInterface::HtmlElement),
@@ -625,28 +616,6 @@ fn each_foreign_argument_keeps_its_own_reads() -> Result<(), Failure> {
     }
   }
   Ok(())
-}
-
-#[test]
-fn foreign_signatures_check_types_in_every_advertised_environment() {
-  // Test: place a page-only type in the result or a later parameter and include a worker in the contract.
-  // Justification: a function available in several environments must have a usable signature in all of them.
-  type Video = typewright::rust::html_video_element::HtmlVideoElement;
-  type PageAndWorker = (Page, typewright::rust::in_worker::InWorker);
-  for result in [
-    Global::<typewright::rust::fn0::Fn0<Video>, PageAndWorker>::function0("Widget").map(drop),
-    Global::<typewright::rust::fn2::Fn2<Text, Video, Number>, PageAndWorker>::function2("Widget")
-      .map(drop),
-    Global::<typewright::rust::fn3::Fn3<Text, Number, Video, Number>, PageAndWorker>::function3(
-      "Widget",
-    )
-    .map(drop),
-  ] {
-    assert!(matches!(
-      result,
-      Err(typewright::error::build_error::BuildError::ForeignAnnotation { .. })
-    ));
-  }
 }
 
 #[test]

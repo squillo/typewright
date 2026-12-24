@@ -16,6 +16,7 @@
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `local_spelling`, appended last in its `Ty` behind `serde-trace`: `P`'s with `| null`, so a nullable decoded record is spelled `Page | null` where its interface is declared.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `P | null` of the value's spelling with the declarations it names, in every build, in place of `local_spelling`, and `LOCAL`, the value's; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the union of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
 
 /// `P | null`.
 #[derive(Debug)]
@@ -77,6 +78,13 @@ impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, Nullable<P>>
       [self.refs(), value.refs()].concat(),
     )
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl<P: crate::rust::non_null::NonNull + crate::rust::ambient::Ambient>
+  crate::rust::ambient::Ambient for Nullable<P>
+{
+  type Reach = <P as crate::rust::ambient::Ambient>::Reach;
 }
 
 #[cfg(test)]

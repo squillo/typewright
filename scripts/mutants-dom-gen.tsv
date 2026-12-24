@@ -419,9 +419,9 @@ DG416-the-declared-names-are-not-sorted	dom-gen/src/declared_lib_names.rs	declar
 DG417-a-ledger-name-has-no-newline	dom-gen/src/render_lib_names.rs	text.push('\n');	text.push(' ');	1	-
 DG418-a-ledger-name-is-not-written	dom-gen/src/render_lib_names.rs	text.push_str(name);	text.push_str("");	1	-
 DG419-no-name-is-a-class	dom-gen/src/build_lib_tables.rs	let is_class = dom.constructors.contains_key(name);	let is_class = false;	1	-
-DG420-a-class-is-in-the-worker-by-type-name	dom-gen/src/build_lib_tables.rs	worker.constructors.contains_key(name)	worker.interfaces.contains_key(name)	1	-
-DG421-a-worker-alias-is-missed	dom-gen/src/build_lib_tables.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.interfaces.contains_key(name)	1	-
-DG422-a-worker-interface-is-missed	dom-gen/src/build_lib_tables.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.type_aliases.contains_key(name)	1	-
+DG420-a-class-is-in-the-worker-by-type-name	dom-gen/src/worker_has.rs	worker.constructors.contains_key(name)	worker.interfaces.contains_key(name)	1	-
+DG421-a-worker-alias-is-missed	dom-gen/src/worker_has.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.interfaces.contains_key(name)	1	-
+DG422-a-worker-interface-is-missed	dom-gen/src/worker_has.rs	worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)	worker.type_aliases.contains_key(name)	1	-
 DG423-node-itself-is-not-a-node	dom-gen/src/build_lib_tables.rs	is_node: name == "Node"	is_node: name == "Nodes"	1	-
 DG424-a-descendant-of-node-is-not-a-node	dom-gen/src/build_lib_tables.rs	.any(|ancestor| ancestor == "Node")	.any(|ancestor| ancestor == "Nodes")	1	-
 DG425-a-defaulted-parameter-needs-an-argument	dom-gen/src/build_lib_tables.rs	.any(|parameter| parameter.default.is_none())	.any(|parameter| parameter.default.is_some())	1	-
@@ -1337,3 +1337,15 @@ DGT10-a-ty-file-gets-no-spelling-line	dom-gen/src/spelling_line.rs	if !items.con
 DGT11-a-class-file-gets-the-plain-line	dom-gen/src/spelling_line.rs	} else if items.contains("impl crate::rust::instance_class::InstanceClass for ") {	} else if false {	1	-
 DGT12-a-marker-file-ends-without-the-spelling-line	dom-gen/src/area_files.rs	+ crate::spelling_line::spelling_line(&all)	+ ""	1	-
 DGT13-an-eponym-ends-without-the-spelling-line	dom-gen/src/area_files.rs	+ crate::spelling_line::spelling_line(eponym_whole)	+ ""	1	-
+# --- 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)": `worker_has` holds the rule `build_lib_tables` held inline, so DG420-DG422 are retargeted onto it, their text unchanged; each generated marker's reach is `src/rust/dom_reach.rs` (`render_reach`, from `worker_has` over `Tables::worker`), and each hand marker's reach is a fact of the agreement check (`check_reach`, read by `read_hand_surface`).
+DGR01-a-reach-swaps-its-lists	dom-gen/src/render_reach.rs	      list(everywhere),	      list(dom_only),	1	-
+DGR02-a-collection-reaches-a-worker	dom-gen/src/render_reach.rs	type Reach = crate::rust::dom_only::DomOnly;	type Reach = crate::rust::everywhere::Everywhere;	1	-
+DGR03-the-checks-leave-out-the-collections	dom-gen/src/render_reach.rs	{gathered}    #[cfg(feature = \"dom-{core}\")]\n    COLLECTIONS,\n	{gathered}	1	-
+DGR04-a-marker-a-worker-has-is-dom-only	dom-gen/src/area_files.rs	.partition(|name| crate::worker_has::worker_has(dom, tables.worker, name));	.partition(|name| !crate::worker_has::worker_has(dom, tables.worker, name));	1	-
+DGR05-a-map-gets-a-reach	dom-gen/src/area_files.rs	.filter(|name| !maps.contains(*name))	.filter(|name| !name.is_empty())	1	-
+DGR06-every-reach-fact-agrees	dom-gen/src/check_reach.rs	agrees: hand == lib,	agrees: true,	1	-
+DGR07-a-worker-class-is-dom-only	dom-gen/src/check_reach.rs	        "Everywhere"	        "DomOnly"	1	-
+DGR08-the-reach-is-read-from-another-item	dom-gen/src/read_hand_surface.rs	&& ty.ident == "Reach"	&& ty.ident != "Reach"	1	-
+DGR09-no-ambient-impl-is-read	dom-gen/src/read_hand_surface.rs	if implemented.name == "Ambient" =>	if implemented.name == "Ambiant" =>	1	-
+DGR10-the-reach-facts-are-dropped	dom-gen/src/check_agreement.rs	  findings.extend(crate::check_reach::check_reach(	  std::mem::drop(crate::check_reach::check_reach(	1	-
+DGR11-the-generator-has-no-worker	dom-gen/src/generated_files.rs	      worker: &worker,	      worker: &crate::declarations::Declarations::default(),	1	-

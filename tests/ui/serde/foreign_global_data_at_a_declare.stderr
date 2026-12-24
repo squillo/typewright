@@ -1,0 +1,49 @@
+error[E0277]: `typewright::rust::serde_trace::data::Data<Sheet>` cannot be named by an ambient declaration
+  --> tests/ui/serde/foreign_global_data_at_a_declare.rs:27:11
+   |
+27 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::serde_trace::data::Data<Sheet>, Page>::value("sheet")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this type names a decoded record (`Data<R>`)
+   |
+   = help: the trait `Ambient` is not implemented for `typewright::rust::serde_trace::data::Data<Sheet>`
+   = note: a foreign global's type is printed in a `declare` outside every script, and a decoded record's interface is declared only inside the script that decodes it
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InPage`
+  --> src/rust/in_page.rs
+   |
+   | impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T> for InPage {}
+   | ^^^^^^^^-----------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `typewright::rust::serde_trace::data::Data<Sheet>: Ambient`
+   = note: required for `InPage` to implement `PlacesAdmit<typewright::rust::serde_trace::data::Data<Sheet>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`
+
+error[E0277]: `State<Desk>` cannot be named by an ambient declaration
+  --> tests/ui/serde/foreign_global_data_at_a_declare.rs:28:11
+   |
+28 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::state::State<Desk>, Page>::value("desk")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this type names a decoded record (`Data<R>`)
+   |
+   = help: the trait `Ambient` is not implemented for `State<Desk>`
+   = note: a foreign global's type is printed in a `declare` outside every script, and a decoded record's interface is declared only inside the script that decodes it
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InPage`
+  --> src/rust/in_page.rs
+   |
+   | impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T> for InPage {}
+   | ^^^^^^^^-----------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `State<Desk>: Ambient`
+   = note: required for `InPage` to implement `PlacesAdmit<State<Desk>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`

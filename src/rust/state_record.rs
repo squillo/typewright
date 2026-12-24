@@ -38,13 +38,20 @@
 //! shape, the literal and the field handles from the one list of fields, so a record declared with it is never
 //! `StateMismatch`; only a seal bypassed through `__private` reaches that check.
 //!
+//! It also writes the record's reach carrier (`__private::ambient_fields::AmbientFields`), from the same list of field
+//! types, over a higher-ranked bound that is checked where the record is used: so `State<Visit>` is `Ambient` with its
+//! fields' reach joined, a foreign global of it is declared only where every field can be named, and a record holding
+//! a decoded record still compiles and is not `Ambient`.
+//!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-14T14:01:25Z @AI(typewright-v1 0.2.0 Phase C F, on the owner's ruling "Seal, keep backstop (Recommended)"): the expansion also implements `__private::state_decl_seal::StateDeclSeal`, appended last, so the macro is the only implementation of the now sealed `StateDecl`; the documentation says so.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the expansion writes `StateDecl::LOCAL`, appended last in its impl, from the fields' types, so `module_export!` sees a record that holds a decoded record.
 //! - 2026-12-22T04:04:22Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the documentation says how a `P | null` field is given a value or a bare `null` (`into()`, a `NullableInit`); the macro is unchanged.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): the expansion also implements `__private::ambient_fields::AmbientFields`, appended last, with the reach of the fields' types joined, over `for<'__a> (A, (B, ())): AmbientList<Reach = __R>`, the list written by the internal rule `@reach`, appended last; the documentation says so.
 
-/// Writes a state record's struct, its `StateDecl` implementation and the trait's seal; see the module documentation.
+/// Writes a state record's struct, its `StateDecl` implementation, the trait's seal and the record's reach carrier;
+/// see the module documentation.
 #[macro_export]
 macro_rules! state_record {
   (
@@ -100,5 +107,17 @@ macro_rules! state_record {
     // Unlisted in diagnostics: an unsealed impl's error names the macro, not the types that used it.
     #[diagnostic::do_not_recommend]
     impl $crate::__private::state_decl_seal::StateDeclSeal for $name {}
+
+    // Higher-ranked, so a field type that is not `Ambient` leaves the impl out where the record is used rather than
+    // failing here: a record may hold a decoded record.
+    impl<__R: $crate::rust::reach::Reach> $crate::__private::ambient_fields::AmbientFields for $name
+    where
+      for<'__a> $crate::state_record!(@reach $($ty),+): $crate::__private::ambient_list::AmbientList<Reach = __R>,
+    {
+      type Reach = __R;
+    }
   };
+  // The field types as an `AmbientList`: `(A, (B, ()))`.
+  (@reach) => { () };
+  (@reach $head:ty $(, $tail:ty)*) => { ($head, $crate::state_record!(@reach $($tail),*)) };
 }

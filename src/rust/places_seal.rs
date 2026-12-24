@@ -3,10 +3,13 @@
 //! `Places` has this trait as a supertrait and its module is `pub(crate)`, as `place_seal` is for `Place`, so
 //! only this crate's place markers and tuples of two to four of them are a foreign global's places. `ENVIRONMENTS` is
 //! the list `ForeignGlobal` declares its global for, and checks its annotation in, one environment per place in the
-//! order the type names them: what its constructors took as an argument before 0.2.0.
+//! order the type names them: what its constructors took as an argument before 0.2.0. What the places can declare is
+//! asked at compile time, by `PlacesAdmit<T>`, which has this trait as a supertrait; the check of the annotation in
+//! each environment is the backstop of a reach carrier written by hand through `__private`.
 //!
 //! Revision History
 //! - 2026-12-22T02:16:37Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): NEW.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Keep as backstops (Recommended)"): the doc says `PlacesAdmit<T>` asks what the places can declare at compile time, and the annotation's check in `ENVIRONMENTS` is the backstop; no code changed.
 
 /// Implemented by a place marker and by each tuple of two to four place markers.
 pub trait PlacesSeal {

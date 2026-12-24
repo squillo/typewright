@@ -14,6 +14,7 @@
 //! - 2026-12-10T13:45:13Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): the builders that make one include `Block::json_field_at` (G15); docs only.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `unknown`'s doc names `Ex<Unknown>::narrow` in place of the removed `Block::if_unknown_function`; docs only.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
 
 /// JSON data of a shape not known yet.
 #[derive(Debug)]
@@ -36,4 +37,9 @@ impl<'s> crate::rust::ex::Ex<'s, JsonValue> {
   pub fn unknown(&self) -> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
     crate::rust::ex::Ex::from_parts(self.expr().clone(), self.refs().to_vec())
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for JsonValue {
+  type Reach = crate::rust::everywhere::Everywhere;
 }

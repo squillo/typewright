@@ -29,6 +29,7 @@
 //! - 2026-12-22T02:21:30Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForeignGlobal` removed: `Block::foreign_read` and every `Block::foreign_call*` require the global's places to include the block's place (`Includes<At, I>`), so a read or call in a place it was not declared for does not compile, and nothing raises it (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `Unannotatable` removed, with its message and its row in the message test: every marker is spelled (`Ty::spelling`), so no door refuses a type for having no spelling; a type the model could not spell is a LAST-POSITION `TsType` addition, not a refusal.
 //! - 2026-12-22T04:03:00Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `NullConstant` and `AllNullArray` removed, with their `Display` messages and `a_bare_null_constant_names_its_candidate`: `Block::null` gives a `TsNull`, which is not `Declarable`, so `constant` of a bare `null` and an array whose first element is one do not compile (`tests/ui/typed/constant_of_a_bare_null.rs`, `array_of_bare_nulls.rs`, `array_led_by_a_bare_null.rs`), and nothing constructs either variant. No other test's expected value changes.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Keep as backstops (Recommended)"): `ForeignAnnotation`'s documentation says it is only the backstop of a reach carrier written by hand, as every `ForeignGlobal` constructor asks `P: PlacesAdmit<T>`; no code changed.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -85,7 +86,10 @@ pub enum BuildError {
     /// The export's name, as its `ModuleExport` gives it.
     key: std::string::String,
   },
-  /// A host contract uses a type unavailable in one of its declared environments.
+  /// A host contract uses a type unavailable in one of its declared environments. Only a backstop: every
+  /// `ForeignGlobal` constructor asks `P: PlacesAdmit<T>`, so a DOM type declared for a place with no DOM does not
+  /// compile, and only a state record or a module contract whose reach carrier was written by hand through
+  /// `__private` reaches the audit that raises it.
   #[error("invalid declaration for {ident:?}: {reason}")]
   ForeignAnnotation {
     /// The foreign value whose type was refused.

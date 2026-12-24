@@ -7,6 +7,7 @@
 //! - `impl Ty for M`: the marker `M` and the spelling its `spelling` returns;
 //! - `impl Extends<A> for M`: an edge of `M` (the reflexive blanket `impl<T> Extends<T> for T` is for `T`, which
 //!   names no lib type);
+//! - `impl Ambient for M`: `M`'s reach, the last segment of its `type Reach` (`Everywhere`, `DomOnly`);
 //! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
 //! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
 //! - `impl .. Block<..>`: the names of its methods, and the marker `add_event_listener` takes its `target` as;
@@ -25,6 +26,7 @@
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through read hand surface.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a marker's spelling is read from `spelling`, the one required `Ty` item, and an impl without one is refused naming it; the test's markers give `spelling`, `EventTarget`'s through `LibClass`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `impl Ambient for M` of a lib type's name gives `M`'s reach (`HandSurface::reaches`), the last segment of its `type Reach`; its test, appended last.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -159,6 +161,18 @@ pub fn read_hand_surface(
             .entry(subject.name.clone())
             .or_default()
             .push(ancestor.name);
+        }
+        (std::option::Option::Some(implemented), std::option::Option::Some(_))
+          if implemented.name == "Ambient" =>
+        {
+          for item in &block.items {
+            if let syn::ImplItem::Type(ty) = item
+              && ty.ident == "Reach"
+              && let std::option::Option::Some(reach) = crate::syn_hand_type::syn_hand_type(&ty.ty)
+            {
+              surface.reaches.insert(subject.name.clone(), reach.name);
+            }
+          }
         }
         (std::option::Option::Some(implemented), _) if implemented.name == "EventKey" => {
           let mut event = std::option::Option::None;
@@ -704,6 +718,31 @@ mod tests {
     assert_eq!(
       read(&[("d.rs", &source)]).unwrap_err(),
       "d.rs: `DomInterface::Event` has no `is_element` arm"
+    );
+  }
+
+  #[test]
+  fn a_markers_reach_is_the_last_segment_of_its_ambient_reach() {
+    // Test: `Element`'s `impl Ambient` with `type Reach = crate::rust::dom_only::DomOnly` reads as `DomOnly`, and
+    // `Event`'s with `Everywhere` as `Everywhere`; an `Ambient` impl for a type that names no lib type is not read.
+    // Justification: the reach fact holds each hand marker's reach to lib.webworker.d.ts; a reach read from the wrong
+    // item, or none, would let a page-only marker into a worker unchecked.
+    let surface = read(&[(
+      "r.rs",
+      "impl crate::rust::ambient::Ambient for Element { type Reach = crate::rust::dom_only::DomOnly; }\nimpl crate::rust::ambient::Ambient for Event { type Reach = crate::rust::everywhere::Everywhere; }\nimpl crate::rust::ambient::Ambient for TsString { type Reach = crate::rust::everywhere::Everywhere; }\n",
+    )]);
+    std::assert_eq!(
+      surface.map(|surface| surface.reaches),
+      std::result::Result::Ok(std::collections::BTreeMap::from([
+        (
+          std::string::String::from("Element"),
+          std::string::String::from("DomOnly")
+        ),
+        (
+          std::string::String::from("Event"),
+          std::string::String::from("Everywhere")
+        ),
+      ]))
     );
   }
 }

@@ -11,6 +11,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `() => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when each parameter and the result are, with their reaches joined, as the audit walks a function type's parameters and result.
 
 /// A function of no parameters returning `R`.
 #[derive(Debug)]
@@ -40,6 +41,11 @@ impl<'s, R: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, Fn0<R>> {
       self.refs().to_vec(),
     )
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl<R: crate::rust::ambient::Ambient> crate::rust::ambient::Ambient for Fn0<R> {
+  type Reach = <R as crate::rust::ambient::Ambient>::Reach;
 }
 
 #[cfg(test)]

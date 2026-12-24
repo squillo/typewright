@@ -9,6 +9,7 @@
 //! - 2026-11-21T01:08:15Z @AI(typewright-v1 TW-7 step (b), on the owner's rulings "Refuse every lib name" and "Two tables"): NEW.
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): carry the checked DOM collection facts through build lib tables.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): an entry's `in_worker` is `worker_has`, the same rule moved there, which a marker's reach also reads; no table changes.
 
 /// The entries of `order`, each placed by `dom` and given its `in_worker` from `worker`.
 pub fn build_lib_tables(
@@ -46,11 +47,7 @@ pub fn build_lib_tables(
     let entry = crate::lib_entry::LibEntry {
       variant: variant.clone(),
       text: name.clone(),
-      in_worker: if is_class {
-        worker.constructors.contains_key(name)
-      } else {
-        worker.interfaces.contains_key(name) || worker.type_aliases.contains_key(name)
-      },
+      in_worker: crate::worker_has::worker_has(dom, worker, name),
       is_node: name == "Node" || ancestors.iter().any(|ancestor| ancestor == "Node"),
       is_element: name == "Element" || ancestors.iter().any(|ancestor| ancestor == "Element"),
     };

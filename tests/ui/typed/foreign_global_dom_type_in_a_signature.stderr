@@ -1,0 +1,128 @@
+error[E0277]: `Fn0<typewright::rust::html_video_element::HtmlVideoElement>` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_signature.rs:15:11
+   |
+15 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::fn0::Fn0<Video>, PageAndWorker>::function0("Widget")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `Fn0<typewright::rust::html_video_element::HtmlVideoElement>`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the following other types implement trait `PlacesAdmit<T>`
+  --> src/rust/places_admit.rs
+   |
+   | / impl<T, A, B> PlacesAdmit<T> for (A, B)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B)`
+...
+   | / impl<T, A, B, C> PlacesAdmit<T> for (A, B, C)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C)`
+...
+   | / impl<T, A, B, C, D> PlacesAdmit<T> for (A, B, C, D)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C, D)`
+   = note: required for `InWorker` to implement `PlacesAdmit<Fn0<typewright::rust::html_video_element::HtmlVideoElement>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `(InPage, InWorker)` to implement `PlacesAdmit<Fn0<typewright::rust::html_video_element::HtmlVideoElement>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<Fn0<R>, P>::function0`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn function0(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          --------- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<crate::rust::fn0::Fn0<R>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<Fn0<R>, P>::function0`
+
+error[E0277]: `Fn2<TsString, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_signature.rs:16:11
+   |
+16 | ... = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::fn2::Fn2<Text, Video, Number>, PageAndWorker>::function2("Widget")?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `Fn2<TsString, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the following other types implement trait `PlacesAdmit<T>`
+  --> src/rust/places_admit.rs
+   |
+   | / impl<T, A, B> PlacesAdmit<T> for (A, B)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B)`
+...
+   | / impl<T, A, B, C> PlacesAdmit<T> for (A, B, C)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C)`
+...
+   | / impl<T, A, B, C, D> PlacesAdmit<T> for (A, B, C, D)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C, D)`
+   = note: required for `InWorker` to implement `PlacesAdmit<Fn2<TsString, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `(InPage, InWorker)` to implement `PlacesAdmit<Fn2<TsString, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<Fn2<A, B, R>, P>::function2`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn function2(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          --------- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<crate::rust::fn2::Fn2<A, B, R>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<Fn2<A, B, R>, P>::function2`
+
+error[E0277]: `Fn3<TsString, TsNumber, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_signature.rs:17:11
+   |
+17 | ... = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::fn3::Fn3<Text, Number, Video, Number>, PageAndWorker>::function3("Widget")?;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `Fn3<TsString, TsNumber, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the following other types implement trait `PlacesAdmit<T>`
+  --> src/rust/places_admit.rs
+   |
+   | / impl<T, A, B> PlacesAdmit<T> for (A, B)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B)`
+...
+   | / impl<T, A, B, C> PlacesAdmit<T> for (A, B, C)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C)`
+...
+   | / impl<T, A, B, C, D> PlacesAdmit<T> for (A, B, C, D)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C, D)`
+   = note: required for `InWorker` to implement `PlacesAdmit<Fn3<TsString, TsNumber, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `(InPage, InWorker)` to implement `PlacesAdmit<Fn3<TsString, TsNumber, typewright::rust::html_video_element::HtmlVideoElement, TsNumber>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<Fn3<A, B, C, R>, P>::function3`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn function3(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          --------- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<crate::rust::fn3::Fn3<A, B, C, R>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<Fn3<A, B, C, R>, P>::function3`

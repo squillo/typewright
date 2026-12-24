@@ -15,6 +15,7 @@
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): docs only: a value that `set_field`, `set_slot`, `set_key`, `push` or a map's `set` writes is given where a `P | null` is, so a bare `null` passes there too.
 //! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): docs only: the operand of `strict_eq` or `strict_ne` and a record's value take a bare `null` where a `P | null` is wanted.
 //! - 2026-12-23T03:57:15Z @AI(typewright-v1 0.2.0 Phase C G merged onto C, on the owner's rulings "Where T | null wanted (Recommended)" and "Make it total (Recommended)"): `TsNull` gives `Ty::spelling`, the one required `Ty` item since C, as the plain type `null`; `ts_type` is the provided item built from it, so `null_spells_the_null_type` holds unchanged.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
 
 /// TypeScript's `null`: the type of a bare `null`, and of nothing else.
 #[derive(Debug)]
@@ -47,6 +48,11 @@ impl<'s> crate::rust::ex::Ex<'s, TsNull> {
       [self.refs(), value.refs()].concat(),
     )
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for TsNull {
+  type Reach = crate::rust::everywhere::Everywhere;
 }
 
 #[cfg(test)]

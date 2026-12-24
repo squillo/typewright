@@ -1,6 +1,7 @@
 //! `generated_files`: every file dom-gen writes into the crate, as (crate-relative path, text).
 //!
-//! The area files (`src/rust/dom.rs`, each area's module and each generated marker, placed by `dom-gen/areas.toml`),
+//! The area files (`src/rust/dom.rs`, each area's module and each generated marker, placed by `dom-gen/areas.toml`,
+//! and `src/rust/dom_reach.rs`, each generated marker's reach),
 //! the lib-name order ledger and the three tables (`LibClass`, `LibType` and `LibGeneric`). The vendored
 //! files are read through their pins, and the ten hand names and the hand markers come from the crate's own source,
 //! so a name is never generated twice. The bin writes these files; `tests/fresh.rs` compares them with the
@@ -15,6 +16,7 @@
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): emit the generated collection-bound tables.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `lib_type.rs` is rendered with `is_element`, and its documentation gains the history line that says so, so `DomGeneric` admits a type-only element as an `HTMLCollectionOf` argument.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): the area files are given lib.webworker's model (`Tables::worker`), from which `area_files` writes `src/rust/dom_reach.rs`, each generated marker's reach; the doc lists that file.
 
 /// The ledger's path, relative to the crate root.
 const LEDGER: &str = "dom-gen/lib-names.txt";
@@ -143,6 +145,7 @@ pub fn generated_files(
       areas: &crate::read_area_table::read_area_table(&areas)?,
       exclusions: &crate::read_exclusions::read_exclusions(&exclusions, &dom)?,
       keys: &crate::read_key_ledger::read_key_ledger(&keys)?,
+      worker: &worker,
     },
   )?;
   let tables = std::vec![

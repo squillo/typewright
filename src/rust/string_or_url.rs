@@ -4,6 +4,7 @@
 //! - 2026-11-29T18:14:02Z @AI(typewright-v1 TW-7 string or URL, on the owner's ruling "Structural name (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`: the union of `string` and the other arm's spelling.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
 
 /// A string (including a string-literal type) or a URL object.
 #[derive(Debug)]
@@ -31,6 +32,11 @@ impl crate::rust::non_null::NonNull for StringOrUrl {}
 impl<T: crate::rust::extends::Extends<crate::rust::ts_string::TsString>>
   crate::rust::extends::Extends<StringOrUrl> for T
 {
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for StringOrUrl {
+  type Reach = crate::rust::everywhere::Everywhere;
 }
 
 #[cfg(test)]

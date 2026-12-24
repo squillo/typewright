@@ -3,13 +3,16 @@
 //!
 //! Revision History
 //! - 2026-12-14T15:00:01Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): NEW.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): the expansion also implements `__private::ambient_exports::AmbientExports`, appended last, with the reach of the listed exports' signatures joined, over `for<'__a> (<A as ModuleExport>::Signature, (..)): AmbientList<Reach = __R>`, the list written by the internal rule `@reach`, appended last; the documentation says so.
 
 /// Declares a module contract: the consumer's own type implements `ModuleContract` with the exports it lists, in
 /// order, each declared with `module_export!`. The macro also implements the trait's seal, marks each listed export
 /// `__private::listed::Listed` for the contract, which `Namespace::export` asks for, and adds a `const` item that
 /// checks that no two listed exports have the same name. So, at `cargo check`: reading an export the contract does not
 /// list is `error[E0277]`, an export listed twice `error[E0119]`, a listed export of another contract
-/// `error[E0271]`, and two exports of one name `error[E0080]`, at this macro's line.
+/// `error[E0271]`, and two exports of one name `error[E0080]`, at this macro's line. It also writes the contract's
+/// reach carrier (`__private::ambient_exports::AmbientExports`) from the listed exports' signatures, over a
+/// higher-ranked bound checked where the contract is used, so `Namespace<C>` is `Ambient` with their reach joined.
 ///
 /// ```
 /// /// The page's hook.
@@ -102,5 +105,22 @@ macro_rules! module_contract {
       ]),
       "module_contract!: two listed exports have the same name"
     );
+
+    // Higher-ranked, so a signature that is not `Ambient` leaves the impl out where the contract is used rather than
+    // failing here.
+    impl<__R: $crate::rust::reach::Reach> $crate::__private::ambient_exports::AmbientExports for $contract
+    where
+      for<'__a> $crate::module_contract!(@reach $($export),*): $crate::__private::ambient_list::AmbientList<Reach = __R>,
+    {
+      type Reach = __R;
+    }
+  };
+  // The listed exports' signatures as an `AmbientList`: `(<A as ModuleExport>::Signature, (.., ()))`.
+  (@reach) => { () };
+  (@reach $head:ty $(, $tail:ty)*) => {
+    (
+      <$head as $crate::rust::module_export::ModuleExport>::Signature,
+      $crate::module_contract!(@reach $($tail),*),
+    )
   };
 }

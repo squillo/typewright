@@ -1758,3 +1758,35 @@ NUL06-a-given-name-reads-nothing	src/rust/given_parts.rs	GivenParts::refs(std::o
 NUL07-a-nullable-field-prints-null	src/rust/nullable_init.rs	expr: value.expr().clone(),	expr: crate::domain::ts_module::expr::Expr::null(),	1	-
 NUL08-a-nullable-field-keeps-no-reads	src/rust/nullable_init.rs	refs: value.refs().to_vec(),	refs: std::vec::Vec::new(),	1	-
 NUL09-a-nullable-field-gives-no-reads	src/rust/nullable_init.rs	    &self.refs	    &[]	1	-
+# --- 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)", "Carry via macros (Recommended)" and "Keep as backstops (Recommended)": a foreign global's type is admitted by its places at compile time (`P: PlacesAdmit<T>`), by its reach (`Ambient::Reach`, `Everywhere` or `DomOnly`); the run-time `ForeignAnnotation` and `Data` refusals stay as the backstop of a reach carrier written by hand. X793-X795, X824 and X908-X918 stay: X824 (the audit of each place) is killed by `foreign_global`'s backstop tests, which reach it through such a carrier, as `foreign_globals.rs`'s run-time assertions that killed it are ui pins now. Each row below is killed by `reach_agreement` (every reach against the audit, and every place set's admission against it), which the printer gate's library tests run.
+PCD01-everywhere-joins-to-everywhere	src/rust/everywhere.rs	  type Join<B: crate::rust::reach::Reach> = B;	  type Join<B: crate::rust::reach::Reach> = Everywhere;	1	-
+PCD02-dom-only-joins-to-everywhere	src/rust/dom_only.rs	  type Join<B: crate::rust::reach::Reach> = DomOnly;	  type Join<B: crate::rust::reach::Reach> = crate::rust::everywhere::Everywhere;	1	-
+PCD03-everywhere-says-dom-only	src/rust/everywhere.rs	  const DOM_ONLY: bool = false;	  const DOM_ONLY: bool = true;	1	-
+PCD04-dom-only-says-everywhere	src/rust/dom_only.rs	  const DOM_ONLY: bool = true;	  const DOM_ONLY: bool = false;	1	-
+PCD05-a-video-reaches-a-worker	src/rust/html_video_element.rs	  type Reach = crate::rust::dom_only::DomOnly;	  type Reach = crate::rust::everywhere::Everywhere;	1	-
+PCD06-an-event-is-dom-only	src/rust/event.rs	  type Reach = crate::rust::everywhere::Everywhere;	  type Reach = crate::rust::dom_only::DomOnly;	1	-
+PCD07-a-function-forgets-its-argument	src/rust/fn1.rs	  type Reach = <<A as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<	  type Reach = <crate::rust::everywhere::Everywhere as crate::rust::reach::Reach>::Join<	1	-
+PCD08-a-generated-dom-only-marker-reaches-a-worker	src/rust/reach_of.rs	        type Reach = crate::rust::dom_only::DomOnly;	        type Reach = crate::rust::everywhere::Everywhere;	1	-
+PCD09-a-generated-collection-reaches-a-worker	src/rust/dom_reach.rs	  type Reach = crate::rust::dom_only::DomOnly;	  type Reach = crate::rust::everywhere::Everywhere;	1	-
+PCD10-a-list-forgets-its-head	src/__private/ambient_list.rs	  type Reach = <H::Reach as crate::rust::reach::Reach>::Join<T::Reach>;	  type Reach = T::Reach;	1	-
+PCD11-an-empty-list-is-dom-only	src/__private/ambient_list.rs	  type Reach = crate::rust::everywhere::Everywhere;	  type Reach = crate::rust::dom_only::DomOnly;	1	-
+PCD12-a-record-forgets-its-first-field	src/rust/state_record.rs	  (@reach $head:ty $(, $tail:ty)*) => { ($head, $crate::state_record!(@reach $($tail),*)) };	  (@reach $head:ty $(, $tail:ty)*) => { $crate::state_record!(@reach $($tail),*) };	1	-
+PCD13-a-record-forgets-its-later-fields	src/rust/state_record.rs	  (@reach $head:ty $(, $tail:ty)*) => { ($head, $crate::state_record!(@reach $($tail),*)) };	  (@reach $head:ty $(, $tail:ty)*) => { ($head, ()) };	1	-
+PCD14-a-record-reaches-everywhere	src/rust/state_record.rs	      type Reach = __R;	      type Reach = $crate::rust::everywhere::Everywhere;	1	-
+PCD15-a-contract-forgets-its-first-export	src/rust/module_contract_macro.rs	      <$head as $crate::rust::module_export::ModuleExport>::Signature,	      $crate::rust::ts_void::TsVoid,	1	-
+PCD16-a-contract-forgets-its-later-exports	src/rust/module_contract_macro.rs	      $crate::module_contract!(@reach $($tail),*),	      (),	1	-
+PCD17-a-contract-reaches-everywhere	src/rust/module_contract_macro.rs	      type Reach = __R;	      type Reach = $crate::rust::everywhere::Everywhere;	1	-
+PCD18-without-dom-asks-nothing-of-the-reach	src/rust/without_dom.rs	Ambient<Reach = crate::rust::everywhere::Everywhere>	Ambient	1	-
+PCD19-a-worker-admits-a-dom-type	src/rust/in_worker.rs	impl<T: crate::rust::ambient::Ambient + crate::rust::without_dom::WithoutDom>	impl<T: crate::rust::ambient::Ambient>	1	-
+PCD20-a-service-worker-admits-a-dom-type	src/rust/in_service_worker.rs	impl<T: crate::rust::ambient::Ambient + crate::rust::without_dom::WithoutDom>	impl<T: crate::rust::ambient::Ambient>	1	-
+PCD21-the-page-admits-a-decoded-record	src/rust/in_page.rs	impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T> for InPage {}	impl<T> crate::rust::places_admit::PlacesAdmit<T> for InPage {}	1	-
+PCD22-a-content-script-admits-a-decoded-record	src/rust/in_content_script.rs	impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T>	impl<T> crate::rust::places_admit::PlacesAdmit<T>	1	-
+PCD23-a-pair-admits-for-its-first-place	src/rust/places_admit.rs	  A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  A: crate::rust::place_environment::PlaceEnvironment,	1	-
+PCD24-a-pair-admits-for-its-second-place	src/rust/places_admit.rs	  B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  B: crate::rust::place_environment::PlaceEnvironment,	1	-
+PCD25-a-triple-admits-for-its-first-place	src/rust/places_admit.rs	  A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  A: crate::rust::place_environment::PlaceEnvironment,	2	-
+PCD26-a-triple-admits-for-its-second-place	src/rust/places_admit.rs	  B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  B: crate::rust::place_environment::PlaceEnvironment,	2	-
+PCD27-a-triple-admits-for-its-third-place	src/rust/places_admit.rs	  C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  C: crate::rust::place_environment::PlaceEnvironment,	1	-
+PCD28-a-quadruple-admits-for-its-first-place	src/rust/places_admit.rs	  A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  A: crate::rust::place_environment::PlaceEnvironment,	3	-
+PCD29-a-quadruple-admits-for-its-second-place	src/rust/places_admit.rs	  B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  B: crate::rust::place_environment::PlaceEnvironment,	3	-
+PCD30-a-quadruple-admits-for-its-third-place	src/rust/places_admit.rs	  C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  C: crate::rust::place_environment::PlaceEnvironment,	2	-
+PCD31-a-quadruple-admits-for-its-fourth-place	src/rust/places_admit.rs	  D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  D: crate::rust::place_environment::PlaceEnvironment,	1	-

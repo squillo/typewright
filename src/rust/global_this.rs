@@ -13,6 +13,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled `typeof globalThis` (`TsType::TypeofGlobalThis`); the doc says so; the test asserts it in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
 
 /// The type of `globalThis`.
 #[derive(Debug)]
@@ -30,6 +31,11 @@ impl crate::rust::ty::Ty for GlobalThis {
 }
 
 impl crate::rust::non_null::NonNull for GlobalThis {}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for GlobalThis {
+  type Reach = crate::rust::everywhere::Everywhere;
+}
 
 #[cfg(test)]
 mod tests {

@@ -15,6 +15,7 @@
 //! - 2026-12-14T15:03:06Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `export` also asks `__private::listed::Listed<C>`, which `module_contract!` implements for each export it lists, so a read of an unlisted export fails `cargo check` (`tests/ui/typed/module_export_unlisted.rs`); its run-time membership check stays, unchanged, as the backstop of a mark written by hand through `__private`, and its documentation says so. The tests' contract and exports are declared with the macros; `Unlisted`'s mark is written by hand, as only that bypass could, so the backstop's test keeps its assertions and expected values.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, the object type of the exports, or the backstop's refusal of an export whose seal was bypassed (`ExportSpec::member`: the name's identifier refusal, or `Data` for a signature naming a decoded record), so `narrow` refuses such a contract by that refusal in place of `Unannotatable`; `ts_type` is made from it; the doc says so.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): `Ambient`, appended last: a namespace is one with the reach `module_contract!` writes from its exports' signatures (`__private::ambient_exports::AmbientExports`).
 
 /// A module namespace checked against the contract `C`.
 pub struct Namespace<C>(std::marker::PhantomData<fn() -> C>);
@@ -66,6 +67,13 @@ impl<'s, C: crate::rust::module_contract::ModuleContract> crate::rust::ex::Ex<'s
     }
     self.read_member(X::NAME)
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl<C: crate::__private::ambient_exports::AmbientExports> crate::rust::ambient::Ambient
+  for Namespace<C>
+{
+  type Reach = <C as crate::__private::ambient_exports::AmbientExports>::Reach;
 }
 
 #[cfg(test)]

@@ -13,6 +13,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled: `ts_type` is the function type `(a: A, b: B, c: C, d: D) => R` made from `spelling`, which joins its parts' spellings and the declarations they name, and `LOCAL` is any part's; the doc says so; the test asserts the spelling in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): each argument of `call4` is a `&dyn Given<'s, _>` of its parameter's type, so a bare `null` passes where the parameter is `P | null`; a value of exactly the parameter's type passes as before and the printed call is unchanged.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when each parameter and the result are, with their reaches joined, as the audit walks a function type's parameters and result.
 
 /// A function of four parameters of types `A`, `B`, `C` and `D`, returning `R`.
 #[derive(Debug)]
@@ -94,6 +95,26 @@ impl<
       [self.refs(), a.refs(), b.refs(), c.refs(), d.refs()].concat(),
     )
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl<
+  A: crate::rust::ambient::Ambient,
+  B: crate::rust::ambient::Ambient,
+  C: crate::rust::ambient::Ambient,
+  D: crate::rust::ambient::Ambient,
+  R: crate::rust::ambient::Ambient,
+> crate::rust::ambient::Ambient for Fn4<A, B, C, D, R>
+{
+  type Reach = <<A as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+    <<B as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+      <<C as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+        <<D as crate::rust::ambient::Ambient>::Reach as crate::rust::reach::Reach>::Join<
+          <R as crate::rust::ambient::Ambient>::Reach,
+        >,
+      >,
+    >,
+  >;
 }
 
 #[cfg(test)]

@@ -89,6 +89,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `any_function` is crate-private (the owner's ruling lets a marker with no public value go private rather than be spelled: `AnyFunction` is only the crate's own read of a global it calls at once, or of `Promise`); `spelling` and `annotation`, appended last: `Ty::spelling`'s value, and the one door every annotation passes; the module doc no longer lists an unspellable annotation among the build-time refusals.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `any_function` removed: `AnyFunction`, the one marker with no spelling, held only the crate's own reads of a global it calls at once and of `Promise`, which now read the ambient name's identifier directly (`Block::global_call`, `Block::reject`), so every marker gives its spelling.
 //! - 2026-12-22T04:04:46Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `ts_null`, `declarable`, `given`, `given_parts` (crate-private, the seal of `Given`) and `nullable_init`, appended last: a bare `null`'s own type, the bound `constant` and an array's first element ask for, a value given where a `T` is wanted (a `T`, or a bare `null` where `T` is `P | null`), and what a state record's `P | null` field is given.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `reach_seal` (crate-private), `reach`, `everywhere`, `dom_only`, `ambient`, `without_dom`, `places_admit`, `reach_of` (with `dom-core`, its macro used by the next), `dom_reach` (generated) and, in tests, `reach_agreement`, appended last: where a type can be named, the bound a foreign global's type meets in its places, each generated marker's reach, and the test that every reach agrees with the audit.
 
 pub mod block;
 pub mod click;
@@ -647,3 +648,27 @@ pub mod given;
 pub(crate) mod given_parts;
 // `NullableInit<'s, P>`: what a state record's literal gives its `P | null` field, a value or a bare `null`.
 pub mod nullable_init;
+// The seal behind `Reach`: `Everywhere` and `DomOnly` are the only reaches.
+pub(crate) mod reach_seal;
+// `Reach`: where a type can be named, everywhere or only where a script has the DOM.
+pub mod reach;
+// `Everywhere`: the reach of a type every place has.
+pub mod everywhere;
+// `DomOnly`: the reach of a type only a place with the DOM has.
+pub mod dom_only;
+// `Ambient`: a type an ambient declaration can name (every marker but a decoded record and what holds one), and its
+// reach.
+pub mod ambient;
+// `WithoutDom`: an `Ambient` type a service worker and a worker have too.
+pub mod without_dom;
+// `PlacesAdmit<T>`: a foreign global's places admit its type, which every `ForeignGlobal` constructor asks.
+pub mod places_admit;
+// `reach_of!`: the `Ambient` implementations of one area's generated markers. Every area needs `dom-core`.
+#[cfg(feature = "dom-core")]
+#[macro_use]
+mod reach_of;
+// The reach of every generated DOM marker, written by dom-gen.
+mod dom_reach;
+// The test that every marker's reach agrees with the audit.
+#[cfg(test)]
+mod reach_agreement;

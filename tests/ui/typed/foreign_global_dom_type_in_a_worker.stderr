@@ -1,0 +1,123 @@
+error[E0277]: `typewright::rust::html_video_element::HtmlVideoElement` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_worker.rs:26:11
+   |
+26 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Video, (Page, ContentScript, ServiceWorker, Worker)>::value("Widget")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `typewright::rust::html_video_element::HtmlVideoElement`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the following other types implement trait `PlacesAdmit<T>`
+  --> src/rust/places_admit.rs
+   |
+   | / impl<T, A, B> PlacesAdmit<T> for (A, B)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B)`
+...
+   | / impl<T, A, B, C> PlacesAdmit<T> for (A, B, C)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C)`
+...
+   | / impl<T, A, B, C, D> PlacesAdmit<T> for (A, B, C, D)
+   | | where
+   | |   A: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |   D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,
+   | |_______________________________________________________________________^ `(A, B, C, D)`
+   = note: required for `InServiceWorker` to implement `PlacesAdmit<typewright::rust::html_video_element::HtmlVideoElement>`
+   = note: 1 redundant requirement hidden
+   = note: required for `(InPage, InContentScript, InServiceWorker, InWorker)` to implement `PlacesAdmit<typewright::rust::html_video_element::HtmlVideoElement>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`
+
+error[E0277]: `typewright::rust::html_video_element::HtmlVideoElement` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_worker.rs:27:11
+   |
+27 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Video, Worker>::value("widgetInWorker")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `typewright::rust::html_video_element::HtmlVideoElement`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InWorker`
+  --> src/rust/in_worker.rs
+   |
+   |   impl<T: crate::rust::ambient::Ambient + crate::rust::without_dom::WithoutDom>
+   |   ^                                       ------------------------------------ unsatisfied requirement introduced here: `typewright::rust::html_video_element::HtmlVideoElement: WithoutDom`
+   |  _|
+   | |
+   | |   crate::rust::places_admit::PlacesAdmit<T> for InWorker
+   | |________________________________________________________^
+   = note: required for `InWorker` to implement `PlacesAdmit<typewright::rust::html_video_element::HtmlVideoElement>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`
+
+error[E0277]: `typewright::rust::html_video_element::HtmlVideoElement` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_worker.rs:28:11
+   |
+28 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<Video, ServiceWorker>::value("widgetInServiceWorker")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `typewright::rust::html_video_element::HtmlVideoElement`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InServiceWorker`
+  --> src/rust/in_service_worker.rs
+   |
+   |   impl<T: crate::rust::ambient::Ambient + crate::rust::without_dom::WithoutDom>
+   |   ^                                       ------------------------------------ unsatisfied requirement introduced here: `typewright::rust::html_video_element::HtmlVideoElement: WithoutDom`
+   |  _|
+   | |
+   | |   crate::rust::places_admit::PlacesAdmit<T> for InServiceWorker
+   | |_______________________________________________________________^
+   = note: required for `InServiceWorker` to implement `PlacesAdmit<typewright::rust::html_video_element::HtmlVideoElement>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`
+
+error[E0277]: `State<Held>` names a DOM interface, which a service worker and a worker do not have
+  --> tests/ui/typed/foreign_global_dom_type_in_a_worker.rs:29:11
+   |
+29 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::state::State<Held>, Worker>::value("held")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a DOM type
+   |
+   = help: the trait `WithoutDom` is not implemented for `State<Held>`
+   = note: declare the global for `InPage` and `InContentScript` only, or give it a type lib.webworker.d.ts declares too
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InWorker`
+  --> src/rust/in_worker.rs
+   |
+   |   impl<T: crate::rust::ambient::Ambient + crate::rust::without_dom::WithoutDom>
+   |   ^                                       ------------------------------------ unsatisfied requirement introduced here: `State<Held>: WithoutDom`
+   |  _|
+   | |
+   | |   crate::rust::places_admit::PlacesAdmit<T> for InWorker
+   | |________________________________________________________^
+   = note: required for `InWorker` to implement `PlacesAdmit<State<Held>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<T, P>::value`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn value(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          ----- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<T>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<T, P>::value`

@@ -13,6 +13,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): spelled `Document` through the generated lib class `LibClass::Document`, so `Unannotatable` is gone for it; the doc says so; a test, appended last.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `DomOnly`, since lib.webworker.d.ts does not declare it, so a foreign global of it can be declared only for a place with the DOM.
 
 /// The DOM's `Document`.
 #[derive(Debug)]
@@ -102,6 +103,11 @@ impl<'s> crate::rust::ex::Ex<'s, Document> {
   > {
     self.call_method("exitFullscreen", std::vec::Vec::new(), &[])
   }
+}
+
+#[diagnostic::do_not_recommend]
+impl crate::rust::ambient::Ambient for Document {
+  type Reach = crate::rust::dom_only::DomOnly;
 }
 
 #[cfg(test)]

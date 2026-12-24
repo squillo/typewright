@@ -6,6 +6,7 @@
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) gated globals): `block_methods`, appended LAST: the names of the hand `Block` methods.
 //! - 2026-11-28T20:57:53Z @AI(typewright-v1 iteration landing I3, on the owner's ruling "Full combinator set"): document which expression methods can shadow every generated receiver.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `reaches`, appended last: each hand marker's reach, which `check_reach` holds to lib.webworker.d.ts.
 
 /// The hand markers, members, event keys, listener target and `DomInterface` table, as read from the source.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -27,4 +28,7 @@ pub struct HandSurface {
   /// The names of the hand `Block` methods, sorted, each once. A generated global of one of these names is left to
   /// the hand method (`document`), since two methods of one name on `Block` do not compile.
   pub block_methods: std::collections::BTreeSet<std::string::String>,
+  /// The reach each marker's `impl Ambient` gives, by the marker's Rust name: the last segment of its `type Reach`
+  /// (`Everywhere`, `DomOnly`).
+  pub reaches: std::collections::BTreeMap<std::string::String, std::string::String>,
 }

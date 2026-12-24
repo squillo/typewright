@@ -33,6 +33,7 @@
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling_line`, appended last: the revision line of a generated file whose marker gives `spelling`.
+//! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `worker_has`, `render_reach` and `check_reach`, appended last: whether lib.webworker declares a name too, the generated `dom_reach.rs`, and the reach fact of each hand marker.
 
 #![forbid(unsafe_code)]
 
@@ -353,3 +354,12 @@ pub mod node_writer_line;
 
 /// The history of the files whose marker gives its spelling.
 pub mod spelling_line;
+
+/// Whether lib.webworker.d.ts declares a lib.dom name too: a generated marker's reach, and the lib tables' `in_worker`.
+pub mod worker_has;
+
+/// `src/rust/dom_reach.rs`: the reach of every generated marker.
+pub mod render_reach;
+
+/// Each hand marker's reach against whether lib.webworker.d.ts declares its class.
+pub mod check_reach;

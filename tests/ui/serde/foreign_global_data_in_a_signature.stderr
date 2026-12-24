@@ -1,0 +1,53 @@
+error[E0277]: `Fn1<typewright::rust::serde_trace::data::Data<Sheet>, TsVoid>` cannot be named by an ambient declaration
+  --> tests/ui/serde/foreign_global_data_in_a_signature.rs:20:11
+   |
+20 |     let _ = typewright::rust::foreign_global::ForeignGlobal::<
+   |  ___________^
+21 | |     typewright::rust::fn1::Fn1<typewright::rust::serde_trace::data::Data<Sheet>, typewright::rust::ts_void::TsVoid>,
+22 | |     Page,
+23 | |   >::function("keep")?;
+   | |_____________________^ this type names a decoded record (`Data<R>`)
+   |
+   = help: the trait `Ambient` is not implemented for `Fn1<typewright::rust::serde_trace::data::Data<Sheet>, TsVoid>`
+   = note: a foreign global's type is printed in a `declare` outside every script, and a decoded record's interface is declared only inside the script that decodes it
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InPage`
+  --> src/rust/in_page.rs
+   |
+   | impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T> for InPage {}
+   | ^^^^^^^^-----------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `Fn1<typewright::rust::serde_trace::data::Data<Sheet>, TsVoid>: Ambient`
+   = note: required for `InPage` to implement `PlacesAdmit<Fn1<typewright::rust::serde_trace::data::Data<Sheet>, TsVoid>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<Fn1<A, R>, P>::function`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn function(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          -------- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<crate::rust::fn1::Fn1<A, R>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<Fn1<A, R>, P>::function`
+
+error[E0277]: `Fn0<TsArray<typewright::rust::serde_trace::data::Data<Sheet>>>` cannot be named by an ambient declaration
+  --> tests/ui/serde/foreign_global_data_in_a_signature.rs:24:11
+   |
+24 |   let _ = typewright::rust::foreign_global::ForeignGlobal::<typewright::rust::fn0::Fn0<Sheets>, Page>::function0("sheets")?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this type names a decoded record (`Data<R>`)
+   |
+   = help: the trait `Ambient` is not implemented for `Fn0<TsArray<typewright::rust::serde_trace::data::Data<Sheet>>>`
+   = note: a foreign global's type is printed in a `declare` outside every script, and a decoded record's interface is declared only inside the script that decodes it
+help: the trait `PlacesAdmit<T>` is conditionally implemented for `InPage`
+  --> src/rust/in_page.rs
+   |
+   | impl<T: crate::rust::ambient::Ambient> crate::rust::places_admit::PlacesAdmit<T> for InPage {}
+   | ^^^^^^^^-----------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `Fn0<TsArray<typewright::rust::serde_trace::data::Data<Sheet>>>: Ambient`
+   = note: required for `InPage` to implement `PlacesAdmit<Fn0<TsArray<typewright::rust::serde_trace::data::Data<Sheet>>>>`
+note: required by a bound in `typewright::rust::foreign_global::ForeignGlobal::<Fn0<R>, P>::function0`
+  --> src/rust/foreign_global.rs
+   |
+   |   pub fn function0(name: &str) -> std::result::Result<Self, crate::error::build_error::BuildError>
+   |          --------- required by a bound in this associated function
+   |   where
+   |     P: crate::rust::places_admit::PlacesAdmit<crate::rust::fn0::Fn0<R>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `ForeignGlobal::<Fn0<R>, P>::function0`
