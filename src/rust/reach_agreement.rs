@@ -11,6 +11,7 @@
 //!
 //! Revision History
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): NEW.
+//! - 2026-12-24T22:31:58Z @AI(typewright-v1 0.2.0 Phase C C+D, fix forward from the M1 release gate on b43737f): the test's closed set is `open` and `closed`, two texts of different lengths, so row G8L06's mutant (`has_duplicate` comparing lengths only) still compiles and is judged; no expected value changes.
 
 /// Whether `T`'s reach agrees with the audit of its spelling in every environment: admitted where its reach is
 /// `Everywhere` or the environment has the DOM, refused otherwise. `Err` names the type and the first environment
@@ -44,7 +45,7 @@ pub(crate) fn agrees<T: crate::rust::ambient::Ambient>()
 mod tests {
   crate::literal_enum! {
     /// A closed set of two texts.
-    pub enum Mode { Open = "open", Shut = "shut" }
+    pub enum Mode { Open = "open", Closed = "closed" }
   }
 
   crate::state_record! {
