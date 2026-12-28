@@ -1790,3 +1790,11 @@ PCD28-a-quadruple-admits-for-its-first-place	src/rust/places_admit.rs	  A: crate
 PCD29-a-quadruple-admits-for-its-second-place	src/rust/places_admit.rs	  B: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  B: crate::rust::place_environment::PlaceEnvironment,	3	-
 PCD30-a-quadruple-admits-for-its-third-place	src/rust/places_admit.rs	  C: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  C: crate::rust::place_environment::PlaceEnvironment,	2	-
 PCD31-a-quadruple-admits-for-its-fourth-place	src/rust/places_admit.rs	  D: crate::rust::place_environment::PlaceEnvironment + PlacesAdmit<T>,	  D: crate::rust::place_environment::PlaceEnvironment,	1	-
+# --- 0.2.0 overlay shadow host (the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): Block::shadow_host and Block::mount_on_root.
+SH01-the-root-is-closed	src/rust/build_shadow_host.rs	ShadowRootMode::Closed);	ShadowRootMode::Open);	1	-
+SH02-the-host-is-a-div	src/rust/build_shadow_host.rs	crate::rust::dom::tags::DivTag,	crate::rust::dom::tags::SpanTag,	1	-
+SH03-the-mount-is-under-the-document-element	src/rust/build_shadow_host.rs	DocumentMembers::document_element(&*self.document())?;	DocumentMembers::body(&*self.document())?;	1	-
+SH04-the-mount-inserts	src/rust/build_shadow_host.rs	crate::domain::ts_module::host_member::INSERT_BEFORE,	crate::domain::ts_module::host_member::APPEND_CHILD,	1	-
+SH05-the-mount-inserts-the-host	src/rust/build_shadow_host.rs	        host.expr().clone(),	        crate::domain::ts_module::expr::Expr::null(),	1	-
+SH06-the-mount-appends-at-the-end	src/rust/build_shadow_host.rs	        crate::domain::ts_module::expr::Expr::null()	        host.expr().clone()	1	-
+SH07-the-mount-reads-the-host	src/rust/build_shadow_host.rs	      host.refs(),	      &[],	1	-
