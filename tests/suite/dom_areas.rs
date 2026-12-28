@@ -21,6 +21,7 @@
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): moved from `tests/dom_areas.rs` into the one suite (`tests/suite/main.rs`) as a module; the dependency markers are in `main.rs` once, the `mod` lines of the shared corpus modules are gone (`main.rs` declares each once) and each call names its module by path (`crate::corpus`); no test body or expected value changes otherwise. Its items lose their `dom-core` gate, because `main.rs` gates the module on `dom-core`; each area keeps its own.
 //! - 2026-11-29T21:47:31Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): `printed_and_written` writes through `corpus_typed::emit_typed`: every area sample is built through the typed layer, so each pair carries the `.layer` label. No expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Compiles `module`, checks its TypeScript projection against `expected` byte for byte, and writes it to the
 /// oracle's corpus as `name`, checking that the pair written is the pair compiled.
@@ -63,7 +64,7 @@ fn the_core_area_reads_abort_signal_aborted()
   )?;
   printed_and_written(
     "area_core",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: AbortSignal): void => {\n    const read = value.aborted;\n  };\n})();\n",
   )
 }
@@ -97,7 +98,7 @@ fn the_ui_events_area_reads_keyboard_event_key()
   )?;
   printed_and_written(
     "area_ui_events",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: KeyboardEvent): void => {\n    const read = value.key;\n  };\n})();\n",
   )
 }
@@ -132,7 +133,7 @@ fn the_html_area_reads_html_input_element_value()
   )?;
   printed_and_written(
     "area_html",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: HTMLInputElement): void => {\n    const read = value.value;\n  };\n})();\n",
   )
 }
@@ -163,7 +164,7 @@ fn the_svg_area_reads_svg_angle_unit_type()
   )?;
   printed_and_written(
     "area_svg",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: SVGAngle): void => {\n    const read = value.unitType;\n  };\n})();\n",
   )
 }
@@ -195,7 +196,7 @@ fn the_mathml_area_reads_math_ml_element_id()
   )?;
   printed_and_written(
     "area_mathml",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: MathMLElement): void => {\n    const read = value.id;\n  };\n})();\n",
   )
 }
@@ -226,7 +227,7 @@ fn the_animation_area_reads_animation_id()
   )?;
   printed_and_written(
     "area_animation",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: Animation): void => {\n    const read = value.id;\n  };\n})();\n",
   )
 }
@@ -257,7 +258,7 @@ fn the_css_area_reads_css_rule_css_text()
   )?;
   printed_and_written(
     "area_css",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: CSSRule): void => {\n    const read = value.cssText;\n  };\n})();\n",
   )
 }
@@ -286,7 +287,7 @@ fn the_window_area_reads_window_closed()
   )?;
   printed_and_written(
     "area_window",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: Window): void => {\n    const read = value.closed;\n  };\n})();\n",
   )
 }
@@ -321,7 +322,7 @@ fn the_streams_area_reads_readable_stream_locked()
   )?;
   printed_and_written(
     "area_streams",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: ReadableStream): void => {\n    const read = value.locked;\n  };\n})();\n",
   )
 }
@@ -352,7 +353,7 @@ fn the_net_area_reads_close_event_code()
   )?;
   printed_and_written(
     "area_net",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: CloseEvent): void => {\n    const read = value.code;\n  };\n})();\n",
   )
 }
@@ -383,7 +384,7 @@ fn the_files_storage_area_reads_blob_size()
   )?;
   printed_and_written(
     "area_files_storage",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: Blob): void => {\n    const read = value.size;\n  };\n})();\n",
   )
 }
@@ -415,7 +416,7 @@ fn the_indexeddb_area_reads_idb_index_multi_entry()
   )?;
   printed_and_written(
     "area_indexeddb",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: IDBIndex): void => {\n    const read = value.multiEntry;\n  };\n})();\n",
   )
 }
@@ -447,7 +448,7 @@ fn the_crypto_area_reads_crypto_key_extractable()
   )?;
   printed_and_written(
     "area_crypto",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: CryptoKey): void => {\n    const read = value.extractable;\n  };\n})();\n",
   )
 }
@@ -482,7 +483,7 @@ fn the_canvas_area_reads_offscreen_canvas_height()
   )?;
   printed_and_written(
     "area_canvas",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: OffscreenCanvas): void => {\n    const read = value.height;\n  };\n})();\n",
   )
 }
@@ -517,7 +518,7 @@ fn the_webgl_area_reads_web_gl_active_info_size()
   )?;
   printed_and_written(
     "area_webgl",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: WebGLActiveInfo): void => {\n    const read = value.size;\n  };\n})();\n",
   )
 }
@@ -552,7 +553,7 @@ fn the_webgpu_area_reads_gpu_adapter_info_architecture()
   )?;
   printed_and_written(
     "area_webgpu",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: GPUAdapterInfo): void => {\n    const read = value.architecture;\n  };\n})();\n",
   )
 }
@@ -587,7 +588,7 @@ fn the_media_area_reads_media_stream_track_kind()
   )?;
   printed_and_written(
     "area_media",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: MediaStreamTrack): void => {\n    const read = value.kind;\n  };\n})();\n",
   )
 }
@@ -619,7 +620,7 @@ fn the_webaudio_area_reads_audio_buffer_duration()
   )?;
   printed_and_written(
     "area_webaudio",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: AudioBuffer): void => {\n    const read = value.duration;\n  };\n})();\n",
   )
 }
@@ -647,7 +648,7 @@ fn the_webcodecs_area_reads_encoded_audio_chunk_byte_length()
   )?;
   printed_and_written(
     "area_webcodecs",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: EncodedAudioChunk): void => {\n    const read = value.byteLength;\n  };\n})();\n",
   )
 }
@@ -682,7 +683,7 @@ fn the_webrtc_area_reads_rtc_certificate_expires()
   )?;
   printed_and_written(
     "area_webrtc",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: RTCCertificate): void => {\n    const read = value.expires;\n  };\n})();\n",
   )
 }
@@ -710,7 +711,7 @@ fn the_workers_messaging_area_reads_message_event_last_event_id()
   )?;
   printed_and_written(
     "area_workers_messaging",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: MessageEvent): void => {\n    const read = value.lastEventId;\n  };\n})();\n",
   )
 }
@@ -738,7 +739,7 @@ fn the_observers_area_reads_intersection_observer_root_margin()
   )?;
   printed_and_written(
     "area_observers",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: IntersectionObserver): void => {\n    const read = value.rootMargin;\n  };\n})();\n",
   )
 }
@@ -766,7 +767,7 @@ fn the_performance_area_reads_performance_entry_duration()
   )?;
   printed_and_written(
     "area_performance",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: PerformanceEntry): void => {\n    const read = value.duration;\n  };\n})();\n",
   )
 }
@@ -801,7 +802,7 @@ fn the_credentials_payments_area_reads_credential_id()
   )?;
   printed_and_written(
     "area_credentials_payments",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: Credential): void => {\n    const read = value.id;\n  };\n})();\n",
   )
 }
@@ -832,7 +833,7 @@ fn the_devices_area_reads_gamepad_connected()
   )?;
   printed_and_written(
     "area_devices",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: Gamepad): void => {\n    const read = value.connected;\n  };\n})();\n",
   )
 }
@@ -867,7 +868,7 @@ fn the_xml_xpath_area_reads_xpath_result_boolean_value()
   )?;
   printed_and_written(
     "area_xml_xpath",
-    &module,
+    module.module(),
     "(function () {\n  const sample = (value: XPathResult): void => {\n    const read = value.booleanValue;\n  };\n})();\n",
   )
 }

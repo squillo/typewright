@@ -20,6 +20,7 @@
 //! - 2026-12-01T19:48:21Z @AI(typewright-v1 tour gap G3, on the owner's rulings "Typed text door (Recommended)" and "Typed content model (Recommended)"): NEW; the door of the earlier `plain_text_element`, now bound on the element's content model.
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<
   's,
@@ -85,7 +86,7 @@ mod tests {
       std::result::Result::Ok(module) => module,
       std::result::Result::Err(error) => std::panic!("{error:?}"),
     };
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert!(
       artifact
         .ts()

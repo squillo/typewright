@@ -37,6 +37,7 @@
 //! - 2026-12-01T18:13:30Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const consented = ('; ' + document.cookie).includes('; consent=yes');\n  document.cookie = 'saved_at=' + String(Date.now());\n  const more = document.querySelector('button');\n  if (more === null) {\n    return;\n  }\n  more.ariaPressed = String(consented);\n  const raw = more.getAttribute('data-page');\n  if (raw === null) {\n    return;\n  }\n  const page = Number(raw);\n  more.ariaLabel = 'Page ' + String(page);\n  const listed = [1, 2, 3].includes(page);\n  more.ariaExpanded = String(listed);\n})();\n";
@@ -48,7 +49,7 @@ const AUDITED: &str = "(function () {\n  const consented: boolean = ('; ' + docu
 /// consent as `ariaPressed`, read `data-page` as a number, write it as `ariaLabel`, and write whether it is one of
 /// 1, 2 and 3 as `ariaExpanded`.
 fn conversions() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   typewright::rust::script::Script::iife(
@@ -101,11 +102,12 @@ fn the_conversions_print_lib_spelling_and_are_emitted_for_the_oracle()
   // each must print exactly lib's spelling, with a joined receiver grouped; the oracle and the pinned TypeScript
   // compiler check the written pair independently.
   let module = conversions()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), PRINTED);
   std::assert_eq!(artifact.js(), PRINTED);
   std::assert_eq!(artifact.audit_ts(), AUDITED);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_conversions", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_conversions", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::assert_eq!(

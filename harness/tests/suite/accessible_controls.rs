@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Observe accessible control construction and activation in Boa.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 // The same native-button program used by the printer test.
 #[path = "../../../tests/fixtures/accessible_button.rs"]
@@ -41,7 +42,7 @@ fn native_button_has_one_text_child_and_explicit_type() -> Result<(), Failure> {
   )?;
   let session = crate::common::round_trip::session_of(
     vec![inspect],
-    &button::program()?,
+    button::program()?.module(),
     vec![Kickoff::Call {
       path: crate::common::path("inspect")?,
       args: vec![],
@@ -89,7 +90,7 @@ fn blank_dynamic_text_leaves_the_body_empty() -> Result<(), Failure> {
     let path: &[&str] = &["document", "body", "firstChild"];
     let session = crate::common::round_trip::session_of(
       inputs(name, description)?,
-      &checkbox::program()?,
+      checkbox::program()?.module(),
       vec![],
       &[path],
     )?;
@@ -208,8 +209,12 @@ fn checkbox_owns_its_references_and_both_activation_paths() -> Result<(), Failur
       steps.push(crate::common::dispatch("target", event)?);
     }
     let paths: &[&[&str]] = &[&["actual"], &["target", "ariaChecked"], &["cancelled"]];
-    let session =
-      crate::common::round_trip::session_of(page.clone(), &checkbox::program()?, steps, paths)?;
+    let session = crate::common::round_trip::session_of(
+      page.clone(),
+      checkbox::program()?.module(),
+      steps,
+      paths,
+    )?;
     vectors.push(crate::common::round_trip::expecting(
       "checkbox",
       session,

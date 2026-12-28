@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 #[path = "../fixtures/bounded_recursion.rs"]
 mod bounded_recursion;
@@ -33,11 +34,11 @@ fn bounded_self_recursion_prints_each_bound_before_the_call_and_is_emitted_for_t
   // does not have (the owner's ruling "Bounded recursion"); the oracle and the pinned TypeScript compiler check the
   // written pair independently.
   let module = bounded_recursion::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), BOUNDED_TS);
   std::assert_eq!(artifact.js(), BOUNDED_JS);
   let (typescript, javascript) =
-    crate::corpus_typed::emit_typed("typed_bounded_recursion", &module)?;
+    crate::corpus_typed::emit_typed("typed_bounded_recursion", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -50,10 +51,11 @@ fn slice_prints_lib_spelling_with_one_or_two_positions_and_is_emitted_for_the_or
   // as `-cap`, and the trimmed log as a write of the record's field; the corpus pair is the pair compiled.
   // Justification: `slice` is the non-mutating form a capped queue takes without a loop; the harness runs the edges.
   let module = array_slice::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), SLICE_TS);
   std::assert_eq!(artifact.js(), SLICE_JS);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_array_slice", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_array_slice", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::result::Result::Ok(())

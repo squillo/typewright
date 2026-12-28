@@ -4,6 +4,7 @@
 //! - 2026-12-01T18:26:27Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -27,9 +28,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   /// not leave the block, so every block offers it, a walk body among them.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |b| {
   ///     let draft = b.string("draft");
   ///     let done = b.string("done");
@@ -42,9 +43,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///     })
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
   /// std::assert_eq!(
-  ///   artifact.js(),
+  ///   program.js(),
   ///   "(function () {\n  const states = ['draft', 'done'];\n  for (const state of states) {\n    if (state === 'done') {\n      break;\n    }\n    const open = state;\n  }\n})();\n"
   /// );
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
@@ -97,10 +97,7 @@ mod tests {
   /// The script `build` writes, in the classic IIFE.
   fn script<F>(
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut Block<'s, '_>,
@@ -124,10 +121,7 @@ mod tests {
   /// again after the `if` closed: refused as `OutOfScope` naming `x` exactly when the arrow reads `x`.
   fn kept_arrow<F>(
     body: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s, 'b> FnOnce(
       &mut Block<'s, 'b>,
@@ -157,10 +151,7 @@ mod tests {
 
   fn out_of_scope(
     ident: &str,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  > {
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
     std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
       ident: std::string::String::from(ident),
     })
@@ -191,7 +182,7 @@ mod tests {
       std::result::Result::Ok(())
     })?;
     std::assert_eq!(
-      printed(&module),
+      printed(module.module()),
       "(function () {\n  const letters = ['a', 'z'];\n  for (const letter of letters) {\n    const seen = letter;\n  }\n  for (const first of letters) {\n    const chosen = first;\n    break;\n  }\n  const letter = 'a';\n})();\n"
     );
     std::result::Result::Ok(())
@@ -229,7 +220,7 @@ mod tests {
       })
     })?;
     std::assert_eq!(
-      printed(&module),
+      printed(module.module()),
       "(function () {\n  const letters = ['a', 'm', 'z'];\n  for (const letter of letters) {\n    if (letter === 'a') {\n      continue;\n    }\n    if (letter === 'z') {\n      const last = letter;\n      break;\n    }\n    if (letter === 'm') {\n      const middle = letter;\n    }\n    const other = letter;\n  }\n})();\n"
     );
     std::result::Result::Ok(())
@@ -256,7 +247,7 @@ mod tests {
       })
     })?;
     std::assert_eq!(
-      printed(&module),
+      printed(module.module()),
       "(function () {\n  const letters = ['a', 'z'];\n  for (const letter of letters) {\n    if (letter !== 'a') {\n      if (letter === 'z') {\n        break;\n      }\n      continue;\n    }\n  }\n})();\n"
     );
     std::result::Result::Ok(())
@@ -286,7 +277,7 @@ mod tests {
       })
     })?;
     std::assert_eq!(
-      printed(&module),
+      printed(module.module()),
       "(function () {\n  const rows = [['a', 'b'], ['c']];\n  for (const row of rows) {\n    for (const cell of row) {\n      if (cell === 'b') {\n        break;\n      }\n    }\n    break;\n  }\n})();\n"
     );
     std::result::Result::Ok(())
@@ -310,7 +301,7 @@ mod tests {
       b.constant("visit", &visit)?;
       std::result::Result::Ok(())
     })?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const visit = (names: readonly string[]): void => {\n    for (const name of names) {\n      const copy = name;\n    }\n  };\n})();\n"
@@ -346,7 +337,7 @@ mod tests {
       })
     })?;
     std::assert_eq!(
-      printed(&module),
+      printed(module.module()),
       "(function () {\n  const letters = ['a', 'z'];\n  for (const letter of letters) {\n    if (letter === 'z') {\n      const last = letter;\n      break;\n    }\n    const after = letter;\n  }\n})();\n"
     );
     std::result::Result::Ok(())

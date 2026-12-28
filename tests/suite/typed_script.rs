@@ -58,9 +58,10 @@
 //! - 2026-12-10T13:23:38Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): six tests, appended last: the calls of two to five arguments (G11) and their reads, the negation (G12), a `chrome.runtime.Port` as an arrow parameter and a map value (G14), and the run-time-key own-field read and boolean guard (G15) and their reads; four typed-layer corpus stems.
 //! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): a justification comment names the strict type check (`verify.sh` step 13) as what selects by the layer label; no expected value changed.
 //! - 2026-12-14T15:06:45Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the keyed records are declared over `record_keys!` key sets (`Single`, `Pair`), appended last, with their values from an exhaustive closure, and `key` and `choose` take a key of the set and return no `Result`; the same keys and values, so no expected value and no printed byte changes.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Built = std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 >;
 
@@ -134,7 +135,7 @@ fn the_typed_click_handler_prints_its_pinned_typescript()
   // Test: the module built only through the typed API prints the pinned TypeScript.
   // Justification: the typed layer is a facade over the one printer, so the bytes must be the ones a
   // hand-built model of the same program prints.
-  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
+  let artifact = typewright::domain::compile_native::compile_native(click_script()?.module());
   std::assert_eq!(artifact.ts(), CLICK_TS);
   std::result::Result::Ok(())
 }
@@ -146,7 +147,7 @@ fn the_javascript_is_the_typescript_minus_its_two_annotation_kinds()
   // exactly the JavaScript projection.
   // Justification: the erasure invariant (typewright-v1 plan M1B), on a program built through the typed
   // layer.
-  let artifact = typewright::domain::compile_native::compile_native(&click_script()?);
+  let artifact = typewright::domain::compile_native::compile_native(click_script()?.module());
   let erased = artifact
     .ts()
     .replace("(event: MouseEvent): void =>", "(event) =>")
@@ -167,8 +168,8 @@ fn building_twice_prints_the_same_bytes()
   let second = click_script()?;
   std::assert_eq!(first, second);
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&first),
-    typewright::domain::compile_native::compile_native(&second)
+    typewright::domain::compile_native::compile_native(first.module()),
+    typewright::domain::compile_native::compile_native(second.module())
   );
   std::result::Result::Ok(())
 }
@@ -230,7 +231,7 @@ fn a_name_declared_in_a_closed_scope_can_be_declared_again()
     }
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&built);
+  let artifact = typewright::domain::compile_native::compile_native(built.module());
   std::assert_eq!(
     artifact.js(),
     "(function () {\n  if (true) {\n    const x = 1;\n  }\n  if (true) {\n    const x = 1;\n  }\n})();\n"
@@ -607,8 +608,8 @@ fn the_click_handler_is_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
   let program = click_script()?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())
@@ -635,8 +636,8 @@ fn an_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     b.constant("copy", &present)?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_index", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_index", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("const item = items[index];"));
@@ -663,8 +664,8 @@ fn a_record_read_by_a_run_time_key_is_emitted_for_the_oracle()
     b.constant("copy", &present)?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_record", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_record", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -698,8 +699,8 @@ fn a_map_written_and_read_by_a_run_time_key_is_emitted_for_the_oracle()
     b.constant("copy", &present)?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_map", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_map", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -733,8 +734,8 @@ fn a_checked_slot_write_and_a_push_are_emitted_for_the_oracle()
     b.run(&items.push(&d)?)?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_slot", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_slot", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(artifact.js().contains("    items[index] = 'c';"));
@@ -762,8 +763,9 @@ fn a_keyed_record_written_and_read_by_a_typed_key_is_emitted_for_the_oracle()
     b.constant("copy", &scores.key(Pair::A).get())?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_keyed_record", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_keyed_record", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -782,16 +784,16 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
   // Justification: the kind is metadata and never changes the text, so the pair is the same program; what
   // changes is the grammar an independent verifier must read it under (an ES module is always strict), and
   // the corpus label is what tells the verifier to do that.
-  let classic = typewright::domain::compile_native::compile_native(&click_script()?);
+  let classic = typewright::domain::compile_native::compile_native(click_script()?.module());
   let program = click_script_of(typewright::domain::artifact::script_kind::ScriptKind::Module)?;
-  let module = typewright::domain::compile_native::compile_native(&program);
+  let module = typewright::domain::compile_native::compile_native(program.module());
   std::assert_eq!(
     module.kind(),
     typewright::domain::artifact::script_kind::ScriptKind::Module
   );
   std::assert_eq!(module.ts(), classic.ts());
   std::assert_eq!(module.js(), classic.js());
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", &program)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("click", program.module())?;
   std::assert!(typescript.ends_with("click.module.ts"));
   std::assert!(javascript.ends_with("click.module.js"));
   std::result::Result::Ok(())
@@ -802,7 +804,7 @@ fn the_module_kind_prints_the_same_bytes_and_is_emitted_for_a_strict_parse()
 fn a_script_of_each_environment() -> std::result::Result<
   std::vec::Vec<(
     &'static str,
-    typewright::domain::ts_module::module::TsModule,
+    typewright::rust::program::Program,
     typewright::domain::environment::target_environment::Environment,
   )>,
   typewright::error::build_error::BuildError,
@@ -870,10 +872,10 @@ fn a_script_of_each_environment_is_emitted_with_its_environment_label()
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let mut labels = std::vec::Vec::new();
   for (name, module, environment) in a_script_of_each_environment()? {
-    let artifact = typewright::domain::compile_native::compile_native(&module);
+    let artifact = typewright::domain::compile_native::compile_native(module.module());
     let (typescript, javascript) = crate::corpus_environment::emit_for_environment(
       name,
-      &module,
+      module.module(),
       environment,
       &port,
       crate::corpus_typed::emit_typed,
@@ -903,7 +905,7 @@ fn a_script_its_environment_refuses_is_not_written()
   let worker = typewright::domain::environment::target_environment::Environment::ServiceWorker;
   let refused = crate::corpus_environment::emit_for_environment(
     "typed_refused",
-    &page,
+    page.module(),
     worker,
     &port,
     crate::corpus_typed::emit_typed,
@@ -939,13 +941,13 @@ fn a_pair_written_again_with_no_environment_loses_its_label()
   let (_, worker, environment) = a_script_of_each_environment()?.swap_remove(3);
   let (labelled, _) = crate::corpus_environment::emit_for_environment(
     "typed_relabelled",
-    &worker,
+    worker.module(),
     environment,
     &port,
     crate::corpus_typed::emit_typed,
   )?;
   std::assert!(labelled.with_extension("environment").is_file());
-  let (unlabelled, _) = crate::corpus_typed::emit_typed("typed_relabelled", &worker)?;
+  let (unlabelled, _) = crate::corpus_typed::emit_typed("typed_relabelled", worker.module())?;
   std::assert_eq!(unlabelled, labelled);
   std::assert!(!unlabelled.with_extension("environment").exists());
   std::result::Result::Ok(())
@@ -972,8 +974,9 @@ fn a_readonly_array_read_by_a_run_time_index_is_emitted_for_the_oracle()
     b.constant("read", &read)?;
     std::result::Result::Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&program);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_readonly_index", &program)?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_readonly_index", program.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::assert!(
@@ -1049,7 +1052,7 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
   // Test: pin the TypeScript and JavaScript built with all seven methods and both value body forms.
   // Justification: the checked Rust signatures must describe the actual calls the independent parser reads.
   let module = array_iteration::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"(function () {
@@ -1110,7 +1113,7 @@ fn array_iteration_prints_both_projections_and_emits_the_pair()
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("array-iteration", &module)?;
+  crate::corpus_typed::emit_typed("array-iteration", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -1132,14 +1135,14 @@ fn a_literal_match_widens_the_subject_and_emits_every_variant()
       Ok(())
     })
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   let js = "(function () {\n  const mode = 'open';\n  switch ((mode)) {\n    case 'closed': {\n      const result = 1;\n      break;\n    }\n    case 'open': {\n      const result = 2;\n      break;\n    }\n  }\n})();\n";
   std::assert_eq!(artifact.js(), js);
   std::assert_eq!(
     artifact.ts(),
     js.replace("((mode))", "((mode as ShadowRootMode))")
   );
-  crate::corpus_typed::emit_typed("typed_match", &module)?;
+  crate::corpus_typed::emit_typed("typed_match", module.module())?;
   Ok(())
 }
 
@@ -1160,13 +1163,13 @@ fn a_nested_exhaustive_match_can_return_from_every_arm()
     })
   })?;
   let js = "(function () {\n  switch (('open')) {\n    case 'closed': {\n      return;\n    }\n    case 'open': {\n      try {\n        break;\n      } finally {\n        switch (('open')) {\n          case 'closed': {\n            return;\n          }\n          case 'open': {\n            return;\n          }\n        }\n      }\n    }\n  }\n})();\n";
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.js(), js);
   std::assert_eq!(
     artifact.ts(),
     js.replace("(('open'))", "(('open' as ShadowRootMode))")
   );
-  crate::corpus_typed::emit_typed("nested_typed_match", &module)?;
+  crate::corpus_typed::emit_typed("nested_typed_match", module.module())?;
   Ok(())
 }
 
@@ -1179,7 +1182,7 @@ fn typed_async_projections() -> std::result::Result<(), std::boxed::Box<dyn std:
   // Test: both projections preserve adoption, await, the order of calls and the return value.
   // Justification: only the TypeScript has annotations, including a single Promise around the adopted value.
   let module = typed_async::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"(function () {
@@ -1210,9 +1213,9 @@ fn typed_async_projections() -> std::result::Result<(), std::boxed::Box<dyn std:
 })();
 "#
   );
-  let digest = crate::corpus::digest::digest(&module, true);
+  let digest = crate::corpus::digest::digest(module.module(), true);
   std::assert!(digest.contains("(asyncvaluearrow (params (bind input (ty promise (ty number)))) (returns (ty promise (ty number))) (name input))"));
-  crate::corpus_typed::emit_typed("typed-async", &module)?;
+  crate::corpus_typed::emit_typed("typed-async", module.module())?;
   Ok(())
 }
 
@@ -1297,7 +1300,7 @@ fn unicode_bindings_preserve_spelling_and_scope()
     b.constant(&Unicode::new("一致")?, &equal.call1(&n))?;
     Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "(function () {\n  const 𐐀_$9 = 3;\n  const 一致 = ((é: number): boolean => é === 𐐀_$9)(𐐀_$9);\n})();\n"
@@ -1306,7 +1309,7 @@ fn unicode_bindings_preserve_spelling_and_scope()
     artifact.js(),
     "(function () {\n  const 𐐀_$9 = 3;\n  const 一致 = ((é) => é === 𐐀_$9)(𐐀_$9);\n})();\n"
   );
-  crate::corpus_typed::emit_typed("typed-unicode-bindings", &module)?;
+  crate::corpus_typed::emit_typed("typed-unicode-bindings", module.module())?;
   Ok(())
 }
 
@@ -1394,12 +1397,12 @@ fn an_ice_server_without_a_username_can_read_its_optional_member()
     b.constant("direct", &direct)?;
     Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "(function () {\n  const server = ({ urls: 'stun:example.org' } as RTCIceServer);\n  const user = server.username;\n  const direct = ({ urls: 'stun:example.org' } as RTCIceServer).username;\n})();\n"
   );
-  crate::corpus_typed::emit_typed("member_optional_ice_username", &module)?;
+  crate::corpus_typed::emit_typed("member_optional_ice_username", module.module())?;
   Ok(())
 }
 
@@ -1413,7 +1416,7 @@ fn a_unicode_binding_is_readable_by_the_pinned_typescript() {
     Ok(())
   });
   if let Ok(module) = built {
-    let artifact = typewright::domain::compile_native::compile_native(&module);
+    let artifact = typewright::domain::compile_native::compile_native(module.module());
     assert!(!artifact.ts().contains('\u{1c89}'), "{}", artifact.ts());
   }
 }
@@ -1451,7 +1454,7 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
     b.run(&plain.map(&identity)?)?;
     Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   assert!(
     !artifact.ts().contains("['cors'].map((mode: RequestMode)"),
     "{}",
@@ -1475,7 +1478,7 @@ fn a_fresh_literal_enum_array_keeps_its_callback_element_type()
   }
   assert!(artifact.ts().contains("bound.map("), "{}", artifact.ts());
   assert!(artifact.ts().contains("[1].map("), "{}", artifact.ts());
-  crate::corpus_typed::emit_typed("fresh-array-combinators", &module)?;
+  crate::corpus_typed::emit_typed("fresh-array-combinators", module.module())?;
   Ok(())
 }
 
@@ -1492,7 +1495,7 @@ fn audit_const_bytes_reach_the_corpus()
   if audit.exists() {
     std::fs::remove_file(&audit)?;
   }
-  let (ts, js) = crate::corpus_typed::emit_typed("audit_number", &module)?;
+  let (ts, js) = crate::corpus_typed::emit_typed("audit_number", module.module())?;
   let shipped = "(function () {\n  const count = 7;\n})();\n";
   std::assert_eq!(std::fs::read_to_string(&ts)?, shipped);
   std::assert_eq!(std::fs::read_to_string(js)?, shipped);
@@ -1510,7 +1513,7 @@ fn audit_environment_and_async_bytes()
   // Justification: each spelling comes from the Rust environment or return marker.
   for (_, module, env) in a_script_of_each_environment()? {
     let artifact = typewright::domain::compile_for_environment::compile_for_environment(
-      &module,
+      module.module(),
       env,
       &typewright::adapters::chromium_scripting::ChromiumScripting,
     )?;
@@ -1533,7 +1536,7 @@ fn audit_environment_and_async_bytes()
     std::assert_eq!(artifact.audit_ts(), expected);
   }
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&typed_async::program()?).audit_ts(),
+    typewright::domain::compile_native::compile_native(typed_async::program()?.module()).audit_ts(),
     r#"(function () {
   const pending: Promise< number> = (async (): Promise< number> => 7)();
   const adopted: Promise< number> = (async (input: Promise< number>): Promise< number> => input)(pending);
@@ -1564,7 +1567,7 @@ fn audit_dictionary_bytes() -> std::result::Result<(), std::boxed::Box<dyn std::
     Ok(())
   })?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).audit_ts(),
+    typewright::domain::compile_native::compile_native(module.module()).audit_ts(),
     "(function () {\n  const server: RTCIceServer = ({ urls: 'stun:example.org' } as RTCIceServer);\n})();\n"
   );
   Ok(())
@@ -1585,7 +1588,7 @@ fn audit_listener_keeps_the_event_key_type()
     )
   })?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).audit_ts(),
+    typewright::domain::compile_native::compile_native(module.module()).audit_ts(),
     "(function () {\n  document.addEventListener('click', (event: MouseEvent): void => {}, false);\n})();\n"
   );
   Ok(())
@@ -1603,7 +1606,7 @@ fn a_typed_layer_pair_carries_the_layer_label_on_one_line()
     block.constant("labelled", &block.boolean(true))?;
     Ok(())
   })?;
-  let (typescript, _) = crate::corpus_typed::emit_typed("typed_layer_label", &module)?;
+  let (typescript, _) = crate::corpus_typed::emit_typed("typed_layer_label", module.module())?;
   std::assert!(typescript.ends_with("typed_layer_label.classic.ts"));
   std::assert_eq!(
     std::fs::read_to_string(typescript.with_extension("layer"))?,
@@ -1639,7 +1642,7 @@ fn the_unlabelled_writer_refuses_a_typed_layer_program_and_writes_nothing()
       std::fs::remove_file(path)?;
     }
   }
-  let refused = crate::corpus::emit("typed_unlabelled", &module)
+  let refused = crate::corpus::emit("typed_unlabelled", module.module())
     .err()
     .ok_or("a typed-layer program was written without its label")?;
   std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
@@ -1662,7 +1665,7 @@ fn a_model_layer_pair_written_under_a_labelled_name_loses_the_layer_label()
     block.constant("relabelled", &block.boolean(false))?;
     Ok(())
   })?;
-  let (labelled, _) = crate::corpus_typed::emit_typed("layer_relabelled", &typed)?;
+  let (labelled, _) = crate::corpus_typed::emit_typed("layer_relabelled", typed.module())?;
   std::assert!(labelled.with_extension("layer").is_file());
   let model = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
@@ -1686,7 +1689,7 @@ fn an_environment_labelled_typed_layer_pair_carries_both_labels()
   let (_, worker, environment) = a_script_of_each_environment()?.swap_remove(3);
   let (typescript, _) = crate::corpus_environment::emit_for_environment(
     "typed_both_labels",
-    &worker,
+    worker.module(),
     environment,
     &port,
     crate::corpus_typed::emit_typed,
@@ -1723,7 +1726,7 @@ fn a_chosen_value_prints_a_conditional_in_both_projections_and_the_corpus()
       std::result::Result::Ok(())
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "(function () {\n  const theme = 'dark';\n  const pressed = theme === 'dark' ? 'true' : 'false';\n  const count = theme === 'dark' ? 2 : 1;\n})();\n"
@@ -1739,7 +1742,7 @@ fn a_chosen_value_prints_a_conditional_in_both_projections_and_the_corpus()
       "the audit projection lacks {line:?}:\n{audit}"
     );
   }
-  crate::corpus_typed::emit_typed("typed_choose", &module)?;
+  crate::corpus_typed::emit_typed("typed_choose", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -1755,7 +1758,7 @@ fn the_unlabelled_writer_refuses_a_typed_layer_program_with_no_constant()
     block.if_(&block.boolean(true), |_| Ok(()))?;
     Ok(())
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.audit_ts(), artifact.ts());
   let extensions = [
     "ts",
@@ -1772,7 +1775,7 @@ fn the_unlabelled_writer_refuses_a_typed_layer_program_with_no_constant()
       std::fs::remove_file(path)?;
     }
   }
-  let refused = crate::corpus::emit("typed_no_constant", &module)
+  let refused = crate::corpus::emit("typed_no_constant", module.module())
     .err()
     .ok_or("a typed-layer program with no constant was written without its label")?;
   std::assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
@@ -1839,7 +1842,7 @@ fn the_unlabelled_writer_refuses_a_model_layer_program_holding_a_typed_layer_con
   let model = typewright::domain::ts_module::module::TsModule::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
-    typed.body().to_vec(),
+    typed.module().body().to_vec(),
   );
   std::assert!(!model.from_typed_layer());
   let extensions = [
@@ -1893,7 +1896,7 @@ fn a_joined_string_prints_a_plus_in_both_projections_and_the_corpus()
       std::result::Result::Ok(())
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "(function () {\n  const visitor = 'Ada';\n  const greeting = 'Hello, ' + visitor;\n  const line = greeting + '! ' + visitor;\n})();\n"
@@ -1909,7 +1912,7 @@ fn a_joined_string_prints_a_plus_in_both_projections_and_the_corpus()
       "the audit projection lacks {line:?}:\n{audit}"
     );
   }
-  crate::corpus_typed::emit_typed("typed_concat", &module)?;
+  crate::corpus_typed::emit_typed("typed_concat", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -1922,7 +1925,7 @@ fn calls_of_two_to_five_arguments_print_each_argument_in_its_place()
   // Justification: each call is a callee and its arguments in order; an argument dropped, repeated or moved would
   // print another call, and the oracle digests the printed calls against the model's tree.
   let module = typewright::examples::fn_calls::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "declare var report: (a: string, b: string) => void;\n(function () {\n  const join = (head: string, tail: string): string => head + tail;\n  const joined = join('a', 'b');\n  report('two', joined);\n  const three = (first: string, second: string, third: string): void => {\n    report('three', first + second + third);\n  };\n  three('x', 'y', 'z');\n  const four = (first: string, second: string, third: string, fourth: string): void => {\n    report('four', first + second + third + fourth);\n  };\n  four('w', 'x', 'y', 'z');\n  const five = (first: string, second: string, third: string, fourth: string, fifth: string): void => {\n    report('five', first + second + third + fourth + fifth);\n  };\n  five('v', 'w', 'x', 'y', 'z');\n})();\n"
@@ -1931,7 +1934,7 @@ fn calls_of_two_to_five_arguments_print_each_argument_in_its_place()
     artifact.js(),
     "(function () {\n  const join = (head, tail) => head + tail;\n  const joined = join('a', 'b');\n  report('two', joined);\n  const three = (first, second, third) => {\n    report('three', first + second + third);\n  };\n  three('x', 'y', 'z');\n  const four = (first, second, third, fourth) => {\n    report('four', first + second + third + fourth);\n  };\n  four('w', 'x', 'y', 'z');\n  const five = (first, second, third, fourth, fifth) => {\n    report('five', first + second + third + fourth + fifth);\n  };\n  five('v', 'w', 'x', 'y', 'z');\n})();\n"
   );
-  crate::corpus_typed::emit_typed("typed_fn_calls", &module)?;
+  crate::corpus_typed::emit_typed("typed_fn_calls", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -2021,7 +2024,7 @@ fn a_negation_prints_a_bang_and_keeps_a_compound_operand_grouped_in_the_corpus()
   // Justification: `!` binds tighter than `&&` and `||`, so a group dropped from a compound operand would negate only
   // its first operand; the oracle digests the printed negations against the model's tree.
   let module = typewright::examples::negation::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "declare var report: (a: string, b: string) => void;\n(function () {\n  const yes = true;\n  const no = false;\n  report('plain', String(!yes));\n  report('both', String(!(yes && no)));\n  report('either', String(!(no || yes)));\n  report('twice', String(!!no));\n})();\n"
@@ -2030,7 +2033,7 @@ fn a_negation_prints_a_bang_and_keeps_a_compound_operand_grouped_in_the_corpus()
     artifact.js(),
     "(function () {\n  const yes = true;\n  const no = false;\n  report('plain', String(!yes));\n  report('both', String(!(yes && no)));\n  report('either', String(!(no || yes)));\n  report('twice', String(!!no));\n})();\n"
   );
-  crate::corpus_typed::emit_typed("typed_negation", &module)?;
+  crate::corpus_typed::emit_typed("typed_negation", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -2043,7 +2046,7 @@ fn a_runtime_port_is_an_arrow_parameter_and_a_map_value_spelled_chrome_runtime_p
   // Justification: a port had no spelling, so it could be neither; the annotations are derived from the marker's one
   // qualified name, which `@types/chrome` declares, and the oracle digests them against the model's tree.
   let module = typewright::examples::port_map::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "(function () {\n  const ports: Map< string, chrome.runtime.Port> = new Map();\n  const remember = (port: chrome.runtime.Port): void => {\n    ports.set('popup', port);\n  };\n  remember(chrome.runtime.connect({ name: 'popup' }));\n  const held = ports.get('popup');\n  if (held === undefined) {\n    return;\n  }\n  held.postMessage('ready');\n})();\n"
@@ -2057,7 +2060,7 @@ fn a_runtime_port_is_an_arrow_parameter_and_a_map_value_spelled_chrome_runtime_p
     audit.contains("  const held: chrome.runtime.Port | undefined = ports.get('popup');\n"),
     "{audit}"
   );
-  crate::corpus_typed::emit_typed("typed_port_map", &module)?;
+  crate::corpus_typed::emit_typed("typed_port_map", module.module())?;
   std::result::Result::Ok(())
 }
 
@@ -2070,7 +2073,7 @@ fn a_run_time_key_reads_an_own_json_field_and_a_guard_narrows_it_to_a_boolean()
   // Justification: a key from outside could name `__proto__` or `constructor`, so the read must take only an own
   // property, and the guard must return on anything that is not a boolean; the oracle digests both.
   let module = typewright::examples::toggle_read::program("stc.toggle.", "https://a.test")?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "declare var report: (a: string, b: string) => void;\n(function () {\n  const origin = \"https://a.test\";\n  const key = \"stc.toggle.\" + origin;\n  (chrome.storage.local.get([key]) as Promise< unknown>).then((items: unknown): void => {\n    const raw = ((typeof items === \"object\" && items !== null && Object.prototype.hasOwnProperty.call(items, key) ? Reflect.get(items, key) : null) as unknown);\n    report(\"seen\", JSON.stringify(raw));\n    if (typeof raw !== \"boolean\") {\n      return;\n    }\n    report(\"enabled\", String(raw));\n  });\n})();\n"
@@ -2079,7 +2082,7 @@ fn a_run_time_key_reads_an_own_json_field_and_a_guard_narrows_it_to_a_boolean()
     artifact.js(),
     "(function () {\n  const origin = \"https://a.test\";\n  const key = \"stc.toggle.\" + origin;\n  (chrome.storage.local.get([key])).then((items) => {\n    const raw = ((typeof items === \"object\" && items !== null && Object.prototype.hasOwnProperty.call(items, key) ? Reflect.get(items, key) : null));\n    report(\"seen\", JSON.stringify(raw));\n    if (typeof raw !== \"boolean\") {\n      return;\n    }\n    report(\"enabled\", String(raw));\n  });\n})();\n"
   );
-  crate::corpus_typed::emit_typed("typed_toggle_read", &module)?;
+  crate::corpus_typed::emit_typed("typed_toggle_read", module.module())?;
   std::result::Result::Ok(())
 }
 

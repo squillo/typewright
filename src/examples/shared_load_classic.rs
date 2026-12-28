@@ -16,9 +16,11 @@
 //!
 //! Revision History
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The shared-page program as a classic IIFE, aliasing its declarations from `./bindings`.
-pub fn shared_load_classic() -> crate::examples::l0::Built {
+pub fn shared_load_classic()
+-> std::result::Result<crate::rust::program::Program, crate::examples::l0::Failure> {
   Ok(crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

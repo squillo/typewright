@@ -19,9 +19,11 @@
 //! Revision History
 //! - 2026-12-09T03:31:17Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): the statements moved unchanged to `shared_load_page`, which `shared_load_classic` builds too, and `module_iife` takes no bindings (the shared decode takes them at the call); no printed byte changes.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The shared-page program, importing its declarations from `./bindings`.
-pub fn shared_load() -> crate::examples::l0::Built {
+pub fn shared_load()
+-> std::result::Result<crate::rust::program::Program, crate::examples::l0::Failure> {
   Ok(crate::rust::script::Script::module_iife(
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
     crate::examples::shared_load_page::shared_load_page,

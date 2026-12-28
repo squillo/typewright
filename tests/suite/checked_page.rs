@@ -5,6 +5,7 @@
 //! - 2026-12-03T21:41:58Z @AI(typewright-v1 G7, on the owner's ruling "Decoder from data model (Recommended)"): Refuse conflicting declarations and preserve empty record shapes.
 //! - 2026-12-03T23:19:53Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Exercise typed branch scopes and nested enum traces.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 typewright::data_record! {
   #[derive(serde::Deserialize,serde::Serialize)]
@@ -37,7 +38,7 @@ fn checked_pages_register_one_local_type_and_one_decoder_and_read_the_wire_keys(
       b.run(&again.then(&handler)?.catch(&failed)?)
     },
   )?;
-  let art = typewright::domain::compile_native::compile_native(&module);
+  let art = typewright::domain::compile_native::compile_native(module.module());
   assert_eq!(art.ts().matches("interface CheckedPage").count(), 1);
   assert!(art.ts().starts_with(
     "(function () {
@@ -60,7 +61,7 @@ fn checked_pages_register_one_local_type_and_one_decoder_and_read_the_wire_keys(
   );
   assert!(art.js().contains("const items = body.items;"));
   assert!(art.js().contains("const next = body.nextPage;"));
-  crate::corpus_typed::emit_typed("typed_checked_page", &module)?;
+  crate::corpus_typed::emit_typed("typed_checked_page", module.module())?;
   Ok(())
 }
 
@@ -77,7 +78,7 @@ fn an_annotation_alone_introduces_its_local_type_without_a_decoder()
       Ok(())
     },
   )?;
-  let art = typewright::domain::compile_native::compile_native(&module);
+  let art = typewright::domain::compile_native::compile_native(module.module());
   assert!(art.ts().contains("interface CheckedPage"));
   assert!(art.ts().contains("body: CheckedPage"));
   assert!(!art.ts().contains("typewright$decode$"));
@@ -89,7 +90,7 @@ fn an_annotation_alone_introduces_its_local_type_without_a_decoder()
     assert!(typewright::domain::js_literal::js_ident::JsIdent::new(name).is_err());
     assert!(typewright::domain::js_literal::unicode_ident::UnicodeIdent::new(name).is_err());
   }
-  crate::corpus_typed::emit_typed("typed_local_page", &module)?;
+  crate::corpus_typed::emit_typed("typed_local_page", module.module())?;
   Ok(())
 }
 
@@ -114,7 +115,7 @@ fn an_empty_record_has_an_empty_view() -> Result<(), Box<dyn std::error::Error>>
     },
   )?;
   assert!(
-    typewright::domain::compile_native::compile_native(&module)
+    typewright::domain::compile_native::compile_native(module.module())
       .ts()
       .contains("interface EmptyPage {}")
   );
@@ -193,7 +194,7 @@ fn a_nested_enum_and_result_expose_only_the_proven_payload()
       b.run(&decoded.then(&show)?)
     },
   )?;
-  let art = typewright::domain::compile_native::compile_native(&module);
+  let art = typewright::domain::compile_native::compile_native(module.module());
   for fragment in [
     "const message = 'received ' + update.toString;",
     "const mode = update.Changed.newMode;",
@@ -205,7 +206,7 @@ fn a_nested_enum_and_result_expose_only_the_proven_payload()
   ] {
     assert!(art.js().contains(fragment), "{fragment}: {}", art.js());
   }
-  crate::corpus_typed::emit_typed("typed_nested_enum", &module)?;
+  crate::corpus_typed::emit_typed("typed_nested_enum", module.module())?;
   Ok(())
 }
 

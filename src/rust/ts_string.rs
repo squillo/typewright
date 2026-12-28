@@ -15,6 +15,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// TypeScript's `string`.
 #[derive(Debug)]
@@ -115,7 +116,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const visitor = 'Ada';\n  const greeting = 'Hello, ' + visitor;\n  const left = 'a' + 'b' + 'c';\n  const right = 'a' + ('b' + 'c');\n})();\n"
     );
     std::result::Result::Ok(())
@@ -188,7 +189,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.js(),
       "(function () {\n  const cookie = 'theme=dark; consent=yes';\n  const wanted = 'consent=yes';\n  const held = cookie.includes(wanted);\n  const consented = ('; ' + cookie).includes('; consent=yes');\n  const chosen = (true ? cookie : wanted).includes('=');\n  const literal = 'abc'.includes('b');\n})();\n"

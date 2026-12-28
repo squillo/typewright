@@ -34,6 +34,7 @@
 //! - 2026-12-03T20:52:41Z @AI(typewright-v1 G9, on the owner's ruling "Later lane (Recommended)"): Pin the item types of the three concrete DOM lists.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T04:15:44Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `visit`, generic over the list it walks, asks that the list's item be `Declarable`, since it declares each item with `constant`, which asks that now; every list it is given has one. No expected value changes.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The TypeScript of the program: the listener's parameter and return are annotated.
 const TYPESCRIPT: &str = "(function () {\n  const buttons = document.getElementsByName('choice');\n  for (const button of buttons) {\n    if (button.hasAttribute('disabled')) {\n      continue;\n    }\n    button.addEventListener('click', (event: PointerEvent): void => {\n      button.ariaPressed = 'true';\n    }, false);\n    if (button.hasAttribute('data-last')) {\n      break;\n    }\n  }\n})();\n";
@@ -48,7 +49,7 @@ const AUDITED: &str = "(function () {\n  const buttons: NodeListOf< HTMLElement>
 /// The program: walk the buttons named `choice`; skip a disabled one, give every other a click listener that sets
 /// its `ariaPressed` to `'true'`, and end the walk at the first one that carries `data-last`.
 fn walk_buttons() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   typewright::rust::script::Script::iife(
@@ -100,11 +101,11 @@ fn a_walk_over_the_named_buttons_is_pinned_and_emitted_for_the_oracle()
   // `for…of` the rulings name, each arm must end in the tail it returned and the body in nothing, since it ends in
   // `again()`; the oracle and the pinned TypeScript compiler check the written pair independently.
   let module = walk_buttons()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), TYPESCRIPT);
   std::assert_eq!(artifact.js(), JAVASCRIPT);
   std::assert_eq!(artifact.audit_ts(), AUDITED);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_walk", &module)?;
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_walk", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::assert_eq!(
@@ -150,7 +151,7 @@ fn a_walk_over_an_html_collection_visits_its_elements()
       })
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   let printed = "(function () {\n  const tabs = document.getElementsByClassName('tab');\n  for (const tab of tabs) {\n    tab.ariaSelected = 'false';\n    if (tab.hasAttribute('aria-current')) {\n      break;\n    }\n  }\n})();\n";
   std::assert_eq!(artifact.ts(), printed);
   std::assert_eq!(artifact.js(), printed);
@@ -195,7 +196,7 @@ fn concrete_dom_iterators_supply_nodes_strings_and_files() -> Result<(), Box<dyn
       visit::<typewright::rust::dom::files_storage::file_list::FileList>(b, "visitFiles")
     },
   )?;
-  let (ts, _) = crate::corpus_typed::emit_typed("typed_concrete_walk", &module)?;
+  let (ts, _) = crate::corpus_typed::emit_typed("typed_concrete_walk", module.module())?;
   let ts = std::fs::read_to_string(ts)?;
   for spelling in ["NodeList", "DOMTokenList", "FileList"] {
     assert!(ts.contains(&format!("(list: {spelling}): void =>")), "{ts}");

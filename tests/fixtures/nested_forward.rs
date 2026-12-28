@@ -13,11 +13,12 @@
 //!
 //! Revision History
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 pub fn program(
   kind: typewright::domain::artifact::script_kind::ScriptKind,
 ) -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   type Number = typewright::rust::ts_number::TsNumber;

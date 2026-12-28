@@ -29,6 +29,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): the doc says its typed-layer pairs are checked by the strict type check (R6, `verify.sh` step 13), which now runs; no code changed.
 //! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): the second doctest is `compile_fail,E0277`, as `strict_eq`'s operand is now a `&dyn Given`, and its doc says so; the program and the pinned trybuild case it names are unchanged but for that code.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A page autoplays a muted hero video, and the visitor's first click must switch the sound on without
 /// throwing when the page has no `video` or the match is not a video.
@@ -41,21 +42,20 @@
 /// two annotations (`: MouseEvent` on the listener parameter, `: void` on its return) removed:
 ///
 /// ```
-/// let module = typewright::examples::unmute::unmute(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
+/// let program = typewright::examples::unmute::unmute(
+///   typewright::rust::script_kind::ScriptKind::Classic,
 /// )?;
-/// let artifact = typewright::domain::compile_native::compile_native(&module);
 /// // The TypeScript carries two annotations the JavaScript does not.
-/// std::assert_ne!(artifact.ts(), artifact.js());
-/// std::assert!(artifact.ts().contains("(event: MouseEvent): void =>"));
+/// std::assert_ne!(program.ts(), program.js());
+/// std::assert!(program.ts().contains("(event: MouseEvent): void =>"));
 /// // The JavaScript is the TypeScript with exactly those two annotations removed.
-/// let erased = artifact.ts().replace(": MouseEvent", "").replace(": void", "");
-/// std::assert_eq!(artifact.js(), erased);
-/// std::assert!(!artifact.js().contains("MouseEvent"));
-/// std::assert!(!artifact.js().contains(": void"));
+/// let erased = program.ts().replace(": MouseEvent", "").replace(": void", "");
+/// std::assert_eq!(program.js(), erased);
+/// std::assert!(!program.js().contains("MouseEvent"));
+/// std::assert!(!program.js().contains(": void"));
 /// // The handler is the one the problem describes.
-/// std::assert!(artifact.js().contains("document.querySelector('video')"));
-/// std::assert!(artifact.js().contains("film.muted = false;"));
+/// std::assert!(program.js().contains("document.querySelector('video')"));
+/// std::assert!(program.js().contains("film.muted = false;"));
 /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
 /// ```
 ///
@@ -69,8 +69,8 @@
 ///
 /// ```compile_fail,E0277
 /// let _ = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::SingleQuote,
 ///   |b| {
 ///     let text = b.string("a");
 ///     let number = b.number(1.0);
@@ -81,10 +81,7 @@
 /// ```
 pub fn unmute(
   kind: crate::domain::artifact::script_kind::ScriptKind,
-) -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   crate::rust::script::Script::iife(
     kind,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

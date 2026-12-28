@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-04T00:59:32Z @AI(typewright-v1 G10, on the owner's ruling "BOTH IN PARALLEL"): Pin the typed button and checkbox programs.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 // Typed native button fixture.
 #[path = "../fixtures/accessible_button.rs"]
@@ -33,13 +34,13 @@ fn both_programs_print_and_enter_the_typed_corpus() -> Result<(), Box<dyn std::e
       ],
     ),
   ] {
-    let artifact = typewright::domain::compile_native::compile_native(&module);
+    let artifact = typewright::domain::compile_native::compile_native(module.module());
     assert_eq!(
       [artifact.ts(), artifact.js(), artifact.audit_ts()],
       expected,
       "{name}"
     );
-    crate::corpus_typed::emit_typed(name, &module)?;
+    crate::corpus_typed::emit_typed(name, module.module())?;
   }
   Ok(())
 }
@@ -90,7 +91,7 @@ fn closed_label_and_description_bindings_are_refused_before_emitting_any_subtree
     )
     .map(|module| {
       assert!(
-        !typewright::domain::compile_native::compile_native(&module)
+        !typewright::domain::compile_native::compile_native(module.module())
           .js()
           .contains("createElement")
       )
@@ -113,7 +114,7 @@ fn a_checked_checkbox_starts_true() -> Result<(), typewright::error::build_error
     },
   )?;
   assert!(
-    typewright::domain::compile_native::compile_native(&module)
+    typewright::domain::compile_native::compile_native(module.module())
       .js()
       .contains("setAttribute('aria-checked', 'true')")
   );

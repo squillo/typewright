@@ -30,6 +30,7 @@
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): the media listeners' page hook is an object, `globalThis.hook = { done: (event) => { … } }`, the shape the declared contract `MediaHook` checks; its `done` records what it was called as and the event's type, so the vector still reads `hook_what` `"done"` and `hook_type` `"ended"`. The no-hook vector also runs a bare function and an object whose `done` is not a function as the hook: the contract check throws inside the listener's `try`, and nothing is called or escapes.
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): the no-hook vector's four cases now pass through the non-throwing check (`hook` is `null` and the listener returns); `ended_lets_an_error_the_pages_done_throws_escape_the_listener`, appended last: an error the page's `done` throws fails the session at its kickoff, so nothing swallows it.
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): the nested-forward vectors, appended last, with their fixture and `own_global`: forwards in an `if` and in an arrow's body run as a classic script and as a module return the same values, create no global, and leave a page script nothing to read.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 // The harness's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` quiet for this test target.
@@ -205,14 +206,22 @@ fn accept_all(
 
 fn click_handler() -> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure>
 {
-  std::result::Result::Ok(typewright::examples::click_handler::click_handler(
-    typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  )?)
+  std::result::Result::Ok(
+    typewright::examples::click_handler::click_handler(
+      typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    )?
+    .module()
+    .clone(),
+  )
 }
 
 fn media_listeners() -> std::result::Result<typewright::domain::ts_module::module::TsModule, Failure>
 {
-  std::result::Result::Ok(typewright::examples::media_listeners::media_listeners()?)
+  std::result::Result::Ok(
+    typewright::examples::media_listeners::media_listeners()?
+      .module()
+      .clone(),
+  )
 }
 
 /// The click handler's page: a media box holding `film_tag` (a video, normally), a trigger button holding
@@ -766,7 +775,9 @@ fn primary_click_gate()
   std::result::Result::Ok(
     typewright::examples::primary_click_gate::primary_click_gate(
       typewright::domain::artifact::script_kind::ScriptKind::Classic,
-    )?,
+    )?
+    .module()
+    .clone(),
   )
 }
 
@@ -865,14 +876,17 @@ fn array_iteration_computes_each_result() -> std::result::Result<(), Failure> {
     (&["visited"], json(serde_json::json!([0, 2, 1, 3]))),
     (&["missing"], undefined()),
   ];
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   let probes = expect
     .iter()
     .map(|(path, _)| publish(path[0]))
     .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
   body.extend(probes);
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   accept_all(std::vec![vector(
     "typed array iteration",
     std::vec![],
@@ -891,7 +905,7 @@ fn typed_async_resolves_the_checked_value() -> std::result::Result<(), Failure> 
   // Test: observe the boolean delivered after the nested async calls and await.
   // Justification: skipping the await compares a promise object with seven and delivers false.
   let program = typed_async::program()?;
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   let settled = crate::common::listener_of(std::vec![crate::common::set_global(
     "settled",
     crate::common::name("e")?
@@ -901,8 +915,11 @@ fn typed_async_resolves_the_checked_value() -> std::result::Result<(), Failure> 
     "then",
     std::vec![settled],
   )?));
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   accept_all(std::vec![vector(
     "typed async fulfilment",
     std::vec![],
@@ -960,7 +977,7 @@ fn the_text_door_keeps_markup_like_text_as_text() -> std::result::Result<(), Fai
   accept_all(std::vec![vector(
     "typed text door",
     page,
-    plain_text::program()?,
+    plain_text::program()?.module().clone(),
     std::vec![],
     std::vec![
       (
@@ -1015,7 +1032,7 @@ fn the_typed_range_inserts_markup_like_text_as_a_text_node_at_the_start()
   accept_all(std::vec![vector(
     "typed range",
     page,
-    text_range::program(false)?,
+    text_range::program(false)?.module().clone(),
     std::vec![],
     std::vec![
       (
@@ -1055,7 +1072,7 @@ fn detaching_the_selected_element_prevents_the_next_range_insert() -> Result<(),
   accept_all(vec![vector(
     "typed range after removal",
     page,
-    text_range::program(true)?,
+    text_range::program(true)?.module().clone(),
     vec![],
     vec![
       (&["note", "parentNode"], json(serde_json::Value::Null)),
@@ -1100,7 +1117,7 @@ fn the_insertion_door_appends_on_a_null_reference_and_lands_before_a_reference()
   accept_all(std::vec![vector(
     "insert before",
     page,
-    insert_before::program()?,
+    insert_before::program()?.module().clone(),
     std::vec![],
     std::vec![
       (
@@ -1158,7 +1175,9 @@ fn the_site_rows_append_after_a_last_list_and_put_each_checkbox_first_in_its_lab
   accept_all(std::vec![vector(
     "site rows, list last",
     site_rows_page(false)?,
-    typewright::examples::extension_popup::site_rows()?,
+    typewright::examples::extension_popup::site_rows()?
+      .module()
+      .clone(),
     std::vec![],
     std::vec![
       (
@@ -1235,7 +1254,9 @@ fn the_site_rows_land_before_a_footer_that_follows_the_list() -> std::result::Re
   accept_all(std::vec![vector(
     "site rows, footer after the list",
     site_rows_page(true)?,
-    typewright::examples::extension_popup::site_rows()?,
+    typewright::examples::extension_popup::site_rows()?
+      .module()
+      .clone(),
     std::vec![],
     std::vec![
       (
@@ -1299,7 +1320,9 @@ fn the_site_rows_go_into_a_found_section_and_skip_a_holder_of_another_tag()
     vector(
       "site rows, section holder",
       site_rows_in("section")?,
-      typewright::examples::extension_popup::site_rows_in_section()?,
+      typewright::examples::extension_popup::site_rows_in_section()?
+        .module()
+        .clone(),
       std::vec![],
       std::vec![
         (
@@ -1321,7 +1344,9 @@ fn the_site_rows_go_into_a_found_section_and_skip_a_holder_of_another_tag()
     vector(
       "site rows, div holder skipped",
       site_rows_in("div")?,
-      typewright::examples::extension_popup::site_rows_in_section()?,
+      typewright::examples::extension_popup::site_rows_in_section()?
+        .module()
+        .clone(),
       std::vec![],
       std::vec![
         (
@@ -1378,7 +1403,9 @@ fn the_toggle_handler_sees_its_checkbox_checked_on_change() -> std::result::Resu
   accept_all(std::vec![vector(
     "toggle change",
     page,
-    typewright::examples::extension_popup::toggle_listener()?,
+    typewright::examples::extension_popup::toggle_listener()?
+      .module()
+      .clone(),
     std::vec![
       call_global("check")?,
       typewright::domain::vectors::kickoff::Kickoff::Dispatch {
@@ -1409,11 +1436,14 @@ fn a_three_function_cycle_runs_to_its_depth_and_stops() -> std::result::Result<(
   // declared after the function that calls it; a missing hoist would be a `ReferenceError`, a lost decrement would
   // not stop, and a wrong callee would change the trail.
   let program = forward_cycle::program()?;
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   body.push(publish("trail")?);
   body.push(publish("tail")?);
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   accept_all(std::vec![vector(
     "typed forward cycle",
     std::vec![],
@@ -1442,12 +1472,15 @@ fn a_state_record_is_written_in_place_by_an_arrow_and_read_back() -> std::result
   // Justification: the arrow writes the object it was passed, not a copy, so the reads after the calls see the writes;
   // a write printed to another field, or a read of another field, would leave a value the literal gave.
   let program = state_session::program()?;
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   for name in ["count", "label", "active", "url", "tags", "page", "timer"] {
     body.push(publish(name)?);
   }
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   accept_all(std::vec![vector(
     "typed state record",
     std::vec![],
@@ -1482,12 +1515,15 @@ fn bounded_self_recursion_stops_at_each_bound_and_the_queue_walk_hits_its_cap()
   // Justification: each recursion's bound is its parameter, so each run terminates; the walk that never runs out of
   // elements shows the cap is what stops it, and the one that runs out shows the `undefined` read is.
   let program = bounded_recursion::program()?;
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   for name in ["deep", "shallow", "queue", "visited"] {
     body.push(publish(name)?);
   }
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   let page = std::vec![
     element("top", "div")?,
     attribute("top", "id", "top")?,
@@ -1529,14 +1565,17 @@ fn slice_keeps_its_edges_and_leaves_the_array_as_it_was() -> std::result::Result
   // Justification: these are the edges a capped queue meets: a cap of 0, a cap at or past the length, and an empty
   // queue; the cap of 0 differs from a loop that drops elements while the length exceeds the cap, which keeps none.
   let program = array_slice::program()?;
-  let mut body = program.body().to_vec();
+  let mut body = program.module().body().to_vec();
   for name in [
     "items", "lastTwo", "capZero", "capPast", "middle", "none", "noneTail", "kept",
   ] {
     body.push(publish(name)?);
   }
-  let observed =
-    typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+  let observed = typewright::domain::ts_module::module::TsModule::iife(
+    program.kind(),
+    program.module().style(),
+    body,
+  );
   accept_all(std::vec![vector(
     "typed array slice",
     std::vec![],
@@ -1643,7 +1682,7 @@ fn a_forward_in_an_if_or_an_arrow_runs_the_same_as_a_classic_script_and_as_a_mod
   ] {
     let program = nested_forward::program(kind)?;
     let mut body = std::vec::Vec::new();
-    for stmt in program.body() {
+    for stmt in program.module().body() {
       match stmt {
         Stmt::If {
           test,
@@ -1662,8 +1701,11 @@ fn a_forward_in_an_if_or_an_arrow_runs_the_same_as_a_classic_script_and_as_a_mod
       }
     }
     body.push(publish("steps")?);
-    let observed =
-      typewright::domain::ts_module::module::TsModule::iife(program.kind(), program.style(), body);
+    let observed = typewright::domain::ts_module::module::TsModule::iife(
+      program.kind(),
+      program.module().style(),
+      body,
+    );
     let space = || crate::common::text(" ");
     let seen = typewright::examples::l0::plus(
       typewright::examples::l0::plus(

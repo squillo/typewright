@@ -4,6 +4,7 @@
 //! Revision History
 //! - 2026-12-12T17:17:38Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): NEW. The
 //!   popup's module calls import `./wasm/shim.js`; its declaration is the contract's (`contract_declaration`).
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The error a build fails with.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -30,7 +31,8 @@ const SHIM_DECLARATION: &str = "declare const typewright$export0: (a: string) =>
 #[test]
 fn module_calls_import_the_declaration_their_contract_prints() -> std::result::Result<(), Failure> {
   let module = typewright::examples::extension_popup::module_calls()?;
-  let (typescript, _) = crate::corpus_typed::emit_typed("typed_extension_module_calls", &module)?;
+  let (typescript, _) =
+    crate::corpus_typed::emit_typed("typed_extension_module_calls", module.module())?;
   let declaration = typewright::rust::contract_declaration::contract_declaration::<
     typewright::examples::popup_module::PopupModule,
   >()?;

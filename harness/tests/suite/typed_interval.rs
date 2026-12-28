@@ -3,6 +3,7 @@
 //! Revision History
 //! - 2026-12-04T03:26:42Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Observe both deadlines, replacement and cancellation.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 // Share the exact program checked in the typed corpus.
 #[path = "../../../tests/fixtures/typed_interval.rs"]
@@ -42,7 +43,7 @@ fn an_interval_repeats_restarts_and_stops() -> Result<(), crate::common::Failure
       Some("first"),
     ),
   ] {
-    let session = crate::common::round_trip::session_of(Vec::new(), &module, steps, &[])?;
+    let session = crate::common::round_trip::session_of(Vec::new(), module.module(), steps, &[])?;
     let mut vector = crate::common::round_trip::vector(name, session);
     if let Some(value) = stored {
       vector.expected.host.local_storage =

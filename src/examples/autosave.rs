@@ -33,6 +33,7 @@
 //! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Build the autosave tour program through the typed layer.
 ///
@@ -44,7 +45,8 @@
   feature = "dom-window",
   feature = "dom-files-storage"
 ))]
-pub fn typed_autosave() -> crate::examples::l0::Built {
+pub fn typed_autosave()
+-> std::result::Result<crate::rust::program::Program, crate::examples::l0::Failure> {
   Ok(crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

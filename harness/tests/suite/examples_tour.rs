@@ -44,6 +44,7 @@
 //! - 2026-12-03T21:27:44Z @AI(typewright-v1 G7, on the owner's ruling "data_record! macro (Recommended)"): Pin the rejection of unchecked schema and field uses.
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the six tests of the retired L0 originals are gone, each vector of theirs already running on the typed program; their `round_trip::printed` checks move onto the typed programs with the typed annotation spellings; `scan_hazards` erases nothing (only the typed greeting is left); the negative control runs on `typed_theme_toggle`. No vector, label or expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Any failure of a build step or of a test.
 type Failure = crate::common::Failure;
@@ -521,8 +522,8 @@ fn unmute_turns_the_sound_on_and_a_page_without_a_video_is_left_alone() -> Made<
   let module = typewright::examples::unmute::unmute(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
   )?;
-  crate::common::round_trip::printed(&module, &[": MouseEvent", ": void"])?;
-  crate::common::round_trip::accept(unmute_vectors(&module)?)
+  crate::common::round_trip::printed(module.module(), &[": MouseEvent", ": void"])?;
+  crate::common::round_trip::accept(unmute_vectors(module.module())?)
 }
 
 /// Test: `settings` built from `theme=dark` and `accept-language=fr`; its TypeScript and JavaScript are equal
@@ -550,7 +551,7 @@ fn a_wrong_expectation_is_not_accepted() -> Made<()> {
   let name = "theme_toggle: one click, with the stored theme expected wrongly";
   let mut wrong = crate::common::example_pages::theme_vector(
     name,
-    &module,
+    module.module(),
     std::option::Option::None,
     crate::common::example_pages::clicks_then_probe(&["toggle"])?,
     ("dark", "true"),
@@ -587,21 +588,21 @@ fn a_wrong_expectation_is_not_accepted() -> Made<()> {
 fn typed_tour_replacements_meet_the_same_behavior_vectors() -> Made<()> {
   for (label, visitor, escaped_close) in GREETINGS {
     let module = typewright::examples::safe_greeting::typed_safe_greeting(visitor)?;
-    scan_hazards(label, &module, escaped_close)?;
-    crate::common::round_trip::accept(vec![greeting_vector(label, visitor, &module)?])?;
+    scan_hazards(label, module.module(), escaped_close)?;
+    crate::common::round_trip::accept(vec![greeting_vector(label, visitor, module.module())?])?;
   }
   let consent = typewright::examples::consent_banner::typed_consent_banner()?;
-  crate::common::round_trip::printed(&consent, &[": PointerEvent", ": void"])?;
-  crate::common::round_trip::accept(consent_vectors(&consent)?)?;
+  crate::common::round_trip::printed(consent.module(), &[": PointerEvent", ": void"])?;
+  crate::common::round_trip::accept(consent_vectors(consent.module())?)?;
   let theme = typewright::examples::theme_toggle::typed_theme_toggle()?;
-  crate::common::round_trip::printed(&theme, &[": PointerEvent", ": string", ": void"])?;
-  crate::common::round_trip::accept(theme_vectors(&theme)?)?;
+  crate::common::round_trip::printed(theme.module(), &[": PointerEvent", ": string", ": void"])?;
+  crate::common::round_trip::accept(theme_vectors(theme.module())?)?;
   let disclosure = typewright::examples::disclosure::typed_disclosure()?;
-  crate::common::round_trip::printed(&disclosure, &[": PointerEvent", ": void"])?;
-  crate::common::round_trip::accept(disclosure_vectors(&disclosure)?)?;
+  crate::common::round_trip::printed(disclosure.module(), &[": PointerEvent", ": void"])?;
+  crate::common::round_trip::accept(disclosure_vectors(disclosure.module())?)?;
   let autosave = typewright::examples::autosave::typed_autosave()?;
-  crate::common::round_trip::printed(&autosave, &[": PointerEvent", ": number", ": void"])?;
-  crate::common::round_trip::accept(autosave_vectors(&autosave)?)
+  crate::common::round_trip::printed(autosave.module(), &[": PointerEvent", ": number", ": void"])?;
+  crate::common::round_trip::accept(autosave_vectors(autosave.module())?)
 }
 
 /// Test: the typed load-more program, printed (two compiles equal, the JavaScript is the TypeScript minus
@@ -613,7 +614,7 @@ fn typed_tour_replacements_meet_the_same_behavior_vectors() -> Made<()> {
 fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()> {
   let module = typewright::examples::load_more::typed_load_more()?;
   crate::common::round_trip::printed(
-    &module,
+    module.module(),
     &[
       "  interface ItemsPage {\n    items: string[];\n  }\n",
       ": readonly unknown[]",
@@ -627,7 +628,7 @@ fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()
       ": void",
     ],
   )?;
-  let mut vectors = load_more_vectors(&module)?;
+  let mut vectors = load_more_vectors(module.module())?;
   for (label, raw) in [
     ("wrong item", r#"{"items":[1]}"#),
     ("wrong list", r#"{"items":"a"}"#),
@@ -635,7 +636,7 @@ fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()
   ] {
     let mut vector = load_more_vector(
       label,
-      &module,
+      module.module(),
       vec![page_row(2, 200, raw)?],
       1,
       ("", "Could not load more", "1"),
@@ -645,7 +646,7 @@ fn typed_load_more_preserves_the_declared_request_and_retry_vectors() -> Made<()
   }
   let mut vector = load_more_vector(
     "extra key",
-    &module,
+    module.module(),
     vec![page_row(2, 200, r#"{"items":["a"],"total":9}"#)?],
     1,
     ("a", "", "2"),
@@ -685,7 +686,7 @@ fn the_loading_note_is_visible_when_the_request_starts() -> Made<()> {
   page.push(crate::common::set_global("fetch", observed)?);
   let mut session = crate::common::round_trip::session_of(
     page,
-    &module,
+    module.module(),
     vec![crate::common::round_trip::click_at("more")?],
     &[&["loadingNote"]],
   )?;

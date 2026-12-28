@@ -14,6 +14,7 @@
 //! - 2026-12-01T18:23:24Z @AI(typewright-v1 tour gap G8, on the owner's ruling "Build all three (Recommended)"): NEW.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = crate::common::Failure;
 type Module = typewright::domain::ts_module::module::TsModule;
@@ -23,7 +24,10 @@ type Vector = typewright::domain::vectors::round_trip_vector::RoundTripVector;
 const PRINTED: &str = "(function () {\n  const consented = ('; ' + document.cookie).includes('; consent=yes');\n  document.cookie = 'saved_at=' + String(Date.now());\n  const more = document.querySelector('button');\n  if (more === null) {\n    return;\n  }\n  more.ariaPressed = String(consented);\n  const raw = more.getAttribute('data-page');\n  if (raw === null) {\n    return;\n  }\n  const page = Number(raw);\n  more.ariaLabel = 'Page ' + String(page);\n  const listed = [1, 2, 3].includes(page);\n  more.ariaExpanded = String(listed);\n})();\n";
 
 /// The typed program of `tests/suite/typed_conversions.rs`, built through the same typed-layer calls.
-fn conversions() -> std::result::Result<Module, typewright::error::build_error::BuildError> {
+fn conversions() -> std::result::Result<
+  typewright::rust::program::Program,
+  typewright::error::build_error::BuildError,
+> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -112,7 +116,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
   // number found in the array is `true`, and the narrowing returns before a missing button or attribute is used.
   let module = conversions()?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).js(),
+    typewright::domain::compile_native::compile_native(module.module()).js(),
     PRINTED
   );
   let stamp = crate::common::round_trip::clock_stamp(0);
@@ -122,7 +126,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
   crate::common::round_trip::accept(vec![
     conversion_vector(
       "typed conversions: a consent cookie and page 2, one of the first three",
-      &module,
+      module.module(),
       &[("consent", "yes"), ("theme", "dark")],
       ("button", &[("data-page", "2")]),
       [yes(), serde_json::json!("Page 2"), yes()],
@@ -134,7 +138,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
     )?,
     conversion_vector(
       "typed conversions: a lookalike cookie is not consent and a page that is not a number is NaN",
-      &module,
+      module.module(),
       &[("noconsent", "yes")],
       ("button", &[("data-page", "next")]),
       [no(), serde_json::json!("Page NaN"), no()],
@@ -142,7 +146,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
     )?,
     conversion_vector(
       "typed conversions: an empty page is 0, not one of the first three",
-      &module,
+      module.module(),
       &[],
       ("button", &[("data-page", "")]),
       [no(), serde_json::json!("Page 0"), no()],
@@ -150,7 +154,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
     )?,
     conversion_vector(
       "typed conversions: spaces around a page are trimmed",
-      &module,
+      module.module(),
       &[],
       ("button", &[("data-page", " 3 ")]),
       [no(), serde_json::json!("Page 3"), yes()],
@@ -158,7 +162,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
     )?,
     conversion_vector(
       "typed conversions: a button without a page gets its pressed state only",
-      &module,
+      module.module(),
       &[("consent", "yes")],
       ("button", &[]),
       [yes(), absent(), absent()],
@@ -166,7 +170,7 @@ fn the_typed_conversions_program_leaves_the_text_numbers_and_tests_lib_gives()
     )?,
     conversion_vector(
       "typed conversions: a page without a button gets the cookie only",
-      &module,
+      module.module(),
       &[],
       ("div", &[("data-page", "2")]),
       [absent(), absent(), absent()],

@@ -17,6 +17,7 @@
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) index reads, on the owner's ruling "Plain Ex, like TsArray"): `read_index`, appended LAST with `dom-core`: `self[index]` typed `OrUndefined<P>`; its test, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): `strict_eq`'s and `strict_ne`'s operand, and `compare`'s, is a `&dyn Given<'s, T>`, so a `P | null` is compared with a bare `null`; an operand of exactly `T` passes as before, a value of another type is refused as `E0277` (`tests/ui/typed/eq_different_types.rs`, re-pinned) where it was `E0308`, and the printed comparison is unchanged.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// An expression of TypeScript type `T`.
 pub struct Ex<'s, T: crate::rust::ty::Ty> {
@@ -205,7 +206,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const same = 1 === 2;\n  const differs = 1 !== 2;\n})();\n"
     );
     std::result::Result::Ok(())
@@ -273,7 +274,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const x = 2;\n  x.f(undefined, x);\n  x.g(1);\n})();\n"
     );
     std::result::Result::Ok(())
@@ -301,7 +302,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const x = 2;\n  const i = 0;\n  const item = x[i];\n})();\n"
     );
     std::result::Result::Ok(())

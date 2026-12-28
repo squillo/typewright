@@ -82,6 +82,7 @@
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): a test, appended last: a classic script awaiting two dynamic imports whose specifiers are computed at run time (a sum holding a quote, a double quote and `</script>`, and a conditional) inside a `try`, pinned in both projections and by its digest, and written to the corpus as `dynamic_import_computed`.
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): two tests, appended last: `never` and function types with a rest parameter (G24, G25), byte-pinned alone, in a union, as an array element, as a parameter and as an arrow's return annotation, with the model's digest; and the extension's `StcChromeScripting` declaration printed through `print_ambient_interface` (G26), pinned byte for byte with no `export`.
 //! - 2026-12-12T17:27:07Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): a comment in the rest-parameter test: the pair is not written to the corpus, because the oracle does not read `never` or a rest parameter yet, so its digest is pinned by hand from the grammar.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -4067,7 +4068,7 @@ fn the_extension_popup_prints_its_typed_builders() -> Result<(), Failure> {
   // another member, dropped a group or bound the catch would change these bytes, and the oracle's digest of
   // the corpus pair holds the parse to the model.
   let module = typewright::examples::extension_popup::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   assert_eq!(
     artifact.ts(),
     "declare var report: (a: string, b: string) => void;\n(function () {\n  try {\n    report(\"broken\", JSON.stringify((JSON.parse(\"{\") as unknown)));\n  } catch {\n    report(\"broken\", \"caught\");\n  }\n  const frame = (JSON.parse(\"{\\\"row\\\":{\\\"a\\\":1},\\\"actions\\\":[1,2]}\") as unknown);\n  report(\"row\", JSON.stringify(((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null) as unknown)));\n  const actions = ((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"actions\") ? Reflect.get(frame, \"actions\") : null) as unknown);\n  if (Array.isArray(actions)) {\n    report(\"count\", String(actions.length));\n  }\n  const seen: Set< string> = new Set();\n  seen.add(\"https://a.test\");\n  if (seen.has(\"https://a.test\")) {\n    report(\"held\", \"yes\");\n  } else {\n    report(\"held\", \"no\");\n  }\n  report(\"deleted\", String(seen.delete(\"https://a.test\")));\n  report(\"replaced\", \"stc-a.test\".replace(\".\", () => \"$&\"));\n  report(\"sliced\", \"stc-a.test\".slice(4, \"stc-a.test\".length));\n  report(\"hex\", (255).toString(16));\n  report(\"roll\", String(Math.random()));\n  report(\"url\", chrome.runtime.getURL(\"wasm/shim.js\"));\n  const manifest = (chrome.runtime.getManifest() as unknown);\n  const port = chrome.runtime.connect({ name: \"popup\" });\n  port.onMessage.addListener((message: unknown): void => {\n    report(\"message\", JSON.stringify(message));\n  });\n  port.onDisconnect.addListener((): void => {\n    report(\"disconnected\", \"yes\");\n  });\n  port.postMessage(manifest);\n  (chrome.storage.local.get([\"grant\"]) as Promise< unknown>);\n  chrome.storage.local.set((frame as Record< string, unknown>));\n  chrome.storage.local.remove([\"grant\"]);\n  chrome.permissions.contains({ origins: [\"https://a.test/*\"] }).then((granted: boolean): void => {\n    report(\"granted\", String(granted));\n  });\n  chrome.permissions.request({ origins: [\"https://a.test/*\"] });\n  chrome.permissions.remove({ origins: [\"https://a.test/*\"] });\n  chrome.scripting.registerContentScripts((((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null) as unknown) as chrome.scripting.RegisteredContentScript[]));\n  chrome.scripting.unregisterContentScripts({ ids: [\"stc-a\"] });\n  if (chrome.runtime.lastError !== undefined) {\n    report(\"failed\", \"yes\");\n  } else {\n    report(\"failed\", \"no\");\n  }\n})();\n"
@@ -4076,7 +4077,7 @@ fn the_extension_popup_prints_its_typed_builders() -> Result<(), Failure> {
     artifact.js(),
     "(function () {\n  try {\n    report(\"broken\", JSON.stringify((JSON.parse(\"{\"))));\n  } catch {\n    report(\"broken\", \"caught\");\n  }\n  const frame = (JSON.parse(\"{\\\"row\\\":{\\\"a\\\":1},\\\"actions\\\":[1,2]}\"));\n  report(\"row\", JSON.stringify(((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null))));\n  const actions = ((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"actions\") ? Reflect.get(frame, \"actions\") : null));\n  if (Array.isArray(actions)) {\n    report(\"count\", String(actions.length));\n  }\n  const seen = new Set();\n  seen.add(\"https://a.test\");\n  if (seen.has(\"https://a.test\")) {\n    report(\"held\", \"yes\");\n  } else {\n    report(\"held\", \"no\");\n  }\n  report(\"deleted\", String(seen.delete(\"https://a.test\")));\n  report(\"replaced\", \"stc-a.test\".replace(\".\", () => \"$&\"));\n  report(\"sliced\", \"stc-a.test\".slice(4, \"stc-a.test\".length));\n  report(\"hex\", (255).toString(16));\n  report(\"roll\", String(Math.random()));\n  report(\"url\", chrome.runtime.getURL(\"wasm/shim.js\"));\n  const manifest = (chrome.runtime.getManifest());\n  const port = chrome.runtime.connect({ name: \"popup\" });\n  port.onMessage.addListener((message) => {\n    report(\"message\", JSON.stringify(message));\n  });\n  port.onDisconnect.addListener(() => {\n    report(\"disconnected\", \"yes\");\n  });\n  port.postMessage(manifest);\n  (chrome.storage.local.get([\"grant\"]));\n  chrome.storage.local.set((frame));\n  chrome.storage.local.remove([\"grant\"]);\n  chrome.permissions.contains({ origins: [\"https://a.test/*\"] }).then((granted) => {\n    report(\"granted\", String(granted));\n  });\n  chrome.permissions.request({ origins: [\"https://a.test/*\"] });\n  chrome.permissions.remove({ origins: [\"https://a.test/*\"] });\n  chrome.scripting.registerContentScripts((((typeof frame === \"object\" && frame !== null && Object.prototype.hasOwnProperty.call(frame, \"row\") ? Reflect.get(frame, \"row\") : null))));\n  chrome.scripting.unregisterContentScripts({ ids: [\"stc-a\"] });\n  if (chrome.runtime.lastError !== undefined) {\n    report(\"failed\", \"yes\");\n  } else {\n    report(\"failed\", \"no\");\n  }\n})();\n"
   );
-  crate::corpus_typed::emit_typed("typed_extension_popup", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_popup", module.module())?;
   Ok(())
 }
 
@@ -4089,7 +4090,7 @@ fn the_extension_storage_writes_json_built_from_typed_parts() -> Result<(), Fail
   // Justification: every key a value is stored under is a computed key, so a `__proto__` key is an own property; a
   // builder that printed a plain key, another wire key, or a second request would change these bytes.
   let module = typewright::examples::extension_storage::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var report: (a: string, b: string) => void;
@@ -4155,7 +4156,7 @@ fn the_extension_storage_writes_json_built_from_typed_parts() -> Result<(), Fail
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("typed_extension_storage", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_storage", module.module())?;
   Ok(())
 }
 
@@ -4168,7 +4169,7 @@ fn the_popup_site_rows_insert_built_elements_before_child_references() -> Result
   // operands given, and a nullable reference must append when it is `null`; another guard or a second evaluation of
   // an operand would change these bytes.
   let module = typewright::examples::extension_popup::site_rows()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"(function () {
@@ -4300,7 +4301,7 @@ fn the_popup_site_rows_insert_built_elements_before_child_references() -> Result
     audit.contains("  const heading: HTMLHeadingElement = document.createElement(\"h2\");\n"),
     "a built element is typed as its marker in the audit projection:\n{audit}"
   );
-  crate::corpus_typed::emit_typed("typed_extension_site_rows", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_site_rows", module.module())?;
   Ok(())
 }
 
@@ -4312,7 +4313,7 @@ fn the_popup_module_calls_narrow_the_namespace_and_call_each_export() -> Result<
   // Justification: a check that skipped an export, a call to another member, or a namespace typed without its
   // contract would change these bytes; the corpus pair lets the oracle and the pinned compiler check the text.
   let module = typewright::examples::extension_popup::module_calls()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var report: (a: string, b: string) => void;
@@ -4368,7 +4369,7 @@ fn the_popup_module_calls_narrow_the_namespace_and_call_each_export() -> Result<
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("typed_extension_module_calls", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_module_calls", module.module())?;
   Ok(())
 }
 
@@ -4380,7 +4381,7 @@ fn the_popup_site_rows_take_a_found_section_checked_by_its_tag() -> Result<(), F
   // Justification: a found `section` is typed `HTMLElement`, which may be a `noscript`; the tag check is what makes it
   // a flow parent, so a guard that skipped it, or checked another tag, would change these bytes.
   let module = typewright::examples::extension_popup::site_rows_in_section()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"(function () {
@@ -4513,7 +4514,7 @@ fn the_popup_site_rows_take_a_found_section_checked_by_its_tag() -> Result<(), F
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("typed_extension_site_rows_section", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_site_rows_section", module.module())?;
   Ok(())
 }
 
@@ -4524,7 +4525,7 @@ fn the_popup_hooks_are_written_into_a_hook_object_only_when_there_is_one() -> Re
   // Justification: an absent hook must write nothing and throw nothing, and each write must be a plain property
   // write of a function the harness can read; another guard, key or value would change these bytes.
   let module = typewright::examples::extension_popup::hook_exports()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var report: (a: string, b: string) => void;
@@ -4570,7 +4571,7 @@ fn the_popup_hooks_are_written_into_a_hook_object_only_when_there_is_one() -> Re
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("typed_extension_hook_exports", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_hook_exports", module.module())?;
   Ok(())
 }
 
@@ -4580,7 +4581,7 @@ fn the_site_key_replaces_every_code_unit_outside_ascii_letters_and_digits() -> R
   // Justification: the id is frozen in users' profiles, so its pattern, flag and replacement are pinned byte for byte,
   // and its digest reads the literal as `(regex \"[^a-zA-Z0-9]\" \"g\")`.
   let module = typewright::examples::extension_popup::site_key()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var siteOrigin: string;
@@ -4600,11 +4601,12 @@ declare var report: (a: string, b: string) => void;
 "#
   );
   std::assert!(
-    crate::corpus::digest::digest(&module, false).contains("(regex \"[^a-zA-Z0-9]\" \"g\")"),
+    crate::corpus::digest::digest(module.module(), false)
+      .contains("(regex \"[^a-zA-Z0-9]\" \"g\")"),
     "{}",
-    crate::corpus::digest::digest(&module, false)
+    crate::corpus::digest::digest(module.module(), false)
   );
-  crate::corpus_typed::emit_typed("typed_extension_site_key", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_site_key", module.module())?;
   Ok(())
 }
 
@@ -4616,7 +4618,7 @@ fn the_toggle_listens_for_change_on_a_built_checkbox_widened_to_html_element() -
   // handler reading `toggle.checked`.
   // Justification: `widen` prints nothing, so the listener is on the very element the script built.
   let module = typewright::examples::extension_popup::toggle_listener()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var report: (a: string, b: string) => void;
@@ -4654,7 +4656,7 @@ fn the_toggle_listens_for_change_on_a_built_checkbox_widened_to_html_element() -
 })();
 "#
   );
-  crate::corpus_typed::emit_typed("typed_extension_toggle", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_toggle", module.module())?;
   Ok(())
 }
 
@@ -4665,7 +4667,7 @@ fn the_verb_dispatch_narrows_a_string_to_the_literal_union_and_matches_it() -> R
   // switch with one case per verb; the audit projection types `fallback` as `"open" | "close" | "toggle"`.
   // Justification: an unlisted string must return before any arm, and the union is what TypeScript narrows to.
   let module = typewright::examples::extension_popup::verb_dispatch()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     r#"declare var requestedVerb: string;
@@ -4725,7 +4727,7 @@ declare var report: (a: string, b: string) => void;
     "{}",
     artifact.audit_ts()
   );
-  crate::corpus_typed::emit_typed("typed_extension_verb_dispatch", &module)?;
+  crate::corpus_typed::emit_typed("typed_extension_verb_dispatch", module.module())?;
   Ok(())
 }
 

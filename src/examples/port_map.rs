@@ -3,16 +3,15 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:21:34Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): NEW (G14).
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The program, as a classic script: the port named `popup` is kept under `popup`, read back and sent `'ready'`.
 ///
 /// # Errors
 ///
 /// None in practice: every name is fixed.
-pub fn program() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn program()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Port = crate::rust::runtime_port::RuntimePort;
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,

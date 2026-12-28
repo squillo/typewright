@@ -6,6 +6,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): sealed by `__private::script_url_seal::ScriptUrlSeal`; `script_url!` is its only implementation, and both doctests declare their source with it. A malformed digest fails `cargo check` (`BuildError::InvalidScriptIntegrity` is gone).
 //! - 2026-12-22T02:21:44Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): the example declares `Widget` for `InPage` in its type, and `Widget::function` takes its name alone (census mechanism D).
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A consumer type that authorizes one script source. The loader accepts
 /// absolute HTTPS URLs with an ASCII DNS host, optional port and an unescaped path.
@@ -32,9 +33,9 @@
 ///   typewright::rust::in_page::InPage,
 /// >;
 /// let widget = Widget::function("Widget")?;
-/// let module = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+/// let program = typewright::rust::script::Script::iife(
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::SingleQuote,
 ///   |block| {
 ///     let ready = block.void_arrow(|block| {
 ///       let call = block.foreign_call(&widget, &block.string("ready"))?;
@@ -63,15 +64,15 @@ pub trait ScriptUrl: crate::__private::script_url_seal::ScriptUrlSeal {
   ///     const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
   ///   }
   /// }
-  /// let module = typewright::rust::script::Script::iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let ready = block.void_arrow(|_| std::result::Result::Ok(()))?;
   ///     block.load_script::<PinnedSource>(&ready)
   ///   },
   /// )?;
-  /// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+  /// let js = program.js().to_owned();
   /// std::assert!(js.contains("typewright$script.crossOrigin = 'anonymous';"));
   /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
   /// ```

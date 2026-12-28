@@ -14,6 +14,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `call1`'s argument is a `&dyn Given<'s, A>`, so a bare `null` passes where the parameter is `P | null`; a value of exactly `A` passes as before and the printed call is unchanged. A test, appended last, of a bare `null` given to a `string | null` parameter.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when each parameter and the result are, with their reaches joined, as the audit walks a function type's parameters and result.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A function of one parameter of type `A`, returning `R`.
 #[derive(Debug)]
@@ -108,7 +109,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let native = crate::domain::compile_native::compile_native(&module);
+    let native = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       native.ts(),
       "(function () {\n  const show = (label: string | null): void => {\n    const seen = label;\n  };\n  show(null);\n})();\n"

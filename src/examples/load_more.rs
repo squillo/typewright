@@ -33,6 +33,7 @@
 //! - 2026-12-03T23:16:00Z @AI(typewright-v1 06, on the owner's ruling "Approve, retire old later (Recommended)"): Take the checked list as a Block helper argument.
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Fetch a checked page and append each item as text.
 #[cfg(all(
@@ -41,7 +42,8 @@
   feature = "dom-html",
   feature = "dom-ui-events"
 ))]
-pub fn typed_load_more() -> crate::examples::l0::Built {
+pub fn typed_load_more()
+-> std::result::Result<crate::rust::program::Program, crate::examples::l0::Failure> {
   type List = crate::rust::dom::html::htmlu_list_element::HtmluListElement;
   type Paragraph = crate::rust::dom::html::html_paragraph_element::HtmlParagraphElement;
   type Response = crate::rust::dom::net::response::Response;

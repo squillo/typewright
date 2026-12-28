@@ -1,8 +1,8 @@
 //! `Script`: the entry point of the typed layer, building a whole module from typed statements.
 //!
-//! `Script::iife` runs a build closure over the root block and returns the body-model `TsModule`,
-//! which `compile_native` prints in both projections. The closure is higher-ranked over the script's
-//! brand, so nothing it builds can be carried out of it or into another script: a handle from one
+//! `Script::iife` runs a build closure over the root block and returns a `Program`, the script printed in both
+//! projections (`ts`, `js`), with nothing of the body model it was printed from. The closure is higher-ranked over
+//! the script's brand, so nothing it builds can be carried out of it or into another script: a handle from one
 //! script is a compile error in another.
 //!
 //! Each constructor fixes where the script runs (TW-10 E3, the plan's "distinct constructors per environment"):
@@ -26,6 +26,7 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `finished` no longer refuses a forward function declared and never defined: `Block::forward` takes its body in the same call, so one never defined does not compile; no printed byte changes.
 //! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `module_iife` loses its `shared` parameter (a shared decode takes its bindings at the call) and marks its scope as importing at its top level; `finished` prints the shared types as top-level `import type`s for that script, as before, and as local aliases at the top of the IIFE for every other (`type N = import('…').N;`); no existing printed byte changes.
 //! - 2026-12-22T02:20:56Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `built` drops its `environment` parameter, which only `Scope::new` took, and the four constructors and `module_iife` build their scope without it; a foreign global's place is now checked at compile time (census mechanism D).
+//! - 2026-12-24T17:45:45Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): every public constructor returns `Program` (the script printed, `ts`, `js`, `kind`) instead of the body-model `TsModule`, and takes the kind and style by their typed-layer names (`rust::script_kind`, `rust::print_style`); the doc examples read the program.
 
 /// Builds typed scripts.
 #[derive(Debug, Clone, Copy)]
@@ -35,9 +36,9 @@ impl Script {
   /// The house IIFE around the statements `build` writes.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let selector = block.string("[data-role=\"media\"]");
   ///     let media = block.constant("MEDIA", &selector)?;
@@ -47,21 +48,17 @@ impl Script {
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
   /// std::assert_eq!(
-  ///   artifact.js(),
+  ///   program.js(),
   ///   "(function () {\n  const MEDIA = '[data-role=\"media\"]';\n  const found = document.querySelector(MEDIA);\n})();\n"
   /// );
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn iife<F>(
-    kind: crate::domain::artifact::script_kind::ScriptKind,
-    style: crate::domain::ts_module::print_style::PrintStyle,
+    kind: crate::rust::script_kind::ScriptKind,
+    style: crate::rust::print_style::PrintStyle,
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut crate::rust::block::Block<
@@ -72,34 +69,30 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(kind, style, build).map(crate::rust::program::Program::of)
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's content script: the page's DOM, in
   /// an isolated world.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::content_script_iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::content_script_iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let document = block.document();
   ///     block.constant("root", &document)?;
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
-  /// std::assert_eq!(artifact.js(), "(function () {\n  const root = document;\n})();\n");
+  /// std::assert_eq!(program.js(), "(function () {\n  const root = document;\n})();\n");
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn content_script_iife<F>(
-    kind: crate::domain::artifact::script_kind::ScriptKind,
-    style: crate::domain::ts_module::print_style::PrintStyle,
+    kind: crate::rust::script_kind::ScriptKind,
+    style: crate::rust::print_style::PrintStyle,
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut crate::rust::block::Block<
@@ -110,34 +103,30 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(kind, style, build).map(crate::rust::program::Program::of)
   }
 
   /// The house IIFE around the statements `build` writes, for an extension's service worker: no DOM, so its
   /// blocks have no `document` and no `instanceof` check of a DOM class.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::service_worker_iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::service_worker_iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let scope = block.global_this();
   ///     block.constant("scope", &scope)?;
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
-  /// std::assert_eq!(artifact.js(), "(function () {\n  const scope = globalThis;\n})();\n");
+  /// std::assert_eq!(program.js(), "(function () {\n  const scope = globalThis;\n})();\n");
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn service_worker_iife<F>(
-    kind: crate::domain::artifact::script_kind::ScriptKind,
-    style: crate::domain::ts_module::print_style::PrintStyle,
+    kind: crate::rust::script_kind::ScriptKind,
+    style: crate::rust::print_style::PrintStyle,
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut crate::rust::block::Block<
@@ -148,33 +137,29 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(kind, style, build).map(crate::rust::program::Program::of)
   }
 
   /// The house IIFE around the statements `build` writes, for a plain worker: no DOM and no extension API.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::worker_iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::worker_iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     let ready = block.boolean(true);
   ///     block.constant("ready", &ready)?;
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
-  /// std::assert_eq!(artifact.js(), "(function () {\n  const ready = true;\n})();\n");
+  /// std::assert_eq!(program.js(), "(function () {\n  const ready = true;\n})();\n");
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn worker_iife<F>(
-    kind: crate::domain::artifact::script_kind::ScriptKind,
-    style: crate::domain::ts_module::print_style::PrintStyle,
+    kind: crate::rust::script_kind::ScriptKind,
+    style: crate::rust::print_style::PrintStyle,
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut crate::rust::block::Block<
@@ -185,7 +170,7 @@ impl Script {
       >,
     ) -> std::result::Result<(), crate::error::build_error::BuildError>,
   {
-    Script::built(kind, style, build)
+    Script::built(kind, style, build).map(crate::rust::program::Program::of)
   }
 
   /// The one builder behind the four constructors: the root block at `At`, then the house IIFE around it.
@@ -215,29 +200,25 @@ impl Script {
   /// ends with `export {};`, so it stays a module when the type imports are erased.
   ///
   /// ```
-  /// let module = typewright::rust::script::Script::module_iife(
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::module_iife(
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |block| {
   ///     block.constant("ready", &block.boolean(true))?;
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
-  /// std::assert_eq!(artifact.ts(), "(function () {\n  const ready = true;\n})();\n");
+  /// std::assert_eq!(program.ts(), "(function () {\n  const ready = true;\n})();\n");
   /// std::assert_eq!(
-  ///   artifact.kind(),
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Module
+  ///   program.kind(),
+  ///   typewright::rust::script_kind::ScriptKind::Module
   /// );
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   #[cfg(feature = "ts-rs")]
   pub fn module_iife<F>(
-    style: crate::domain::ts_module::print_style::PrintStyle,
+    style: crate::rust::print_style::PrintStyle,
     build: F,
-  ) -> std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >
+  ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
   where
     F: for<'s> FnOnce(
       &mut crate::rust::block::Block<
@@ -256,6 +237,7 @@ impl Script {
       build,
       scope,
     )
+    .map(crate::rust::program::Program::of)
   }
 
   /// The root block of `scope` at `At`, then the house IIFE around it. With `ts-rs`, the types the script's shared
@@ -326,10 +308,8 @@ impl Script {
 #[cfg(test)]
 mod tests {
   type Environment = crate::domain::environment::target_environment::Environment;
-  type Built = std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >;
+  type Built =
+    std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>;
 
   /// The audit of `module` in `environment`, through the Chromium adapter.
   fn audited(
@@ -372,14 +352,14 @@ mod tests {
       block.constant("scope", &scope).map(|_| ())
     });
     for dom in [page?, content?] {
-      std::assert!(audited(&dom, Environment::Page));
-      std::assert!(audited(&dom, Environment::ContentScript));
-      std::assert!(!audited(&dom, Environment::ServiceWorker));
-      std::assert!(!audited(&dom, Environment::Worker));
+      std::assert!(audited(dom.module(), Environment::Page));
+      std::assert!(audited(dom.module(), Environment::ContentScript));
+      std::assert!(!audited(dom.module(), Environment::ServiceWorker));
+      std::assert!(!audited(dom.module(), Environment::Worker));
     }
     for free in [worker?, plain?] {
       for environment in Environment::ALL {
-        std::assert!(audited(&free, environment), "{environment}");
+        std::assert!(audited(free.module(), environment), "{environment}");
       }
     }
     std::result::Result::Ok(())
@@ -401,11 +381,11 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    std::assert!(script.from_typed_layer());
+    std::assert!(script.module().from_typed_layer());
     let copied = crate::domain::ts_module::module::TsModule::iife(
       script.kind(),
-      script.style(),
-      script.body().to_vec(),
+      script.module().style(),
+      script.module().body().to_vec(),
     );
     std::assert!(!copied.from_typed_layer());
     std::assert!(

@@ -5,9 +5,10 @@
 //! - 2026-11-29T17:40:44Z @AI(typewright-v1 typed fixes, on the owner's ruling "Predicate takes T | undefined"): Use a predicate that selects present numbers.
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 pub fn program() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   typewright::rust::script::Script::iife(

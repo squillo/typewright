@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Declares one entry of a hook contract: the consumer's own type implements `HookEntry` with the contract it
 /// belongs to, its function marker (`Fn0` to `Fn3`) and the property it is written under. The macro also implements
@@ -29,9 +30,9 @@
 ///     const NAME = "onReady";
 ///   }
 /// }
-/// let module = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+/// let program = typewright::rust::script::Script::iife(
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::DoubleQuote,
 ///   |block| {
 ///     let ready = block.void_arrow(|_| std::result::Result::Ok(()))?;
 ///     block.export_hooks::<TestHook, _>(|hooks| {
@@ -40,7 +41,7 @@
 ///     })
 ///   },
 /// )?;
-/// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+/// let js = program.js().to_owned();
 /// std::assert!(js.contains("\"onReady\""));
 /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
 /// ```

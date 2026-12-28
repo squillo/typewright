@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): NEW.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's rulings "Spell all (Recommended)" and "Yes, audit only (Recommended)"): `PRINTED_AUDIT` re-cut: the audit projection annotates `count`, a function, `(a: number) => number`, since every marker is spelled; the TypeScript and JavaScript pins are unchanged.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 #[path = "../fixtures/nested_forward.rs"]
 mod nested_forward;
@@ -30,13 +31,13 @@ fn forwards_in_an_if_and_an_arrow_print_in_their_blocks_alike_in_both_kinds_and_
   // text, under sloppy and strict grammar; the oracle and the pinned TypeScript compiler check both pairs independently.
   let classic =
     nested_forward::program(typewright::domain::artifact::script_kind::ScriptKind::Classic)?;
-  let artifact = typewright::domain::compile_native::compile_native(&classic);
+  let artifact = typewright::domain::compile_native::compile_native(classic.module());
   std::assert_eq!(artifact.ts(), PRINTED_TS);
   std::assert_eq!(artifact.js(), PRINTED_JS);
   std::assert_eq!(artifact.audit_ts(), PRINTED_AUDIT);
   let module =
     nested_forward::program(typewright::domain::artifact::script_kind::ScriptKind::Module)?;
-  let strict = typewright::domain::compile_native::compile_native(&module);
+  let strict = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     strict.kind(),
     typewright::domain::artifact::script_kind::ScriptKind::Module
@@ -45,7 +46,7 @@ fn forwards_in_an_if_and_an_arrow_print_in_their_blocks_alike_in_both_kinds_and_
   std::assert_eq!(strict.js(), PRINTED_JS);
   for (program, printed) in [(&classic, &artifact), (&module, &strict)] {
     let (typescript, javascript) =
-      crate::corpus_typed::emit_typed("typed_nested_forward", program)?;
+      crate::corpus_typed::emit_typed("typed_nested_forward", program.module())?;
     std::assert_eq!(std::fs::read_to_string(&typescript)?, printed.ts());
     std::assert_eq!(std::fs::read_to_string(&javascript)?, printed.js());
   }

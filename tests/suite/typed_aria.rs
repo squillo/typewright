@@ -31,6 +31,7 @@
 //! - 2026-12-01T01:48:00Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T04:06:38Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the toggle's `aria-pressed` is removed with `inner.null()`, a bare `null` (`TsNull`), which the generated `string | null` setter takes (`Assignable`); no type argument names it now. The program prints the same bytes, and no expected value changes.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The TypeScript and the JavaScript of the program: it has no annotation, so the two are the same bytes.
 const PRINTED: &str = "(function () {\n  const toggle = document.querySelector('button');\n  if (toggle === null) {\n    return;\n  }\n  toggle.ariaPressed = 'true';\n  toggle.ariaExpanded = 'false';\n  const pressed = toggle.ariaPressed;\n  if (pressed === 'true') {\n    toggle.ariaPressed = null;\n  }\n})();\n";
@@ -41,7 +42,7 @@ const AUDITED: &str = "(function () {\n  const toggle: Element | null = document
 /// The program: find the first `button`, set `ariaPressed` to `'true'` and `ariaExpanded` to `'false'`, read
 /// `ariaPressed` back, and set it to `null` when it reads `'true'`.
 fn aria_state() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   typewright::rust::script::Script::iife(
@@ -84,11 +85,12 @@ fn aria_state_is_written_through_the_generated_properties_and_emitted_for_the_or
   // must print an assignment to the lib.dom.d.ts property, take a string and `null`, and the getter must read the
   // same property; the oracle and the pinned TypeScript compiler check the written pair independently.
   let module = aria_state()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), PRINTED);
   std::assert_eq!(artifact.js(), PRINTED);
   std::assert_eq!(artifact.audit_ts(), AUDITED);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_aria_state", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_aria_state", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::assert_eq!(

@@ -9,6 +9,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `Set<T>` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; `ts_type` is made from it.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// `Set<T>`.
 #[derive(Debug)]
@@ -123,7 +124,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const seen: Set< string> = new Set();\n  seen.add('a');\n  const held = seen.has('a');\n  const gone = seen.delete('a');\n})();\n"
     );
     std::result::Result::Ok(())

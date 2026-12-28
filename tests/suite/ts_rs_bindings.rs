@@ -5,6 +5,7 @@
 //! - 2026-12-09T03:31:51Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
 //! - 2026-12-12T17:01:55Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `shared_load`'s test also has ts-rs export its bindings beside the corpus pair (`corpus_imports`), where the strict TypeScript check resolves `./bindings/SharedItem` and `./bindings/SharedPage`; no expected value changed.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `shared_decode` gives the bindings to each `then_decode_shared` call, and `module_iife` takes none; `a_shared_decode_needs_a_module_script_and_a_checked_root`, whose `NoBindings` half has no failing case left, is `a_classic_script_aliases_a_shared_type_and_a_root_is_checked`, a positive test that a classic script prints the alias, its checked-root half as it was; `decode_wire`, `a_shared_decode_aliases_its_type_in_every_place_and_kind`, `one_name_shared_from_two_roots_in_one_script_is_refused` and `shared_load_classic_aliases_its_declarations_and_prints_the_module_otherwise`, appended last, the last writing the classic corpus pair `typed_shared_load.classic` with ts-rs's bindings beside it; no other expected value changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The error a build fails with.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -149,7 +150,7 @@ typewright::data_record! {
 fn shared_decode<T: typewright::rust::serde_trace::schema::Schema + ts_rs::TS>(
   config: ts_rs::Config,
 ) -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   let shared =
@@ -201,11 +202,11 @@ fn disagrees(
 #[test]
 fn shared_load_imports_its_declarations_and_prints_its_pins() -> std::result::Result<(), Failure> {
   let module = typewright::examples::shared_load::shared_load()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), SHARED_LOAD_TS);
   std::assert_eq!(artifact.js(), SHARED_LOAD_JS);
   std::assert_eq!(module, typewright::examples::shared_load::shared_load()?);
-  let (typescript, _) = crate::corpus_typed::emit_typed("typed_shared_load", &module)?;
+  let (typescript, _) = crate::corpus_typed::emit_typed("typed_shared_load", module.module())?;
   // ts-rs's own files for the types the program imports from `./bindings`, exported under the example's
   // configuration into `bindings/` beside the program, where the strict TypeScript check resolves them.
   <typewright::examples::shared_page::SharedPage as ts_rs::TS>::export_all(
@@ -289,7 +290,7 @@ fn a_ts_rs_type_that_disagrees_with_its_serde_trace_is_refused() {
 fn a_type_renamed_alike_by_both_is_imported_under_its_wire_name() -> std::result::Result<(), Failure>
 {
   let module = shared_decode::<BothRenamed>(number_config())?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert!(
     artifact
       .ts()
@@ -338,7 +339,7 @@ fn a_classic_script_aliases_a_shared_type_and_a_root_is_checked() -> std::result
         .map(|_| ())
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&classic);
+  let artifact = typewright::domain::compile_native::compile_native(classic.module());
   std::assert!(
     artifact.ts().starts_with(
       "(function () {\n  type Wire = import('./bindings/Wire').Wire;\n  const typewright$fail = "
@@ -417,7 +418,7 @@ fn a_shared_decode_aliases_its_type_in_every_place_and_kind() -> std::result::Re
     typewright::rust::script::Script::worker_iife(classic, style, |b| decode_wire(b, &shared))?,
   ];
   for script in built {
-    let artifact = typewright::domain::compile_native::compile_native(&script);
+    let artifact = typewright::domain::compile_native::compile_native(script.module());
     std::assert!(
       artifact.ts().starts_with(
         "(function () {\n  type Wire = import('./bindings/Wire').Wire;\n  const typewright$fail = "
@@ -480,7 +481,7 @@ fn one_name_shared_from_two_roots_in_one_script_is_refused() -> std::result::Res
 fn shared_load_classic_aliases_its_declarations_and_prints_the_module_otherwise()
 -> std::result::Result<(), Failure> {
   let module = typewright::examples::shared_load_classic::shared_load_classic()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   let imports = "import type { SharedItem } from './bindings/SharedItem';\nimport type { SharedPage } from './bindings/SharedPage';\n(function () {\n";
   let aliases = "(function () {\n  type SharedItem = import('./bindings/SharedItem').SharedItem;\n  type SharedPage = import('./bindings/SharedPage').SharedPage;\n";
   let rest = SHARED_LOAD_TS
@@ -499,7 +500,7 @@ fn shared_load_classic_aliases_its_declarations_and_prints_the_module_otherwise(
     module,
     typewright::examples::shared_load_classic::shared_load_classic()?
   );
-  let (typescript, _) = crate::corpus_typed::emit_typed("typed_shared_load", &module)?;
+  let (typescript, _) = crate::corpus_typed::emit_typed("typed_shared_load", module.module())?;
   <typewright::examples::shared_page::SharedPage as ts_rs::TS>::export_all(
     &number_config().with_out_dir(crate::corpus_imports::imports_of(&typescript)?.join("bindings")),
   )?;

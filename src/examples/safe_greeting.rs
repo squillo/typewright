@@ -25,6 +25,7 @@
 //! - 2026-12-03T20:55:02Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Build and check the typed tour replacement.
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the untyped L0 original and its private helpers are retired; the typed program is the example, and the module documentation says so. The hazard-scan doctest moves onto `typed_safe_greeting`, its assertions unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Build the safe greeting tour program through the typed layer.
 ///
@@ -34,9 +35,8 @@
 ///
 /// ```
 /// let hostile = "it's \\ \u{3c}/script> \u{3c}!-- \u{2028} \u{2029}\n";
-/// let module = typewright::examples::safe_greeting::typed_safe_greeting(hostile)?;
-/// let artifact = typewright::domain::compile_native::compile_native(&module);
-/// for printed in [artifact.ts(), artifact.js()] {
+/// let program = typewright::examples::safe_greeting::typed_safe_greeting(hostile)?;
+/// for printed in [program.ts(), program.js()] {
 ///   std::assert!(!printed.contains("\u{3c}/script"));
 ///   std::assert!(!printed.contains("\u{3c}!--"));
 ///   std::assert!(!printed.contains('\u{2028}'));
@@ -49,7 +49,9 @@
 /// # Errors
 /// Returns the typed builder's scope or declaration refusal.
 #[cfg(feature = "dom-html")]
-pub fn typed_safe_greeting(visitor: &str) -> crate::examples::l0::Built {
+pub fn typed_safe_greeting(
+  visitor: &str,
+) -> std::result::Result<crate::rust::program::Program, crate::examples::l0::Failure> {
   Ok(crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

@@ -12,6 +12,7 @@
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-27T23:50:33Z @AI(typewright-v1 SPD-4, on the owner's ruling "Root tests into one binary"): the test files its comments name moved to `tests/suite/`, each a module of the crate's one test binary; comments only.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A generic click handler, built ONLY through the typed layer, as a script of the given kind.
 ///
@@ -21,10 +22,7 @@
 /// primary-button click with no modifier key, restarts it from 0.
 pub fn click_handler(
   kind: crate::domain::artifact::script_kind::ScriptKind,
-) -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   crate::rust::script::Script::iife(
     kind,
     crate::domain::ts_module::print_style::PrintStyle::SingleQuote,

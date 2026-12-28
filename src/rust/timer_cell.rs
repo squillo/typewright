@@ -25,6 +25,7 @@
 //! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-04T03:24:23Z @AI(typewright-v1 12-interval, on the owner's ruling "Later slice, IntervalId (Recommended)"): Index each sealed cell by its handle type.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A timer cell, `let name: number = 0;`, holding the id of the timeout it last scheduled. Only `Block::restart` and
 /// `Block::cancel` use it.
@@ -54,10 +55,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
 mod tests {
   type Block<'s, 'b> =
     crate::rust::block::Block<'s, 'b, crate::rust::ts_void::TsVoid, crate::rust::in_page::InPage>;
-  type Built = std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >;
+  type Built =
+    std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>;
 
   /// A page script of `build`.
   fn page(
@@ -97,7 +96,7 @@ mod tests {
       })?;
       b.cancel(&timer)
     })?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  let timer: number = 0;\n  clearTimeout(timer);\n  timer = setTimeout((): void => {\n    const done = true;\n  }, 300);\n  clearTimeout(timer);\n})();\n"
@@ -136,7 +135,7 @@ mod tests {
       )
     })?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  let timer: number = 0;\n  document.addEventListener('click', (event: MouseEvent): void => {\n    clearTimeout(timer);\n    timer = setTimeout((): void => {}, 300);\n  }, false);\n})();\n"
     );
     std::result::Result::Ok(())
@@ -205,7 +204,7 @@ mod tests {
       std::result::Result::Ok(())
     })?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  if (true) {\n    let timer: number = 0;\n  }\n  const setTimeout = 1;\n  const clearTimeout = 1;\n})();\n"
     );
     std::result::Result::Ok(())

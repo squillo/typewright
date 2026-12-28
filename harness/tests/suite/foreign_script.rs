@@ -9,6 +9,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): both sources are declared with `script_url!`, the only implementation of the now sealed `ScriptUrl`; URLs, digest and expected values unchanged.
 //! - 2026-12-22T02:29:01Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every foreign global names its place, `InPage`, in its type (the `Global<T>` aliases fix it), and its constructor takes a name alone; the `page` lists are gone. No expected value changes (census mechanism D).
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -37,15 +38,19 @@ fn program() -> Result<Module, Failure> {
     F,
     typewright::rust::in_page::InPage,
   >::function("Widget")?;
-  Ok(typewright::rust::script::Script::iife(KIND, STYLE, |b| {
-    let call = b.foreign_call(&global, &b.string("before load"))?;
-    b.run(&call)?;
-    let ready = b.void_arrow(|b| {
-      let call = b.foreign_call(&global, &b.string("loaded"))?;
-      b.run(&call)
-    })?;
-    b.load_script::<Source>(&ready)
-  })?)
+  Ok(
+    typewright::rust::script::Script::iife(KIND, STYLE, |b| {
+      let call = b.foreign_call(&global, &b.string("before load"))?;
+      b.run(&call)?;
+      let ready = b.void_arrow(|b| {
+        let call = b.foreign_call(&global, &b.string("loaded"))?;
+        b.run(&call)
+      })?;
+      b.load_script::<Source>(&ready)
+    })?
+    .module()
+    .clone(),
+  )
 }
 
 fn fixture(factory: bool) -> Result<Module, Failure> {
@@ -213,7 +218,7 @@ fn a_pinned_digest_reaches_the_attached_script_with_cors() -> Result<(), Failure
       ]),
     )?],
   );
-  let session = Session::module(&program)
+  let session = Session::module(program.module())
     .prelude(&prelude)
     .kickoff(crate::common::example_pages::probe_kickoff()?)
     .reads(&["integrity", "crossOrigin", "source"]);
@@ -284,7 +289,7 @@ fn a_nullary_host_result_reaches_the_middle_of_a_ternary_call() -> Result<(), Fa
       )?,
     ],
   );
-  let session = Session::module(&script)
+  let session = Session::module(script.module())
     .prelude(&host)
     .read("observed")
     .build()?;
@@ -346,7 +351,9 @@ fn find_calls_its_non_null_predicate_only_for_present_rows() -> Result<(), Failu
       crate::common::set_global("chosenRows", Expr::array(vec![]))?,
     ],
   );
-  let session = Session::module(&program).prelude(&setup).read("chosenRows");
+  let session = Session::module(program.module())
+    .prelude(&setup)
+    .read("chosenRows");
   assert_eq!(
     typewright_boa::kit::read_values::read_values(&session.build()?)?,
     vec![serde_json::json!([[7]])]

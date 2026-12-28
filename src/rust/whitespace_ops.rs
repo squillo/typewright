@@ -15,6 +15,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString> {
   /// `self.replace(/\s+/g, ' ')`: every run of white space replaced by one space. A run at either end becomes one
@@ -94,7 +95,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.js(),
       "(function () {\n  const text = ' a \\t b ';\n  const collapsed = text.replace(/\\s+/g, ' ');\n  const stripped = text.replace(/\\s+/g, '');\n  const words = text.trim().split(/\\s+/);\n  const joined_collapsed = (' ' + text).replace(/\\s+/g, ' ');\n  const joined_words = (' ' + text).trim().split(/\\s+/);\n})();\n"

@@ -84,6 +84,7 @@
 //! - 2026-12-22T04:01:08Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's rulings "Where T | null wanted (Recommended)" and "Yes, re-cut as a pin (Recommended)"): `null` gives a bare `null` as `Ex<TsNull>`, with no type argument; `constant` asks `T: Declarable` (`constant<T: Declarable>`) and no longer refuses a bare `null` at run time, since one does not compile there; `array` asks `T: Declarable` of its first element (`array<T: Declarable>`) and takes each later one as a `&dyn Given<'s, T>` (a `T`, or a bare `null` where `T` is `P | null`), and no longer refuses an all-null array, which does not compile either (`BuildError::NullConstant` and `AllNullArray` are gone; `array` still returns a `Result`, never an `Err`, so a caller's `?` stands). In the tests, the null literal's test compares an `Ex<TsNull>` (`a_null_literal_prints_null_and_is_a_bare_null`, its printed expectations unchanged), and `a_constant_refuses_a_bare_null_and_declares_nothing` is removed: `tests/ui/typed/constant_of_a_bare_null.rs` pins the refusal. `tests/ui/typed/timer_cell_value_is_not_an_ex.stderr` is re-pinned: the signature line its note quotes is `constant`'s, now `constant<T: Declarable>`.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `set_slot`'s and `set_key`'s value is a `&dyn Given<'s, T>`, so a bare `null` is written where the element or value is `P | null`; a value of exactly `T` passes as before and the printed write is unchanged; `null`'s doc lists the new positions.
 //! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): each value of `record` and `record_with` is a `&dyn Given<'s, T>`, so a bare `null` is a value of a `Record<string, P | null>`; a value of exactly `T` passes as before (the badValue case of `tests/ui/typed/computed_record_key_and_value.rs`, re-pinned, is `E0277` where it was `E0308`), and the printed records are unchanged. A test, appended last, of a bare `null` as a record value and as the operand of `strict_eq` and `strict_ne`.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -2065,7 +2066,7 @@ mod tests {
         })
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  document.addEventListener('targeted', (event: EventTarget): void => {}, true);\n})();\n"
@@ -2118,7 +2119,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const swallow = (): void => {};\n})();\n"
@@ -2154,7 +2155,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     let pinned = "(function () {\n  const items = ['a', 'b'];\n  const index = 1;\n  const item = items[index];\n  if (item === undefined) {\n    return;\n  }\n  const copy = item;\n})();\n";
     std::assert_eq!(artifact.ts(), pinned);
     std::assert_eq!(artifact.js(), pinned);
@@ -2186,7 +2187,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     let body = "  const key = 'a';\n  const score = Object.prototype.hasOwnProperty.call(scores, key) ? scores[key] : undefined;\n  if (score === undefined) {\n    return;\n  }\n  const copy = score;\n})();\n";
     std::assert_eq!(
       artifact.ts(),
@@ -2241,7 +2242,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const handlers: Record< string, () => void> = { a: (): void => {} };\n  const scores: Record< string, number> = { a: 1, b: 1 };\n})();\n"
     );
     std::result::Result::Ok(())
@@ -2331,7 +2332,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     let body = "  const key = 'a';\n  scores.set(key, 1);\n  scores.set('__proto__', 1);\n  const held = scores.has(key);\n  const score = scores.get(key);\n  if (score === undefined) {\n    return;\n  }\n  const copy = score;\n})();\n";
     std::assert_eq!(
       artifact.ts(),
@@ -2374,7 +2375,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const handlers: Map< string, () => void> = new Map();\n  const names: Map< string, string> = new Map();\n})();\n"
     );
     std::result::Result::Ok(())
@@ -2407,7 +2408,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     // The `<` comparison is in its own parentheses, as the printer writes every one (`BinaryOp::LessThan`).
     let pinned = "(function () {\n  const items = ['a', 'b'];\n  const index = 1;\n  if (Number.isInteger(index) && index >= 0 && (index < items.length)) {\n    items[index] = 'c';\n  }\n  items.push('d');\n})();\n";
     std::assert_eq!(artifact.ts(), pinned);
@@ -2444,7 +2445,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     let body = " = { a: 1, b: 2 };\n  const flag = true;\n  scores[flag ? 'a' : 'b'] = 3;\n  const copy = scores['a'];\n})();\n";
     std::assert_eq!(
       artifact.ts(),
@@ -2507,7 +2508,7 @@ mod tests {
     );
     std::assert!(built.is_ok(), "{built:?}");
     std::assert!(built.is_ok_and(|module| {
-      let artifact = crate::domain::compile_native::compile_native(&module);
+      let artifact = crate::domain::compile_native::compile_native(module.module());
       artifact.js().contains("  const copy = scores['b'];\n")
         && artifact
           .ts()
@@ -2604,7 +2605,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const one = (a: number): void => {\n    const seen = a;\n  };\n  const two = (a: number, b: string): void => {\n    const seen = b;\n  };\n  const three = (a: number, b: string, c: boolean): void => {\n    const seen = c;\n  };\n  const four = (a: number, b: string, c: boolean, d: number): void => {\n    const seen = d;\n  };\n  const five = (a: number, b: string, c: boolean, d: number, e: string): void => {\n    const seen = e;\n  };\n})();\n"
@@ -2640,7 +2641,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&spelled).ts(),
+      crate::domain::compile_native::compile_native(spelled.module()).ts(),
       "(function () {\n  const onTarget = (target: EventTarget): void => {};\n  const onDocument = (page: Document): void => {};\n})();\n"
     );
     let twice = crate::rust::script::Script::iife(
@@ -2802,7 +2803,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const found = document.querySelector('a');\n  const task = (): void => {\n    if (!(found instanceof HTMLElement)) {\n      return;\n    }\n  };\n  if (found instanceof HTMLVideoElement) {\n    const two = 2;\n  }\n  if (!(found instanceof Element) || false) {\n    return;\n  }\n})();\n"
     );
     std::result::Result::Ok(())
@@ -2859,7 +2860,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const found = document.querySelector('a');\n  const Element = 1;\n  const HTMLElement = 1;\n  const HTMLVideoElement = 1;\n})();\n"
     );
     std::result::Result::Ok(())
@@ -2906,7 +2907,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const signals = AbortSignal;\n  const again = AbortSignal;\n})();\n"
     );
     std::result::Result::Ok(())
@@ -2946,7 +2947,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const wide = innerWidth;\n  const encoded = btoa('tw');\n  const again = innerWidth;\n})();\n"
     );
     std::result::Result::Ok(())
@@ -3108,7 +3109,7 @@ mod tests {
           })
         },
       )?;
-      let artifact = crate::domain::compile_native::compile_native(&module);
+      let artifact = crate::domain::compile_native::compile_native(module.module());
       std::assert_eq!(
         artifact.ts(),
         "(function () {\n  document.addEventListener('probe', (ev: MouseEvent): void => {\n    const seen = ev;\n  }, true);\n})();\n"
@@ -3137,7 +3138,7 @@ mod tests {
         },
       )?;
       std::assert_eq!(
-        crate::domain::compile_native::compile_native(&module).ts(),
+        crate::domain::compile_native::compile_native(module.module()).ts(),
         "(function () {\n  document.addEventListener('targeted', (ev: EventTarget): void => {}, false);\n})();\n"
       );
       std::result::Result::Ok(())
@@ -3316,7 +3317,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const count = (target: EventTarget): number => 1;\n  const make = (p: string): (() => void) => (): void => {};\n})();\n"
     );
     std::result::Result::Ok(())
@@ -3370,7 +3371,7 @@ mod tests {
       },
     )?;
     std::assert!(
-      !crate::domain::compile_native::compile_native(&module)
+      !crate::domain::compile_native::compile_native(module.module())
         .js()
         .contains("switch")
     );
@@ -3435,7 +3436,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     for (text, annotation) in [
       (artifact.ts(), ": Record< string, number>"),
       (artifact.js(), ""),
@@ -3532,7 +3533,7 @@ mod tests {
           std::result::Result::Ok(())
         },
       )?;
-      let artifact = crate::domain::compile_native::compile_native(&module);
+      let artifact = crate::domain::compile_native::compile_native(module.module());
       std::assert_eq!(
         artifact.ts(),
         "(function () {\n  const context = new OfflineAudioContext(2, 44100, 48000);\n  const again = new OfflineAudioContext(({ length: 44100, sampleRate: 48000 } as OfflineAudioContextOptions));\n})();\n"
@@ -3706,7 +3707,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const same = null === 'a';\n})();\n"
@@ -3749,7 +3750,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const count = 3;\n  const text = '42';\n  const shown = String(count);\n  const flag = String(true);\n  const parsed = Number(text);\n  const joined = Number('1' + text);\n  const now = Date.now();\n  const stamp = String(Date.now());\n})();\n"
@@ -3805,7 +3806,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  if (true) {\n    const text = String(1);\n    const now = Date.now();\n  }\n  const again = String(1);\n  const later = Date.now();\n})();\n"
     );
     std::result::Result::Ok(())
@@ -3843,7 +3844,7 @@ mod tests {
         "{name}"
       );
       std::assert_eq!(
-        crate::domain::compile_native::compile_native(&module).js(),
+        crate::domain::compile_native::compile_native(module.module()).js(),
         std::format!("(function () {{\n  const {name} = 1;\n}})();\n")
       );
     }
@@ -3956,7 +3957,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  const show = (label: string | null): void => {\n    const labels: Record< string, string | null> = { a: label, b: null };\n    const key = 'c';\n    const more: Record< string, string | null> = { ...labels, [key]: null };\n    const gone = label === null;\n    const held = label !== null;\n  };\n})();\n"

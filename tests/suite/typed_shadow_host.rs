@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-12-27T23:29:40Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): NEW.
+//! - 2026-12-28T01:56:47Z @AI(typewright-v1 0.2.0 Phase D door, rebased onto the overlay shadow host, on the owner's ruling "Opaque output (Recommended)"): `Script::iife` and `Script::content_script_iife` give a `Program`, so the tests compile `module.module()`.
 
 /// The TypeScript projection of the overlay host.
 const PRINTED_TS: &str = "(function () {\n  const host = document.createElement('div');\n  const root = host.attachShadow(({ mode: 'closed' } as ShadowRootInit));\n  const menu = document.createElement('div');\n  const typewright$range10 = menu;\n  const typewright$range11 = document.createTextNode('Stop');\n  typewright$range10.insertBefore(typewright$range11, null);\n  const typewright$range12 = root;\n  const typewright$range13 = menu;\n  typewright$range12.insertBefore(typewright$range13, null);\n  document.documentElement.insertBefore(host, null);\n})();\n";
@@ -38,11 +39,12 @@ fn an_overlay_host_takes_its_menu_into_a_closed_root_and_is_mounted_under_the_do
       b.mount_on_root(&host)
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), PRINTED_TS);
   std::assert_eq!(artifact.js(), PRINTED_JS);
   std::assert_eq!(artifact.audit_ts(), PRINTED_AUDIT);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_shadow_host", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_shadow_host", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::result::Result::Ok(())

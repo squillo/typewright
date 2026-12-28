@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW. Its unit test declares two sources through the macro, a plain one and one pinned to a digest holding `+` and `/`; being in the library, they make a check that refuses a sound source stop the library's own test build.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Declares a script source: the consumer's own type implements `ScriptUrl` with its URL and, optionally, its
 /// SHA-384 digest. The macro also implements the trait's seal, and adds `const` items that run the loader's own
@@ -18,15 +19,15 @@
 ///     const INTEGRITY = "sha384-xMqDcgxKoz1fxkY03Uz9sBbCgslnQiJhtwpo+tziappGOBe8eZYNkZAqMu07/+Lu";
 ///   }
 /// }
-/// let module = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+/// let program = typewright::rust::script::Script::iife(
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::SingleQuote,
 ///   |block| {
 ///     let ready = block.void_arrow(|_| std::result::Result::Ok(()))?;
 ///     block.load_script::<WidgetSource>(&ready)
 ///   },
 /// )?;
-/// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+/// let js = program.js().to_owned();
 /// std::assert!(js.contains("typewright$script.integrity = 'sha384-"));
 /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
 /// ```

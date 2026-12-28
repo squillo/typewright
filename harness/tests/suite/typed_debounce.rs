@@ -15,6 +15,7 @@
 //! - 2026-12-01T19:29:51Z @AI(typewright-v1 tour gaps G5 and G6, on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): NEW.
 //! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = crate::common::Failure;
 type Kickoff = typewright::domain::vectors::kickoff::Kickoff;
@@ -24,10 +25,8 @@ type Vector = typewright::domain::vectors::round_trip_vector::RoundTripVector;
 const PRINTED: &str = "(function () {\n  let timer = 0;\n  document.addEventListener('click', (event) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => {\n      const saved = localStorage.getItem('draft_saved');\n      localStorage.setItem('draft_saved', saved === null ? 'once' : 'again');\n    }, 300);\n  }, false);\n})();\n";
 
 /// The typed program of `tests/suite/typed_debounce.rs`, built through the same typed-layer calls.
-fn debounce() -> Result<
-  typewright::domain::ts_module::module::TsModule,
-  typewright::error::build_error::BuildError,
-> {
+fn debounce()
+-> Result<typewright::rust::program::Program, typewright::error::build_error::BuildError> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -88,7 +87,7 @@ fn two_quick_clicks_run_the_typed_debounce_callback_once() -> Result<(), Failure
   // and the one stopped short shows the delay counts from the LAST click.
   let module = debounce()?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).js(),
+    typewright::domain::compile_native::compile_native(module.module()).js(),
     PRINTED
   );
   let click = || crate::common::round_trip::click_at("document");
@@ -96,19 +95,19 @@ fn two_quick_clicks_run_the_typed_debounce_callback_once() -> Result<(), Failure
   crate::common::round_trip::accept(vec![
     debounce_vector(
       "typed debounce: two quick clicks, then the timers run: the callback ran once",
-      &module,
+      module.module(),
       vec![click()?, advance(100), click()?, advance(1000)],
       &[("draft_saved", "once")],
     )?,
     debounce_vector(
       "typed debounce: one millisecond short of the delay after the last click, nothing has run",
-      &module,
+      module.module(),
       vec![click()?, advance(100), click()?, advance(299)],
       &[],
     )?,
     debounce_vector(
       "typed debounce: two clicks further apart than the delay each run the callback",
-      &module,
+      module.module(),
       vec![click()?, advance(300), click()?, advance(300)],
       &[("draft_saved", "again")],
     )?,

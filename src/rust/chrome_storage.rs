@@ -6,6 +6,7 @@
 //! - 2026-12-05T02:48:53Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `local` is the impl's own `LOCAL_AREA`, not a host member const, so a free `local` keeps its meaning in the environment audit.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): `storage_on_changed`, `chrome.storage.onChanged.addListener(handler)` with a handler of the changes as JSON data and the area's name, and its spelling `ON_CHANGED`, appended LAST; the module doc names it; its tests, appended LAST.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -179,7 +180,7 @@ mod tests {
         b.run(&call)
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert_eq!(
       artifact.ts(),
       "(function () {\n  chrome.storage.onChanged.addListener((changes: unknown, area: string): void => {\n    const text = JSON.stringify(changes);\n    const named = area;\n  });\n})();\n"

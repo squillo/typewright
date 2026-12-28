@@ -44,6 +44,7 @@
 //! - 2026-12-03T21:24:35Z @AI(typewright-v1 tour rebuild, on the owner's ruling "Rebuild on typed layer"): Decode before rendering the next page of results.
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the six L0 originals' pins, JavaScript checks, build-twice checks and corpus pairs are retired with the programs; the typed programs get the same three checks against the approved typed pins, appended last. `settings`, `unmute`, the README guard, the scans and every other expected value are unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -100,7 +101,7 @@ const PROTO_KEY_DISPLAY: &str = "object entry 1 has the key `__proto__`, which s
 
 /// `unmute` as a script of the given kind.
 fn unmute_of(kind: Kind) -> Built {
-  std::result::Result::Ok(typewright::examples::unmute::unmute(kind)?)
+  std::result::Result::Ok(typewright::examples::unmute::unmute(kind)?.module().clone())
 }
 
 /// `unmute` as a classic script.
@@ -564,7 +565,7 @@ fn replacements_emit_typed_tour_programs() -> Checked {
       typewright::examples::disclosure::typed_disclosure()?,
     ),
   ] {
-    crate::corpus_typed::emit_typed(name, &module)?;
+    crate::corpus_typed::emit_typed(name, module.module())?;
   }
   Ok(())
 }
@@ -578,7 +579,7 @@ fn replacements_emit_typed_tour_programs() -> Checked {
 #[test]
 fn a_typed_load_more_validates_the_body_before_reading_items() -> Checked {
   let module = typewright::examples::load_more::typed_load_more()?;
-  crate::corpus_typed::emit_typed("typed_tour_load_more", &module)?;
+  crate::corpus_typed::emit_typed("typed_tour_load_more", module.module())?;
   Ok(())
 }
 
@@ -623,7 +624,11 @@ const TYPED_SAFE_GREETING_ANNOTATIONS: &[&str] = &[];
   feature = "dom-files-storage"
 ))]
 fn built_typed_safe_greeting() -> Built {
-  typewright::examples::safe_greeting::typed_safe_greeting("O'Neil")
+  std::result::Result::Ok(
+    typewright::examples::safe_greeting::typed_safe_greeting("O'Neil")?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_safe_greeting` prints its approved TypeScript pin.
@@ -707,7 +712,11 @@ const TYPED_CONSENT_BANNER_ANNOTATIONS: &[&str] = &[": PointerEvent", ": void"];
   feature = "dom-files-storage"
 ))]
 fn built_typed_consent_banner() -> Built {
-  typewright::examples::consent_banner::typed_consent_banner()
+  std::result::Result::Ok(
+    typewright::examples::consent_banner::typed_consent_banner()?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_consent_banner` prints its approved TypeScript pin.
@@ -793,7 +802,11 @@ const TYPED_THEME_TOGGLE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": string", 
   feature = "dom-files-storage"
 ))]
 fn built_typed_theme_toggle() -> Built {
-  typewright::examples::theme_toggle::typed_theme_toggle()
+  std::result::Result::Ok(
+    typewright::examples::theme_toggle::typed_theme_toggle()?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_theme_toggle` prints its approved TypeScript pin.
@@ -882,7 +895,11 @@ const TYPED_DISCLOSURE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": void"];
   feature = "dom-files-storage"
 ))]
 fn built_typed_disclosure() -> Built {
-  typewright::examples::disclosure::typed_disclosure()
+  std::result::Result::Ok(
+    typewright::examples::disclosure::typed_disclosure()?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_disclosure` prints its approved TypeScript pin.
@@ -971,7 +988,11 @@ const TYPED_AUTOSAVE_ANNOTATIONS: &[&str] = &[": PointerEvent", ": number", ": v
   feature = "dom-files-storage"
 ))]
 fn built_typed_autosave() -> Built {
-  typewright::examples::autosave::typed_autosave()
+  std::result::Result::Ok(
+    typewright::examples::autosave::typed_autosave()?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_autosave` prints its approved TypeScript pin.
@@ -1098,7 +1119,11 @@ const TYPED_LOAD_MORE_ANNOTATIONS: &[&str] = &[
   feature = "dom-ui-events"
 ))]
 fn built_typed_load_more() -> Built {
-  typewright::examples::load_more::typed_load_more()
+  std::result::Result::Ok(
+    typewright::examples::load_more::typed_load_more()?
+      .module()
+      .clone(),
+  )
 }
 
 /// Test: `typed_load_more` prints its approved TypeScript pin.

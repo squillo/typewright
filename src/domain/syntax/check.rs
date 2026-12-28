@@ -20,6 +20,7 @@
 //!   markers the placeholder held are deleted: this file is the change that first names each crate.
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Parses `source` under the grammar `kind` selects and says whether it parsed.
 pub fn check(
@@ -124,11 +125,9 @@ mod tests {
       std::string::String::from(crate::domain::compile_native::compile_native(module).js())
     };
     let iifes = [
-      js(&crate::examples::click_handler::click_handler(CLASSIC)?),
-      js(&crate::examples::media_listeners::media_listeners()?),
-      js(&crate::examples::primary_click_gate::primary_click_gate(
-        CLASSIC,
-      )?),
+      js(crate::examples::click_handler::click_handler(CLASSIC)?.module()),
+      js(crate::examples::media_listeners::media_listeners()?.module()),
+      js(crate::examples::primary_click_gate::primary_click_gate(CLASSIC)?.module()),
     ];
     for text in &iifes {
       for kind in [CLASSIC, MODULE] {
@@ -156,9 +155,7 @@ mod tests {
     // first annotation, while its JavaScript projection is `Valid`.
     // Justification: the check judges JavaScript. A consumer that fed it TypeScript and got `Valid` would
     // believe a type annotation is executable; the type verdict is a different rung (R6).
-    let artifact = crate::domain::compile_native::compile_native(
-      &crate::examples::click_handler::click_handler(CLASSIC)?,
-    );
+    let artifact = crate::examples::click_handler::click_handler(CLASSIC)?;
     for kind in [CLASSIC, MODULE] {
       std::assert!(super::check(artifact.js(), kind).is_valid());
       let fault = fault_of(super::check(artifact.ts(), kind))?;

@@ -4,6 +4,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW.
+//! - 2026-12-24T18:01:13Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 struct Source;
 
@@ -33,7 +34,7 @@ typewright::hook_entry! {
 }
 
 fn main() {
-  let module = typewright::rust::script::Script::iife(
+  let program = typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
     |b| {
@@ -46,7 +47,7 @@ fn main() {
     },
   )
   .unwrap();
-  let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+  let js = program.js().to_owned();
   assert!(js.contains("\"https://scripts.example/v1/sdk.js\""), "{js}");
   assert!(js.contains("\"__TEST_HOOK__\""), "{js}");
   assert!(js.contains("\"onReady\""), "{js}");

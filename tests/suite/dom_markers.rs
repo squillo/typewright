@@ -11,6 +11,7 @@
 //! - 2026-11-29T19:27:07Z @AI(typewright-v1 TW-7 collections, on the owner's ruling "One tree, checked"): check canonical spellings and promise resolution.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): in `type_only_cell_elements_follow_the_checked_model_bound`, an element collection of either cell is spelled (`is_some`, where it was `None`): `DomGeneric` admits a type-only element.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The narrowing program's TypeScript projection, byte for byte.
 const NARROWED_TS: &str = r#"(function () {
@@ -58,7 +59,7 @@ fn a_generated_class_narrows_by_its_own_class_and_reads_a_hand_ancestors_member(
     },
   )?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).ts(),
+    typewright::domain::compile_native::compile_native(module.module()).ts(),
     NARROWED_TS
   );
   std::result::Result::Ok(())

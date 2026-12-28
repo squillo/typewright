@@ -23,6 +23,7 @@
 //! - 2026-12-22T04:05:54Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): in the tests, the literals give their `P | null` fields a bare `null` as `b.null().into()` (a `NullableInit`), since `Block::null` is a `TsNull` now; no expected value changes.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): docs: `set_field` takes a bare `null` for a `P | null` field; a test, appended last, of a nullable field written a bare `null`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): `Ambient`, appended last: a record is one with the reach `state_record!` writes from its fields (`__private::ambient_fields::AmbientFields`), so a record holding a decoded record is not one.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A state record of the declaration `S`.
 pub struct State<S>(std::marker::PhantomData<fn() -> S>);
@@ -72,10 +73,8 @@ impl<S: crate::__private::ambient_fields::AmbientFields> crate::rust::ambient::A
 mod tests {
   type Text = crate::rust::ts_string::TsString;
   type Number = crate::rust::ts_number::TsNumber;
-  type Built = std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >;
+  type Built =
+    std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>;
 
   crate::state_record! {
     /// A record of two fields.
@@ -116,7 +115,7 @@ mod tests {
     built: Built,
   ) -> std::result::Result<std::string::String, crate::error::build_error::BuildError> {
     built.map(|module| {
-      crate::domain::compile_native::compile_native(&module)
+      crate::domain::compile_native::compile_native(module.module())
         .ts()
         .to_owned()
     })

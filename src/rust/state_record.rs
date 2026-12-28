@@ -8,9 +8,9 @@
 //!     pub count: typewright::rust::ts_number::TsNumber,
 //!   }
 //! }
-//! let module = typewright::rust::script::Script::iife(
-//!   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-//!   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+//! let program = typewright::rust::script::Script::iife(
+//!   typewright::rust::script_kind::ScriptKind::Classic,
+//!   typewright::rust::print_style::PrintStyle::SingleQuote,
 //!   |b| {
 //!     let visit = b.state::<Visit>("visit", Visit { url: b.string("/"), count: b.number(0.0) })?;
 //!     let fields = visit.places()?;
@@ -19,7 +19,7 @@
 //!   },
 //! )?;
 //! std::assert_eq!(
-//!   typewright::domain::compile_native::compile_native(&module).ts(),
+//!   program.ts(),
 //!   "(function () {\n  const visit: { url: string; count: number } = { url: '/', count: 0 };\n  visit.count = visit.count + 1;\n})();\n"
 //! );
 //! # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
@@ -49,6 +49,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the expansion writes `StateDecl::LOCAL`, appended last in its impl, from the fields' types, so `module_export!` sees a record that holds a decoded record.
 //! - 2026-12-22T04:04:22Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the documentation says how a `P | null` field is given a value or a bare `null` (`into()`, a `NullableInit`); the macro is unchanged.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "Carry via macros (Recommended)"): the expansion also implements `__private::ambient_fields::AmbientFields`, appended last, with the reach of the fields' types joined, over `for<'__a> (A, (B, ())): AmbientList<Reach = __R>`, the list written by the internal rule `@reach`, appended last; the documentation says so.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Writes a state record's struct, its `StateDecl` implementation, the trait's seal and the record's reach carrier;
 /// see the module documentation.

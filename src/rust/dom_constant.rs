@@ -19,6 +19,7 @@
 //! - 2026-11-24T16:05:04Z @AI(typewright-v1 TW-7 (c) constants, on the owner's ruling "Read by name"): NEW.
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads, on the owner's ruling "Reserve read class names"): `class_constant`'s class read holds its owner's name; the test that the script's own declaration of it, before or after, is refused, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The constant `name` of the DOM type `O`.
 pub struct DomConstant<O: crate::rust::ty::Ty> {
@@ -97,7 +98,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const at = Event.AT_TARGET;\n  const same = 2 === Event.AT_TARGET;\n})();\n"
     );
     std::result::Result::Ok(())
@@ -126,7 +127,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const doc = document;\n  const first = doc.FLOAT_MAT2x3;\n  const second = doc.FLOAT_MAT2x3;\n})();\n"
     );
     std::result::Result::Ok(())

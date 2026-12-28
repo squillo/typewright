@@ -13,6 +13,7 @@
 //! - 2026-12-05T04:10:10Z @AI(typewright-v1 15-r3-elements, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for element insertion): NEW.
 //! - 2026-12-05T14:54:13Z @AI(typewright-v1 17-r3-tag, on the owner's ruling "Typed content model (Recommended)" and the consumer's request for a found section parent): the parent is any `ParentModel`: a `ContentModel` marker, or a `Tagged` element of a `FlowTag`.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, R, At>
@@ -138,7 +139,7 @@ mod tests {
       std::result::Result::Ok(module) => module,
       std::result::Result::Err(error) => std::panic!("{error:?}"),
     };
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert!(
       artifact.js().contains(
         "  typewright$range9.insertBefore(typewright$range10, null);\n  const second = document.createElement(\"span\");\n  const typewright$range12 = row;\n  const typewright$range13 = second;\n  const typewright$range14 = first;\n  if (typewright$range14.parentNode === typewright$range12) {\n    typewright$range12.insertBefore(typewright$range13, typewright$range14);\n  }\n"

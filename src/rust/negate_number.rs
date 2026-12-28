@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): NEW. `negate`, so a queue keeps its last `cap` elements with `queue.slice(-cap)`.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber> {
   /// `-self`: the number with its sign flipped. `-0` is a number of its own that every comparison takes for `0`.
@@ -34,7 +35,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const cap = 2;\n  const low = -cap;\n  const both = -(cap + 1);\n})();\n"
     );
     std::result::Result::Ok(())

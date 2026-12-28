@@ -9,6 +9,7 @@
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): `slice`, appended last: `items.slice(start)` and `items.slice(start, end)`, a new array of the same element type.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `combinator_receiver` is infallible: an element that widens holds a literal type, so the array is spelled and the assertion is never refused (its `Unannotatable` arm is gone, and the callers drop their `?`); its test keeps the reads and the readonly assertion, without the unspelled probe.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `combinator_receiver` asserts the array's own `spelling`, so it propagates the spelling's refusal (`?`, as its callers do again) in place of reading `ts_type` through `Spelling::plain_type`, which is gone; its test reads the spelling.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// An array whose elements all have the same type. Only the two array markers implement it.
 pub trait ArrayOf: crate::rust::ty::Ty {
@@ -358,7 +359,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const page = 2;\n  const listed = [1, 2, 3].includes(page);\n  const pages = [1, 2, 3];\n  const held = pages.includes(page);\n  const check = (xs: readonly number[]): void => {\n    const has = xs.includes(page);\n  };\n})();\n"
     );
     std::result::Result::Ok(())
@@ -436,7 +437,7 @@ mod tests {
         std::result::Result::Ok(())
       },
     )?;
-    let ts = crate::domain::compile_native::compile_native(&module)
+    let ts = crate::domain::compile_native::compile_native(module.module())
       .ts()
       .to_owned();
     std::assert!(

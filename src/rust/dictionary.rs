@@ -12,6 +12,7 @@
 //! - 2026-11-23T06:51:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): NEW.
 //! - 2026-11-29T17:34:37Z @AI(typewright-v1 FD, on the owner's ruling "as D at construction (Recommended)"): carry the generated lib type on the checked object.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A value of the dictionary `D` being built: the members set so far, by their place in `D`'s declaration order.
 pub struct Dictionary<'s, D: crate::rust::ty::Ty> {
@@ -110,7 +111,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).js(),
+      crate::domain::compile_native::compile_native(module.module()).js(),
       "(function () {\n  const x = 2;\n  const replaced = { a: 1, c: 3 };\n  const kept = { b: x };\n})();\n"
     );
     std::result::Result::Ok(())

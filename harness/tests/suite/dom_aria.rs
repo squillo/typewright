@@ -17,6 +17,7 @@
 //! - 2026-12-01T01:50:51Z @AI(typewright-v1 G4 ARIA state, on the owner's ruling "Generated ARIA properties (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T04:06:38Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the typed program removes `aria-pressed` with `inner.null()`, a bare `null` (`TsNull`), as `tests/suite/typed_aria.rs` now does; it prints the same JavaScript, and no expected value changes.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = crate::common::Failure;
 type Expr = crate::common::Expr;
@@ -293,10 +294,8 @@ fn the_aria_accessors_are_prototype_accessors_that_refuse_a_receiver_that_is_not
 }
 
 /// The typed program of `tests/suite/typed_aria.rs`, built through the same typed-layer calls.
-fn aria_state() -> Result<
-  typewright::domain::ts_module::module::TsModule,
-  typewright::error::build_error::BuildError,
-> {
+fn aria_state()
+-> Result<typewright::rust::program::Program, typewright::error::build_error::BuildError> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -392,7 +391,7 @@ fn the_typed_aria_program_leaves_the_attributes_it_wrote_and_a_page_without_a_bu
   // `null` must remove it; the shipped values make every write observable, since a lost write would leave one.
   let module = aria_state()?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).js(),
+    typewright::domain::compile_native::compile_native(module.module()).js(),
     PRINTED
   );
   let pressed_false = [("aria-pressed", "false")];
@@ -400,7 +399,7 @@ fn the_typed_aria_program_leaves_the_attributes_it_wrote_and_a_page_without_a_bu
   crate::common::round_trip::accept(vec![
     toggle_vector(
       "typed aria: the button's pressed state is written, read back and removed; expanded is false",
-      &module,
+      module.module(),
       "button",
       &shipped,
       [
@@ -413,7 +412,7 @@ fn the_typed_aria_program_leaves_the_attributes_it_wrote_and_a_page_without_a_bu
     )?,
     toggle_vector(
       "typed aria: a page without a button is left as it shipped",
-      &module,
+      module.module(),
       "div",
       &pressed_false,
       [

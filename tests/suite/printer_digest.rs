@@ -66,6 +66,7 @@
 //! - 2026-12-10T02:55:40Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a hand pin for `(ty qualified NAME NAME+)`, appended last.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): a hand pin for `(ty import STR NAME)`, appended last.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a hand pin for `(ty typeof NAME)`, appended last.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -155,7 +156,7 @@ fn a_run_time_key_digests_as_its_expression() -> Result<(), Failure> {
       std::result::Result::Ok(())
     },
   )?;
-  let digest = crate::corpus::digest::digest(&module, false);
+  let digest = crate::corpus::digest::digest(module.module(), false);
   std::assert!(
     digest.contains("(index (name items) (name index))"),
     "{digest}"

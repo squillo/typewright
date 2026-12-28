@@ -26,9 +26,10 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-12T18:24:57Z @AI(typewright-v1 0.2.0 Phase B, on the owner's ruling "Contracts only (Recommended)"): `LISTENERS_TS` re-cut from the new printed output, as the ruling permits: the `ended` listener narrows the page's hook to the declared contract `MediaHook` inside a `try` and calls `hook.done(event)`, and `DONE` is gone; the erasure test also erases the namespace assertion; `an_untyped_call_prints_exactly_its_arguments_in_order` removed with the untyped call (its retirement is pinned by `tests/ui/typed/`).
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): `LISTENERS_TS` re-cut again, as the ruling permits: no `try`; the hook is bound by the non-throwing check (`null` on a mismatch), the listener returns on `null`, and `hook.done(event)` follows.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Built = std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 >;
 
@@ -84,7 +85,7 @@ fn the_two_listeners_print_their_pinned_typescript()
   // Test: the module built only through the typed API prints the pinned TypeScript.
   // Justification: every new narrowing form and member must print exactly the text TypeScript narrows
   // on, byte for byte; the typed layer is a facade over the one printer.
-  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
+  let artifact = typewright::domain::compile_native::compile_native(listeners()?.module());
   std::assert_eq!(artifact.ts(), LISTENERS_TS);
   std::result::Result::Ok(())
 }
@@ -95,7 +96,7 @@ fn the_javascript_is_the_typescript_minus_its_annotations()
   // Test: erasing the listener parameter annotations, the `void` returns and the hook namespace's assertion gives
   // exactly the JavaScript projection.
   // Justification: the erasure invariant (typewright-v1 plan M1B), on a program with every new node.
-  let artifact = typewright::domain::compile_native::compile_native(&listeners()?);
+  let artifact = typewright::domain::compile_native::compile_native(listeners()?.module());
   let erased = artifact
     .ts()
     .replace("(event: Event): void =>", "(event) =>")
@@ -158,8 +159,8 @@ fn the_listeners_are_emitted_as_a_corpus_pair_with_the_generators_own_bytes()
   // Justification: the independent verifiers read these files and nothing else; a pair that differed
   // from the generator's output would verify something the generator never printed.
   let module = listeners()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("listeners", &module)?;
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("listeners", module.module())?;
   std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
   std::result::Result::Ok(())

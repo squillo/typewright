@@ -35,6 +35,7 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardFn`, `Block::define` and `forward/` (`define`, `function_of`, `runs_no_code`) removed; `Block::forward` takes the body in the same call: its closure gets a `Gap` and the handle and returns the body, a `Lambda`, so a function never defined (`ForwardUndefined`), a body that is no arrow (`ForwardBody`) and code run before the body exists (`ForwardRunsEarly`) do not compile (tests/ui/typed/forward_*); and since a function declared in a nested block is block-scoped and called only after its declaration, `forward` is any block's, so `ForwardNotTopLevel` has nothing left to refuse; the module is private; the tests build through the closure; the refusal tests of the first three are ui pins now, the fourth's a test that a nested forward prints in its block.
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): the module docs say why a forward in a nested block is safe in a sloppy classic script; a test, appended last, that a read of it after its block is `OutOfScope`.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the doc no longer says the `FnN` markers have no spelling: they are spelled `(a: A, …) => R`; a declaration needs no annotation of that type, which a `let` would. No code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -55,9 +56,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///   typewright::rust::ts_number::TsNumber,
   ///   typewright::rust::ts_number::TsNumber,
   /// >;
-  /// let module = typewright::rust::script::Script::iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |b| {
   ///     let down = b.forward::<Count, _>("down", |gap, down| {
   ///       gap.arrow1("depth", |b, depth| {
@@ -70,9 +71,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///     std::result::Result::Ok(())
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
   /// std::assert_eq!(
-  ///   artifact.ts(),
+  ///   program.ts(),
   ///   "(function () {\n  function down(depth: number): number {\n    return depth === 0 ? 0 : down(depth + -1);\n  }\n  const landed = down(3);\n})();\n"
   /// );
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
@@ -117,10 +117,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
 mod tests {
   type Number = crate::rust::ts_number::TsNumber;
   type Count = crate::rust::fn1::Fn1<Number, Number>;
-  type Built = std::result::Result<
-    crate::domain::ts_module::module::TsModule,
-    crate::error::build_error::BuildError,
-  >;
+  type Built =
+    std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>;
 
   /// A page script built by `build`.
   fn script<F>(build: F) -> Built
@@ -146,7 +144,7 @@ mod tests {
     built: Built,
   ) -> std::result::Result<std::string::String, crate::error::build_error::BuildError> {
     built.map(|module| {
-      crate::domain::compile_native::compile_native(&module)
+      crate::domain::compile_native::compile_native(module.module())
         .ts()
         .to_owned()
     })

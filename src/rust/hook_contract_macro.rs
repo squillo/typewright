@@ -3,6 +3,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Declares a hook contract: the consumer's own type implements `HookContract` with the global a harness may set to
 /// an object. The macro also implements the trait's seal, and adds a `const` item that checks the global, so a
@@ -18,12 +19,12 @@
 ///     const GLOBAL = "__TEST_HOOK__";
 ///   }
 /// }
-/// let module = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::DoubleQuote,
+/// let program = typewright::rust::script::Script::iife(
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::DoubleQuote,
 ///   |block| block.export_hooks::<TestHook, _>(|_| std::result::Result::Ok(())),
 /// )?;
-/// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+/// let js = program.js().to_owned();
 /// std::assert!(js.contains("\"__TEST_HOOK__\""));
 /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
 /// ```

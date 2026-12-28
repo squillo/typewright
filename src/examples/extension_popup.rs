@@ -25,6 +25,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `hook_exports`'s five `set` calls take no `?`: `HookWrites::set` cannot fail now that `hook_entry!` checks each name at `cargo check`. No printed byte changes.
 //! - 2026-12-22T02:22:19Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every foreign global names its place, `InPage`, in its type, and `tell` takes a page global; the constructors take a name alone (census mechanism D). Printed output unchanged.
 //! - 2026-12-22T04:06:13Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the popup's `bare` row passes `t.body().null()`, a bare `null` (`TsNull`), to `call3`, which takes one where its parameter is `string | null`; the printed popup is unchanged.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The shim's path inside the extension package.
 pub struct ShimFile;
@@ -36,8 +37,8 @@ impl crate::domain::ts_module::static_path::StaticPath for ShimFile {
 /// The program, as a classic script.
 ///
 /// ```
-/// let module = typewright::examples::extension_popup::program()?;
-/// let js = typewright::domain::compile_native::compile_native(&module).js().to_owned();
+/// let program = typewright::examples::extension_popup::program()?;
+/// let js = program.js().to_owned();
 /// std::assert!(js.contains("} catch {"));
 /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
 /// ```
@@ -45,10 +46,8 @@ impl crate::domain::ts_module::static_path::StaticPath for ShimFile {
 /// # Errors
 ///
 /// None in practice: every name is fixed.
-pub fn program() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn program()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   let report = crate::rust::foreign_global::ForeignGlobal::<
@@ -208,10 +207,8 @@ pub fn program() -> std::result::Result<
 ///
 /// A builder's refusal; none is expected.
 #[cfg(feature = "dom-html")]
-pub fn site_rows() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn site_rows()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -269,10 +266,8 @@ pub fn site_rows() -> std::result::Result<
 /// # Errors
 ///
 /// A builder's refusal; none is expected.
-pub fn module_calls() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn module_calls()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   type Contract = crate::examples::popup_module::PopupModule;
@@ -385,10 +380,8 @@ pub fn module_calls() -> std::result::Result<
 ///
 /// A builder's refusal; none is expected.
 #[cfg(feature = "dom-html")]
-pub fn site_rows_in_section() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn site_rows_in_section()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   crate::rust::script::Script::iife(
     crate::domain::artifact::script_kind::ScriptKind::Classic,
     crate::domain::ts_module::print_style::PrintStyle::DoubleQuote,
@@ -442,10 +435,8 @@ pub fn site_rows_in_section() -> std::result::Result<
 /// # Errors
 ///
 /// A builder's refusal; none is expected.
-pub fn hook_exports() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn hook_exports()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   let report = crate::rust::foreign_global::ForeignGlobal::<
@@ -502,10 +493,8 @@ pub fn hook_exports() -> std::result::Result<
 /// # Errors
 ///
 /// A builder's refusal; none is expected.
-pub fn site_key() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn site_key()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   let report = crate::rust::foreign_global::ForeignGlobal::<
@@ -540,10 +529,8 @@ pub fn site_key() -> std::result::Result<
 ///
 /// A builder's refusal; none is expected.
 #[cfg(feature = "dom-html")]
-pub fn toggle_listener() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn toggle_listener()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   let report = crate::rust::foreign_global::ForeignGlobal::<
@@ -598,10 +585,8 @@ pub fn toggle_listener() -> std::result::Result<
 ///
 /// A builder's refusal; none is expected.
 #[cfg(feature = "dom-core")]
-pub fn verb_dispatch() -> std::result::Result<
-  crate::domain::ts_module::module::TsModule,
-  crate::error::build_error::BuildError,
-> {
+pub fn verb_dispatch()
+-> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError> {
   type Text = crate::rust::ts_string::TsString;
   type Void = crate::rust::ts_void::TsVoid;
   type Verb = crate::rust::literal::Literal<crate::examples::verb::Verb>;

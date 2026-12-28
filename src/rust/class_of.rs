@@ -17,6 +17,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): spelled `typeof C` from `C`'s `InstanceClass::interface`, which every class gives, in place of a match on its class read whose other arm answered `None`.
 //! - 2026-12-23T02:52:29Z @AI(typewright-v1 0.2.0 Phase C C merged onto D, on the owner's rulings "Spell all (Recommended)" and "Yes, all of Phase C (Recommended)"): `a_constant_of_a_foreign_class_holds_its_name` declares its page global as D's `ForeignGlobal::<T, InPage>::value(name)`; no assertion changes.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its class's instance type is, with that type's reach, since the audit reads a class query of a name as it reads the name.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The class of `C`.
 #[derive(Debug)]
@@ -85,7 +86,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const signal = AbortSignal.timeout(5000);\n  const Signals = AbortSignal;\n  const again = Signals.timeout(5000);\n})();\n"
     );
     std::result::Result::Ok(())
@@ -118,7 +119,7 @@ mod tests {
       },
     )?;
     std::assert_eq!(
-      crate::domain::compile_native::compile_native(&module).ts(),
+      crate::domain::compile_native::compile_native(module.module()).ts(),
       "(function () {\n  const classes: Map< string, typeof AbortSignal> = new Map();\n})();\n"
     );
     crate::rust::script::Script::iife(

@@ -13,6 +13,7 @@
 //! Revision History
 //! - 2026-12-01T18:44:44Z @AI(typewright-v1 tour gap G9, on the owner's rulings "Typed list recursion (Recommended)" and "Arm ends the step (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = crate::common::Failure;
 type Stmt = crate::common::Stmt;
@@ -21,10 +22,8 @@ type Stmt = crate::common::Stmt;
 const PRINTED: &str = "(function () {\n  const buttons = document.getElementsByName('choice');\n  for (const button of buttons) {\n    if (button.hasAttribute('disabled')) {\n      continue;\n    }\n    button.addEventListener('click', (event) => {\n      button.ariaPressed = 'true';\n    }, false);\n    if (button.hasAttribute('data-last')) {\n      break;\n    }\n  }\n})();\n";
 
 /// The typed program of `tests/suite/typed_walk.rs`, built through the same typed-layer calls.
-fn walk_buttons() -> Result<
-  typewright::domain::ts_module::module::TsModule,
-  typewright::error::build_error::BuildError,
-> {
+fn walk_buttons()
+-> Result<typewright::rust::program::Program, typewright::error::build_error::BuildError> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -115,7 +114,7 @@ fn the_typed_walk_presses_the_buttons_it_reached_and_skipped_none_it_should_not(
   // whether the walk reached it.
   let module = walk_buttons()?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).js(),
+    typewright::domain::compile_native::compile_native(module.module()).js(),
     PRINTED
   );
   let pressed = || serde_json::json!("true");
@@ -126,7 +125,7 @@ fn the_typed_walk_presses_the_buttons_it_reached_and_skipped_none_it_should_not(
   crate::common::round_trip::accept(vec![
     walk_vector(
       "typed walk: the disabled button is skipped and the walk ends at the marked one",
-      &module,
+      module.module(),
       &[
         ("plain", choice),
         ("off", off),
@@ -144,13 +143,13 @@ fn the_typed_walk_presses_the_buttons_it_reached_and_skipped_none_it_should_not(
     )?,
     walk_vector(
       "typed walk: a marked first button ends the walk after its own listener",
-      &module,
+      module.module(),
       &[("first", last), ("second", choice)],
       &[pressed(), serde_json::Value::Null],
     )?,
     walk_vector(
       "typed walk: a page with no button of the name is left alone",
-      &module,
+      module.module(),
       &[("other", other)],
       &[serde_json::Value::Null],
     )?,

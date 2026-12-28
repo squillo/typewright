@@ -5,6 +5,7 @@
 //!
 //! Revision History
 //! - 2026-12-10T13:54:44Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 #[path = "../fixtures/state_session.rs"]
 mod state_session;
@@ -29,10 +30,11 @@ fn a_state_record_prints_its_object_type_its_literal_and_its_writes_in_place_and
   // interface must be declared where the record names it, or TypeScript would not find `Page`; the oracle and the
   // pinned TypeScript compiler check the written pair independently.
   let module = state_session::program()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), PRINTED_TS);
   std::assert_eq!(artifact.js(), PRINTED_JS);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_state_session", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_state_session", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::result::Result::Ok(())

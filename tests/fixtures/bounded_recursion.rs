@@ -12,6 +12,7 @@
 //! - 2026-12-10T14:05:45Z @AI(typewright-v1 G22 for the STC content script, on the owner's ruling "Bounded recursion"): NEW.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): each function built through `Block::forward`, its closure returning the body the gap built; the same program, byte for byte.
 //! - 2026-12-22T04:15:44Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): the cursor's `ParentNode | null` field is given `into()` of its value, a `NullableInit`, which a state record's `P | null` field holds now so that it can also take a bare `null`; the program builds the same bytes.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 typewright::state_record! {
   /// Where the counted walk is, and how many hops it made.
@@ -22,7 +23,7 @@ typewright::state_record! {
 }
 
 pub fn program() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   type Number = typewright::rust::ts_number::TsNumber;

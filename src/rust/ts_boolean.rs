@@ -18,6 +18,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling` in place of `ts_type`.
 //! - 2026-12-22T04:03:20Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `choose`'s alternate is a `&dyn Given<'s, T>`, a `T` or, where `T` is `P | null`, a bare `null`; its consequent stays an exact `&Ex<'s, T>`, which supplies the type, so two bare nulls never make a `P | null`. No printed byte changes; a test of `flag ? name : null`, appended LAST in the tests.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: its reach is `Everywhere`, since it names no DOM interface that lib.webworker.d.ts lacks, so a foreign global of it can be declared for every place.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// TypeScript's `boolean`.
 #[derive(Debug)]
@@ -132,7 +133,7 @@ mod tests {
       build,
     )?;
     std::result::Result::Ok(
-      crate::domain::compile_native::compile_native(&module)
+      crate::domain::compile_native::compile_native(module.module())
         .js()
         .to_string(),
     )

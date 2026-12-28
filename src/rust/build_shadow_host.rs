@@ -12,6 +12,7 @@
 //!
 //! Revision History
 //! - 2026-12-27T23:11:26Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): NEW.
+//! - 2026-12-28T01:56:47Z @AI(typewright-v1 0.2.0 Phase D door, rebased onto the overlay shadow host, on the owner's ruling "Opaque output (Recommended)"): `Script::iife` and `Script::content_script_iife` give a `Program`, so the tests compile `module.module()`.
 
 impl<'s, R: crate::rust::ty::Ty, At: crate::rust::has::Has<crate::rust::dom::Dom>>
   crate::rust::block::Block<'s, '_, R, At>
@@ -104,7 +105,7 @@ mod tests {
       crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
       body,
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::result::Result::Ok((artifact.ts().to_owned(), artifact.js().to_owned()))
   }
 

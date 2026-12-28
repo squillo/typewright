@@ -13,9 +13,9 @@
 //! Revision History
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-22T02:29:02Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InContentScript`, in its type, as `tell`'s parameter does, and `function2` takes a name alone. No expected value changes (census mechanism D).
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = crate::common::Failure;
-type Module = typewright::domain::ts_module::module::TsModule;
 
 /// The keys the program reports under, in the order it reports them.
 const KEYS: [&str; 6] = [
@@ -60,7 +60,10 @@ fn content_text(
   text: &str,
   separator: &str,
   prefix: &str,
-) -> std::result::Result<Module, typewright::error::build_error::BuildError> {
+) -> std::result::Result<
+  typewright::rust::program::Program,
+  typewright::error::build_error::BuildError,
+> {
   let report = typewright::rust::foreign_global::ForeignGlobal::<
     typewright::rust::fn2::Fn2<
       typewright::rust::ts_string::TsString,
@@ -104,7 +107,7 @@ fn reports(text: &str, separator: &str, prefix: &str) -> std::result::Result<[St
     ),
   );
   let mut body = std::vec![crate::common::set_global("report", report)?];
-  body.extend(program.body().iter().cloned());
+  body.extend(program.module().body().iter().cloned());
   let values = crate::common::values(body, &KEYS)?;
   let mut texts: [String; 6] = std::default::Default::default();
   for (slot, value) in texts.iter_mut().zip(values) {
@@ -124,7 +127,7 @@ fn the_text_program_prints_the_javascript_the_root_crate_pins() -> std::result::
   // the TypeScript compiler check, not a lookalike.
   let module = content_text(" Hello,  world\n", ",", "Hello")?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&module).js(),
+    typewright::domain::compile_native::compile_native(module.module()).js(),
     PRINTED
   );
   std::result::Result::Ok(())

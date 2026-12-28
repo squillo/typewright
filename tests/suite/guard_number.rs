@@ -5,6 +5,7 @@
 //! - 2026-12-03T21:27:02Z @AI(typewright-v1 G7, on the owner's ruling "typewright$ prefix (Recommended)"): Reserve the helper namespace for generated bindings.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T04:07:10Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's rulings "Where T | null wanted (Recommended)" and "Yes, re-cut as a pin (Recommended)"): `an_array_refuses_only_when_every_element_is_bare_null` is `an_array_of_a_nullable_takes_a_bare_null_after_its_first_element`: `Block::null` is a `TsNull`, so the two all-null arrays it refused at run time (`AllNullArray`, gone) and the array led by a bare `null` it built no longer compile, and are pinned by `tests/ui/typed/array_of_bare_nulls.rs` and `array_led_by_a_bare_null.rs`; the test builds `[element, null]` and checks what it prints instead.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 #[test]
 fn guarded_numbers_keep_zero_and_refuse_blank_or_nan() -> Result<(), Box<dyn std::error::Error>> {
@@ -20,7 +21,7 @@ fn guarded_numbers_keep_zero_and_refuse_blank_or_nan() -> Result<(), Box<dyn std
       Ok(())
     },
   )?;
-  let (ts, _) = crate::corpus_typed::emit_typed("typed_guard_number", &module)?;
+  let (ts, _) = crate::corpus_typed::emit_typed("typed_guard_number", module.module())?;
   let ts = std::fs::read_to_string(ts)?;
   std::assert!(
     ts.contains("const typewright$number1 = Number(text);"),
@@ -56,7 +57,7 @@ fn an_array_of_a_nullable_takes_a_bare_null_after_its_first_element()
       Ok(())
     },
   )?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   assert_eq!(
     artifact.ts(),
     "(function () {\n  const found = [document.querySelector('div'), null];\n})();\n"

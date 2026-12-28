@@ -18,6 +18,7 @@
 //! Revision History
 //! - 2026-12-09T03:27:05Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
 //! - 2026-12-22T03:42:34Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): the bindings are an argument, `shared`, so the decode is valid in every script and `TsRsError::NoBindings`, its refusal in a script without them, is gone; the module doc says where each script declares the types it takes, and a doctest shows a worker's aliases.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::unknown::Unknown>> {
   /// The payload decoded as `R` by the decoder of its serde trace, with `R` and every type it reaches taken from
@@ -29,9 +30,9 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::unkn
   ///   "./bindings",
   ///   ts_rs::Config::new().with_large_int("number"),
   /// )?;
-  /// let module = typewright::rust::script::Script::worker_iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::worker_iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |b| {
   ///     let body = b.reject::<typewright::rust::unknown::Unknown, _>(&b.string("offline"))?;
   ///     let page =
@@ -39,11 +40,10 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::promise::Promise<crate::rust::unkn
   ///     b.run(&page)
   ///   },
   /// )?;
-  /// let artifact = typewright::domain::compile_native::compile_native(&module);
-  /// std::assert!(artifact.ts().starts_with(
+  /// std::assert!(program.ts().starts_with(
   ///   "(function () {\n  type SharedItem = import('./bindings/SharedItem').SharedItem;\n  type SharedPage = import('./bindings/SharedPage').SharedPage;\n"
   /// ));
-  /// std::assert!(!artifact.js().contains("import"));
+  /// std::assert!(!program.js().contains("import"));
   /// # std::result::Result::Ok::<(), typewright::error::build_error::BuildError>(())
   /// ```
   pub fn then_decode_shared<R: crate::rust::serde_trace::schema::Schema + ts_rs::TS>(

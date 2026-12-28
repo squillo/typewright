@@ -5,6 +5,7 @@
 //! - 2026-12-12T23:18:25Z @AI(typewright-v1 0.2.0 Phase B, on the owner's rulings "Contracts only (Recommended)" and "Non-throwing narrow (Recommended)"): NEW. The non-throwing door: the same run-time check as `narrow` (`contract_mismatch`), and `null` in place of the throw, so no `try` is needed around it and nothing a call through it throws is swallowed.
 //! - 2026-12-14T15:03:51Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the example declares its contract and export with `module_contract!` and `module_export!`, the only implementations of the now sealed traits; the printed program it pins is unchanged.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `narrow_or_null` annotates from `Namespace`'s spelling through `Block::annotation`, so a contract the macros declare is never refused as `Unannotatable`; only a bypassed seal's backstop refuses; the errors say so.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   /// `const t = self;`, then `const name = typeof t !== "object" || t === null || typeof Reflect.get(t, "name") !==
@@ -31,9 +32,9 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   ///   }
   /// }
   ///
-  /// let module = typewright::rust::script::Script::iife(
-  ///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  ///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+  /// let program = typewright::rust::script::Script::iife(
+  ///   typewright::rust::script_kind::ScriptKind::Classic,
+  ///   typewright::rust::print_style::PrintStyle::SingleQuote,
   ///   |b| {
   ///     let global = b.global_this();
   ///     let key = b.string("page");
@@ -44,7 +45,7 @@ impl<'s> crate::rust::ex::Ex<'s, crate::rust::unknown::Unknown> {
   ///   },
   /// )?;
   /// std::assert_eq!(
-  ///   typewright::domain::compile_native::compile_native(&module).ts(),
+  ///   program.ts(),
   ///   "(function () {\n  const typewright$held0 = Reflect.get(globalThis, 'page');\n  const page = typeof \
   ///    typewright$held0 !== 'object' || typewright$held0 === null || typeof Reflect.get(typewright$held0, 'ready') \
   ///    !== 'function' ? null : (typewright$held0 as { ready: () => void });\n  if (page === null) {\n    return;\n  \

@@ -38,6 +38,7 @@
 //! Revision History
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW.
 //! - 2026-12-22T02:29:10Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): `report` names its place, `InContentScript`, in its return type, as `tell`'s parameter does, and `function2` takes a name alone. No expected value changes (census mechanism D).
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The consumer's `report(key, text)`, declared for a content script.
 fn report() -> std::result::Result<
@@ -85,7 +86,7 @@ fn content_text(
   separator: &str,
   prefix: &str,
 ) -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   let report = report()?;
@@ -112,7 +113,7 @@ fn content_text(
 /// The storage program: a listener on `chrome.storage.onChanged` that reports the changes as JSON text and the
 /// area's name.
 fn storage_changes() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   let report = report()?;
@@ -146,7 +147,7 @@ fn the_text_program_prints_each_string_operation_and_is_emitted_for_the_oracle()
   // the library's own patterns; the oracle reads the written pair, regular-expression literals included, against the
   // model's digest, and the pinned TypeScript compiler checks the TypeScript with a stand-in `chrome`.
   let module = content_text(" Hello,  world\n", ",", "Hello")?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   let body = "(function () {\n  const text = ' Hello,  world\\n';\n  const separator = ',';\n  report('trimmed', text.trim());\n  report('opens', String(text.startsWith('Hello')));\n  report('parts', JSON.stringify(text.split(separator)));\n  report('collapsed', text.replace(/\\s+/g, ' '));\n  report('stripped', text.replace(/\\s+/g, ''));\n  report('words', JSON.stringify(text.trim().split(/\\s+/)));\n})();\n";
   let declared = "declare var report: (a: string, b: string) => void;\n";
   std::assert_eq!(artifact.ts(), std::format!("{declared}{body}"));
@@ -160,7 +161,8 @@ fn the_text_program_prints_each_string_operation_and_is_emitted_for_the_oracle()
         .replace("const separator =", "const separator: string =")
     )
   );
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_content_text", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_content_text", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::assert_eq!(
@@ -181,7 +183,7 @@ fn the_storage_program_prints_the_on_changed_listener_and_is_emitted_for_the_ora
   // the changes must stay `unknown` until the program narrows them; the oracle reads the written pair against the
   // model's digest.
   let module = storage_changes()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(
     artifact.ts(),
     "declare var report: (a: string, b: string) => void;\n(function () {\n  chrome.storage.onChanged.addListener((changes: unknown, area: string): void => {\n    report('changes', JSON.stringify(changes));\n    report('area', area);\n  });\n})();\n"
@@ -190,7 +192,8 @@ fn the_storage_program_prints_the_on_changed_listener_and_is_emitted_for_the_ora
     artifact.js(),
     "(function () {\n  chrome.storage.onChanged.addListener((changes, area) => {\n    report('changes', JSON.stringify(changes));\n    report('area', area);\n  });\n})();\n"
   );
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_storage_changes", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_storage_changes", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::result::Result::Ok(())

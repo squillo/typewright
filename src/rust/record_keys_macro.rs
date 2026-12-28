@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-14T15:00:01Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): NEW.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Declares a keyed record's key set: an enum of the consumer's, one variant per key, each given the name the record
 /// prints for it. The macro derives `Clone` and `Copy` for the enum, implements `RecordKeys` and its seal, and adds
@@ -23,9 +24,9 @@
 ///     B = "b",
 ///   }
 /// }
-/// let module = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+/// let program = typewright::rust::script::Script::iife(
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::SingleQuote,
 ///   |b| {
 ///     let one = b.number(1.0);
 ///     let two = b.number(2.0);
@@ -38,7 +39,7 @@
 ///   },
 /// )?;
 /// std::assert_eq!(
-///   typewright::domain::compile_native::compile_native(&module).js(),
+///   program.js(),
 ///   "(function () {\n  const scores = { a: 1, b: 2 };\n  const copy = scores['b'];\n})();\n"
 /// );
 /// # std::result::Result::<(), typewright::error::build_error::BuildError>::Ok(())
@@ -65,8 +66,8 @@
 ///   }
 /// }
 /// let _ = typewright::rust::script::Script::iife(
-///   typewright::domain::artifact::script_kind::ScriptKind::Classic,
-///   typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+///   typewright::rust::script_kind::ScriptKind::Classic,
+///   typewright::rust::print_style::PrintStyle::SingleQuote,
 ///   |b| {
 ///     let one = b.number(1.0);
 ///     b.keyed_record("scores", |key: Score| match key {

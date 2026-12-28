@@ -30,6 +30,7 @@
 //! - 2026-12-01T19:29:51Z @AI(typewright-v1 tour gaps G5 and G6, on the owner's rulings "Arrow-only, sealed id (Recommended)" and "Sealed timer cell (Recommended)"): NEW.
 //! - 2026-12-03T20:29:30Z @AI(typewright-v1 G5/G6, on the owner's ruling "Sealed timer cell (Recommended)"): Integrate the typed timer door and cell on the current scoped builder.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The TypeScript projection of the program.
 const PRINTED_TS: &str = "(function () {\n  let timer: number = 0;\n  document.addEventListener('click', (event: MouseEvent): void => {\n    clearTimeout(timer);\n    timer = setTimeout((): void => {\n      const saved = localStorage.getItem('draft_saved');\n      localStorage.setItem('draft_saved', saved === null ? 'once' : 'again');\n    }, 300);\n  }, false);\n})();\n";
@@ -43,7 +44,7 @@ const AUDITED: &str = "(function () {\n  let timer: number = 0;\n  document.addE
 /// The program: a timer cell `timer`; a click listener on the document that restarts it with a 300 ms callback; the
 /// callback writes `'once'` under `draft_saved` when the key is absent and `'again'` when it is present.
 fn debounce() -> std::result::Result<
-  typewright::domain::ts_module::module::TsModule,
+  typewright::rust::program::Program,
   typewright::error::build_error::BuildError,
 > {
   typewright::rust::script::Script::iife(
@@ -92,11 +93,12 @@ fn a_debounce_restarts_its_timer_cell_on_each_click_and_is_emitted_for_the_oracl
   // `number`, the restart must clear the pending timeout before it keeps the new id, and the callback must print as a
   // typed void arrow; the oracle and the pinned TypeScript compiler check the written pair independently.
   let module = debounce()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert_eq!(artifact.ts(), PRINTED_TS);
   std::assert_eq!(artifact.js(), PRINTED_JS);
   std::assert_eq!(artifact.audit_ts(), AUDITED);
-  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_debounce", &module)?;
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_debounce", module.module())?;
   std::assert_eq!(std::fs::read_to_string(&typescript)?, artifact.ts());
   std::assert_eq!(std::fs::read_to_string(&javascript)?, artifact.js());
   std::assert_eq!(

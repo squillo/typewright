@@ -7,6 +7,7 @@
 //!
 //! Revision History
 //! - 2026-12-09T03:32:09Z @AI(typewright-v1 ts-rs integration, on the owner's ruling "Build option A (Recommended)"): NEW.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// The error a vector fails with.
 type Failure = crate::common::Failure;
@@ -62,7 +63,7 @@ fn shared_vector(
 #[test]
 fn a_shared_payload_decodes_and_a_wrong_shape_is_refused() -> Made<()> {
   let module = typewright::examples::shared_load::shared_load()?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   std::assert!(
     artifact
       .ts()
@@ -77,28 +78,28 @@ fn a_shared_payload_decodes_and_a_wrong_shape_is_refused() -> Made<()> {
   crate::common::round_trip::accept(std::vec![
     shared_vector(
       "shared_load: a good payload lists its names and shows its count",
-      &module,
+      module.module(),
       200,
       r#"{"items":[{"name":"a"},{"name":"b"}],"totalCount":2}"#,
       ("ab", "2"),
     )?,
     shared_vector(
       "shared_load: a count that is a string is refused",
-      &module,
+      module.module(),
       200,
       r#"{"items":[{"name":"a"}],"totalCount":"2"}"#,
       ("", "Refused"),
     )?,
     shared_vector(
       "shared_load: an item with no name is refused",
-      &module,
+      module.module(),
       200,
       r#"{"items":[{"title":"a"}],"totalCount":1}"#,
       ("", "Refused"),
     )?,
     shared_vector(
       "shared_load: an array is refused",
-      &module,
+      module.module(),
       200,
       r#"[{"name":"a"}]"#,
       ("", "Refused"),

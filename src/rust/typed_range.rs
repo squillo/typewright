@@ -10,6 +10,7 @@
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Integrate content-model checks.
 //! - 2026-12-03T23:17:40Z @AI(typewright-v1 02, on the owner's ruling "Check before insert (Recommended)"): Snapshot the original container and check its identity immediately before every insert.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// A `Range` over the contents of an element whose content model is `C`.
 pub struct TypedRange<'s, C> {
@@ -150,7 +151,7 @@ mod tests {
       std::result::Result::Ok(module) => module,
       std::result::Result::Err(error) => std::panic!("{error:?}"),
     };
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     std::assert!(
       artifact.ts().contains(
         "    const range = document.createRange();\n    const typewright$range12 = note;\n    range.selectNodeContents(typewright$range12);\n    const text = document.createTextNode('<b>x</b>');\n    const typewright$range14 = text;\n    if (range.startContainer === typewright$range12) {\n      range.insertNode(typewright$range14);\n    }\n"
@@ -301,7 +302,7 @@ mod tests {
         range.insert_node(b, &text)
       },
     )?;
-    let artifact = crate::domain::compile_native::compile_native(&module);
+    let artifact = crate::domain::compile_native::compile_native(module.module());
     assert_eq!(
       artifact.ts().matches("document.createElement('p')").count(),
       3

@@ -12,6 +12,7 @@
 //! - 2026-12-22T02:28:11Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): every contract names its places in its type (`Global<T, P>`, `Page` for `InPage`) and its constructor takes a name alone. Two run-time refusals became compile-fail pins: the worker read of a page contract in `contracts_preserve_names_types_and_scope` is `tests/ui/typed/foreign_read_in_another_place.rs`, and `the_four_typed_places_read_only_their_own_contracts` keeps its four allowed reads, each now asserting the declaration lists its place alone, while its twelve refused reads are in the same pin. `a_contract_for_several_places_is_read_in_each_of_them`, appended last, reads a two-place and a four-place contract in each of their places. No other expected value changes (census mechanism D).
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): in `contracts_preserve_names_types_and_scope`, a global of a function marker, and a function global whose parameter or result is one, are declared (`is_ok`) where they were refused as `Unannotatable`: every marker is spelled, so the three asserts flip; no printed value changes.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): a `Global` of a page-only type for a worker, as a value or in a function's signature, no longer compiles, so its run-time assertions move to ui pins: the first assertion of `foreign_annotations_are_checked_in_the_place_that_reads_them` (now `tests/ui/typed/foreign_global_dom_type_in_a_worker.rs`; the module audit it also checks stays) and `foreign_signatures_check_types_in_every_advertised_environment`, removed whole (now `tests/ui/typed/foreign_global_dom_type_in_a_signature.rs`); the run-time refusal stays the backstop of a reach carrier written by hand, tested in `src/rust/foreign_global.rs`.
+//! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 type Failure = Box<dyn std::error::Error>;
 type Env = typewright::domain::environment::target_environment::Environment;
@@ -57,7 +58,7 @@ fn classic_loader_and_foreign_callback_round_trip() -> Result<(), Failure> {
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (ts, js) = crate::corpus_environment::emit_for_environment(
     "foreign_script",
-    &module,
+    module.module(),
     Env::Page,
     &port,
     crate::corpus_typed::emit_typed,
@@ -310,7 +311,7 @@ fn each_source_is_listed_once() -> Result<(), Failure> {
     b.load_script::<Other>(&ready)?;
     b.load_script::<Source>(&ready)
   })?;
-  let artifact = typewright::domain::compile_native::compile_native(&module);
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
   assert_eq!(artifact.js().matches("?.createPolicy(").count(), 1);
   assert!(artifact.js().contains(
     "['https://scripts.example/v1/sdk.js', 'https://other.example/asset.js'].includes(url)"
@@ -400,10 +401,10 @@ fn the_four_typed_places_read_only_their_own_contracts() -> Result<(), Failure> 
     Script::worker_iife(KIND, STYLE, |b| b.foreign_read(&worker).map(drop))?,
   ];
   for (visit, env) in visits.iter().zip(Env::ALL) {
-    let [declaration] = visit.foreign_globals() else {
+    let [declaration] = visit.module().foreign_globals() else {
       panic!(
         "one declaration in the {env} script: {:?}",
-        visit.foreign_globals()
+        visit.module().foreign_globals()
       );
     };
     assert_eq!(
@@ -454,7 +455,7 @@ fn html_and_script_url_policies_share_a_module_with_a_foreign_callback() -> Resu
     })?;
     b.load_script::<Source>(&ready)
   })?;
-  let mut run = typed.body().to_vec();
+  let mut run = typed.module().body().to_vec();
   run.push(Stmt::HtmlSink(
     typewright::domain::ts_module::html_sink::HtmlSinkWrite::InnerHtml {
       target: Expr::member(
@@ -471,7 +472,7 @@ fn html_and_script_url_policies_share_a_module_with_a_foreign_callback() -> Resu
       typewright::domain::ts_module::module_item::ModuleItem::Run(run),
     ],
   );
-  for decl in typed.foreign_globals() {
+  for decl in typed.module().foreign_globals() {
     module.declare_foreign(decl)?;
   }
   let artifact = typewright::domain::compile_native::compile_native(&module);
@@ -510,7 +511,7 @@ fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Fai
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (ts, js) = crate::corpus_environment::emit_for_environment(
     "foreign_script_integrity",
-    &module,
+    module.module(),
     Env::Page,
     &port,
     crate::corpus_typed::emit_typed,
@@ -540,7 +541,7 @@ fn a_pinned_digest_sets_integrity_and_cors_before_the_source() -> Result<(), Fai
     let ready = b.void_arrow(|_| Ok(()))?;
     b.load_script::<Source>(&ready)
   })?;
-  let plain = typewright::domain::compile_native::compile_native(&plain);
+  let plain = typewright::domain::compile_native::compile_native(plain.module());
   assert!(!plain.js().contains("integrity") && !plain.js().contains("crossOrigin"));
   Ok(())
 }
@@ -566,7 +567,7 @@ fn foreign_calls_print_the_declared_parameters_and_results() -> Result<(), Failu
   let port = typewright::adapters::chromium_scripting::ChromiumScripting;
   let (ts, js) = crate::corpus_environment::emit_for_environment(
     "foreign_arities",
-    &module,
+    module.module(),
     Env::Page,
     &port,
     crate::corpus_typed::emit_typed,
@@ -630,10 +631,10 @@ fn dropping_a_loader_arrow_leaves_the_script_empty() -> Result<(), Failure> {
     Ok(())
   })?;
   assert_eq!(
-    typewright::domain::compile_native::compile_native(&discarded).js(),
-    typewright::domain::compile_native::compile_native(&empty).js(),
+    typewright::domain::compile_native::compile_native(discarded.module()).js(),
+    typewright::domain::compile_native::compile_native(empty.module()).js(),
   );
-  crate::corpus_typed::emit_typed("discarded_loader", &discarded)?;
+  crate::corpus_typed::emit_typed("discarded_loader", discarded.module())?;
   Ok(())
 }
 
@@ -672,7 +673,7 @@ fn the_policy_uses_only_committed_loads_in_body_order() -> Result<(), Failure> {
     b.load_script::<Other>(&later)?;
     Ok(())
   })?;
-  let (ts, js) = crate::corpus_typed::emit_typed("committed_loaders", &module)?;
+  let (ts, js) = crate::corpus_typed::emit_typed("committed_loaders", module.module())?;
   for path in [ts, js] {
     let code = std::fs::read_to_string(path)?;
     assert!(code.contains(
@@ -806,8 +807,8 @@ fn a_contract_for_several_places_is_read_in_each_of_them() -> Result<(), Failure
     [true; 4],
   ];
   for (read, places) in reads.iter().zip(expected) {
-    let [declaration] = read.foreign_globals() else {
-      panic!("one declaration: {:?}", read.foreign_globals());
+    let [declaration] = read.module().foreign_globals() else {
+      panic!("one declaration: {:?}", read.module().foreign_globals());
     };
     assert_eq!(
       Env::ALL.map(|place| declaration.available_in(place)),

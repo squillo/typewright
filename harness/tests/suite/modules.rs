@@ -22,6 +22,7 @@
 //! - 2026-12-10T13:27:12Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): appended last: the calls of two to five arguments (G11), the negation (G12), a `chrome.runtime.Port` through an arrow and a map against the stand-in `chrome` (G14), and the toggle read by a computed key with its boolean guard over a true, a false, a missing, a non-boolean, a `__proto__` and a `constructor` read (G15, `toggle_values`).
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the stand-in `chrome` also has `storage.onChanged`, whose `addListener` calls the listener at once with a fixed change and the area `sync` (the popup calls no `onChanged`, so its test is unchanged); appended last: the typed storage-change listener of `tests/suite/typed_content_text.rs` run against it.
 //! - 2026-12-22T02:29:01Z @AI(typewright-v1 0.2.0 Phase C D, on the owner's ruling "Yes, all of Phase C (Recommended)"): the four `report` and `publish` globals name their place in their type (three `InPage`, the content script's `InContentScript`), and `function2` takes a name alone. No expected value changes (census mechanism D).
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 // The crate's dependencies this target does not exercise; the house marker keeps
 // `unused_crate_dependencies` quiet.
@@ -890,7 +891,7 @@ fn the_extension_popup_runs_each_typed_builder_against_a_stand_in_chrome()
     crate::common::set_global("chrome", chrome_stand_in()?)?,
     crate::common::set_global("report", report)?,
   ];
-  body.extend(program.body().iter().cloned());
+  body.extend(program.module().body().iter().cloned());
   let keys = [
     "broken",
     "row",
@@ -985,7 +986,7 @@ fn a_typed_try_whose_attempt_does_not_throw_skips_its_catch() -> std::result::Re
       )
     },
   )?;
-  let values = crate::common::values(reported(&program)?, &["ran"])?;
+  let values = crate::common::values(reported(program.module())?, &["ran"])?;
   std::assert_eq!(values, std::vec![serde_json::json!("attempt")]);
   std::result::Result::Ok(())
 }
@@ -1037,7 +1038,7 @@ fn a_parsed_value_that_matches_its_data_model_decodes_and_one_that_does_not_is_c
       std::result::Result::Ok(())
     },
   )?;
-  let values = crate::common::values(reported(&program)?, &["good", "bad"])?;
+  let values = crate::common::values(reported(program.module())?, &["good", "bad"])?;
   std::assert_eq!(
     values,
     std::vec![
@@ -1108,14 +1109,14 @@ fn the_typed_dynamic_import_is_served_its_stub_and_rejects_without_one()
       b.run(&loading.then(&loaded)?.catch(&refused)?)
     },
   )?;
-  let mut served = crate::common::session(reported(&program)?, std::vec![], &["load"])?;
+  let mut served = crate::common::session(reported(program.module())?, std::vec![], &["load"])?;
   served.stub_modules = std::vec![stub(
     typewright::examples::es_module_pair::VALUES_SPECIFIER,
     &typewright::examples::es_module_pair::values()?
   )];
   let served = typewright_boa::run_session::run_session(&served)?;
   std::assert_eq!(json_at(&served, 0)?, serde_json::json!("loaded"));
-  let refused = crate::common::session(reported(&program)?, std::vec![], &["load"])?;
+  let refused = crate::common::session(reported(program.module())?, std::vec![], &["load"])?;
   let refused = typewright_boa::run_session::run_session(&refused)?;
   std::assert_eq!(json_at(&refused, 0)?, serde_json::json!("refused"));
   std::result::Result::Ok(())
@@ -1133,7 +1134,7 @@ fn the_extension_storage_writes_json_built_from_typed_parts_and_a_proto_key_stay
   // stores.
   let program = typewright::examples::extension_storage::program()?;
   let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
-  body.extend(reported(&program)?);
+  body.extend(reported(program.module())?);
   let keys = [
     "toggle",
     "activation",
@@ -1273,7 +1274,7 @@ fn module_session(
   keys: &[&str],
 ) -> std::result::Result<Outcome, Failure> {
   let program = typewright::examples::extension_popup::module_calls()?;
-  let mut session = crate::common::session(reported(&program)?, std::vec![], keys)?;
+  let mut session = crate::common::session(reported(program.module())?, std::vec![], keys)?;
   session.stub_modules = std::vec![stub("./wasm/shim.js", &stub_module)];
   std::result::Result::Ok(typewright_boa::run_session::run_session(&session)?)
 }
@@ -1355,7 +1356,7 @@ fn the_popup_hooks_write_nothing_without_a_hook_object_and_answer_through_one()
     if let std::option::Option::Some(value) = absent.clone() {
       body.push(crate::common::set_global("__STC_TEST_HOOK__", value)?);
     }
-    body.extend(reported(&program)?);
+    body.extend(reported(program.module())?);
     body.push(crate::common::set_global(
       "finished",
       crate::common::text("yes"),
@@ -1382,7 +1383,7 @@ fn the_popup_hooks_write_nothing_without_a_hook_object_and_answer_through_one()
     "__STC_TEST_HOOK__",
     typewright::domain::ts_module::expr::Expr::object(std::vec::Vec::new())?
   )?];
-  body.extend(reported(&program)?);
+  body.extend(reported(program.module())?);
   body.push(crate::common::run(entry(
     "onGrantGranted",
     std::vec![crate::common::text("https://a.test")],
@@ -1438,7 +1439,7 @@ fn the_site_key_replaces_each_code_unit_outside_ascii_letters_and_digits_with_a_
       "siteOrigin",
       crate::common::text(origin)
     )?];
-    body.extend(reported(&program)?);
+    body.extend(reported(program.module())?);
     let values = crate::common::values(body, &["key"])?;
     std::assert_eq!(values, std::vec![serde_json::json!(key)], "{origin:?}");
   }
@@ -1457,7 +1458,7 @@ fn the_verb_dispatch_runs_a_listed_verb_and_returns_on_any_other_string()
     "requestedVerb",
     crate::common::text("toggle")
   )?];
-  body.extend(reported(&program)?);
+  body.extend(reported(program.module())?);
   std::assert_eq!(
     crate::common::values(body, &["verb"])?,
     std::vec![serde_json::json!("toggled")]
@@ -1467,7 +1468,7 @@ fn the_verb_dispatch_runs_a_listed_verb_and_returns_on_any_other_string()
       crate::common::set_global("requestedVerb", crate::common::text(refused))?,
       crate::common::set_global("verb", crate::common::text("unset"))?,
     ];
-    body.extend(reported(&program)?);
+    body.extend(reported(program.module())?);
     let values = crate::common::values(body, &["verb"])?;
     std::assert_eq!(values, std::vec![serde_json::json!("unset")], "{refused}");
   }
@@ -1654,7 +1655,7 @@ fn calls_of_two_to_five_arguments_reach_each_parameter_in_order() -> std::result
   // Justification: each letter can reach only the parameter in its own place, so an argument dropped, repeated or
   // moved, or a two-argument result not given back, would report another text.
   let values = crate::common::values(
-    reported(&typewright::examples::fn_calls::program()?)?,
+    reported(typewright::examples::fn_calls::program()?.module())?,
     &["two", "three", "four", "five"],
   )?;
   std::assert_eq!(
@@ -1676,7 +1677,7 @@ fn a_negation_runs_as_the_other_boolean_of_its_whole_operand() -> std::result::R
   // Justification: the values are the language's: a group dropped from `!(yes && no)` would run `!yes && no`, `false`,
   // and from `!(no || yes)` would run `!no || yes`, `true`, so the engine shows the group was kept.
   let values = crate::common::values(
-    reported(&typewright::examples::negation::program()?)?,
+    reported(typewright::examples::negation::program()?.module())?,
     &["plain", "both", "either", "twice"],
   )?;
   std::assert_eq!(
@@ -1701,6 +1702,7 @@ fn a_runtime_port_passes_through_an_arrow_and_a_map_to_its_post() -> std::result
   let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
   body.extend(
     typewright::examples::port_map::program()?
+      .module()
       .body()
       .iter()
       .cloned(),
@@ -1746,9 +1748,9 @@ fn toggle_values(
     crate::common::set_global("seen", crate::common::text("unset"))?,
     crate::common::set_global("enabled", crate::common::text("unset"))?,
   ];
-  body.extend(reported(&typewright::examples::toggle_read::program(
-    prefix, origin,
-  )?)?);
+  body.extend(reported(
+    typewright::examples::toggle_read::program(prefix, origin)?.module(),
+  )?);
   crate::common::values(body, &["seen", "enabled"])
 }
 
@@ -1848,11 +1850,11 @@ fn the_typed_storage_change_listener_gets_the_changes_as_json_and_the_area_from_
     },
   )?;
   std::assert_eq!(
-    typewright::domain::compile_native::compile_native(&program).js(),
+    typewright::domain::compile_native::compile_native(program.module()).js(),
     "(function () {\n  chrome.storage.onChanged.addListener((changes, area) => {\n    report('changes', JSON.stringify(changes));\n    report('area', area);\n  });\n})();\n"
   );
   let mut body = std::vec![crate::common::set_global("chrome", chrome_stand_in()?)?];
-  body.extend(reported(&program)?);
+  body.extend(reported(program.module())?);
   let values = crate::common::values(body, &["changes", "area"])?;
   std::assert_eq!(
     values,

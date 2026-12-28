@@ -49,6 +49,7 @@
 //! - 2026-11-21T22:35:06Z @AI(typewright-v1, the release gate's format step): the one `guard_instance_of` line the typed layer's move left unformatted is in rustfmt's form, so `cargo fmt --check` passes in `harness/` (layout only; no assertion, expected value or test changes).
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): S2's shared page and S5's reload chains build `typed_theme_toggle` and `typed_autosave` in place of the retired L0 originals; no page, kickoff, vector label or expected value changes.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T18:00:35Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 
 /// Any test failure: a model refusal, a harness refusal, or a message of this module.
 type Failure = crate::common::Failure;
@@ -118,9 +119,13 @@ fn film_reads(muted: bool, paused: bool, time: i64) -> std::vec::Vec<Read> {
 
 /// The shipped typed click handler as a classic script.
 fn click_handler_module() -> std::result::Result<Module, Failure> {
-  std::result::Result::Ok(typewright::examples::click_handler::click_handler(
-    typewright::domain::artifact::script_kind::ScriptKind::Classic,
-  )?)
+  std::result::Result::Ok(
+    typewright::examples::click_handler::click_handler(
+      typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    )?
+    .module()
+    .clone(),
+  )
 }
 
 /// A vector of `module` on `page`: `kickoffs` run in order, `reads` are declared, and the host starts from
@@ -469,7 +474,7 @@ fn shared_session(
     crate::common::round_trip::session_of(shared_page()?, &handler, kickoffs, &segments(reads))?;
   session
     .preludes
-    .push(crate::common::round_trip::source_of(&toggle));
+    .push(crate::common::round_trip::source_of(toggle.module()));
   session
     .preludes
     .push(crate::common::round_trip::source_of(&handler));
@@ -574,7 +579,10 @@ fn media_page() -> std::result::Result<std::vec::Vec<Stmt>, Failure> {
 /// `declare_again` is the ONE edit: it declares `found` a second time, which the typed layer refuses.
 fn media_muter(
   declare_again: bool,
-) -> std::result::Result<Module, typewright::error::build_error::BuildError> {
+) -> std::result::Result<
+  typewright::rust::program::Program,
+  typewright::error::build_error::BuildError,
+> {
   typewright::rust::script::Script::iife(
     typewright::domain::artifact::script_kind::ScriptKind::Classic,
     typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
@@ -608,7 +616,7 @@ fn redeclared_pair() -> std::result::Result<(), Failure> {
   let vector = vector_of(
     "the twin mutes the film",
     media_page()?,
-    &twin,
+    twin.module(),
     std::option::Option::None,
     std::vec::Vec::new(),
     &muted,
@@ -776,7 +784,7 @@ fn theme_reload() -> std::result::Result<(), Failure> {
   let module = typewright::examples::theme_toggle::typed_theme_toggle()?;
   let mut first = crate::common::example_pages::theme_vector(
     "a click chooses dark",
-    &module,
+    module.module(),
     std::option::Option::None,
     crate::common::example_pages::clicks_then_probe(&["toggle"])?,
     ("dark", "true"),
@@ -791,7 +799,7 @@ fn theme_reload() -> std::result::Result<(), Failure> {
     let probe = std::vec![crate::common::example_pages::probe_kickoff()?];
     crate::common::example_pages::theme_vector(
       "a reload keeps dark",
-      &module,
+      module.module(),
       std::option::Option::Some(env),
       probe,
       ("dark", "true"),
@@ -805,7 +813,7 @@ fn saved_draft_reload() -> std::result::Result<(), Failure> {
   let module = typewright::examples::autosave::typed_autosave()?;
   let mut first = crate::common::example_pages::autosave_vector(
     "a burst, then its quiet period",
-    &module,
+    module.module(),
     std::option::Option::None,
     crate::common::example_pages::autosave_burst(300)?,
     "saved",
@@ -826,7 +834,7 @@ fn saved_draft_reload() -> std::result::Result<(), Failure> {
     let later = std::vec![crate::common::round_trip::advance(10_000)];
     crate::common::example_pages::autosave_vector(
       "a reload after the save",
-      &module,
+      module.module(),
       std::option::Option::Some(env),
       later,
       "restored",
@@ -841,7 +849,7 @@ fn pending_draft_reload() -> std::result::Result<(), Failure> {
   let module = typewright::examples::autosave::typed_autosave()?;
   let first = crate::common::example_pages::autosave_vector(
     "a burst, one millisecond short",
-    &module,
+    module.module(),
     std::option::Option::None,
     crate::common::example_pages::autosave_burst(299)?,
     "unsaved",
@@ -850,7 +858,7 @@ fn pending_draft_reload() -> std::result::Result<(), Failure> {
     let later = std::vec![crate::common::round_trip::advance(10_000)];
     crate::common::example_pages::autosave_vector(
       "a reload before the save",
-      &module,
+      module.module(),
       std::option::Option::Some(env),
       later,
       "new",
