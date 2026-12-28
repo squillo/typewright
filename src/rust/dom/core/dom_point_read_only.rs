@@ -8,6 +8,7 @@
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `DOMPointReadOnly`.
 #[derive(Debug)]
@@ -169,4 +170,73 @@ impl<'s>
       [crate::rust::optional_parts::OptionalParts::parts(other)],
     )
   }
+}
+
+// The constructor of `DOMPointReadOnly`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::core::dom_point_read_only::DomPointReadOnly {
+  /// `new DOMPointReadOnly(x)` (lib.dom.d.ts line 11880). Single-signature constructor.
+  pub fn new_1<'s, A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    x: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![x.expr().clone()], x.refs())
+  }
+  /// `new DOMPointReadOnly(x, y)` (lib.dom.d.ts line 11880). Single-signature constructor.
+  pub fn new_2<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![x.expr().clone(), y.expr().clone()],
+      &[x.refs(), y.refs()].concat(),
+    )
+  }
+  /// `new DOMPointReadOnly(x, y, z)` (lib.dom.d.ts line 11880). Single-signature constructor.
+  pub fn new_3<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    z: &crate::rust::ex::Ex<'s, A2>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![x.expr().clone(), y.expr().clone(), z.expr().clone()],
+      &[x.refs(), y.refs(), z.refs()].concat(),
+    )
+  }
+  /// `new DOMPointReadOnly(x, y, z, w)` (lib.dom.d.ts line 11880). Single-signature constructor.
+  pub fn new_4<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A1: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A2: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+    A3: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>,
+  >(
+    x: &crate::rust::ex::Ex<'s, A0>,
+    y: &crate::rust::ex::Ex<'s, A1>,
+    z: &crate::rust::ex::Ex<'s, A2>,
+    w: &crate::rust::ex::Ex<'s, A3>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![
+        x.expr().clone(),
+        y.expr().clone(),
+        z.expr().clone(),
+        w.expr().clone()
+      ],
+      &[x.refs(), y.refs(), z.refs(), w.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::core::dom_point_read_only::DomPointReadOnly
+{
+  type Class = Self;
 }

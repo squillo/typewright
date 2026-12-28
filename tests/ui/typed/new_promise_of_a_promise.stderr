@@ -1,0 +1,15 @@
+error[E0271]: type mismatch resolving `<Promise<TsString> as Awaited>::Value == Promise<TsString>`
+  --> tests/ui/typed/new_promise_of_a_promise.rs:20:29
+   |
+20 |       let _ = b.new_promise(&settles)?;
+   |                 ----------- ^^^^^^^^ expected `Promise<TsString>`, found `TsString`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = note: expected struct `Promise<TsString>`
+                found enum `TsString`
+note: required by a bound in `es::new_promise::<impl typewright::rust::block::Block<'s, 'b, R, At>>::new_promise`
+  --> src/rust/es/new_promise.rs
+   |
+   |   pub fn new_promise<T: crate::rust::awaited::Awaited<Value = T>>(
+   |                                                       ^^^^^^^^^ required by this bound in `es::new_promise::<impl Block<'s, 'b, R, At>>::new_promise`

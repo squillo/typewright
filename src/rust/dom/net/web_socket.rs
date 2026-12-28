@@ -12,6 +12,7 @@
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `WebSocket`.
 #[derive(Debug)]
@@ -444,4 +445,37 @@ impl crate::rust::dom::net::web_socket::WebSocket {
 
 impl crate::rust::listen_target::ListenTarget for crate::rust::dom::net::web_socket::WebSocket {
   type Map = crate::rust::dom::net::web_socket_event_map::WebSocketEventMap;
+}
+
+// The constructor of `WebSocket`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::net::web_socket::WebSocket {
+  /// `new WebSocket(url)` (lib.dom.d.ts line 40937). Single-signature constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    url: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![url.expr().clone()], url.refs())
+  }
+  /// `new WebSocket(url, protocols)` (lib.dom.d.ts line 40937). Single-signature constructor.
+  pub fn new_2<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::value_or_array::ValueOrArray<crate::rust::ts_string::TsString>,
+      >,
+  >(
+    url: &crate::rust::ex::Ex<'s, A0>,
+    protocols: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![url.expr().clone(), protocols.expr().clone()],
+      &[url.refs(), protocols.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::net::web_socket::WebSocket {
+  type Class = Self;
 }

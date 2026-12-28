@@ -9,6 +9,7 @@
 //! - 2026-11-22T22:19:00Z @AI(typewright-v1 TW-7 (c) FnN, on the owner's rulings "Exact type only", "Fn1 through Fn5 now", "Void returns only" and "Map structurally"): its members take or return functions (`Fn0` to `Fn5`), generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `BroadcastChannel`.
 #[derive(Debug)]
@@ -207,4 +208,20 @@ impl crate::rust::listen_target::ListenTarget
 {
   type Map =
     crate::rust::dom::workers_messaging::broadcast_channel_event_map::BroadcastChannelEventMap;
+}
+
+// The constructor of `BroadcastChannel`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::workers_messaging::broadcast_channel::BroadcastChannel {
+  /// `new BroadcastChannel(name)` (lib.dom.d.ts line 5173). Single-signature constructor.
+  pub fn new_1<'s, A0: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    name: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![name.expr().clone()], name.refs())
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::workers_messaging::broadcast_channel::BroadcastChannel
+{
+  type Class = Self;
 }

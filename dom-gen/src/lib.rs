@@ -35,6 +35,9 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling_line`, appended last: the revision line of a generated file whose marker gives `spelling`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `worker_has`, `render_reach` and `check_reach`, appended last: whether lib.webworker declares a name too, the generated `dom_reach.rs`, and the reach fact of each hand marker.
 //! - 2026-12-24T21:19:32Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the vendored ES2022 lib's pins, its model and the agreement check of the hand ES markers against it, appended last.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): `single_constructor_line`, appended last.
+//! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): `lower_interface_header` and `lower_kept_interface`, appended last, so the ES model keeps each member of an interface that lowers.
+//! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `expand_hand_alias`, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -396,3 +399,15 @@ pub mod check_es_constructors;
 
 /// The hand ES markers against the ES lib's model.
 pub mod check_es_agreement;
+
+/// The revision line of a generated file that offers a single-signature constructor.
+pub mod single_constructor_line;
+
+/// One interface declaration's name, type parameters, heritage and line, without its members.
+pub mod lower_interface_header;
+
+/// One interface declaration with every member that lowers, and why each other one does not.
+pub mod lower_kept_interface;
+
+/// A hand type with each type alias it names replaced by the type the alias stands for.
+pub mod expand_hand_alias;

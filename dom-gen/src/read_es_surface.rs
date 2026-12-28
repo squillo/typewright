@@ -6,9 +6,13 @@
 //!   `Ok(Spelling::plain(TsType::Named(TypeName::new(JsIdent::new("Name")?)?)))`, gives `Name`;
 //! - `impl .. Block<..>`: each method that ends in `self.global_construct("Class", args, refs)` is a constructor, its
 //!   parameters each `&Ex<'s, T>` and its return `Result<Ex<'s, C>, _>`, or the file is refused.
+//! - `type A<T> = …;`: an alias of any file; each constructor's parameter and result types are read through it
+//!   (`expand_hand_alias`), so `new_promise` may name its executor `PromiseExecutor<T>`.
 //!
 //! Revision History
 //! - 2026-12-24T21:17:44Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
+//! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): a constructor records its type parameters' names.
+//! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): each file's type aliases are read first, and each constructor's parameter and result types are expanded through them (`expand_hand_alias`); a test appended last.
 
 fn argument<'e>(expr: &'e syn::Expr, function: &str) -> std::option::Option<&'e syn::Expr> {
   match expr {
@@ -108,6 +112,12 @@ fn constructor(
       parameters,
       constructs,
       file: std::string::String::from(file),
+      type_parameters: function
+        .sig
+        .generics
+        .type_params()
+        .map(|parameter| parameter.ident.to_string())
+        .collect(),
     },
   ))
 }
@@ -118,14 +128,40 @@ pub fn read_es_surface(
   sources: &[(std::string::String, std::string::String)],
   es_names: &std::collections::BTreeMap<std::string::String, std::string::String>,
 ) -> std::result::Result<crate::es_surface::EsSurface, crate::dom_gen_error::DomGenError> {
+  let parsed = sources
+    .iter()
+    .map(|(file, text)| {
+      syn::parse_file(text)
+        .map(|parsed| (file, parsed))
+        .map_err(|error| crate::dom_gen_error::DomGenError::HandSource {
+          file: file.clone(),
+          reason: std::format!("does not parse: {error}"),
+        })
+    })
+    .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
+  let aliases: std::collections::BTreeMap<_, _> = parsed
+    .iter()
+    .flat_map(|(_, parsed)| &parsed.items)
+    .filter_map(|item| match item {
+      syn::Item::Type(alias) => crate::syn_hand_type::syn_hand_type(&alias.ty).map(|aliased| {
+        let parameters = alias
+          .generics
+          .type_params()
+          .map(|parameter| parameter.ident.to_string())
+          .collect::<std::vec::Vec<_>>();
+        (alias.ident.to_string(), (parameters, aliased))
+      }),
+      _ => std::option::Option::None,
+    })
+    .collect();
+  let expand =
+    |hand: &crate::hand_type::HandType| crate::expand_hand_alias::expand_hand_alias(hand, &aliases);
   let mut surface = crate::es_surface::EsSurface::default();
-  for (file, text) in sources {
+  for (file, parsed) in &parsed {
     let refused = |reason: std::string::String| crate::dom_gen_error::DomGenError::HandSource {
-      file: file.clone(),
+      file: std::string::String::clone(file),
       reason,
     };
-    let parsed =
-      syn::parse_file(text).map_err(|error| refused(std::format!("does not parse: {error}")))?;
     for item in &parsed.items {
       let syn::Item::Impl(block) = item else {
         continue;
@@ -161,7 +197,13 @@ pub fn read_es_surface(
         std::option::Option::None if subject.name == "Block" => {
           for function in functions {
             if let std::option::Option::Some(constructor) = constructor(function, file)? {
-              surface.constructors.push(constructor);
+              surface
+                .constructors
+                .push(crate::hand_constructor::HandConstructor {
+                  parameters: constructor.parameters.iter().map(expand).collect(),
+                  constructs: expand(&constructor.constructs),
+                  ..constructor
+                });
             }
           }
         }
@@ -241,6 +283,7 @@ mod tests {
             arguments: std::vec::Vec::new(),
           },
           file: std::string::String::from("src/rust/es/error.rs"),
+          type_parameters: std::vec::Vec::new(),
         }],
       })
     );
@@ -332,5 +375,47 @@ mod tests {
         std::result::Result::Ok(surface) => std::panic!("{expected}: read {surface:?}"),
       }
     }
+  }
+
+  #[test]
+  fn a_constructor_reads_each_alias_it_names_as_the_type_it_stands_for() {
+    // Test: `Pair<T> = Fn1<T, TsVoid>`, declared in one file, and `Boxed = Promise<TsString>`, in another; a constructor
+    // taking `&Ex<'s, Pair<TsString>>` and constructing `Ex<'s, Boxed>` reads as taking `Fn1<TsString, TsVoid>` and
+    // constructing `Promise<TsString>`.
+    // Justification: an alias names no lib type, so the ES agreement check compares what each alias stands for, from
+    // any file, in a parameter and in the result alike.
+    let constructor = "impl<'s, 'b, R: Ty, At: Place> crate::rust::block::Block<'s, 'b, R, At> {
+      pub fn new_pair(&mut self, pair: &crate::rust::ex::Ex<'s, crate::rust::es::pair::Pair<crate::rust::ts_string::TsString>>) -> std::result::Result<crate::rust::ex::Ex<'s, Boxed>, E> {
+        self.global_construct(\"Pair\", std::vec![pair.expr().clone()], pair.refs())
+      }
+    }";
+    let surface = read(&[
+      ("src/rust/es/new_pair.rs", constructor),
+      (
+        "src/rust/es/pair.rs",
+        "pub type Pair<T> = crate::rust::fn1::Fn1<T, crate::rust::ts_void::TsVoid>;\npub type Boxed = crate::rust::promise::Promise<crate::rust::ts_string::TsString>;",
+      ),
+    ]);
+    let hand = |name: &str, arguments: std::vec::Vec<crate::hand_type::HandType>| {
+      crate::hand_type::HandType {
+        name: std::string::String::from(name),
+        arguments,
+      }
+    };
+    let string = || hand("TsString", std::vec::Vec::new());
+    std::assert_eq!(
+      surface.map(|surface| surface.constructors),
+      std::result::Result::Ok(std::vec![crate::hand_constructor::HandConstructor {
+        rust_name: std::string::String::from("new_pair"),
+        class: std::string::String::from("Pair"),
+        parameters: std::vec![hand(
+          "Fn1",
+          std::vec![string(), hand("TsVoid", std::vec::Vec::new())]
+        )],
+        constructs: hand("Promise", std::vec![string()]),
+        file: std::string::String::from("src/rust/es/new_pair.rs"),
+        type_parameters: std::vec::Vec::new(),
+      }])
+    );
   }
 }

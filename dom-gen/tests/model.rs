@@ -18,6 +18,7 @@
 //! - 2026-12-03T20:31:42Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Pin the concrete element model and node exclusions.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-24T21:27:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the model of the vendored ES2022 lib (`model_es_lib` over `ES_LIB_FILES`), pinned by its counts and by the declarations of `Error`, in a test and its reader, appended last.
+//! - 2026-12-28T16:30:09Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "Keep what lowers (Recommended)" and "Re-pin, pin dropped (Recommended)"): the ES model's counts re-pinned (interfaces 92 to 126, globals 26 to 33, left out 76 to 42), and its 34 interfaces kept without some members, their reasons and `PromiseConstructor`'s construct signature pinned.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -1001,9 +1002,13 @@ fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
   // Test: the 57 files of the ES2022 lib model with the pinned counts of each kind of declaration and of the names
   // left out; `Error` is an interface of `name`, `message` (writable), `stack?` and the ES2022 `cause?`, declared in
   // lib.es5.d.ts and re-opened in lib.es2022.error.d.ts; the global value `Error` is an `ErrorConstructor`, whose two
-  // construct signatures (one from each file) give an `Error`; and every name left out has a reason naming its file.
+  // construct signatures (one from each file) give an `Error`; every name left out has a reason naming its file; 34
+  // interfaces are kept without some members (the owner's rulings "Keep what lowers (Recommended)" and "Re-pin, pin
+  // dropped (Recommended)"), each dropped member's reason naming its file; and `PromiseConstructor` holds its one
+  // construct signature though its `all` is dropped.
   // Justification: the ES agreement check compares the hand ES markers with this model, so it must hold `Error`
-  // whole, as TypeScript folds its files, and a change to what it represents must show here by count.
+  // whole, as TypeScript folds its files, and `PromiseConstructor`'s construct signature, which `Block::new_promise`
+  // is checked against; a change to what it represents must show here by count.
   let es = es_lib();
   let declarations = &es.declarations;
   let counts = std::collections::BTreeMap::from([
@@ -1019,14 +1024,14 @@ fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
   std::assert_eq!(
     counts,
     std::collections::BTreeMap::from([
-      ("interfaces", 92),
+      ("interfaces", 126),
       ("constructors", 0),
       ("typeof aliases", 0),
-      ("globals", 26),
+      ("globals", 33),
       ("functions", 11),
       ("namespaces", 0),
       ("type aliases", 11),
-      ("unrepresented", 76),
+      ("unrepresented", 42),
     ])
   );
   std::assert!(
@@ -1105,5 +1110,36 @@ fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
       std::string::String::from("call (message?: string) => Error"),
       std::string::String::from("readonly prototype: Error"),
     ]
+  );
+  std::assert_eq!(es.dropped.len(), 34);
+  std::assert!(
+    es.dropped
+      .values()
+      .flatten()
+      .all(|reason| reason.starts_with("lib.")),
+    "{:?}",
+    es.dropped
+  );
+  let promise = &declarations.interfaces["PromiseConstructor"];
+  std::assert_eq!(
+    promise
+      .members
+      .iter()
+      .filter(|member| {
+        std::matches!(
+          member.kind,
+          typewright_dom_gen::member_kind::MemberKind::Constructor { .. }
+        )
+      })
+      .map(text)
+      .collect::<std::vec::Vec<_>>(),
+    std::vec![std::string::String::from(
+      "new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void) => Promise<T>"
+    )]
+  );
+  std::assert!(
+    es.dropped["PromiseConstructor"]
+      .iter()
+      .any(|reason| reason.starts_with("lib.es2015.promise.d.ts: line 37: "))
   );
 }

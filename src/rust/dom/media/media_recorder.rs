@@ -12,6 +12,7 @@
 //! - 2026-11-25T16:58:35Z @AI(typewright-v1 TW-7 (c) class reads): its class's statics, read off `ClassOf`, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `MediaRecorder`.
 #[derive(Debug)]
@@ -592,4 +593,39 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::media::media_recorder::MediaRecorder
 {
   type Map = crate::rust::dom::media::media_recorder_event_map::MediaRecorderEventMap;
+}
+
+// The constructor of `MediaRecorder`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::media::media_recorder::MediaRecorder {
+  /// `new MediaRecorder(stream)` (lib.dom.d.ts line 24413). Single-signature constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::media::media_stream::MediaStream>,
+  >(
+    stream: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![stream.expr().clone()], stream.refs())
+  }
+  /// `new MediaRecorder(stream, options)` (lib.dom.d.ts line 24413). Single-signature constructor.
+  pub fn new_2<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::media::media_stream::MediaStream>,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::dom::media::media_recorder_options::MediaRecorderOptions,
+      >,
+  >(
+    stream: &crate::rust::ex::Ex<'s, A0>,
+    options: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![stream.expr().clone(), options.expr().clone()],
+      &[stream.refs(), options.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::media::media_recorder::MediaRecorder
+{
+  type Class = Self;
 }

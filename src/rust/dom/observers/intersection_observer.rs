@@ -8,6 +8,7 @@
 //! - 2026-11-22T00:32:26Z @AI(typewright-v1 TW-7 (c)-3, the plan's "`Assignable` and `T <: T|null`" mechanism): its members take `Assignable` arguments, generated.
 //! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `IntersectionObserver`.
 #[derive(Debug)]
@@ -175,4 +176,55 @@ impl<
   > {
     self.call_method("unobserve", std::vec![target.expr().clone()], target.refs())
   }
+}
+
+// The constructor of `IntersectionObserver`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::observers::intersection_observer::IntersectionObserver {
+  /// `new IntersectionObserver(callback)` (lib.dom.d.ts line 23082). Single-signature constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn2::Fn2<
+          crate::rust::ts_array::TsArray<
+            crate::rust::dom::observers::intersection_observer_entry::IntersectionObserverEntry,
+          >,
+          crate::rust::dom::observers::intersection_observer::IntersectionObserver,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+  >(
+    callback: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![callback.expr().clone()], callback.refs())
+  }
+  /// `new IntersectionObserver(callback, options)` (lib.dom.d.ts line 23082). Single-signature constructor.
+  pub fn new_2<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::fn2::Fn2<
+          crate::rust::ts_array::TsArray<
+            crate::rust::dom::observers::intersection_observer_entry::IntersectionObserverEntry,
+          >,
+          crate::rust::dom::observers::intersection_observer::IntersectionObserver,
+          crate::rust::ts_void::TsVoid,
+        >,
+      >,
+    A1: crate::rust::assignable::Assignable<
+        crate::rust::dom::observers::intersection_observer_init::IntersectionObserverInit,
+      >,
+  >(
+    callback: &crate::rust::ex::Ex<'s, A0>,
+    options: &crate::rust::ex::Ex<'s, A1>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![callback.expr().clone(), options.expr().clone()],
+      &[callback.refs(), options.refs()].concat(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::observers::intersection_observer::IntersectionObserver
+{
+  type Class = Self;
 }

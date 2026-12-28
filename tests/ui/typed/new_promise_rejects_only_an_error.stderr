@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/new_promise_rejects_only_an_error.rs:17:29
+   |
+17 |       let _ = b.new_promise(&settles)?;
+   |                 ----------- ^^^^^^^^ expected `&Ex<'_, Fn2<Fn1<_, TsVoid>, ..., ...>>`, found `&Ex<'_, Fn2<Fn1<..., ...>, ..., ...>>`
+   |                 |
+   |                 arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, Fn2<Fn1<_, TsVoid>, Fn1<typewright::rust::es::error::Error, TsVoid>, TsVoid>>`
+              found reference `&Ex<'_, Fn2<Fn1<TsString, TsVoid>, Fn1<TsString, TsVoid>, TsVoid>>`
+note: method defined here
+  --> src/rust/es/new_promise.rs
+   |
+   |   pub fn new_promise<T: crate::rust::awaited::Awaited<Value = T>>(
+   |          ^^^^^^^^^^^

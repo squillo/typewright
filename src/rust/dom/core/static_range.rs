@@ -5,6 +5,7 @@
 //! Revision History
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `StaticRange`.
 #[derive(Debug)]
@@ -38,4 +39,21 @@ impl crate::rust::instance_class::InstanceClass for StaticRange {
       crate::domain::ts_module::lib_class::LibClass::StaticRange,
     )
   }
+}
+
+// The constructor of `StaticRange`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::core::static_range::StaticRange {
+  /// `new StaticRange(init)` (lib.dom.d.ts line 35895). Single-signature constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::dom::core::static_range_init::StaticRangeInit>,
+  >(
+    init: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![init.expr().clone()], init.refs())
+  }
+}
+
+impl crate::rust::constructed::Constructed for crate::rust::dom::core::static_range::StaticRange {
+  type Class = Self;
 }

@@ -104,6 +104,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): each file holding a marker's `Ty` impl, an area module's eponym included, ends its history with `spelling_line`, which the tests' marker files expect last; the tests' markers are spelled `Other`, as `Absent` is gone.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): the files gain `src/rust/dom_reach.rs`, appended last and laid out by rustfmt alone, as `dom.rs` does not reach it: each area's markers but its maps by reach (`worker_has` over `Tables::worker`, lib.webworker's model, appended last), and the DOM collections at their bound (`render_reach`); the tests pass an empty worker model and no expected value changes; the module doc says so.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): a file's history ends with `single_constructor_line`, after the spelling line; the constructor-file test pins `Plain`'s single-signature line.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -672,7 +673,7 @@ pub fn area_files(
               + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + crate::spelling_line::spelling_line(&all) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + crate::spelling_line::spelling_line(&all) + crate::single_constructor_line::single_constructor_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names
@@ -805,7 +806,8 @@ pub fn area_files(
           + crate::overload_line::overload_line(eponym_whole, false)
           + url_pattern_line(eponym_whole)
           + crate::constructor_line::constructor_line(eponym_whole)
-          + crate::spelling_line::spelling_line(eponym_whole)),
+          + crate::spelling_line::spelling_line(eponym_whole)
+          + crate::single_constructor_line::single_constructor_line(eponym_whole)),
       ) + &collection_modules,
     ));
     files.extend(own_files);
@@ -1849,7 +1851,8 @@ declare var Core: { prototype: Core; cert(x: AlgorithmIdentifier): Core; };
   -> std::result::Result<(), crate::dom_gen_error::DomGenError> {
     // Test: `Probe` (core) and `Media` (the eponym of `media`) each declare two construct signatures and `Plain` one.
     // `Probe`'s file ends with its `Constructed` impl and carries the constructors' line once; the `media` module,
-    // which declares `Media`, carries it once; `Plain`'s file and the core module carry none.
+    // which declares `Media`, carries it once; `Plain`'s file and the core module carry none. `Plain`'s file offers
+    // `new_1` as a single-signature constructor and carries that line once, and the core module does not.
     // Justification: the constructors are the last item of a class's file and the only text the line is derived
     // from, so a file they did not change keeps its history byte for byte.
     let source = "declare var d: D;\ninterface Probe { readonly id: string; }\ndeclare var Probe: {\n    prototype: Probe;\n    new(label: string): Probe;\n    new(a: number, b: number): Probe;\n};\ninterface Media { readonly id: string; }\ndeclare var Media: {\n    prototype: Media;\n    new(label: string): Media;\n    new(a: number, b: number): Media;\n};\ninterface Plain { readonly id: string; }\ndeclare var Plain: {\n    prototype: Plain;\n    new(a: number): Plain;\n};\n";
@@ -1898,6 +1901,14 @@ declare var Core: { prototype: Core; cert(x: AlgorithmIdentifier): Core; };
         "{path}"
       );
     }
+    let single = "0.2.0 overlay constructors";
+    let plain = &files["src/rust/dom/core/plain.rs"];
+    std::assert_eq!(plain.matches(single).count(), 1, "{plain}");
+    std::assert!(
+      plain.contains("pub fn new_1<'s,") && plain.contains("Single-signature constructor."),
+      "{plain}"
+    );
+    std::assert!(!files["src/rust/dom/core.rs"].contains(single));
     std::result::Result::Ok(())
   }
 

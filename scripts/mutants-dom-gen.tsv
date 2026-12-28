@@ -98,8 +98,8 @@ DG088-a-member-is-at-line-0	dom-gen/src/lower_member.rs	crate::member::Member { 
 DG089-an-async-function-is-accepted	dom-gen/src/lower_function.rs	if function.r#async {	if function.r#async && line == 0 {	1	-
 DG090-a-function-is-at-line-0	dom-gen/src/lower_function.rs	signature, line))	signature, 0))	1	-
 DG091-an-alias-is-at-line-0	dom-gen/src/lower_type_alias.rs	line: source.line(alias.span),	line: 0,	1	-
-DG092-heritage-drops-its-arguments	dom-gen/src/lower_interface.rs	.map(|argument| crate::lower_type::lower_type(argument, source))	.take(0).map(|argument| crate::lower_type::lower_type(argument, source))	1	-
-DG093-an-interface-is-at-line-0	dom-gen/src/lower_interface.rs	lines: std::vec![source.line(declaration.span)],	lines: std::vec![0],	1	-
+DG092-heritage-drops-its-arguments	dom-gen/src/lower_interface_header.rs	.map(|argument| crate::lower_type::lower_type(argument, source))	.take(0).map(|argument| crate::lower_type::lower_type(argument, source))	1	-
+DG093-an-interface-is-at-line-0	dom-gen/src/lower_interface_header.rs	lines: std::vec![source.line(declaration.span)],	lines: std::vec![0],	1	-
 DG094-an-event-map-is-found-by-prefix	dom-gen/src/classify_interface.rs	if name.ends_with("EventMap") {	if name.starts_with("EventMap") {	1	-
 DG095-a-tag-map-is-found-by-prefix	dom-gen/src/classify_interface.rs	} else if name.ends_with("TagNameMap") {	} else if name.starts_with("TagNameMap") {	1	-
 DG096-an-empty-interface-is-a-callback	dom-gen/src/classify_interface.rs	} else if !members.is_empty()	} else if true	1	-
@@ -1277,7 +1277,7 @@ DG1297-admit-zero	dom-gen/src/constructor_selection.rs	!zero.contains(&owner)	ze
 DG1298-zero-allowlist-ignored	dom-gen/src/member_files.rs	crate::zero_constructors::ZERO_CONSTRUCTORS,	&["MediaStream"],	1	-
 DG1299-specialized-family-selected	dom-gen/src/constructor_selection.rs	if specialized {	if false && specialized {	1	-
 DG1300-bare-family-refused	dom-gen/src/constructor_selection.rs	signature.returns == bare	signature.returns != bare	1	-
-DG1301-single-constructor-selected	dom-gen/src/constructor_selection.rs	if declared.len() < 2 {	if declared.len() < 1 {	1	-
+DG1301-single-constructor-dropped	dom-gen/src/constructor_selection.rs	let mut selection = crate::overload_selection::OverloadSelection::default();	let mut selection = crate::overload_selection::OverloadSelection::default(); if declared.len() < 2 { return std::result::Result::Ok(selection); }	1	-
 DG1302-constructor-under-another-name	dom-gen/src/constructor_selection.rs	"new", &family	"constructor", &family	1	-
 DG1303-label-stream	dom-gen/src/overload_label.rs	Some("stream")	Some("wrong")	1	-
 DG1304-label-tracks	dom-gen/src/overload_label.rs	Some("tracks")	Some("wrong")	1	-
@@ -1353,7 +1353,7 @@ DGR11-the-generator-has-no-worker	dom-gen/src/generated_files.rs	      worker: &
 DGE01-every-hand-source-is-read-as-es	dom-gen/src/check_es_agreement.rs	path.starts_with("src/rust/es/")	path.starts_with("src/rust/")	1	-
 DGE02-the-member-facts-are-dropped	dom-gen/src/check_es_agreement.rs	findings.extend(crate::check_members::check_members(	std::mem::drop(crate::check_members::check_members(	1	-
 DGE03-the-constructor-facts-are-dropped	dom-gen/src/check_es_agreement.rs	findings.extend(crate::check_es_constructors::check_es_constructors(	std::mem::drop(crate::check_es_constructors::check_es_constructors(	1	-
-DGE04-no-finding-disagrees	dom-gen/src/check_es_agreement.rs	crate::reconcile_ledger::reconcile_ledger(&findings, &[])	std::vec::Vec::new()	1	-
+DGE04-no-finding-disagrees	dom-gen/src/check_es_agreement.rs	crate::reconcile_ledger::reconcile_ledger(&findings, ledger)	std::vec::Vec::new()	1	-
 DGE05-every-spelling-agrees	dom-gen/src/check_es_markers.rs	agrees: hand == lib,	agrees: true,	1	-
 DGE06-the-dom-spelling-facts-are-kept	dom-gen/src/check_es_markers.rs	!finding.fact.starts_with("spelling of ")	!finding.fact.starts_with("spelling of  ")	1	-
 DGE07-a-reach-agrees-unless-everywhere	dom-gen/src/check_es_markers.rs	agrees: hand == "Everywhere",	agrees: hand != "Everywhere",	1	-
@@ -1371,8 +1371,8 @@ DGE18-a-global-is-not-a-class	dom-gen/src/check_es_constructors.rs	if declaratio
 DGE19-a-constructor-object-is-not-a-class	dom-gen/src/check_es_constructors.rs	|| declarations.constructors.contains_key(lib) =>	|| declarations.constructors.contains_key("") =>	1	-
 DGE20-every-class-agrees	dom-gen/src/check_es_constructors.rs	agrees: constructor.class == class,	agrees: true,	1	-
 DGE21-an-optional-parameter-is-required	dom-gen/src/check_es_constructors.rs	.filter(|each| !each.optional && !each.rest)	.filter(|each| !each.rest)	1	-
-DGE22-too-many-arguments-fit	dom-gen/src/check_es_constructors.rs	required <= count && count <= fixed	required <= count	1	-
-DGE23-too-few-arguments-fit	dom-gen/src/check_es_constructors.rs	required <= count && count <= fixed	count <= fixed	1	-
+DGE22-too-many-arguments-fit	dom-gen/src/check_es_constructors.rs	&& count <= fixed	&& true	1	-
+DGE23-too-few-arguments-fit	dom-gen/src/check_es_constructors.rs	required <= count	true	1	-
 DGE24-the-return-is-not-matched	dom-gen/src/check_es_constructors.rs	same(hand_return.as_ref(), returns)	hand_return.is_some()	1	-
 DGE25-the-strict-pass-is-loose	dom-gen/src/check_es_constructors.rs	.find(|overload| matches(overload, false))	.find(|overload| matches(overload, true))	1	-
 DGE26-the-loose-pass-takes-any-parameter	dom-gen/src/check_es_constructors.rs	(loose && subtype(hand.as_ref(), lib))	(loose || subtype(hand.as_ref(), lib))	1	-
@@ -1411,3 +1411,48 @@ DGE58-an-unrepresented-type-alias-is-unnamed	dom-gen/src/statement_names.rs	std:
 DGE59-an-unrepresented-namespace-is-unnamed	dom-gen/src/statement_names.rs	std::vec![std::string::String::from(namespace.id.name.as_str())]	std::vec::Vec::new()	1	-
 DGE60-an-unrepresented-variable-is-unnamed	dom-gen/src/statement_names.rs	std::option::Option::Some(std::string::String::from(identifier.name.as_str()))	std::option::Option::None	1	-
 DGE61-an-unrepresented-function-is-unnamed	dom-gen/src/statement_names.rs	.map(|id| std::string::String::from(id.name.as_str()))	.map(|_| std::string::String::new())	1	-
+DG1315-a-single-constructor-reads-as-overloads	dom-gen/src/render_constructors.rs	let (kind, heading) = if single {	let (kind, heading) = if !single {	1	-
+DG1316-the-single-line-fires-on-nothing	dom-gen/src/single_constructor_line.rs	if text.contains(" Single-signature constructor.") {	if text.contains(" Single-signature constructor!") {	1	-
+DG1317-a-class-file-drops-the-single-line	dom-gen/src/area_files.rs	+ crate::single_constructor_line::single_constructor_line(&all)	+ ""	1	-
+DG1318-an-eponym-file-drops-the-single-line	dom-gen/src/area_files.rs	+ crate::single_constructor_line::single_constructor_line(eponym_whole)),	+ ""),	1	-
+DG1319-two-constructors-read-as-single	dom-gen/src/member_files.rs	      == 1;	      >= 1;	1	-
+DGE62-any-is-not-a-top-type	dom-gen/src/is_subtype.rs	crate::keyword::Keyword::Any | crate::keyword::Keyword::Unknown,	crate::keyword::Keyword::Unknown,	1	-
+DGE63-unknown-is-not-a-top-type	dom-gen/src/is_subtype.rs	crate::keyword::Keyword::Any | crate::keyword::Keyword::Unknown,	crate::keyword::Keyword::Any,	1	-
+DGE64-a-generic-function-is-compared	dom-gen/src/is_subtype.rs	signature.type_parameters.is_empty()	true	1	-
+DGE65-a-this-parameter-is-ignored	dom-gen/src/is_subtype.rs	&& signature.this.is_none()	&& true	1	-
+DGE66-a-rest-parameter-is-compared-as-one	dom-gen/src/is_subtype.rs	&& signature.parameters.iter().all(|parameter| !parameter.rest)	&& true	1	-
+DGE67-only-optional-parameters-count-as-required	dom-gen/src/is_subtype.rs	.filter(|parameter| !parameter.optional)	.filter(|parameter| parameter.optional)	1	-
+DGE68-the-given-parameters-must-exceed-the-required	dom-gen/src/is_subtype.rs	<= above.parameters.len()	< above.parameters.len()	1	-
+DGE69-parameters-are-compared-covariantly	dom-gen/src/is_subtype.rs	.all(|(taken, given)| subtype(declarations, &given.ty, &taken.ty))	.all(|(taken, given)| subtype(declarations, &taken.ty, &given.ty))	1	-
+DGE70-a-void-result-wants-a-void-result	dom-gen/src/is_subtype.rs	&& (above.returns == crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void)	&& (false	1	-
+DGE71-results-are-compared-contravariantly	dom-gen/src/is_subtype.rs	|| subtype(declarations, &below.returns, &above.returns))	|| subtype(declarations, &above.returns, &below.returns))	1	-
+DGE72-a-function-marker-ignores-its-arity	dom-gen/src/hand_lib_type.rs	== std::option::Option::Some(parameters.len()) =>	!= std::option::Option::Some(parameters.len()) =>	1	-
+DGE73-a-function-marker-is-any-prefix	dom-gen/src/hand_lib_type.rs	.strip_prefix("Fn")	.strip_prefix("F")	1	-
+DGE74-a-function-marker-names-from-b	dom-gen/src/hand_lib_type.rs	.zip('a'..='z')	.zip('b'..='z')	1	-
+DGE75-a-function-marker-parameter-is-optional	dom-gen/src/hand_lib_type.rs	optional: false,	optional: true,	1	-
+DGE76-a-function-marker-parameter-is-rest	dom-gen/src/hand_lib_type.rs	rest: false,	rest: true,	1	-
+DGE77-a-function-marker-declares-this	dom-gen/src/hand_lib_type.rs	this: std::option::Option::None,	this: std::option::Option::Some(crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void)),	1	-
+DGE78-a-function-marker-returns-void	dom-gen/src/hand_lib_type.rs	returns: hand_lib_type(returns, lib_names)?,	returns: crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Void),	1	-
+DGE79-an-interface-keeps-no-member-that-lowers	dom-gen/src/lower_kept_interface.rs	std::result::Result::Ok(lowered) => members.push(lowered),	std::result::Result::Ok(_) => {}	1	-
+DGE80-a-dropped-member-leaves-no-reason	dom-gen/src/lower_kept_interface.rs	std::result::Result::Err(error) => dropped.push(error.to_string()),	std::result::Result::Err(_) => {}	1	-
+DGE81-a-kept-interface-loses-its-members	dom-gen/src/lower_kept_interface.rs	std::result::Result::Ok((crate::interface::Interface { members, ..header }, dropped))	std::result::Result::Ok((header, dropped))	1	-
+DGE82-an-interface-is-its-header-alone	dom-gen/src/lower_interface.rs	std::result::Result::Ok(crate::interface::Interface { members, ..header })	std::result::Result::Ok(header)	1	-
+DGE83-the-es-model-keeps-no-partial-interface	dom-gen/src/model_es_lib.rs	crate::lower_kept_interface::lower_kept_interface(declaration, &source).ok()	crate::lower_kept_interface::lower_kept_interface(declaration, &source).ok().filter(|_| false)	1	-
+DGE84-a-dropped-reason-names-no-file	dom-gen/src/model_es_lib.rs	.map(|reason| std::format!("{file}: {reason}")),	.map(|reason| reason),	1	-
+DGE85-a-kept-interface-is-not-folded	dom-gen/src/model_es_lib.rs	fold(&mut es, one, file);	let _ = (one, file);	1	-
+DGE86-a-name-left-out-keeps-its-dropped-members	dom-gen/src/model_es_lib.rs	.retain(|name, _| !es.unrepresented.contains_key(name));	.retain(|_, _| true);	1	-
+DGE87-a-hand-type-parameter-is-not-recorded	dom-gen/src/read_es_surface.rs	.map(|parameter| parameter.ident.to_string())	.map(|parameter| std::format!("{}_", parameter.ident))	1	-
+DGE88-a-hand-type-parameter-stands-for-nothing	dom-gen/src/check_es_constructors.rs	names.insert(parameter.clone(), parameter.clone());	names.remove(parameter);	1	-
+DGE89-a-generic-overload-ignores-its-type-parameters	dom-gen/src/check_es_constructors.rs	&& (constructor.type_parameters.is_empty()	&& (true	1	-
+DGE90-a-generic-overload-wants-other-names	dom-gen/src/check_es_constructors.rs	.eq(&constructor.type_parameters))	.ne(&constructor.type_parameters))	1	-
+DGE91-the-es-check-reads-no-ledger	dom-gen/src/check_es_agreement.rs	crate::reconcile_ledger::reconcile_ledger(&findings, ledger);	crate::reconcile_ledger::reconcile_ledger(&findings, &[]);	1	-
+DGE92-an-alias-parameter-is-never-its-argument	dom-gen/src/expand_hand_alias.rs	**parameter == aliased.name	**parameter != aliased.name	1	-
+DGE93-an-alias-parameter-stays-in-place	dom-gen/src/expand_hand_alias.rs	std::option::Option::Some((_, argument)) => argument.clone(),	std::option::Option::Some(_) => aliased.clone(),	1	-
+DGE94-a-nested-alias-parameter-stays-in-place	dom-gen/src/expand_hand_alias.rs	.map(|argument| substituted(argument, parameters, arguments))	.cloned()	1	-
+DGE95-an-argument-is-not-expanded	dom-gen/src/expand_hand_alias.rs	.map(|argument| expand_hand_alias(argument, aliases))	.cloned()	1	-
+DGE96-an-alias-given-other-arguments-is-expanded	dom-gen/src/expand_hand_alias.rs	if parameters.len() == arguments.len()	if true	1	-
+DGE97-an-alias-is-its-type-unsubstituted	dom-gen/src/expand_hand_alias.rs	substituted(aliased, parameters, &arguments)	aliased.clone()	1	-
+DGE98-an-alias-is-recorded-by-another-name	dom-gen/src/read_es_surface.rs	(alias.ident.to_string(), (parameters, aliased))	(std::format!("{}_", alias.ident), (parameters, aliased))	1	-
+DGE99-an-alias-parameter-is-recorded-by-another-name	dom-gen/src/read_es_surface.rs	.map(|parameter| parameter.ident.to_string())	.map(|parameter| std::format!("{}_", parameter.ident))	2	-
+DGE100-a-parameter-is-read-through-no-alias	dom-gen/src/read_es_surface.rs	parameters: constructor.parameters.iter().map(expand).collect(),	parameters: constructor.parameters.clone(),	1	-
+DGE101-a-result-is-read-through-no-alias	dom-gen/src/read_es_surface.rs	constructs: expand(&constructor.constructs),	constructs: constructor.constructs.clone(),	1	-

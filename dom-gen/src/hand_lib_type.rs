@@ -1,12 +1,14 @@
 //! `hand_lib_type`: the lib type a hand type stands for.
 //!
 //! `TsString`, `TsNumber`, `TsBoolean`, `TsVoid` and `Unknown` are the keywords; `Nullable<T>` is `T | null`,
-//! `OrUndefined<T>` is `T | undefined`, `Promise<T>` is `Promise<T>` and `TsArray<T>` is `T[]`; a marker is a
+//! `OrUndefined<T>` is `T | undefined`, `Promise<T>` is `Promise<T>` and `TsArray<T>` is `T[]`; `FnN<A, .., R>` is the function
+//! `(a: A, ..) => R` of its N parameters, named `a`, `b` and on in order; a marker is a
 //! reference to the lib type its name folds from. Anything else stands for nothing the check can compare.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): `FnN<A, .., R>` stands for the function of its N parameters; a test appended last.
 
 /// The lib type `hand` stands for, or nothing.
 pub fn hand_lib_type(
@@ -37,6 +39,32 @@ pub fn hand_lib_type(
     ("TsArray", [inner]) => std::option::Option::Some(crate::lib_type::LibType::Array(
       std::boxed::Box::new(hand_lib_type(inner, lib_names)?),
     )),
+    (name, [parameters @ .., returns])
+      if name
+        .strip_prefix("Fn")
+        .and_then(|arity| arity.parse::<usize>().ok())
+        == std::option::Option::Some(parameters.len()) =>
+    {
+      std::option::Option::Some(crate::lib_type::LibType::Function(std::boxed::Box::new(
+        crate::signature::Signature {
+          type_parameters: std::vec::Vec::new(),
+          this: std::option::Option::None,
+          parameters: parameters
+            .iter()
+            .zip('a'..='z')
+            .map(|(parameter, name)| {
+              std::option::Option::Some(crate::parameter::Parameter {
+                name: name.to_string(),
+                ty: hand_lib_type(parameter, lib_names)?,
+                optional: false,
+                rest: false,
+              })
+            })
+            .collect::<std::option::Option<std::vec::Vec<_>>>()?,
+          returns: hand_lib_type(returns, lib_names)?,
+        },
+      )))
+    }
     (name, []) => lib_names
       .get(name)
       .map(|lib| crate::lib_type::LibType::Reference {
@@ -128,6 +156,60 @@ mod tests {
     );
     std::assert_eq!(
       text(&hand("TsMap", std::vec::Vec::new())),
+      std::option::Option::None
+    );
+  }
+
+  #[test]
+  fn a_function_marker_stands_for_the_function_of_its_parameters() {
+    // Test: `Fn2<Fn1<T, TsVoid>, Error, TsNumber>`, with `T` and `Error` named, renders `(a: (a: T) => void, b: Error)
+    // => number`; `Fn0<TsVoid>` renders `() => void`; `Fn2` given two arguments, `Fn` given one and `Fn1` of an
+    // unknown name stand for nothing.
+    // Justification: the hand `new_promise` takes its executor as nested function markers, which the check compares
+    // with lib's executor; a marker whose arity does not match its arguments is no function TypeScript would print.
+    let lib_names: std::collections::BTreeMap<std::string::String, std::string::String> =
+      [("T", "T"), ("Error", "Error")]
+        .map(|(hand, lib)| {
+          (
+            std::string::String::from(hand),
+            std::string::String::from(lib),
+          )
+        })
+        .into_iter()
+        .collect();
+    let rendered = |hand: &crate::hand_type::HandType| {
+      super::hand_lib_type(hand, &lib_names).map(|ty| crate::render_type::render_type(&ty))
+    };
+    let void = || hand("TsVoid", std::vec::Vec::new());
+    std::assert_eq!(
+      rendered(&hand(
+        "Fn2",
+        std::vec![
+          hand("Fn1", std::vec![hand("T", std::vec::Vec::new()), void()]),
+          hand("Error", std::vec::Vec::new()),
+          hand("TsNumber", std::vec::Vec::new()),
+        ]
+      ))
+      .as_deref(),
+      std::option::Option::Some("(a: (a: T) => void, b: Error) => number")
+    );
+    std::assert_eq!(
+      rendered(&hand("Fn0", std::vec![void()])).as_deref(),
+      std::option::Option::Some("() => void")
+    );
+    std::assert_eq!(
+      rendered(&hand("Fn2", std::vec![void(), void()])),
+      std::option::Option::None
+    );
+    std::assert_eq!(
+      rendered(&hand("Fn", std::vec![void()])),
+      std::option::Option::None
+    );
+    std::assert_eq!(
+      rendered(&hand(
+        "Fn1",
+        std::vec![hand("Missing", std::vec::Vec::new()), void()]
+      )),
       std::option::Option::None
     );
   }

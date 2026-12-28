@@ -16,6 +16,7 @@
 //! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): its algorithm identifier support, generated.
 //! - 2026-11-29T20:12:31Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): finite overloads by supplied width, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `RTCPeerConnection`.
 #[derive(Debug)]
@@ -1359,4 +1360,28 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection
 {
   type Map = crate::rust::dom::webrtc::rtc_peer_connection_event_map::RtcPeerConnectionEventMap;
+}
+
+// The constructor of `RTCPeerConnection`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection {
+  /// `new RTCPeerConnection(configuration)` (lib.dom.d.ts line 29620). Single-signature constructor.
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::dom::webrtc::rtc_configuration::RtcConfiguration,
+      >,
+  >(
+    configuration: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(
+      std::vec![configuration.expr().clone()],
+      configuration.refs(),
+    )
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::webrtc::rtc_peer_connection::RtcPeerConnection
+{
+  type Class = Self;
 }

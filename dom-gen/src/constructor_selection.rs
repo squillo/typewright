@@ -1,7 +1,7 @@
-//! `constructor_selection`: the supplied widths of a class's overloaded constructor.
+//! `constructor_selection`: the supplied widths of a class's constructor.
 //!
-//! A class whose constructor object declares two or more construct signatures gets one checked-arguments function
-//! per accepted supplied width, chosen as an overloaded method's calls are (`OverloadSelection::select`, under the
+//! A class whose constructor object declares construct signatures gets one checked-arguments function per accepted
+//! supplied width, chosen as an overloaded method's calls are (`OverloadSelection::select`, under the
 //! JS name `new`): every declaration takes part in the naming and in the result check, two complete tuples of one
 //! width each get their reviewed label (`overload_label`) whether or not both map, a prefix stops at its first
 //! unmapped argument, and a deprecated, variadic, generic or seven-formal declaration is refused (the owner's rulings
@@ -11,17 +11,20 @@
 //! (`ReadableStream<R>`, `ReadableStream<Uint8Array<ArrayBuffer>>`) waits, whole, for the generic release: the
 //! arguments would have to prove the application, and the class read alone proves only the bare class. A width of
 //! zero is refused unless the WebIDL-cited allowlist names the class, even when zero is reached through optional
-//! slots (`zero_constructors`). A class with one construct signature is not an overload, and nothing here generates
-//! it.
+//! slots (`zero_constructors`). A class with one construct signature takes the same path (the owner's ruling
+//! "Parameterized only (Recommended)"): lib.dom.d.ts writes `new(): X` for an interface with no WebIDL constructor as
+//! well as for one with `constructor()`, so its width of zero is refused like any other, while a parameter is written
+//! only from a WebIDL constructor.
 //!
 //! Revision History
 //! - 2026-11-29T21:35:26Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T14:26:03Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): a class with one construct signature is selected as an overloaded one is, so its widths with a parameter are generated and its width of zero is refused off the allowlist.
 
 /// The constructor calls of the class `owner` of `dom`, given the file's `lines`, the marker `places` (as `map_type`
 /// takes them) and the classes `zero` admits at width zero: each call is named `new_` and its width (and label), its
-/// JS name is `new`, and its result is the class. A class with no overloaded constructor has neither calls nor
-/// refusals.
+/// JS name is `new`, and its result is the class. A class with no constructor object, or one with no construct
+/// signature, has neither calls nor refusals.
 ///
 /// # Errors
 ///
@@ -63,9 +66,6 @@ pub fn constructor_selection(
     })
     .collect();
   let mut selection = crate::overload_selection::OverloadSelection::default();
-  if declared.len() < 2 {
-    return std::result::Result::Ok(selection);
-  }
   let bare = crate::lib_type::LibType::Reference {
     name: std::string::String::from(owner),
     arguments: std::vec::Vec::new(),
@@ -308,22 +308,43 @@ mod tests {
   }
 
   #[test]
-  fn one_signature_no_constructor_or_an_unreviewed_tie_generates_nothing() {
-    // Test: a class with one construct signature and a name with no constructor object give no call and no refusal;
-    // two one-argument constructors with no reviewed label fail.
-    // Justification: a single constructor is not an overload and waits for its own rollout, and a tie with no
-    // reviewed name must not invent a public one.
+  fn a_single_signature_is_selected_and_no_constructor_or_an_unreviewed_tie_generates_nothing() {
+    // Test: a class whose one construct signature takes a number gives `new_1` and no refusal; one whose one construct
+    // signature takes nothing (line 3) is refused at width zero, off the allowlist; a name with no constructor object
+    // gives no call and no refusal; two one-argument constructors with no reviewed label fail.
+    // Justification: lib.dom.d.ts writes a parameter only from a WebIDL constructor, but writes `new()` also for an
+    // interface a browser refuses as an illegal constructor (the owner's ruling "Parameterized only (Recommended)");
+    // a name with no constructor has nothing to call, and a tie with no reviewed name must not invent a public one.
     let single = "interface Probe { }\ndeclare var Probe: {\n    new(a: number): Probe;\n};\n";
-    for owner in ["Probe", "Missing"] {
-      let selection = match select(single, owner, &["Probe"], &["Probe"]) {
-        std::result::Result::Ok(selection) => selection,
-        std::result::Result::Err(error) => std::panic!("{error}"),
-      };
-      std::assert!(
-        selection.calls.is_empty() && selection.refused.is_empty(),
-        "{owner}"
-      );
-    }
+    let selection = match select(single, "Probe", &["Probe"], &[]) {
+      std::result::Result::Ok(selection) => selection,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert_eq!(names(&selection), ["new_1"]);
+    std::assert!(selection.refused.is_empty(), "{:?}", selection.refused);
+    let bare = "interface Probe { }\ndeclare var Probe: {\n    new(): Probe;\n};\n";
+    let selection = match select(bare, "Probe", &["Probe"], &[]) {
+      std::result::Result::Ok(selection) => selection,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert!(selection.calls.is_empty(), "{:?}", names(&selection));
+    std::assert_eq!(
+      selection.refused,
+      [(
+        3,
+        std::option::Option::Some(0),
+        "zero width off the WebIDL allowlist"
+      )]
+    );
+    let selection = match select(single, "Missing", &["Probe"], &["Probe"]) {
+      std::result::Result::Ok(selection) => selection,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    std::assert!(
+      selection.calls.is_empty() && selection.refused.is_empty(),
+      "{:?}",
+      selection.refused
+    );
     let tie = "interface Probe { }\ndeclare var Probe: {\n    new(a: number): Probe;\n    new(b: string): Probe;\n};\n";
     std::assert!(select(tie, "Probe", &["Probe"], &[]).is_err());
   }

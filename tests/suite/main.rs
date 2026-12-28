@@ -50,6 +50,8 @@
 //! - 2026-12-24T22:16:42Z @AI(typewright-v1 0.2.0 Phase D step (b), lane take-in): `typed_throw`, appended last: a typed program that throws `new Error(..)`, pinned and written to the corpus.
 //! - 2026-12-27T23:29:47Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): `typed_shadow_host` appended last.
 //! - 2026-12-28T04:47:10Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `typed_publish_global`, appended last: a content script that installs its overlay once and publishes its entries on `globalThis`, pinned and written to the corpus.
+//! - 2026-12-28T15:18:20Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): `typed_mutation_observer`, appended last.
+//! - 2026-12-28T17:01:07Z @AI(typewright-v1 0.2.0 overlay promise and compare, on the owner's rulings "resolve + Error reject (Recommended)" and "Two, as named (Recommended)"): `typed_promise`, appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -193,3 +195,9 @@ mod typed_throw;
 // the corpus.
 #[cfg(feature = "dom-html")]
 mod typed_publish_global;
+// A content script that watches the document element's children with a `MutationObserver` built from its single
+// constructor, pinned and written to the corpus.
+#[cfg(feature = "dom-html")]
+mod typed_mutation_observer;
+// A promise settled from a comparison of two numbers, pinned and written to the corpus.
+mod typed_promise;

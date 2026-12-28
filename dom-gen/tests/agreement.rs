@@ -20,6 +20,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the `no-spelling` kind is gone with every marker's `None`, so the main test says so and the stale entry claims `ancestors-subset`; Document's break reads its `spelling`, one level deeper inside `Spelling::plain`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): the main test counts the seven hand markers' reach facts, which `check_reach` adds: 160 facts are 167 and the 140 that agree are 147 (the two expected values the ruling lists), and a new assertion, before the counts, says each marker's reach and that it agrees.
 //! - 2026-12-24T21:53:28Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the hand ES markers against the vendored ES2022 lib (`check_es_agreement`), agreeing, and three breaks that each fail it; two tests and their readers, appended last.
+//! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): the ES agreement check reads `es-deviations.toml` (`ES_LEDGER`, appended last), and the hand ES facts include `Block::new_promise`'s four.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -708,7 +709,11 @@ fn check_es(
   es: &typewright_dom_gen::es_lib::EsLib,
   sources: &[(std::string::String, std::string::String)],
 ) -> typewright_dom_gen::agreement::Agreement {
-  match typewright_dom_gen::check_es_agreement::check_es_agreement(es, sources) {
+  let ledger = match typewright_dom_gen::parse_ledger::parse_ledger(ES_LEDGER) {
+    std::result::Result::Ok(ledger) => ledger,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  };
+  match typewright_dom_gen::check_es_agreement::check_es_agreement(es, sources, &ledger) {
     std::result::Result::Ok(agreement) => agreement,
     std::result::Result::Err(error) => std::panic!("{error}"),
   }
@@ -716,8 +721,9 @@ fn check_es(
 
 #[test]
 fn the_hand_es_markers_agree_with_the_es_lib() {
-  // Test: over the hand ES markers under src/rust/es/ (today `Error` and `Block::new_error`), the ES agreement check
-  // compares exactly the pinned facts and every one agrees.
+  // Test: over the hand ES markers under src/rust/es/ (today `Error`, `Block::new_error` and `Block::new_promise`), the
+  // ES agreement check compares exactly the pinned facts, and every one agrees or is accepted by the ES ledger
+  // (`Block::new_promise parameter 1`, its narrowed executor).
   // Justification: the owner's ruling "Hand-typed, lib-checked (Recommended)" makes each hand ES built-in proved
   // against the vendored ES2022 lib; a fact that appears, disappears or disagrees must show here.
   let agreement = check_es(&es_lib(), &hand_sources());
@@ -750,6 +756,10 @@ fn the_hand_es_markers_agree_with_the_es_lib() {
       "Block::new_error class",
       "Block::new_error parameter 1",
       "Block::new_error return",
+      "Block::new_promise name",
+      "Block::new_promise class",
+      "Block::new_promise parameter 1",
+      "Block::new_promise return",
     ]
   );
 }
@@ -793,3 +803,6 @@ fn breaking_a_hand_es_marker_fails_the_es_check() {
     "Block::new_error signature",
   );
 }
+
+/// The ES deviation ledger, passed to every ES agreement check.
+const ES_LEDGER: &str = include_str!("es-deviations.toml");

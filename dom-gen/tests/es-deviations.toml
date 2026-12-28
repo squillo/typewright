@@ -1,0 +1,15 @@
+# The ES deviation ledger: every fact where a hand ES built-in under src/rust/es/ differs from the vendored ES2022 lib
+# (TypeScript 6.0.3), each a sound narrowing. `tests/agreement.rs` passes it to the ES agreement check, which accepts
+# a differing fact ONLY through an entry here, under the rules `tests/deviations.toml` states for lib.dom.d.ts: the
+# entry names the fact, pins the hand's text and the file's text exactly as the check renders them, claims a kind the
+# check proves from the model, and gives a reason. An entry for a fact that agrees, or that the check does not have, is
+# stale and fails the check too.
+
+# parameter-subtype: the constructor takes less than the file allows.
+
+[[deviation]]
+fact = "Block::new_promise parameter 1"
+kind = "parameter-subtype"
+hand = "(a: (a: T) => void, b: (a: Error) => void) => void"
+lib = "(resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void"
+reason = "PromiseConstructor's new <T> takes an executor whose resolve takes T | PromiseLike<T> and whose reject takes an optional any. The hand's executor resolves with a settled T only and rejects with an Error only (the owner's ruling \"resolve + Error reject (Recommended)\"), so every executor the hand accepts is one the file accepts, and every rejection a typed program makes is an Error."

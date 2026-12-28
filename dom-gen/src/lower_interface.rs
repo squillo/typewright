@@ -3,44 +3,21 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): its header is `lower_interface_header`, lowered first, and its members after it, as before.
 
 /// The declaration as an `Interface` with one line; its `class` is `Other` until `lower_statements` classifies it.
 pub fn lower_interface(
   declaration: &oxc::ast::ast::TSInterfaceDeclaration<'_>,
   source: &crate::source_text::SourceText<'_>,
 ) -> std::result::Result<crate::interface::Interface, crate::dom_gen_error::DomGenError> {
-  std::result::Result::Ok(crate::interface::Interface {
-    name: std::string::String::from(declaration.id.name.as_str()),
-    type_parameters: crate::lower_type_parameters::lower_type_parameters(
-      declaration.type_parameters.as_deref(),
-      source,
-    )?,
-    extends: declaration
-      .extends
-      .iter()
-      .map(|heritage| {
-        std::result::Result::Ok(crate::heritage::Heritage {
-          name: crate::lower_type_name::lower_type_name(&heritage.type_name, source)?,
-          arguments: match heritage.type_arguments.as_deref() {
-            std::option::Option::Some(arguments) => arguments
-              .params
-              .iter()
-              .map(|argument| crate::lower_type::lower_type(argument, source))
-              .collect::<std::result::Result<std::vec::Vec<_>, _>>()?,
-            std::option::Option::None => std::vec::Vec::new(),
-          },
-        })
-      })
-      .collect::<std::result::Result<std::vec::Vec<_>, crate::dom_gen_error::DomGenError>>()?,
-    members: declaration
-      .body
-      .body
-      .iter()
-      .map(|member| crate::lower_member::lower_member(member, source))
-      .collect::<std::result::Result<std::vec::Vec<_>, _>>()?,
-    lines: std::vec![source.line(declaration.span)],
-    class: crate::interface_class::InterfaceClass::Other,
-  })
+  let header = crate::lower_interface_header::lower_interface_header(declaration, source)?;
+  let members = declaration
+    .body
+    .body
+    .iter()
+    .map(|member| crate::lower_member::lower_member(member, source))
+    .collect::<std::result::Result<std::vec::Vec<_>, _>>()?;
+  std::result::Result::Ok(crate::interface::Interface { members, ..header })
 }
 
 #[cfg(test)]

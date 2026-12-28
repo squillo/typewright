@@ -7,6 +7,7 @@
 //! - 2026-11-21T14:33:06Z @AI(typewright-v1 TW-7 (c)-2, on the owner's rulings "Traits + prelude", "Exclude them too" and "Generated pub use file"): its member trait, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, and its `InstanceClass` gives `interface` in place of `class_read`, generated.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): its checked constructor arguments by supplied width, from its one construct signature, for `Block::construct`, generated.
 
 /// The DOM's `SharedWorker`.
 #[derive(Debug)]
@@ -77,4 +78,24 @@ impl crate::rust::listen_target::ListenTarget
   for crate::rust::dom::workers_messaging::shared_worker::SharedWorker
 {
   type Map = crate::rust::dom::workers_messaging::abstract_worker_event_map::AbstractWorkerEventMap;
+}
+
+// The constructor of `SharedWorker`, each the arguments of one supplied width (`Block::construct`).
+impl crate::rust::dom::workers_messaging::shared_worker::SharedWorker {
+  /// `new SharedWorker(script_url)` (lib.dom.d.ts line 35360). Single-signature constructor.
+  #[cfg(feature = "dom-net")]
+  pub fn new_1<
+    's,
+    A0: crate::rust::assignable::Assignable<crate::rust::string_or_url::StringOrUrl>,
+  >(
+    script_url: &crate::rust::ex::Ex<'s, A0>,
+  ) -> crate::rust::ctor_args::CtorArgs<'s, Self> {
+    crate::rust::ctor_args::CtorArgs::new(std::vec![script_url.expr().clone()], script_url.refs())
+  }
+}
+
+impl crate::rust::constructed::Constructed
+  for crate::rust::dom::workers_messaging::shared_worker::SharedWorker
+{
+  type Class = Self;
 }

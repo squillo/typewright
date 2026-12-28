@@ -7,13 +7,16 @@
 //!   class, or of a name with no value, would construct something else, or nothing);
 //! - its arguments are matched to a construct signature of the value `Class` (the `new (..)` members of its
 //!   `declare var` object type, or of the interface its `declare var` names and that interface's ancestors) whose
-//!   arity admits them and whose result is `M`'s type, preferring one whose parameters are all the hand's over one
+//!   arity admits them, whose type parameters are the hand's in order when the hand has any (`T` of `new_promise<T>`,
+//!   which then stands for itself), and whose result is `M`'s type, preferring one whose parameters are all the hand's over one
 //!   whose parameters merely take them, with defaulted type parameters substituted: then `parameter i` is each exact
 //!   or `parameter-subtype` and `return` agrees. With no such signature, `signature` fails.
 //!
 //! Revision History
 //! - 2026-12-24T21:19:16Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
 //! - 2026-12-24T22:43:44Z @AI(typewright-v1 0.2.0 Phase D step (b), lane take-in): a test appended last (and `Pair` in its lib): an argument count that fits no overload fits no signature, and an exact overload is chosen before a looser one.
+//! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): a hand constructor's type parameters stand for themselves, and an overload fits only when its type parameters are the hand's, in order; a test appended last.
+//! - 2026-12-28T18:42:27Z @AI(typewright-v1 0.2.0 overlay promise, on the mutation gate's survivor DGE89): a test appended last, where only a generic overload's type parameter names tell a hand's `T` from a `U`.
 
 fn construct_signatures<'d>(
   declarations: &'d crate::declarations::Declarations,
@@ -92,8 +95,12 @@ pub fn check_es_constructors(
       lib: class,
       sound: std::vec::Vec::new(),
     });
+    let mut names = lib_names.clone();
+    for parameter in &constructor.type_parameters {
+      names.insert(parameter.clone(), parameter.clone());
+    }
     let mapped =
-      |hand: &crate::hand_type::HandType| crate::hand_lib_type::hand_lib_type(hand, lib_names);
+      |hand: &crate::hand_type::HandType| crate::hand_lib_type::hand_lib_type(hand, &names);
     let text = |hand: &crate::hand_type::HandType| {
       mapped(hand)
         .map(|ty| crate::render_type::render_type(&ty))
@@ -126,7 +133,14 @@ pub fn check_es_constructors(
           .filter(|each| !each.optional && !each.rest)
           .count();
         let fixed = overload.parameters.iter().filter(|each| !each.rest).count();
-        required <= count && count <= fixed
+        required <= count
+          && count <= fixed
+          && (constructor.type_parameters.is_empty()
+            || overload
+              .type_parameters
+              .iter()
+              .map(|parameter| &parameter.name)
+              .eq(&constructor.type_parameters))
       })
       .map(|overload| {
         let substituted =
@@ -267,6 +281,7 @@ declare var Pair: { prototype: Pair; new (a: string | number): Pair; new (a: str
             parameters: parameters.iter().map(|parameter| hand(parameter)).collect(),
             constructs: hand(constructs),
             file: std::string::String::from("src/rust/es/c.rs"),
+            type_parameters: std::vec::Vec::new(),
           }
         })
         .collect(),
@@ -517,6 +532,144 @@ declare var Pair: { prototype: Pair; new (a: string | number): Pair; new (a: str
           "new (boolean) => Pair",
           "new (a: string | number) => Pair / new (a: string) => Pair"
         ),
+      ]
+    );
+  }
+
+  #[test]
+  fn a_generic_constructor_fits_when_its_type_parameters_are_the_hands_and_its_executor_narrows_libs()
+   {
+    // Test: `new_promise<T>` taking `Fn2<Fn1<T, TsVoid>, Fn1<Error, TsVoid>, TsVoid>` and constructing `Promise<T>`
+    // agrees on its name, class and return, and takes lib's executor parameter as a proven parameter subtype; the same
+    // hand whose type parameter is named `U` fits no signature.
+    // Justification: `PromiseConstructor`'s construct signature is generic, so the hand's `T` must be lib's `T` for the
+    // comparison to mean anything, and the narrowed executor (a settled resolve, an Error-only reject) is sound only
+    // because lib's executor parameters are subtypes of the hand's; a `U` the lib never declares compares nothing.
+    let declarations = match crate::parse_declarations::parse_declarations(
+      "interface Error { message: string; }\ninterface Promise<T> { }\ninterface PromiseLike<T> { }\ninterface PromiseConstructor { new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void): Promise<T>; }\ndeclare var Promise: PromiseConstructor;\n",
+    ) {
+      std::result::Result::Ok(declarations) => declarations,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let lib_names = match crate::lib_names::lib_names(&declarations) {
+      std::result::Result::Ok(lib_names) => lib_names,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let hand = |name: &str, arguments: std::vec::Vec<crate::hand_type::HandType>| {
+      crate::hand_type::HandType {
+        name: std::string::String::from(name),
+        arguments,
+      }
+    };
+    let findings = |parameter: &str| {
+      let named = || hand(parameter, std::vec::Vec::new());
+      let void = || hand("TsVoid", std::vec::Vec::new());
+      let es = crate::es_surface::EsSurface {
+        spellings: std::collections::BTreeMap::new(),
+        constructors: std::vec![crate::hand_constructor::HandConstructor {
+          rust_name: std::string::String::from("new_promise"),
+          class: std::string::String::from("Promise"),
+          parameters: std::vec![hand(
+            "Fn2",
+            std::vec![
+              hand("Fn1", std::vec![named(), void()]),
+              hand(
+                "Fn1",
+                std::vec![hand("Error", std::vec::Vec::new()), void()]
+              ),
+              void(),
+            ]
+          )],
+          constructs: hand("Promise", std::vec![named()]),
+          file: std::string::String::from("src/rust/es/new_promise.rs"),
+          type_parameters: std::vec![std::string::String::from(parameter)],
+        }],
+      };
+      super::check_es_constructors(&declarations, &es, &lib_names)
+        .into_iter()
+        .map(|finding| (finding.fact, finding.agrees, finding.sound))
+        .collect::<std::vec::Vec<_>>()
+    };
+    let fact = |what: &str| std::format!("Block::new_promise {what}");
+    std::assert_eq!(
+      findings("T"),
+      [
+        (fact("name"), true, std::vec::Vec::new()),
+        (fact("class"), true, std::vec::Vec::new()),
+        (
+          fact("parameter 1"),
+          false,
+          std::vec![crate::deviation_kind::DeviationKind::ParameterSubtype]
+        ),
+        (fact("return"), true, std::vec::Vec::new()),
+      ]
+    );
+    std::assert_eq!(
+      findings("U")
+        .into_iter()
+        .map(|(fact, agrees, _)| (fact, agrees))
+        .collect::<std::vec::Vec<_>>(),
+      [
+        (fact("name"), true),
+        (fact("class"), true),
+        (fact("signature"), false),
+      ]
+    );
+  }
+
+  #[test]
+  fn a_generic_overload_fits_only_the_hand_whose_type_parameters_are_its_own() {
+    // Test: a hand `new_cell<T>` taking a `T` fits lib's `new <T>(value: any): Cell`, and takes `any` as a proven
+    // parameter subtype; the same hand whose type parameter is named `U` fits no signature, though a `U` is an `any`.
+    // Justification: a parameter of `any` takes every type, so only the type parameter's name tells that the hand's
+    // `T` is lib's; a hand naming another would compare a type lib never declared.
+    let declarations = match crate::parse_declarations::parse_declarations(
+      "interface Cell { }\ninterface CellConstructor { new <T>(value: any): Cell; }\ndeclare var Cell: CellConstructor;\n",
+    ) {
+      std::result::Result::Ok(declarations) => declarations,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let lib_names = match crate::lib_names::lib_names(&declarations) {
+      std::result::Result::Ok(lib_names) => lib_names,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let hand = |name: &str| crate::hand_type::HandType {
+      name: std::string::String::from(name),
+      arguments: std::vec::Vec::new(),
+    };
+    let findings = |parameter: &str| {
+      let es = crate::es_surface::EsSurface {
+        spellings: std::collections::BTreeMap::new(),
+        constructors: std::vec![crate::hand_constructor::HandConstructor {
+          rust_name: std::string::String::from("new_cell"),
+          class: std::string::String::from("Cell"),
+          parameters: std::vec![hand(parameter)],
+          constructs: hand("Cell"),
+          file: std::string::String::from("src/rust/es/new_cell.rs"),
+          type_parameters: std::vec![std::string::String::from(parameter)],
+        }],
+      };
+      super::check_es_constructors(&declarations, &es, &lib_names)
+        .into_iter()
+        .map(|finding| (finding.fact, finding.agrees))
+        .collect::<std::vec::Vec<_>>()
+    };
+    let fact = |what: &str| std::format!("Block::new_cell {what}");
+    std::assert_eq!(
+      findings("T"),
+      [
+        (fact("name"), true),
+        (fact("class"), true),
+        (fact("parameter 1"), false),
+        (fact("return"), true),
+      ]
+    );
+    std::assert_eq!(
+      findings("U"),
+      [
+        (fact("name"), true),
+        (fact("class"), true),
+        (fact("signature"), false),
       ]
     );
   }

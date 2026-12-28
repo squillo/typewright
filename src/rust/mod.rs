@@ -94,6 +94,7 @@
 //! - 2026-12-24T21:26:03Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's rulings "Hand-typed, lib-checked (Recommended)" and "Typed throw of an Error (Recommended)"): `es` (the hand-typed ES built-ins: `Error`, and `Block::new_error`) and `throw_error` (`Block::throw_error`), appended last.
 //! - 2026-12-27T23:12:15Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): `closed_shadow_root`, `shadow_host` and `build_shadow_host` appended last.
 //! - 2026-12-28T04:35:40Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `listed_hooks` (`ListedHooks`), `global_writes` (`GlobalWrites`) and `publish_global` (`Block::publish_global`), appended last.
+//! - 2026-12-28T16:40:39Z @AI(typewright-v1 0.2.0 overlay compare, on the owner's ruling "Two, as named (Recommended)"): `less_than_number` and `greater_than_number`, appended last.
 
 pub mod block;
 pub mod click;
@@ -701,3 +702,8 @@ pub mod listed_hooks;
 pub mod global_writes;
 // `Block::publish_global`: a listed contract's entries published on `globalThis`, once.
 mod publish_global;
+
+// `less_than_number`: `a < b` of two numbers, a boolean.
+mod less_than_number;
+// `greater_than_number`: `a > b` of two numbers, a boolean.
+mod greater_than_number;

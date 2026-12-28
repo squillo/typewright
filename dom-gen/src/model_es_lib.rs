@@ -9,9 +9,14 @@
 //! declaration per name). A statement it cannot lower that declares no name is refused, as are a syntax error and a
 //! directive. Every interface left is classified again once all are in, as `lower_statements` does.
 //!
+//! An interface statement that does not lower whole keeps each member that lowers (`lower_kept_interface`, the owner's
+//! ruling "Keep what lowers (Recommended)"), and the reason of each member left out is recorded under its name
+//! (`EsLib::dropped`): `PromiseConstructor`'s construct signature is held though its `all` is not. Its header must still
+//! lower, and a name left out in the end keeps no dropped members.//!
 //! Revision History
 //! - 2026-12-24T21:16:29Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
 //! - 2026-12-24T22:44:09Z @AI(typewright-v1 0.2.0 Phase D step (b), lane take-in): a test appended last: a function with an overload the model cannot hold is left out of `functions` whole.
+//! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): an interface that does not lower whole keeps what lowers, and each dropped member's reason is recorded in `EsLib::dropped`; a test appended last.
 
 fn fold(es: &mut crate::es_lib::EsLib, one: crate::declarations::Declarations, file: &str) {
   let again = |name: &str| {
@@ -129,20 +134,45 @@ pub fn model_es_lib(
         std::result::Result::Err(
           error @ crate::dom_gen_error::DomGenError::Unrepresented { .. },
         ) => {
-          let names = crate::statement_names::statement_names(statement);
-          if names.is_empty() {
-            return std::result::Result::Err(error);
-          }
-          for name in names {
-            es.unrepresented
-              .entry(name)
-              .or_insert_with(|| std::format!("{file}: {error}"));
+          let kept = match statement {
+            oxc::ast::ast::Statement::TSInterfaceDeclaration(declaration) => {
+              crate::lower_kept_interface::lower_kept_interface(declaration, &source).ok()
+            }
+            _ => std::option::Option::None,
+          };
+          match kept {
+            std::option::Option::Some((interface, dropped)) => {
+              es.dropped
+                .entry(interface.name.clone())
+                .or_default()
+                .extend(
+                  dropped
+                    .into_iter()
+                    .map(|reason| std::format!("{file}: {reason}")),
+                );
+              let mut one = crate::declarations::Declarations::default();
+              one.interfaces.insert(interface.name.clone(), interface);
+              fold(&mut es, one, file);
+            }
+            std::option::Option::None => {
+              let names = crate::statement_names::statement_names(statement);
+              if names.is_empty() {
+                return std::result::Result::Err(error);
+              }
+              for name in names {
+                es.unrepresented
+                  .entry(name)
+                  .or_insert_with(|| std::format!("{file}: {error}"));
+              }
+            }
           }
         }
         std::result::Result::Err(error) => return std::result::Result::Err(error),
       }
     }
   }
+  es.dropped
+    .retain(|name, _| !es.unrepresented.contains_key(name));
   let declarations = &mut es.declarations;
   for name in es.unrepresented.keys() {
     declarations.interfaces.remove(name);
@@ -321,6 +351,50 @@ mod tests {
         std::string::String::from("f"),
         std::string::String::from("b.d.ts: line 1: the model does not represent the `symbol` type")
       )])
+    );
+  }
+
+  #[test]
+  fn an_interface_keeps_what_lowers_and_records_each_member_it_drops() {
+    // Test: `P` keeps its construct signature (first file) and `size` (second file) and drops `all`, whose type
+    // parameter is constrained by a `readonly` type operator, recording the second file, the line and the reason; `D`,
+    // kept without its one member in the first file and then aliased to a `symbol` type, is left out and keeps no
+    // dropped members.
+    // Justification: the agreement check reads `PromiseConstructor`'s construct signature from this model, which the
+    // lib re-opens with members the model cannot represent; holding none of it would check nothing, and a dropped
+    // member that was not recorded, or recorded for a name the model left out, would misstate what the model holds.
+    let es = match modelled(&[
+      (
+        "a.d.ts",
+        "interface P { new (a: string): P; }\ninterface D { all<U extends readonly unknown[]>(values: U): U; }\n",
+      ),
+      (
+        "b.d.ts",
+        "interface P { all<U extends readonly unknown[]>(values: U): U; size: number; }\ntype D = symbol;\n",
+      ),
+    ]) {
+      std::result::Result::Ok(es) => es,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let p = &es.declarations.interfaces["P"];
+    std::assert_eq!(p.members.len(), 2);
+    std::assert!(std::matches!(
+      p.members[0].kind,
+      crate::member_kind::MemberKind::Constructor { .. }
+    ));
+    std::assert_eq!(
+      es.dropped,
+      std::collections::BTreeMap::from([(
+        std::string::String::from("P"),
+        std::vec![std::string::String::from(
+          "b.d.ts: line 1: the model does not represent a `readonly` type operator"
+        )]
+      )])
+    );
+    std::assert!(!es.declarations.interfaces.contains_key("D"));
+    std::assert_eq!(
+      es.unrepresented.get("D").map(std::string::String::as_str),
+      std::option::Option::Some("b.d.ts: line 2: the model does not represent the `symbol` type")
     );
   }
 }

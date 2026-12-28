@@ -97,6 +97,7 @@
 //! - 2026-12-03T20:38:38Z @AI(typewright-v1 tour gap G3, on the owner's ruling "Typed content model (Recommended)"): a concrete hand marker (`element_models`) ends its members file with its `ContentModel` impl, out of every earlier view, and the file carries the `content_model_line`, last; its test, appended LAST; this replaces the text door's earlier `PlainTextElement` impl.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the tests' markers are spelled `Other`, as `Absent` is gone.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): the constructors are rendered with whether the class declares exactly one construct signature; the overloaded-constructor test expects `Single`'s constructor.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -570,7 +571,20 @@ pub fn member_files(
       (call, areas)
     })
     .collect();
-    let text = crate::render_constructors::render_constructors(owner, path, &made);
+    let single = dom
+      .constructors
+      .get(owner)
+      .into_iter()
+      .flat_map(|object| object.members.iter())
+      .filter(|member| {
+        std::matches!(
+          member.kind,
+          crate::member_kind::MemberKind::Constructor { .. }
+        )
+      })
+      .count()
+      == 1;
+    let text = crate::render_constructors::render_constructors(owner, path, &made, single);
     if !text.is_empty() {
       code.constructors.insert(owner.clone(), text);
     }
@@ -1963,11 +1977,11 @@ mod tests {
   #[test]
   fn an_overloaded_constructor_is_its_classs_alone_and_in_no_earlier_view() {
     // Test: `Probe`'s two construct signatures give `new_1` and `new_3` in `constructors`, with its `Constructed`
-    // impl; `Single`, with one construct signature, and the hand `Hand`, with two, get none; no view of the members,
-    // class reads or globals holds a constructor.
+    // impl; `Single`, with one construct signature, gets `new_1` as a single-signature constructor; the hand `Hand`, with
+    // two, gets none; no view of the members, class reads or globals holds a constructor.
     // Justification: the constructors are a later mechanism, so an earlier view that held one would date a class
-    // file's older lines from text they never saw; a single constructor waits for its own rollout, and a hand
-    // marker's file is not generated.
+    // file's older lines from text they never saw; a single constructor is selected as an overloaded one is (the
+    // owner's ruling "Parameterized only (Recommended)"), and a hand marker's file is not generated.
     let code = code_of(
       "interface Probe { readonly id: string; }
 declare var Probe: {
@@ -1990,7 +2004,12 @@ declare var Hand: {
     );
     std::assert_eq!(
       code.constructors.keys().collect::<std::vec::Vec<_>>(),
-      ["Probe"]
+      ["Probe", "Single"]
+    );
+    let single = &code.constructors["Single"];
+    std::assert!(
+      single.contains("pub fn new_1<'s,") && single.contains("Single-signature constructor."),
+      "{single}"
     );
     let probe = &code.constructors["Probe"];
     std::assert!(
@@ -2012,7 +2031,8 @@ declare var Hand: {
       std::assert!(
         view
           .values()
-          .all(|text| !text.contains("Supplied-width constructor.")),
+          .all(|text| !text.contains("Supplied-width constructor.")
+            && !text.contains("Single-signature constructor.")),
         "{view:?}"
       );
     }

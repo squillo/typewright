@@ -7,9 +7,14 @@
 //! "Checked args to Block::construct (Recommended)"). The marker is `Constructed`, its own class, so the block reads
 //! that class. Each function is gated on the areas its types need beyond its class's own.
 //!
+//! A class with one construct signature (the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only
+//! (Recommended)") is rendered under the heading `The constructor of`, each function documented as a single-signature
+//! constructor, so its file earns `single_constructor_line` and not the overloaded constructors' line.
+//!
 //! Revision History
 //! - 2026-11-29T21:37:10Z @AI(typewright-v1 TW-7 overloads slice 2, on the owner's ruling "Checked args to Block::construct (Recommended)"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): a class with one construct signature is rendered with a single-signature heading and doc, from the flag its caller passes, so its file earns its own revision line; an overloaded class renders as before.
 
 /// The inherent impl of the class `lib`'s `marker` declaring the constructor `calls`, each with the areas its `cfg`
 /// line names, and the marker's `Constructed` impl; nothing when there are none. A member that is not a call renders
@@ -21,10 +26,16 @@ pub fn render_constructors(
     crate::generated_member::GeneratedMember,
     std::collections::BTreeSet<std::string::String>,
   )],
+  single: bool,
 ) -> std::string::String {
   if calls.is_empty() {
     return std::string::String::new();
   }
+  let (kind, heading) = if single {
+    ("Single-signature constructor.", "constructor")
+  } else {
+    ("Supplied-width constructor.", "constructor overloads")
+  };
   let mut functions = std::string::String::new();
   for (call, areas) in calls {
     if let crate::generated_member::GeneratedMember::Call {
@@ -73,7 +84,7 @@ pub fn render_constructors(
         ),
       };
       functions.push_str(&std::format!(
-        "/// `new {lib}({})` (lib.dom.d.ts line {line}). Supplied-width constructor.\n{}pub fn {rust}<'s{generics}>({}) -> crate::rust::ctor_args::CtorArgs<'s, Self> {{\ncrate::rust::ctor_args::CtorArgs::new({operands}, {reads})\n}}\n",
+        "/// `new {lib}({})` (lib.dom.d.ts line {line}). {kind}\n{}pub fn {rust}<'s{generics}>({}) -> crate::rust::ctor_args::CtorArgs<'s, Self> {{\ncrate::rust::ctor_args::CtorArgs::new({operands}, {reads})\n}}\n",
         names.join(", "),
         crate::render_cfg::render_cfg(areas),
         arguments.join(", ")
@@ -81,7 +92,7 @@ pub fn render_constructors(
     }
   }
   std::format!(
-    "\n// The constructor overloads of `{lib}`, each the arguments of one supplied width (`Block::construct`).\nimpl {marker} {{\n{functions}}}\n\nimpl crate::rust::constructed::Constructed for {marker} {{\ntype Class = Self;\n}}\n"
+    "\n// The {heading} of `{lib}`, each the arguments of one supplied width (`Block::construct`).\nimpl {marker} {{\n{functions}}}\n\nimpl crate::rust::constructed::Constructed for {marker} {{\ntype Class = Self;\n}}\n"
   )
 }
 
@@ -127,7 +138,7 @@ mod tests {
     // Justification: these strings are the generated Rust: an operand out of order would construct a different
     // value, a read left out would escape the scope check, and a missing `Constructed` impl would leave the
     // arguments with no class to read.
-    std::assert_eq!(super::render_constructors("OAC", "Ctx", &[]), "");
+    std::assert_eq!(super::render_constructors("OAC", "Ctx", &[], false), "");
     let rendered = super::render_constructors(
       "OAC",
       "Ctx",
@@ -153,6 +164,7 @@ mod tests {
           std::collections::BTreeSet::new(),
         ),
       ],
+      false,
     );
     std::assert_eq!(
       rendered,

@@ -2,6 +2,7 @@
 //!
 //! Revision History
 //! - 2026-12-24T21:17:01Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
+//! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): `type_parameters`, appended last.
 
 /// A method of an `impl Block` in `src/rust/es/` that ends in `self.global_construct("Class", args, refs)`:
 /// `fn new_class(&mut self, a: &Ex<'s, A>, ..) -> Result<Ex<'s, C>, _>`.
@@ -17,4 +18,7 @@ pub struct HandConstructor {
   pub constructs: crate::hand_type::HandType,
   /// The file it is in.
   pub file: std::string::String,
+  /// The names of its type parameters, in order (`T` of `new_promise<T>`), each standing for the lib's type parameter at
+  /// the same place.
+  pub type_parameters: std::vec::Vec<std::string::String>,
 }

@@ -9,6 +9,7 @@
 //!
 //! Revision History
 //! - 2026-12-24T21:15:19Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
+//! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): `dropped`, appended last: each interface kept without some members, with each member's reason.
 
 /// The ES lib's represented declarations, and the names it could not represent.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -18,4 +19,7 @@ pub struct EsLib {
   /// Each name left out of `declarations`, with the first reason: the file, the line and what the model does not
   /// represent there, or that the name is declared again where the model holds one declaration.
   pub unrepresented: std::collections::BTreeMap<std::string::String, std::string::String>,
+  /// Each interface kept without some of its members (the owner's ruling "Keep what lowers (Recommended)"), with the
+  /// reason of each member left out: the file, the line and what the model does not represent there.
+  pub dropped: std::collections::BTreeMap<std::string::String, std::vec::Vec<std::string::String>>,
 }
