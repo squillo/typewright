@@ -31,6 +31,7 @@
 //! - 2026-12-22T04:03:00Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `NullConstant` and `AllNullArray` removed, with their `Display` messages and `a_bare_null_constant_names_its_candidate`: `Block::null` gives a `TsNull`, which is not `Declarable`, so `constant` of a bare `null` and an array whose first element is one do not compile (`tests/ui/typed/constant_of_a_bare_null.rs`, `array_of_bare_nulls.rs`, `array_led_by_a_bare_null.rs`), and nothing constructs either variant. No other test's expected value changes.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Keep as backstops (Recommended)"): `ForeignAnnotation`'s documentation says it is only the backstop of a reach carrier written by hand, as every `ForeignGlobal` constructor asks `P: PlacesAdmit<T>`; no code changed.
 //! - 2026-12-24T21:23:59Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `AfterThrow`, appended LAST: something built after `Block::throw_error` in the same block, which a throw ends; its message test, appended last.
+//! - 2026-12-28T04:33:06Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `PublishedEntries`, appended LAST: a `publish_global` whose writes are not its contract's listed entries, each once.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -132,6 +133,19 @@ pub enum BuildError {
      it builds; build the rest before the throw, or put the throw in an `if_`"
   )]
   AfterThrow,
+  /// A `Block::publish_global` whose writes are not its contract's listed entries, each written once: one was written
+  /// twice, or one was never written (the owner's ruling "Publish over hooks (Recommended)"). `listed` is the
+  /// contract's `const ENTRIES`, and `written` the names written, in order. Appended last.
+  #[error(
+    "publish_global writes each entry its contract lists exactly once: it lists [{listed}] but [{written}] was \
+     written; set each listed entry once"
+  )]
+  PublishedEntries {
+    /// The contract's listed entry names, in order, joined by ', '.
+    listed: std::string::String,
+    /// The entry names written, in order, joined by ', '.
+    written: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -202,5 +216,21 @@ mod tests {
     std::assert!(message.contains("a throw ends its block"), "{message}");
     std::assert!(message.contains("before the throw"), "{message}");
     std::assert!(message.contains("`if_`"), "{message}");
+  }
+
+  #[test]
+  fn a_published_entries_refusal_names_both_lists_and_what_to_do() {
+    // Test: the refusal of a `publish_global` whose writes are not its listed entries names `publish_global`, quotes
+    // the listed names and the written names, and says to set each listed entry once.
+    // Justification: a refusal a caller cannot act on gets unwrapped; both lists show which entry is missing or twice.
+    let message = super::BuildError::PublishedEntries {
+      listed: std::string::String::from("present, restore"),
+      written: std::string::String::from("present, present"),
+    }
+    .to_string();
+    std::assert!(message.contains("publish_global"), "{message}");
+    std::assert!(message.contains("[present, restore]"), "{message}");
+    std::assert!(message.contains("[present, present]"), "{message}");
+    std::assert!(message.contains("set each listed entry once"), "{message}");
   }
 }

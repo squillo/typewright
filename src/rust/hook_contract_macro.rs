@@ -4,11 +4,16 @@
 //! Revision History
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): NEW.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-28T04:34:47Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): a first arm takes `const ENTRIES = [..];` after the global, implements the sealed `ListedHooks` and each entry's `ListedHook`, and checks at `cargo check` that the entries are this contract's and their names distinct; the one-line form is unchanged.
 
 /// Declares a hook contract: the consumer's own type implements `HookContract` with the global a harness may set to
 /// an object. The macro also implements the trait's seal, and adds a `const` item that checks the global, so a
 /// global that is not a plain identifier, or is `__proto__`, `constructor` or `prototype`, fails `cargo check`, at
 /// this macro's line. The global is any constant `&'static str` expression: a literal, or a path to a constant.
+///
+/// Given `const ENTRIES = [A, B];` after the global, it also implements `ListedHooks`, the contract
+/// `Block::publish_global` publishes on `globalThis`, in that order. Each listed type must be an entry of this contract
+/// (its `hook_entry!` names this contract), and no two may share a name; both are checked at `cargo check`.
 ///
 /// ```
 /// /// The hook object a test harness may set.
@@ -42,6 +47,37 @@
 /// ```
 #[macro_export]
 macro_rules! hook_contract {
+  (
+    impl HookContract for $contract:ty {
+      const GLOBAL = $global:expr;
+      const ENTRIES = [$($entry:ty),+ $(,)?];
+    }
+  ) => {
+    $crate::hook_contract! {
+      impl HookContract for $contract {
+        const GLOBAL = $global;
+      }
+    }
+    // Unlisted in diagnostics: an unsealed impl's error names the macro, not the types that used it.
+    #[diagnostic::do_not_recommend]
+    impl $crate::__private::listed_hooks_seal::ListedHooksSeal for $contract {}
+    impl $crate::rust::listed_hooks::ListedHooks for $contract {
+      const ENTRIES: &'static [&'static str] =
+        &[$(<$entry as $crate::rust::hook_entry::HookEntry>::NAME),+];
+    }
+    $(
+      // Unlisted in diagnostics: an unlisted entry's error names the macro, not the entries other contracts list.
+      // The supertrait is the entry's `HookEntry<Contract = $contract>`, so an entry of another contract fails here.
+      #[diagnostic::do_not_recommend]
+      impl $crate::__private::listed_hook::ListedHook<$contract> for $entry {}
+    )+
+    const _: () = ::std::assert!(
+      $crate::__private::distinct_names::distinct_names::<()>(&[
+        $((<$entry as $crate::rust::hook_entry::HookEntry>::NAME, ())),+
+      ]),
+      "hook_contract!: two listed entries have the same name"
+    );
+  };
   (
     impl HookContract for $contract:ty {
       const GLOBAL = $global:expr;

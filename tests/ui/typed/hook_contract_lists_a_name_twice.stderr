@@ -1,0 +1,12 @@
+error[E0080]: evaluation panicked: hook_contract!: two listed entries have the same name
+  --> tests/ui/typed/hook_contract_lists_a_name_twice.rs:10:1
+   |
+10 | / typewright::hook_contract! {
+11 | |   impl HookContract for Overlay {
+12 | |     const GLOBAL = "overlay";
+13 | |     const ENTRIES = [Present, PresentAgain];
+14 | |   }
+15 | | }
+   | |_^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `typewright::hook_contract` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,19 @@
+error[E0277]: `Hidden` is not an entry the hook contract `Overlay` lists
+  --> tests/ui/typed/publish_global_unlisted_entry.rs:41:23
+   |
+41 |         entries.set::<Hidden>(&hidden);
+   |                 ---   ^^^^^^ not in `Overlay`'s `const ENTRIES`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+help: the trait `typewright::__private::listed_hook::ListedHook<Overlay>` is not implemented for `Hidden`
+  --> tests/ui/typed/publish_global_unlisted_entry.rs:9:1
+   |
+ 9 | struct Hidden;
+   | ^^^^^^^^^^^^^
+   = note: `Block::publish_global` writes only the entries its contract lists: add `Hidden` to `const ENTRIES` in the contract's `typewright::hook_contract!`
+note: required by a bound in `GlobalWrites::<'s, C>::set`
+  --> src/rust/global_writes.rs
+   |
+   |   pub fn set<E: crate::__private::listed_hook::ListedHook<C>>(
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `GlobalWrites::<'s, C>::set`

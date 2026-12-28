@@ -1,0 +1,16 @@
+error[E0271]: type mismatch resolving `<Elsewhere as HookEntry>::Contract == Overlay`
+  --> tests/ui/typed/hook_contract_lists_another_contracts_entry.rs:28:22
+   |
+28 |     const ENTRIES = [Elsewhere];
+   |                      ^^^^^^^^^ type mismatch resolving `<Elsewhere as HookEntry>::Contract == Overlay`
+   |
+note: expected this to be `Overlay`
+  --> tests/ui/typed/hook_contract_lists_another_contracts_entry.rs:19:21
+   |
+19 |     type Contract = Other;
+   |                     ^^^^^
+note: required by a bound in `typewright::__private::listed_hook::ListedHook`
+  --> src/__private/listed_hook.rs
+   |
+   | pub trait ListedHook<C>: crate::rust::hook_entry::HookEntry<Contract = C> {}
+   |                                                             ^^^^^^^^^^^^ required by this bound in `ListedHook`

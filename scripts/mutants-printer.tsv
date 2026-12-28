@@ -1818,3 +1818,16 @@ PDB12-error-is-spelled-otherwise	src/rust/es/error.rs	JsIdent::new("Error")?	JsI
 PDB13-message-reads-the-name	src/rust/es/error.rs	self.read_member("message")	self.read_member("name")	1	-
 PDB14-a-throw-is-an-expression-statement	src/rust/throw_error.rs	crate::domain::ts_module::stmt::Stmt::Throw(error.expr().clone()),	crate::domain::ts_module::stmt::Stmt::Expression(error.expr().clone()),	1	-
 PDB15-a-throw-drops-the-reads-of-its-error	src/rust/throw_error.rs	error.refs(),	&[],	1	-
+# --- 0.2.0 overlay publish door, the owner's ruling "Publish over hooks (Recommended)": `Block::publish_global` tests an own property of `globalThis`, installs once, sets each listed entry once in the listed order; `hook_contract!` lists its entries
+PG01-the-test-reads-an-inherited-property	src/rust/publish_global.rs	        crate::domain::ts_module::host_member::REFLECT_GET_OWN_PROPERTY_DESCRIPTOR,	        crate::domain::ts_module::host_member::REFLECT_HAS,	1	-
+PG02-the-test-publishes-only-when-taken	src/rust/publish_global.rs	      crate::domain::ts_module::binary_op::BinaryOp::StrictEquals,	      crate::domain::ts_module::binary_op::BinaryOp::StrictNotEquals,	1	-
+PG03-the-test-asks-for-an-object	src/rust/publish_global.rs	      Expr::string("undefined"),	      Expr::string("object"),	1	-
+PG04-an-entry-twice-or-never-is-published	src/rust/publish_global.rs	      if !once {	      if !once && once {	1	-
+PG05-the-entries-are-read-not-set	src/rust/publish_global.rs	          crate::domain::ts_module::host_member::SET,	          crate::domain::ts_module::host_member::GET,	1	-
+PG06-the-entries-are-set-under-another-name	src/rust/publish_global.rs	          Expr::string(C::GLOBAL),	          Expr::string(C::ENTRIES[0]),	1	-
+PG07-the-test-reads-another-name	src/rust/publish_global.rs	      std::vec![this.expr().clone(), Expr::string(C::GLOBAL)],	      std::vec![this.expr().clone(), Expr::string(C::ENTRIES[0])],	1	-
+PG08-an-entry-loses-its-value	src/rust/publish_global.rs	ObjectEntry::checked(name, value.clone()),	ObjectEntry::checked(name, Expr::null()),	1	-
+PG09-the-install-is-dropped	src/rust/publish_global.rs	        consequent,	        consequent: std::vec::Vec::new(),	1	-
+PG10-an-entry-is-written-under-a-fixed-name	src/rust/global_writes.rs	    self.writes.push((E::NAME, value.expr().clone()));	    self.writes.push(("entry", value.expr().clone()));	1	-
+PG11-a-contract-lists-no-entry	src/rust/hook_contract_macro.rs	        &[$(<$entry as $crate::rust::hook_entry::HookEntry>::NAME),+];	        &[];	1	-
+PG12-the-refusal-quotes-the-list-twice	src/error/build_error.rs	    "publish_global writes each entry its contract lists exactly once: it lists [{listed}] but [{written}] was \	    "publish_global writes each entry its contract lists exactly once: it lists [{listed}] but [{listed}] was \	1	-

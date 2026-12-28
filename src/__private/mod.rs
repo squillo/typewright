@@ -29,6 +29,7 @@
 //! - 2026-12-14T15:00:22Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): `module_contract_seal`, `module_export_seal`, `listed`, `record_keys_seal`, `valid_export_name`, `valid_record_keys` and `distinct_names`, appended last: the seals and checks `module_contract!`, `module_export!` and `record_keys!` name, and the mark of a listed export; the module documentation says what a seal written by hand still meets.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `literal_decl_seal`, appended last: the seal of `LiteralDecl`, implemented by `literal_enum!` only.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "Carry via macros (Recommended)" and "Keep as backstops (Recommended)"): `ambient_list`, `ambient_fields` and `ambient_exports`, appended last: the reach carriers `state_record!` and `module_contract!` write; the module documentation says what a carrier written by hand still meets.
+//! - 2026-12-28T04:35:40Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `listed_hook` and `listed_hooks_seal`, appended last: the mark of an entry its contract lists, and the seal of `ListedHooks`.
 
 // `ScriptUrlSeal`: the seal of `ScriptUrl`, implemented by `script_url!` only.
 pub mod script_url_seal;
@@ -66,3 +67,7 @@ pub mod ambient_list;
 pub mod ambient_fields;
 // `AmbientExports`: a module contract's reach, implemented by `module_contract!` only.
 pub mod ambient_exports;
+// `ListedHook<C>`: an entry the hook contract `C` lists, implemented by `hook_contract!` only.
+pub mod listed_hook;
+// `ListedHooksSeal`: the seal of `ListedHooks`, implemented by `hook_contract!` only, given `const ENTRIES`.
+pub mod listed_hooks_seal;
