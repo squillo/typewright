@@ -19,6 +19,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): Document and EventTarget are spelled through `LibClass`, so their two `no-spelling` entries left the ledger: 140 facts agree (was 138) and the kinds lose `no-spelling`; the break of Document's spelling is now to the lib class `Window`, an unledgered disagreement, and the three ledger breaks use the first entry left, `ancestors of Document`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the `no-spelling` kind is gone with every marker's `None`, so the main test says so and the stale entry claims `ancestors-subset`; Document's break reads its `spelling`, one level deeper inside `Spelling::plain`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): the main test counts the seven hand markers' reach facts, which `check_reach` adds: 160 facts are 167 and the 140 that agree are 147 (the two expected values the ruling lists), and a new assertion, before the counts, says each marker's reach and that it agrees.
+//! - 2026-12-24T21:53:28Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the hand ES markers against the vendored ES2022 lib (`check_es_agreement`), agreeing, and three breaks that each fail it; two tests and their readers, appended last.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -679,5 +680,116 @@ fn both_generic_dom_collections_iterate_their_own_item_type() {
   std::assert_eq!(
     iterates_its_parameter(&parsed(&widened_collection), "HTMLCollectionOf", "Element"),
     std::option::Option::None
+  );
+}
+
+/// The model of the vendored ES2022 lib, its 57 files read through their pins, in `ES_LIB_FILES`' order.
+fn es_lib() -> typewright_dom_gen::es_lib::EsLib {
+  let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
+  let files: std::vec::Vec<(std::string::String, std::string::String)> =
+    typewright_dom_gen::es_lib_files::ES_LIB_FILES
+      .iter()
+      .map(
+        |pinned| match typewright_dom_gen::read_vendored::read_vendored(&directory, pinned) {
+          std::result::Result::Ok(text) => (std::string::String::from(pinned.name), text),
+          std::result::Result::Err(error) => std::panic!("{}: {error}", pinned.name),
+        },
+      )
+      .collect();
+  match typewright_dom_gen::model_es_lib::model_es_lib(&files) {
+    std::result::Result::Ok(es) => es,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+/// The ES agreement of `sources` against `es`.
+fn check_es(
+  es: &typewright_dom_gen::es_lib::EsLib,
+  sources: &[(std::string::String, std::string::String)],
+) -> typewright_dom_gen::agreement::Agreement {
+  match typewright_dom_gen::check_es_agreement::check_es_agreement(es, sources) {
+    std::result::Result::Ok(agreement) => agreement,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+#[test]
+fn the_hand_es_markers_agree_with_the_es_lib() {
+  // Test: over the hand ES markers under src/rust/es/ (today `Error` and `Block::new_error`), the ES agreement check
+  // compares exactly the pinned facts and every one agrees.
+  // Justification: the owner's ruling "Hand-typed, lib-checked (Recommended)" makes each hand ES built-in proved
+  // against the vendored ES2022 lib; a fact that appears, disappears or disagrees must show here.
+  let agreement = check_es(&es_lib(), &hand_sources());
+  let failures: std::vec::Vec<std::string::String> = agreement
+    .disagreements
+    .iter()
+    .map(std::string::ToString::to_string)
+    .collect();
+  std::assert!(
+    failures.is_empty(),
+    "the ES agreement check fails:\n{}",
+    failures.join("\n")
+  );
+  let facts: std::vec::Vec<&str> = agreement
+    .findings
+    .iter()
+    .map(|finding| finding.fact.as_str())
+    .collect();
+  std::assert_eq!(
+    facts,
+    std::vec![
+      "spelling of Error",
+      "ancestors of Error",
+      "reach of Error",
+      "Error::message name",
+      "Error::message owner",
+      "Error::message access",
+      "Error::message return",
+      "Block::new_error name",
+      "Block::new_error class",
+      "Block::new_error parameter 1",
+      "Block::new_error return",
+    ]
+  );
+}
+
+#[test]
+fn breaking_a_hand_es_marker_fails_the_es_check() {
+  // Test: each break below is made to an in-memory copy of the hand sources, and each fails the ES agreement check with
+  // a disagreement naming the fact it broke: `Error` spelt `Errors`, `message` reading `messages`, and `new_error`
+  // taking a number, which matches no construct signature of `ErrorConstructor`.
+  // Justification: the check is only worth its pass if a hand ES marker that drifts from the lib fails it.
+  let es = es_lib();
+  let sources = hand_sources();
+  let fails_on = |file: &str, from: &str, to: &str, fact: &str| {
+    let found: std::vec::Vec<std::string::String> =
+      check_es(&es, &broken(&sources, file, from, to))
+        .disagreements
+        .iter()
+        .map(std::string::ToString::to_string)
+        .collect();
+    std::assert!(
+      found.iter().any(|failure| failure.contains(fact)),
+      "expected a disagreement on {fact:?} among {found:#?}"
+    );
+  };
+  fails_on(
+    "src/rust/es/error.rs",
+    "JsIdent::new(\"Error\")?,",
+    "JsIdent::new(\"Errors\")?,",
+    "spelling of Error",
+  );
+  fails_on(
+    "src/rust/es/error.rs",
+    "self.read_member(\"message\")",
+    "self.read_member(\"messages\")",
+    "Error::message name",
+  );
+  fails_on(
+    "src/rust/es/new_error.rs",
+    "message: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>",
+    "message: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>",
+    "Block::new_error signature",
   );
 }

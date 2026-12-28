@@ -34,6 +34,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `spelling_line`, appended last: the revision line of a generated file whose marker gives `spelling`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `worker_has`, `render_reach` and `check_reach`, appended last: whether lib.webworker declares a name too, the generated `dom_reach.rs`, and the reach fact of each hand marker.
+//! - 2026-12-24T21:19:32Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the vendored ES2022 lib's pins, its model and the agreement check of the hand ES markers against it, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -363,3 +364,35 @@ pub mod render_reach;
 
 /// Each hand marker's reach against whether lib.webworker.d.ts declares its class.
 pub mod check_reach;
+
+// 0.2.0 Phase D step (b), appended LAST (the owner's ruling "Hand-typed, lib-checked (Recommended)"): the vendored
+// ES2022 lib, modelled for the agreement check only, and the hand ES markers checked against it.
+/// The vendored ES2022 lib's files and their SHA-256 pins.
+pub mod es_lib_files;
+
+/// The ES lib's model: what it represents, and what it leaves out with why.
+pub mod es_lib;
+
+/// The names a top-level statement declares.
+pub mod statement_names;
+
+/// The ES lib's files, modelled declaration by declaration.
+pub mod model_es_lib;
+
+/// A hand `Block` method that constructs an ES built-in.
+pub mod hand_constructor;
+
+/// The hand ES markers' spellings and constructors.
+pub mod es_surface;
+
+/// The hand ES markers' spellings and constructors, read with syn.
+pub mod read_es_surface;
+
+/// Each hand ES marker's spelling, ancestry and reach.
+pub mod check_es_markers;
+
+/// Each hand ES constructor against its class's construct signatures.
+pub mod check_es_constructors;
+
+/// The hand ES markers against the ES lib's model.
+pub mod check_es_agreement;

@@ -17,6 +17,7 @@
 //! - 2026-11-29T18:00:32Z @AI(typewright-v1 typed fixes, on the owner's ruling "Settled payloads only (Recommended)"): Check the pinned DOM declarations behind identity promise resolution.
 //! - 2026-12-03T20:31:42Z @AI(typewright-v1 G3, on the owner's ruling "Typed content model (Recommended)"): Pin the concrete element model and node exclusions.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-24T21:27:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the model of the vendored ES2022 lib (`model_es_lib` over `ES_LIB_FILES`), pinned by its counts and by the declarations of `Error`, in a test and its reader, appended last.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -973,4 +974,136 @@ fn each_concrete_element_marker_has_its_pinned_content_model_and_each_node_write
       "{owner}.{member} is not excluded"
     );
   }
+}
+
+/// The model of the vendored ES2022 lib, its 57 files read through their pins, in `ES_LIB_FILES`' order.
+fn es_lib() -> typewright_dom_gen::es_lib::EsLib {
+  let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    .join(typewright_dom_gen::vendor_directory::VENDOR_DIRECTORY);
+  let files: std::vec::Vec<(std::string::String, std::string::String)> =
+    typewright_dom_gen::es_lib_files::ES_LIB_FILES
+      .iter()
+      .map(
+        |pinned| match typewright_dom_gen::read_vendored::read_vendored(&directory, pinned) {
+          std::result::Result::Ok(text) => (std::string::String::from(pinned.name), text),
+          std::result::Result::Err(error) => std::panic!("{}: {error}", pinned.name),
+        },
+      )
+      .collect();
+  match typewright_dom_gen::model_es_lib::model_es_lib(&files) {
+    std::result::Result::Ok(es) => es,
+    std::result::Result::Err(error) => std::panic!("{error}"),
+  }
+}
+
+#[test]
+fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
+  // Test: the 57 files of the ES2022 lib model with the pinned counts of each kind of declaration and of the names
+  // left out; `Error` is an interface of `name`, `message` (writable), `stack?` and the ES2022 `cause?`, declared in
+  // lib.es5.d.ts and re-opened in lib.es2022.error.d.ts; the global value `Error` is an `ErrorConstructor`, whose two
+  // construct signatures (one from each file) give an `Error`; and every name left out has a reason naming its file.
+  // Justification: the ES agreement check compares the hand ES markers with this model, so it must hold `Error`
+  // whole, as TypeScript folds its files, and a change to what it represents must show here by count.
+  let es = es_lib();
+  let declarations = &es.declarations;
+  let counts = std::collections::BTreeMap::from([
+    ("interfaces", declarations.interfaces.len()),
+    ("constructors", declarations.constructors.len()),
+    ("typeof aliases", declarations.typeof_aliases.len()),
+    ("globals", declarations.globals.len()),
+    ("functions", declarations.functions.len()),
+    ("namespaces", declarations.namespaces.len()),
+    ("type aliases", declarations.type_aliases.len()),
+    ("unrepresented", es.unrepresented.len()),
+  ]);
+  std::assert_eq!(
+    counts,
+    std::collections::BTreeMap::from([
+      ("interfaces", 92),
+      ("constructors", 0),
+      ("typeof aliases", 0),
+      ("globals", 26),
+      ("functions", 11),
+      ("namespaces", 0),
+      ("type aliases", 11),
+      ("unrepresented", 76),
+    ])
+  );
+  std::assert!(
+    es.unrepresented
+      .values()
+      .all(|reason| reason.starts_with("lib.")),
+    "{:?}",
+    es.unrepresented
+  );
+  let text = |member: &typewright_dom_gen::member::Member| {
+    let key = match &member.key {
+      typewright_dom_gen::member_key::MemberKey::Name(name) => name.clone(),
+      other => std::format!("{other:?}"),
+    };
+    match &member.kind {
+      typewright_dom_gen::member_kind::MemberKind::WritableProperty { ty, optional } => {
+        std::format!(
+          "{key}{}: {}",
+          if *optional { "?" } else { "" },
+          typewright_dom_gen::render_type::render_type(ty)
+        )
+      }
+      typewright_dom_gen::member_kind::MemberKind::ReadonlyProperty { ty, optional } => {
+        std::format!(
+          "readonly {key}{}: {}",
+          if *optional { "?" } else { "" },
+          typewright_dom_gen::render_type::render_type(ty)
+        )
+      }
+      typewright_dom_gen::member_kind::MemberKind::Constructor { signature } => std::format!(
+        "new {}",
+        typewright_dom_gen::render_type::render_type(
+          &typewright_dom_gen::lib_type::LibType::Function(std::boxed::Box::new(signature.clone()))
+        )
+      ),
+      typewright_dom_gen::member_kind::MemberKind::Call { signature } => std::format!(
+        "call {}",
+        typewright_dom_gen::render_type::render_type(
+          &typewright_dom_gen::lib_type::LibType::Function(std::boxed::Box::new(signature.clone()))
+        )
+      ),
+      other => std::format!("{key} {other:?}"),
+    }
+  };
+  let error = &declarations.interfaces["Error"];
+  std::assert_eq!(
+    (
+      error.members.iter().map(text).collect::<std::vec::Vec<_>>(),
+      error.lines.clone()
+    ),
+    (
+      std::vec![
+        std::string::String::from("cause?: unknown"),
+        std::string::String::from("name: string"),
+        std::string::String::from("message: string"),
+        std::string::String::from("stack?: string"),
+      ],
+      std::vec![23_u32, 1073],
+    )
+  );
+  std::assert_eq!(
+    std::format!("{:?}", declarations.globals["Error"]),
+    "GlobalValue { name: \"Error\", ty: Reference { name: \"ErrorConstructor\", arguments: [] }, binding: Var, line: 1085 }"
+  );
+  let constructor = &declarations.interfaces["ErrorConstructor"];
+  std::assert_eq!(
+    constructor
+      .members
+      .iter()
+      .map(text)
+      .collect::<std::vec::Vec<_>>(),
+    std::vec![
+      std::string::String::from("new (message?: string, options?: ErrorOptions) => Error"),
+      std::string::String::from("call (message?: string, options?: ErrorOptions) => Error"),
+      std::string::String::from("new (message?: string) => Error"),
+      std::string::String::from("call (message?: string) => Error"),
+      std::string::String::from("readonly prototype: Error"),
+    ]
+  );
 }

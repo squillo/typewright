@@ -1802,3 +1802,19 @@ PD01-a-program-gives-its-javascript-as-its-typescript	src/rust/program.rs	self.a
 PD02-a-program-gives-its-typescript-as-its-javascript	src/rust/program.rs	self.artifact.js()	self.artifact.ts()	1	-
 PD03-every-program-is-a-classic-script	src/rust/program.rs	self.artifact.kind()	crate::rust::script_kind::ScriptKind::Classic	1	-
 PD04-every-program-is-an-es-module	src/rust/program.rs	self.artifact.kind()	crate::rust::script_kind::ScriptKind::Module	1	-
+# --- 0.2.0 Phase D step (b), the owner's rulings "Typed throw of an Error (Recommended)" and "Hand-typed, lib-checked (Recommended)": `Block::throw_error` prints `throw new Error(message);` and ends its block (`check_open`: a statement, the `return` of a value arrow, and the step of a walk body or a `when` arm after it are `AfterThrow`); `Block::new_error` constructs the ES `Error` through `global_construct`, which holds the name `Error` and keeps the reads of its arguments; the marker `Error` is spelled `Error` and `message` reads `.message`.
+PDB01-a-statement-after-a-throw-builds	src/rust/block.rs	    self.check_open()?;	    std::mem::drop(self.check_open());	1	-
+PDB02-a-value-arrow-returns-after-its-throw	src/rust/block.rs	    self.check_open()?;	    std::mem::drop(self.check_open());	2	-
+PDB03-a-walk-body-steps-after-its-throw	src/rust/walk.rs	inner.check_open()?;	std::mem::drop(inner.check_open());	1	-
+PDB04-a-when-arm-steps-after-its-throw	src/rust/when.rs	inner.check_open()?;	std::mem::drop(inner.check_open());	1	-
+PDB05-a-throw-never-ends-its-block	src/rust/block.rs	std::option::Option::Some(crate::domain::ts_module::stmt::Stmt::Throw(_)) => {	std::option::Option::Some(crate::domain::ts_module::stmt::Stmt::Throw(_)) if false => {	1	-
+PDB06-an-error-does-not-hold-its-class	src/rust/block.rs	let class = self.scope.ambient(name)?;	let class = crate::rust::decl_ref::DeclRef::new(crate::rust::decl_id::DeclId::new(0), crate::domain::js_literal::js_ident::JsIdent::new(name)?);	1	-
+PDB07-an-error-is-called-not-constructed	src/rust/block.rs	crate::domain::ts_module::expr::Expr::construct(	crate::domain::ts_module::expr::Expr::call(	3	-
+PDB08-an-error-drops-the-reads-of-its-arguments	src/rust/block.rs	      arg_refs.to_vec(),	      std::vec::Vec::new(),	2	-
+PDB09-new-error-constructs-another-class	src/rust/es/new_error.rs	self.global_construct("Error",	self.global_construct("TypeError",	1	-
+PDB10-new-error-drops-its-message	src/rust/es/new_error.rs	std::vec![message.expr().clone()]	std::vec![]	1	-
+PDB11-new-error-drops-the-reads-of-its-message	src/rust/es/new_error.rs	message.refs())	&[])	1	-
+PDB12-error-is-spelled-otherwise	src/rust/es/error.rs	JsIdent::new("Error")?	JsIdent::new("Errors")?	1	-
+PDB13-message-reads-the-name	src/rust/es/error.rs	self.read_member("message")	self.read_member("name")	1	-
+PDB14-a-throw-is-an-expression-statement	src/rust/throw_error.rs	crate::domain::ts_module::stmt::Stmt::Throw(error.expr().clone()),	crate::domain::ts_module::stmt::Stmt::Expression(error.expr().clone()),	1	-
+PDB15-a-throw-drops-the-reads-of-its-error	src/rust/throw_error.rs	error.refs(),	&[],	1	-

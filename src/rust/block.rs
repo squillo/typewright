@@ -8,10 +8,11 @@
 //! signature.
 //!
 //! A global the script reads by its name holds that name from its first read: a class (`instanceof C`, `class_of`,
-//! `class_constant`, `construct`), `String` (`string_of`) and `Date` (`date_now`) and, with `dom-core`, a generated
-//! global (`innerWidth`). The script cannot declare the name afterwards, and a read while one of the script's own
-//! declarations holds it is `Redeclared`, since the name would read that declaration (the owner's rulings "Reserve read
-//! class names" and "Read holds the name"). The printed bytes are those of a plain read.
+//! `class_constant`, `construct`), `String` (`string_of`), `Date` (`date_now`) and `Error` (`new_error`,
+//! `throw_error`) and, with `dom-core`, a generated global (`innerWidth`). The script cannot declare the name
+//! afterwards, and a read while one of the script's own declarations holds it is `Redeclared`, since the name would
+//! read that declaration (the owner's rulings "Reserve read class names" and "Read holds the name"). The printed bytes
+//! are those of a plain read.
 //!
 //! The type `At` is where the script runs (TW-10 E3): every block of a script carries the place its `Script`
 //! constructor fixed, and `document` exists only where `At: Has<Dom>`. A DOM value the typed layer can hold (an
@@ -85,6 +86,7 @@
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `set_slot`'s and `set_key`'s value is a `&dyn Given<'s, T>`, so a bare `null` is written where the element or value is `P | null`; a value of exactly `T` passes as before and the printed write is unchanged; `null`'s doc lists the new positions.
 //! - 2026-12-22T19:19:41Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all, re-pin (Recommended)"): each value of `record` and `record_with` is a `&dyn Given<'s, T>`, so a bare `null` is a value of a `Record<string, P | null>`; a value of exactly `T` passes as before (the badValue case of `tests/ui/typed/computed_record_key_and_value.rs`, re-pinned, is `E0277` where it was `E0308`), and the printed records are unchanged. A test, appended last, of a bare `null` as a record value and as the operand of `strict_eq` and `strict_ne`.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-24T21:24:19Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `push` and `finish_value_arrow` refuse with `BuildError::AfterThrow` once the block's last statement is a `throw` (`check_open`), so nothing builds after `Block::throw_error`; `global_construct` (`new Name(args)` of a global class every place has, read by its name as `global_call` reads one) and `check_open`, appended last in the generic impl; the paragraph on globals read by name names `Error` (`new_error`, `throw_error`); their tests, appended last. No printed byte of an existing program changes.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -769,12 +771,14 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     )
   }
 
-  /// Appends `stmt` after checking that every declaration it reads is in an open scope.
+  /// Appends `stmt` after checking that every declaration it reads is in an open scope, and that no `throw` has
+  /// ended the block (`check_open`).
   pub(crate) fn push(
     &mut self,
     stmt: crate::domain::ts_module::stmt::Stmt,
     refs: &[crate::rust::decl_ref::DeclRef],
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    self.check_open()?;
     self.scope.check(refs)?;
     self.scope.record_used(refs);
     self.stmts.push(stmt);
@@ -1192,7 +1196,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       .map(crate::rust::lambda::Lambda::into_ex)
   }
 
-  /// Checks the final read before the frame closes. Only preceding statements need a block body.
+  /// Checks the final read before the frame closes. Only preceding statements need a block body. The `return` of the
+  /// value follows them, so a body that ended in a `throw` is refused (`check_open`).
   fn finish_value_arrow<Return: crate::rust::ty::Ty, L: crate::rust::ty::Ty>(
     mut self,
     params: std::vec::Vec<crate::domain::ts_module::binding::Binding>,
@@ -1200,6 +1205,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
     asynchronous: bool,
   ) -> crate::rust::gap_arrow::GapArrow<'s, L> {
     let returns = self.annotation(<Return as crate::rust::ty::Ty>::spelling()?)?;
+    self.check_open()?;
     self.scope.check(value.refs())?;
     self.scope.record_used(value.refs());
     std::result::Result::Ok(crate::rust::lambda::Lambda::value(
@@ -1909,6 +1915,40 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       )
       .reading(free),
     )
+  }
+
+  /// `new Name(args)`: the global class `name` every place has (an ES built-in, `Error`), constructed with `args`
+  /// (which read `arg_refs`), typed `T`. The hand ES constructors (`new_error`) call this, and the ES agreement check
+  /// reads the class each passes. Its name is read as `global_call` reads one, so the script holds it from then on.
+  pub(crate) fn global_construct<T: crate::rust::ty::Ty>(
+    &mut self,
+    name: &str,
+    args: std::vec::Vec<crate::domain::ts_module::expr::Expr>,
+    arg_refs: &[crate::rust::decl_ref::DeclRef],
+  ) -> std::result::Result<crate::rust::ex::Ex<'s, T>, crate::error::build_error::BuildError> {
+    let class = self.scope.ambient(name)?;
+    std::result::Result::Ok(crate::rust::ex::Ex::from_parts(
+      crate::domain::ts_module::expr::Expr::construct(
+        crate::domain::ts_module::expr::Expr::ident(class.name().clone()),
+        args,
+      ),
+      arg_refs.to_vec(),
+    ))
+  }
+
+  /// Refuses with `AfterThrow` once the block's last statement is a `throw` (`Block::throw_error`): a throw ends its
+  /// block (the owner's ruling "Typed throw of an Error (Recommended)"), so nothing after it builds. `push` asks it of
+  /// every statement, `finish_value_arrow` of the `return` it appends, and `Block::walk` and `WalkBody::when` of the
+  /// step a body or an arm ends in.
+  pub(crate) fn check_open(
+    &self,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    match self.stmts.last() {
+      std::option::Option::Some(crate::domain::ts_module::stmt::Stmt::Throw(_)) => {
+        std::result::Result::Err(crate::error::build_error::BuildError::AfterThrow)
+      }
+      _ => std::result::Result::Ok(()),
+    }
   }
 }
 

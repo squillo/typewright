@@ -5,6 +5,7 @@
 //! - 2026-12-03T20:33:56Z @AI(typewright-v1 G8, on the owner's ruling "Refuse an all-null array (Recommended)"): Check the numeric guard and array construction contract.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-24T21:24:47Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): a body that ends in `Block::throw_error` is refused with `BuildError::AfterThrow` once it returns, since its step follows the throw (a throw in a walk body goes in an `if_`); the doc says so; a test, appended last, of a throw in a body, in an arm and in an `if_`. No printed byte of an existing program changes.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -20,7 +21,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   /// item; it prints nothing at the end of the body) or `stop()` (prints `break;`), and whose `when` arms each end in
   /// their own. The body is higher-ranked over its walk's brand `'w`, so its tails are this walk's alone. It is not a
   /// function body: nothing in it prints `return`, since a `return;` there would leave the enclosing function, not
-  /// the item.
+  /// the item. A body ends in its step, so a `throw` (`Block::throw_error`), which ends its block, is not its last
+  /// statement: a body that throws at its own level is refused (`AfterThrow`), and a throw in a walk goes in an `if_`.
   ///
   /// The item and every constant the body declares are scoped to the body, so a read of one after the walk is
   /// `OutOfScope`. The list's reads must be in scope, checked before the body is built, and the body's reads from
@@ -72,6 +74,7 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
       let mut inner =
         crate::rust::walk_body::WalkBody::open(me.child::<crate::rust::in_walk::InWalk>());
       let tail = body(&mut inner, &handle)?;
+      inner.check_open()?;
       let mut stmts = inner.into_stmts();
       stmts.extend(tail.at_body_end());
       std::result::Result::Ok((name, stmts))
@@ -559,5 +562,63 @@ mod tests {
       std::result::Result::Ok(())
     });
     std::assert!(after_a_refusal.is_ok(), "{after_a_refusal:?}");
+  }
+
+  #[test]
+  fn a_throw_ends_an_if_in_a_walk_and_a_body_or_arm_that_throws_is_refused()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a throw in an `if_` of a walk body prints `if (letter === 'z') { throw new Error(letter); }` with the
+    // body's step after the `if`; a body that throws at its own level is refused with `AfterThrow`, whether its step is
+    // `again()` or `stop()`, and so is a `when` arm that throws.
+    // Justification: a throw ends its block (the owner's ruling "Typed throw of an Error (Recommended)"), and a walk
+    // body and a `when` arm each end in a step built after it, so nothing may follow the throw there; the `if_` is a
+    // block of its own, which the throw ends.
+    let module = script(|b| {
+      let a = b.string("a");
+      let z = b.string("z");
+      let letters = b.array(&a, &[&z])?;
+      let letters = b.constant("letters", &letters)?;
+      b.walk(&letters, "letter", |b, letter| {
+        b.if_(&letter.strict_eq(&z), |inner| inner.throw_error(letter))?;
+        std::result::Result::Ok(b.again())
+      })
+    })?;
+    std::assert_eq!(
+      printed(module.module()),
+      "(function () {\n  const letters = ['a', 'z'];\n  for (const letter of letters) {\n    if (letter === 'z') {\n      throw new Error(letter);\n    }\n  }\n})();\n"
+    );
+    for stop in [false, true] {
+      let thrown = script(|b| {
+        let a = b.string("a");
+        let letters = b.array(&a, &[])?;
+        let letters = b.constant("letters", &letters)?;
+        b.walk(&letters, "letter", |b, letter| {
+          b.throw_error(letter)?;
+          std::result::Result::Ok(if stop { b.stop() } else { b.again() })
+        })
+      });
+      std::assert_eq!(
+        thrown.map(|program| std::string::String::from(program.js())),
+        std::result::Result::Err(crate::error::build_error::BuildError::AfterThrow),
+        "stop: {stop}"
+      );
+    }
+    let in_an_arm = script(|b| {
+      let a = b.string("a");
+      let letters = b.array(&a, &[])?;
+      let letters = b.constant("letters", &letters)?;
+      b.walk(&letters, "letter", |b, letter| {
+        b.when(&letter.strict_eq(&a), |arm| {
+          arm.throw_error(letter)?;
+          std::result::Result::Ok(arm.again())
+        })?;
+        std::result::Result::Ok(b.again())
+      })
+    });
+    std::assert_eq!(
+      in_an_arm.map(|program| std::string::String::from(program.js())),
+      std::result::Result::Err(crate::error::build_error::BuildError::AfterThrow)
+    );
+    std::result::Result::Ok(())
   }
 }

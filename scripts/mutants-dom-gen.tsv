@@ -1349,3 +1349,65 @@ DGR08-the-reach-is-read-from-another-item	dom-gen/src/read_hand_surface.rs	&& ty
 DGR09-no-ambient-impl-is-read	dom-gen/src/read_hand_surface.rs	if implemented.name == "Ambient" =>	if implemented.name == "Ambiant" =>	1	-
 DGR10-the-reach-facts-are-dropped	dom-gen/src/check_agreement.rs	  findings.extend(crate::check_reach::check_reach(	  std::mem::drop(crate::check_reach::check_reach(	1	-
 DGR11-the-generator-has-no-worker	dom-gen/src/generated_files.rs	      worker: &worker,	      worker: &crate::declarations::Declarations::default(),	1	-
+# --- 0.2.0 Phase D step (b), the owner's ruling "Hand-typed, lib-checked (Recommended)": the vendored ES2022 lib modelled declaration by declaration (`model_es_lib`, `statement_names`: what it cannot represent is named and left out), the hand ES markers read with syn (`read_es_surface`), and the ES agreement check (`check_es_agreement`, `check_es_markers`, `check_es_constructors`): spelling, ancestry, reach, members, and each hand constructor against its class's construct signatures.
+DGE01-every-hand-source-is-read-as-es	dom-gen/src/check_es_agreement.rs	path.starts_with("src/rust/es/")	path.starts_with("src/rust/")	1	-
+DGE02-the-member-facts-are-dropped	dom-gen/src/check_es_agreement.rs	findings.extend(crate::check_members::check_members(	std::mem::drop(crate::check_members::check_members(	1	-
+DGE03-the-constructor-facts-are-dropped	dom-gen/src/check_es_agreement.rs	findings.extend(crate::check_es_constructors::check_es_constructors(	std::mem::drop(crate::check_es_constructors::check_es_constructors(	1	-
+DGE04-no-finding-disagrees	dom-gen/src/check_es_agreement.rs	crate::reconcile_ledger::reconcile_ledger(&findings, &[])	std::vec::Vec::new()	1	-
+DGE05-every-spelling-agrees	dom-gen/src/check_es_markers.rs	agrees: hand == lib,	agrees: true,	1	-
+DGE06-the-dom-spelling-facts-are-kept	dom-gen/src/check_es_markers.rs	!finding.fact.starts_with("spelling of ")	!finding.fact.starts_with("spelling of  ")	1	-
+DGE07-a-reach-agrees-unless-everywhere	dom-gen/src/check_es_markers.rs	agrees: hand == "Everywhere",	agrees: hand != "Everywhere",	1	-
+DGE08-an-unread-spelling-is-renamed	dom-gen/src/check_es_markers.rs	std::string::String::from("another TsType")	std::string::String::from("another type")	1	-
+DGE09-a-read-spelling-is-misquoted	dom-gen/src/check_es_markers.rs	std::format!("Named({name})")	std::format!("Named({name}?)")	1	-
+DGE10-the-lib-spelling-is-the-rust-name	dom-gen/src/check_es_markers.rs	std::format!("Named({})", marker.lib)	std::format!("Named({})", marker.name)	1	-
+DGE11-a-missing-reach-is-renamed	dom-gen/src/check_es_markers.rs	std::string::String::from("(none)")	std::string::String::from("(no reach)")	1	-
+DGE12-a-constructor-object-has-no-members	dom-gen/src/check_es_constructors.rs	(std::option::Option::Some(object), _) => object.members.iter().collect(),	(std::option::Option::Some(_), _) => std::vec::Vec::new(),	1	-
+DGE13-a-generic-global-is-walked	dom-gen/src/check_es_constructors.rs	) if arguments.is_empty() => {	) if !arguments.is_empty() => {	1	-
+DGE14-the-global-type-has-no-ancestors	dom-gen/src/check_es_constructors.rs	walk.extend(crate::ancestors::ancestors(declarations, name));	std::mem::drop(crate::ancestors::ancestors(declarations, name));	1	-
+DGE15-call-signatures-are-read-as-constructors	dom-gen/src/check_es_constructors.rs	crate::member_kind::MemberKind::Constructor { signature } => {	crate::member_kind::MemberKind::Call { signature } => {	1	-
+DGE16-every-constructor-name-agrees	dom-gen/src/check_es_constructors.rs	agrees: constructor.rust_name == named,	agrees: true,	1	-
+DGE17-a-constructor-is-named-make	dom-gen/src/check_es_constructors.rs	"new_{}",	"make_{}",	1	-
+DGE18-a-global-is-not-a-class	dom-gen/src/check_es_constructors.rs	if declarations.globals.contains_key(lib)	if declarations.globals.contains_key("")	1	-
+DGE19-a-constructor-object-is-not-a-class	dom-gen/src/check_es_constructors.rs	|| declarations.constructors.contains_key(lib) =>	|| declarations.constructors.contains_key("") =>	1	-
+DGE20-every-class-agrees	dom-gen/src/check_es_constructors.rs	agrees: constructor.class == class,	agrees: true,	1	-
+DGE21-an-optional-parameter-is-required	dom-gen/src/check_es_constructors.rs	.filter(|each| !each.optional && !each.rest)	.filter(|each| !each.rest)	1	-
+DGE22-too-many-arguments-fit	dom-gen/src/check_es_constructors.rs	required <= count && count <= fixed	required <= count	1	-
+DGE23-too-few-arguments-fit	dom-gen/src/check_es_constructors.rs	required <= count && count <= fixed	count <= fixed	1	-
+DGE24-the-return-is-not-matched	dom-gen/src/check_es_constructors.rs	same(hand_return.as_ref(), returns)	hand_return.is_some()	1	-
+DGE25-the-strict-pass-is-loose	dom-gen/src/check_es_constructors.rs	.find(|overload| matches(overload, false))	.find(|overload| matches(overload, true))	1	-
+DGE26-the-loose-pass-takes-any-parameter	dom-gen/src/check_es_constructors.rs	(loose && subtype(hand.as_ref(), lib))	(loose || subtype(hand.as_ref(), lib))	1	-
+DGE27-every-parameter-agrees	dom-gen/src/check_es_constructors.rs	agrees: same(mapped.as_ref(), lib),	agrees: true,	1	-
+DGE28-a-subtype-parameter-is-not-sound	dom-gen/src/check_es_constructors.rs	sound: if subtype(mapped.as_ref(), lib) {	sound: if !subtype(mapped.as_ref(), lib) {	1	-
+DGE29-parameters-count-from-zero	dom-gen/src/check_es_constructors.rs	std::format!("parameter {}", at + 1)	std::format!("parameter {}", at)	1	-
+DGE30-an-unmatched-signature-agrees	dom-gen/src/check_es_constructors.rs	          agrees: false,	          agrees: true,	1	-
+DGE31-the-lib-overloads-join-otherwise	dom-gen/src/check_es_constructors.rs	lib_texts.join(" / ")	lib_texts.join(" | ")	1	-
+DGE32-the-hand-parameters-join-otherwise	dom-gen/src/check_es_constructors.rs	hand_texts.join(", ")	hand_texts.join("; ")	1	-
+DGE33-the-return-fact-disagrees	dom-gen/src/check_es_constructors.rs	          agrees: true,	          agrees: false,	1	-
+DGE34-no-method-is-a-constructor	dom-gen/src/read_es_surface.rs	if call.method != "global_construct" {	if call.method == "global_construct" {	1	-
+DGE35-a-marker-in-the-lib-is-refused	dom-gen/src/read_es_surface.rs	if !es_names.contains_key(&subject.name) {	if es_names.contains_key(&subject.name) {	1	-
+DGE36-the-spelling-is-read-from-another-function	dom-gen/src/read_es_surface.rs	.filter(|function| function.sig.ident == "spelling")	.filter(|function| function.sig.ident != "spelling")	1	-
+DGE37-block-is-not-read	dom-gen/src/read_es_surface.rs	std::option::Option::None if subject.name == "Block" => {	std::option::Option::None if subject.name == "Blocks" => {	1	-
+DGE38-a-mutable-parameter-is-read	dom-gen/src/read_es_surface.rs	syn::Type::Reference(reference) if reference.mutability.is_none() => ex(&reference.elem),	syn::Type::Reference(reference) => ex(&reference.elem),	1	-
+DGE39-a-parameter-is-not-an-ex	dom-gen/src/read_es_surface.rs	crate::hand_type::HandType { name, arguments } if name == "Ex" => <[crate::hand_type::HandType;	crate::hand_type::HandType { name, arguments } if name == "Ox" => <[crate::hand_type::HandType;	1	-
+DGE40-the-return-is-not-a-result	dom-gen/src/read_es_surface.rs	if name == "Result" =>	if name == "Option" =>	1	-
+DGE41-the-spelling-is-not-ok	dom-gen/src/read_es_surface.rs	argument(argument(argument(body, "Ok")?, "plain")?, "Named")?	argument(argument(argument(body, "Some")?, "plain")?, "Named")?	1	-
+DGE42-a-try-is-not-read-through	dom-gen/src/read_es_surface.rs	syn::Expr::Try(tried) => std::option::Option::Some(&tried.expr),	syn::Expr::Try(_) => std::option::Option::None,	1	-
+DGE43-a-returning-function-returns-nothing	dom-gen/src/read_es_surface.rs	syn::ReturnType::Type(_, ty) => crate::syn_hand_type::syn_hand_type(ty),	syn::ReturnType::Type(_, _) => std::option::Option::None,	1	-
+DGE44-a-file-with-errors-is-modelled	dom-gen/src/model_es_lib.rs	if parsed.diagnostics.has_errors() {	if !parsed.diagnostics.has_errors() {	1	-
+DGE45-a-directive-is-modelled	dom-gen/src/model_es_lib.rs	parsed.program.directives.first()	parsed.program.directives.get(1)	1	-
+DGE46-a-named-unrepresented-statement-fails	dom-gen/src/model_es_lib.rs	if names.is_empty() {	if !names.is_empty() {	1	-
+DGE47-a-second-function-loses-its-overloads	dom-gen/src/model_es_lib.rs	existing.overloads.extend(function.overloads);	std::mem::drop(function.overloads);	1	-
+DGE48-a-second-function-loses-its-lines	dom-gen/src/model_es_lib.rs	existing.lines.extend(function.lines);	std::mem::drop(function.lines);	1	-
+DGE49-an-unrepresented-interface-stays	dom-gen/src/model_es_lib.rs	declarations.interfaces.remove(name);	declarations.interfaces.get(name);	1	-
+DGE50-an-unrepresented-global-stays	dom-gen/src/model_es_lib.rs	declarations.globals.remove(name);	declarations.globals.get(name);	1	-
+DGE51-an-unrepresented-function-stays	dom-gen/src/model_es_lib.rs	declarations.functions.remove(name);	declarations.functions.get(name);	1	-
+DGE52-an-unrepresented-type-alias-stays	dom-gen/src/model_es_lib.rs	declarations.type_aliases.remove(name);	declarations.type_aliases.get(name);	1	-
+DGE53-a-name-declared-again-is-kept	dom-gen/src/model_es_lib.rs	es.unrepresented.entry(name).or_insert(reason);	std::mem::drop((name, reason));	1	-
+DGE54-a-merge-failure-is-ignored	dom-gen/src/model_es_lib.rs	crate::merge_interface::merge_interface(existing, interface)	crate::merge_interface::merge_interface(existing, interface).or(std::result::Result::<(), crate::dom_gen_error::DomGenError>::Ok(()))	1	-
+DGE55-a-global-declared-again-is-not-noticed	dom-gen/src/model_es_lib.rs	|| declarations.globals.contains_key(*name)	|| declarations.globals.contains_key("")	1	-
+DGE56-a-type-alias-declared-again-is-not-noticed	dom-gen/src/model_es_lib.rs	.filter(|name| declarations.type_aliases.contains_key(*name))	.filter(|name| declarations.type_aliases.contains_key(""))	1	-
+DGE57-an-unrepresented-interface-is-unnamed	dom-gen/src/statement_names.rs	std::vec![std::string::String::from(declaration.id.name.as_str())]	std::vec::Vec::new()	1	-
+DGE58-an-unrepresented-type-alias-is-unnamed	dom-gen/src/statement_names.rs	std::vec![std::string::String::from(alias.id.name.as_str())]	std::vec::Vec::new()	1	-
+DGE59-an-unrepresented-namespace-is-unnamed	dom-gen/src/statement_names.rs	std::vec![std::string::String::from(namespace.id.name.as_str())]	std::vec::Vec::new()	1	-
+DGE60-an-unrepresented-variable-is-unnamed	dom-gen/src/statement_names.rs	std::option::Option::Some(std::string::String::from(identifier.name.as_str()))	std::option::Option::None	1	-
+DGE61-an-unrepresented-function-is-unnamed	dom-gen/src/statement_names.rs	.map(|id| std::string::String::from(id.name.as_str()))	.map(|_| std::string::String::new())	1	-

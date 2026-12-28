@@ -47,6 +47,7 @@
 //! - 2026-12-14T06:34:08Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "Yes, all of Phase C (Recommended)"): `typed_backstop`, appended last: the sealed macros' backstop, a trybuild suite that BUILDS (one pass case), which the mutation judges run.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc says the crate's judges skip `typed_backstop` too, and that it is the whole judge of the `backstop` gate; no code changed.
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): `typed_nested_forward`, appended last: forward functions in an `if` and in an arrow's body, byte-pinned and written to the corpus as a classic script and as a module.
+//! - 2026-12-24T22:16:42Z @AI(typewright-v1 0.2.0 Phase D step (b), lane take-in): `typed_throw`, appended last: a typed program that throws `new Error(..)`, pinned and written to the corpus.
 //! - 2026-12-27T23:29:47Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): `typed_shadow_host` appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
@@ -185,3 +186,5 @@ mod typed_nested_forward;
 // A content script's overlay host: a closed shadow root holding a menu, mounted under the document element.
 #[cfg(feature = "dom-html")]
 mod typed_shadow_host;
+// A typed program that throws `new Error(..)` in an arrow and at its root, pinned and written to the corpus.
+mod typed_throw;

@@ -91,6 +91,7 @@
 //! - 2026-12-22T04:04:46Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `ts_null`, `declarable`, `given`, `given_parts` (crate-private, the seal of `Given`) and `nullable_init`, appended last: a bare `null`'s own type, the bound `constant` and an array's first element ask for, a value given where a `T` is wanted (a `T`, or a bare `null` where `T` is `P | null`), and what a state record's `P | null` field is given.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `reach_seal` (crate-private), `reach`, `everywhere`, `dom_only`, `ambient`, `without_dom`, `places_admit`, `reach_of` (with `dom-core`, its macro used by the next), `dom_reach` (generated) and, in tests, `reach_agreement`, appended last: where a type can be named, the bound a foreign global's type meets in its places, each generated marker's reach, and the test that every reach agrees with the audit.
 //! - 2026-12-24T17:45:45Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): `program` (`Program`), `script_kind` and `print_style`, appended last.
+//! - 2026-12-24T21:26:03Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's rulings "Hand-typed, lib-checked (Recommended)" and "Typed throw of an Error (Recommended)"): `es` (the hand-typed ES built-ins: `Error`, and `Block::new_error`) and `throw_error` (`Block::throw_error`), appended last.
 //! - 2026-12-27T23:12:15Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): `closed_shadow_root`, `shadow_host` and `build_shadow_host` appended last.
 
 pub mod block;
@@ -689,3 +690,7 @@ pub mod program;
 pub mod script_kind;
 // `PrintStyle`: the typed layer's name for single or double quotes.
 pub mod print_style;
+// The hand-typed ES built-ins, each proved against the vendored ES2022 lib: `Error`, and `Block::new_error`.
+pub mod es;
+// `Block::throw_error`: `throw new Error(message);`, which ends its block.
+mod throw_error;

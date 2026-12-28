@@ -30,6 +30,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `Unannotatable` removed, with its message and its row in the message test: every marker is spelled (`Ty::spelling`), so no door refuses a type for having no spelling; a type the model could not spell is a LAST-POSITION `TsType` addition, not a refusal.
 //! - 2026-12-22T04:03:00Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `NullConstant` and `AllNullArray` removed, with their `Display` messages and `a_bare_null_constant_names_its_candidate`: `Block::null` gives a `TsNull`, which is not `Declarable`, so `constant` of a bare `null` and an array whose first element is one do not compile (`tests/ui/typed/constant_of_a_bare_null.rs`, `array_of_bare_nulls.rs`, `array_led_by_a_bare_null.rs`), and nothing constructs either variant. No other test's expected value changes.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Keep as backstops (Recommended)"): `ForeignAnnotation`'s documentation says it is only the backstop of a reach carrier written by hand, as every `ForeignGlobal` constructor asks `P: PlacesAdmit<T>`; no code changed.
+//! - 2026-12-24T21:23:59Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `AfterThrow`, appended LAST: something built after `Block::throw_error` in the same block, which a throw ends; its message test, appended last.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -123,6 +124,14 @@ pub enum BuildError {
     /// The field given, read or left out.
     field: std::string::String,
   },
+  /// Something was built after `Block::throw_error` in the block it threw in: a statement, the `return` of a value
+  /// arrow, or the step a walk body or a `when` arm ends in. A throw ends its block (the owner's ruling "Typed throw of
+  /// an Error (Recommended)"), so nothing after it builds. Appended last.
+  #[error(
+    "something is built after `throw new Error(..)` in the block it ends: a throw ends its block, so nothing after \
+     it builds; build the rest before the throw, or put the throw in an `if_`"
+  )]
+  AfterThrow,
 }
 
 #[cfg(test)]
@@ -181,5 +190,17 @@ mod tests {
     let message = refusal.to_string();
     std::assert!(message.contains("\"film\""), "{message}");
     std::assert!(message.contains("`state_record!`"), "{message}");
+  }
+
+  #[test]
+  fn an_after_throw_refusal_names_the_throw_and_what_to_do() {
+    // Test: the refusal of something built after a throw names the `throw new Error(..)` it follows, says a throw ends
+    // its block, and names the two fixes: build the rest first, or put the throw in an `if_`.
+    // Justification: a refusal a caller cannot act on gets unwrapped.
+    let message = super::BuildError::AfterThrow.to_string();
+    std::assert!(message.contains("`throw new Error(..)`"), "{message}");
+    std::assert!(message.contains("a throw ends its block"), "{message}");
+    std::assert!(message.contains("before the throw"), "{message}");
+    std::assert!(message.contains("`if_`"), "{message}");
   }
 }
