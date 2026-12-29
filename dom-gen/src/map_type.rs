@@ -11,6 +11,7 @@
 //! and "Refuse for now"), so `T[] | null` is `Nullable<TsArray<E>>`. A scalar and its array map to `ValueOrArray<T>`.
 //! `string | number`, `string | boolean`, `number | CSSNumericValue`, `string | URL`, `string | Algorithm` and
 //! `string | URLPatternInit` have structural markers. A boolean and a supported dictionary map to `ValueOrBoolean<T>`.
+//! A number and a listed dictionary (`number_dictionary`) map to `ValueOrNumber<T>`.
 //! Named arms retain their area. Types without a marker wait.
 //!
 //! Revision History
@@ -26,6 +27,7 @@
 //! - 2026-11-29T20:10:58Z @AI(typewright-v1 TW-7 string or Algorithm, on the owner's ruling "Structural name (Recommended)"): recognize the exact string and Algorithm pair after alias expansion.
 //! - 2026-11-29T21:31:12Z @AI(typewright-v1 TW-7 string or URLPatternInit, on the owner's ruling "Structural name (Recommended)"): map the exact string and URLPatternInit pair, lib.dom's `URLPatternInput`, with the dictionary marker's area; its test, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): a number and a listed dictionary map to `ValueOrNumber<T>`; a test appended last.
 
 /// `ty` as a marker, given `places`: each lib name with a marker, mapped to its path and its area (none for a hand
 /// marker, which is always compiled).
@@ -143,6 +145,21 @@ pub fn map_type(
                 dom,
                 places,
                 "value_or_boolean::ValueOrBoolean",
+                dictionary,
+              )?
+            }
+            [
+              crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),
+              dictionary @ crate::lib_type::LibType::Reference { name, .. },
+            ] if crate::number_dictionary::number_dictionary(name)
+              && dom.interfaces.get(name).is_some_and(|interface| {
+                interface.class == crate::interface_class::InterfaceClass::Dictionary
+              }) =>
+            {
+              crate::map_array::map_array(
+                dom,
+                places,
+                "value_or_number::ValueOrNumber",
                 dictionary,
               )?
             }
@@ -939,5 +956,41 @@ mod tests {
       )
       .is_none()
     );
+  }
+
+  #[test]
+  fn a_number_beside_a_listed_dictionary_is_a_value_or_number_and_beside_another_waits() {
+    // Test: `number | KeyframeAnimationOptions`, in either order, maps to `ValueOrNumber<KeyframeAnimationOptions>` in
+    // the dictionary's area; `number | KeyframeEffectOptions`, a dictionary not listed, maps to nothing.
+    // Justification: `animate` takes a duration or its options; a dictionary not listed has no `NumberDictionary`
+    // evidence, so a `ValueOrNumber` of it would not compile.
+    let dom = match crate::parse_declarations::parse_declarations(
+      "interface KeyframeAnimationOptions { id?: string; } interface KeyframeEffectOptions { delay?: number; }\ntype N = number | KeyframeAnimationOptions; type R = KeyframeAnimationOptions | number; type M = number | KeyframeEffectOptions;\n",
+    ) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let places = ["KeyframeAnimationOptions", "KeyframeEffectOptions"]
+      .map(|name| {
+        (
+          name.to_owned(),
+          (
+            name.to_owned(),
+            std::option::Option::Some("core".to_owned()),
+          ),
+        )
+      })
+      .into_iter()
+      .collect();
+    let map = |name: &str| super::map_type(&dom, &places, &dom.type_aliases[name].ty);
+    for name in ["N", "R"] {
+      let mapped = map(name).unwrap();
+      std::assert_eq!(
+        mapped.rust,
+        "crate::rust::value_or_number::ValueOrNumber<KeyframeAnimationOptions>"
+      );
+      std::assert_eq!(mapped.areas, ["core".to_owned()].into());
+    }
+    std::assert!(map("M").is_none());
   }
 }

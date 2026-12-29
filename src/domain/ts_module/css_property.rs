@@ -10,6 +10,7 @@
 //! - 2026-11-08T20:45:32Z @AI(typewright-v1 W6 landing lane BC): NEW.
 //! - 2026-11-08T22:55:00Z @AI(typewright-v1 W6 addendum to 207189): `BORDER_COLOR` (`border-color`) appended LAST, 14 consts in all; the pins and counts follow. One const per spelling: `border-color` did not exist (`BORDER` is the shorthand, `OUTLINE_COLOR` is another property).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T19:22:15Z @AI(typewright-v1 0.2.0 overlay animate, at the STC lead's ask for the overlay's motions): `OPACITY` (`opacity`) and `SCALE` (`scale`) appended LAST, 16 consts in all; the spelling and distinctness tests list them.
 
 /// `all`: the shorthand that stands for every property (as in `transition: all`).
 pub const ALL: &str = "all";
@@ -54,9 +55,15 @@ pub const WIDTH: &str = "width";
 /// `border-color`: the colour of all four borders (the longhand of the `border` shorthand).
 pub const BORDER_COLOR: &str = "border-color";
 
+/// `opacity`: how opaque the element is, from 0 (transparent) to 1.
+pub const OPACITY: &str = "opacity";
+
+/// `scale`: the individual scale transform property.
+pub const SCALE: &str = "scale";
+
 #[cfg(test)]
 mod tests {
-  const SPELLINGS: [&str; 14] = [
+  const SPELLINGS: [&str; 16] = [
     super::ALL,
     super::BACKGROUND,
     super::BORDER,
@@ -71,6 +78,8 @@ mod tests {
     super::TRANSLATE,
     super::WIDTH,
     super::BORDER_COLOR,
+    super::OPACITY,
+    super::SCALE,
   ];
 
   fn is_kebab_case(name: &str) -> bool {
@@ -83,7 +92,7 @@ mod tests {
 
   #[test]
   fn each_property_is_spelled_as_css_spells_it() {
-    // Test: the fourteen names equal the CSS property spellings, character for character.
+    // Test: the sixteen names equal the CSS property spellings, character for character.
     // Justification: a wrong letter prints a style the browser ignores without an error; no
     // other test names which constant is wrong.
     std::assert_eq!(super::ALL, "all");
@@ -100,6 +109,8 @@ mod tests {
     std::assert_eq!(super::TRANSLATE, "translate");
     std::assert_eq!(super::WIDTH, "width");
     std::assert_eq!(super::BORDER_COLOR, "border-color");
+    std::assert_eq!(super::OPACITY, "opacity");
+    std::assert_eq!(super::SCALE, "scale");
   }
 
   #[test]
@@ -114,7 +125,7 @@ mod tests {
 
   #[test]
   fn no_two_properties_share_a_spelling() {
-    // Test: the fourteen spellings are pairwise distinct.
+    // Test: the sixteen spellings are pairwise distinct.
     // Justification: two consts for one spelling is the drift this module exists to prevent.
     for (i, a) in SPELLINGS.iter().enumerate() {
       for b in SPELLINGS.iter().skip(i + 1) {

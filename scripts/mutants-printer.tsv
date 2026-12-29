@@ -1840,3 +1840,6 @@ CMP03-less-than-reads-only-its-left	src/rust/less_than_number.rs	[self.refs(), o
 CMP04-greater-than-is-at-least	src/rust/greater_than_number.rs	crate::domain::ts_module::binary_op::BinaryOp::GreaterThan,	crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual,	1	-
 CMP05-greater-than-compares-other-with-itself	src/rust/greater_than_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
 CMP06-greater-than-reads-only-its-left	src/rust/greater_than_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+VON01-number-union-loses-dictionary	src/rust/value_or_number.rs	        value,	        { let _ = value; crate::domain::ts_module::types::TsType::Boolean },	1	-
+VON02-number-union-loses-number	src/rust/value_or_number.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::Null,	1	-
+VON03-number-dictionary-widening-is-lost	src/rust/value_or_number.rs	T::widens()	false	1	-

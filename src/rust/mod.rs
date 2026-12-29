@@ -95,6 +95,7 @@
 //! - 2026-12-27T23:12:15Z @AI(typewright-v1 0.2.0 overlay shadow host, on the owner's rulings "Update typewright" and "Shadow host door (Recommended)"): `closed_shadow_root`, `shadow_host` and `build_shadow_host` appended last.
 //! - 2026-12-28T04:35:40Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `listed_hooks` (`ListedHooks`), `global_writes` (`GlobalWrites`) and `publish_global` (`Block::publish_global`), appended last.
 //! - 2026-12-28T16:40:39Z @AI(typewright-v1 0.2.0 overlay compare, on the owner's ruling "Two, as named (Recommended)"): `less_than_number` and `greater_than_number`, appended last.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): `value_or_number` and `number_dictionary`, appended last.
 
 pub mod block;
 pub mod click;
@@ -707,3 +708,9 @@ mod publish_global;
 mod less_than_number;
 // `greater_than_number`: `a > b` of two numbers, a boolean.
 mod greater_than_number;
+// `ValueOrNumber<T>`: a number or the value of a listed dictionary, `animate`'s options.
+#[cfg(feature = "dom-core")]
+pub mod value_or_number;
+// `NumberDictionary`: the bound of `ValueOrNumber`'s dictionary arm.
+#[cfg(feature = "dom-core")]
+pub mod number_dictionary;

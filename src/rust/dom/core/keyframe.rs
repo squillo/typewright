@@ -8,6 +8,7 @@
 //! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `Animatable.animate` from listed narrowings: a typed keyframe's CSS keys, a number-only duration and `ValueOrNumber`, generated.
 
 /// The DOM's `Keyframe`.
 #[derive(Debug)]
@@ -124,5 +125,3535 @@ impl<'s> crate::rust::dictionary::Dictionary<'s, crate::rust::dom::core::keyfram
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(2, "offset", value)
+  }
+  /// Sets `accentColor` (lib.dom.d.ts line 6611), a CSS property keying a keyframe.
+  pub fn accent_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(3, "accentColor", value)
+  }
+  /// Sets `alignContent` (lib.dom.d.ts line 6617), a CSS property keying a keyframe.
+  pub fn align_content<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(4, "alignContent", value)
+  }
+  /// Sets `alignItems` (lib.dom.d.ts line 6623), a CSS property keying a keyframe.
+  pub fn align_items<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(5, "alignItems", value)
+  }
+  /// Sets `alignSelf` (lib.dom.d.ts line 6629), a CSS property keying a keyframe.
+  pub fn align_self<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(6, "alignSelf", value)
+  }
+  /// Sets `alignmentBaseline` (lib.dom.d.ts line 6635), a CSS property keying a keyframe.
+  pub fn alignment_baseline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(7, "alignmentBaseline", value)
+  }
+  /// Sets `all` (lib.dom.d.ts line 6641), a CSS property keying a keyframe.
+  pub fn all<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(8, "all", value)
+  }
+  /// Sets `anchorName` (lib.dom.d.ts line 6647), a CSS property keying a keyframe.
+  pub fn anchor_name<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(9, "anchorName", value)
+  }
+  /// Sets `anchorScope` (lib.dom.d.ts line 6653), a CSS property keying a keyframe.
+  pub fn anchor_scope<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(10, "anchorScope", value)
+  }
+  /// Sets `appearance` (lib.dom.d.ts line 6743), a CSS property keying a keyframe.
+  pub fn appearance<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(11, "appearance", value)
+  }
+  /// Sets `aspectRatio` (lib.dom.d.ts line 6749), a CSS property keying a keyframe.
+  pub fn aspect_ratio<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(12, "aspectRatio", value)
+  }
+  /// Sets `backdropFilter` (lib.dom.d.ts line 6755), a CSS property keying a keyframe.
+  pub fn backdrop_filter<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(13, "backdropFilter", value)
+  }
+  /// Sets `backfaceVisibility` (lib.dom.d.ts line 6761), a CSS property keying a keyframe.
+  pub fn backface_visibility<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(14, "backfaceVisibility", value)
+  }
+  /// Sets `background` (lib.dom.d.ts line 6767), a CSS property keying a keyframe.
+  pub fn background<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(15, "background", value)
+  }
+  /// Sets `backgroundAttachment` (lib.dom.d.ts line 6773), a CSS property keying a keyframe.
+  pub fn background_attachment<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(16, "backgroundAttachment", value)
+  }
+  /// Sets `backgroundBlendMode` (lib.dom.d.ts line 6779), a CSS property keying a keyframe.
+  pub fn background_blend_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(17, "backgroundBlendMode", value)
+  }
+  /// Sets `backgroundClip` (lib.dom.d.ts line 6785), a CSS property keying a keyframe.
+  pub fn background_clip<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(18, "backgroundClip", value)
+  }
+  /// Sets `backgroundColor` (lib.dom.d.ts line 6791), a CSS property keying a keyframe.
+  pub fn background_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(19, "backgroundColor", value)
+  }
+  /// Sets `backgroundImage` (lib.dom.d.ts line 6797), a CSS property keying a keyframe.
+  pub fn background_image<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(20, "backgroundImage", value)
+  }
+  /// Sets `backgroundOrigin` (lib.dom.d.ts line 6803), a CSS property keying a keyframe.
+  pub fn background_origin<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(21, "backgroundOrigin", value)
+  }
+  /// Sets `backgroundPosition` (lib.dom.d.ts line 6809), a CSS property keying a keyframe.
+  pub fn background_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(22, "backgroundPosition", value)
+  }
+  /// Sets `backgroundPositionX` (lib.dom.d.ts line 6815), a CSS property keying a keyframe.
+  pub fn background_position_x<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(23, "backgroundPositionX", value)
+  }
+  /// Sets `backgroundPositionY` (lib.dom.d.ts line 6821), a CSS property keying a keyframe.
+  pub fn background_position_y<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(24, "backgroundPositionY", value)
+  }
+  /// Sets `backgroundRepeat` (lib.dom.d.ts line 6827), a CSS property keying a keyframe.
+  pub fn background_repeat<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(25, "backgroundRepeat", value)
+  }
+  /// Sets `backgroundSize` (lib.dom.d.ts line 6833), a CSS property keying a keyframe.
+  pub fn background_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(26, "backgroundSize", value)
+  }
+  /// Sets `baselineShift` (lib.dom.d.ts line 6835), a CSS property keying a keyframe.
+  pub fn baseline_shift<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(27, "baselineShift", value)
+  }
+  /// Sets `baselineSource` (lib.dom.d.ts line 6841), a CSS property keying a keyframe.
+  pub fn baseline_source<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(28, "baselineSource", value)
+  }
+  /// Sets `blockSize` (lib.dom.d.ts line 6847), a CSS property keying a keyframe.
+  pub fn block_size<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(29, "blockSize", value)
+  }
+  /// Sets `border` (lib.dom.d.ts line 6853), a CSS property keying a keyframe.
+  pub fn border<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(30, "border", value)
+  }
+  /// Sets `borderBlock` (lib.dom.d.ts line 6859), a CSS property keying a keyframe.
+  pub fn border_block<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(31, "borderBlock", value)
+  }
+  /// Sets `borderBlockColor` (lib.dom.d.ts line 6865), a CSS property keying a keyframe.
+  pub fn border_block_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(32, "borderBlockColor", value)
+  }
+  /// Sets `borderBlockEnd` (lib.dom.d.ts line 6871), a CSS property keying a keyframe.
+  pub fn border_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(33, "borderBlockEnd", value)
+  }
+  /// Sets `borderBlockEndColor` (lib.dom.d.ts line 6877), a CSS property keying a keyframe.
+  pub fn border_block_end_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(34, "borderBlockEndColor", value)
+  }
+  /// Sets `borderBlockEndStyle` (lib.dom.d.ts line 6883), a CSS property keying a keyframe.
+  pub fn border_block_end_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(35, "borderBlockEndStyle", value)
+  }
+  /// Sets `borderBlockEndWidth` (lib.dom.d.ts line 6889), a CSS property keying a keyframe.
+  pub fn border_block_end_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(36, "borderBlockEndWidth", value)
+  }
+  /// Sets `borderBlockStart` (lib.dom.d.ts line 6895), a CSS property keying a keyframe.
+  pub fn border_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(37, "borderBlockStart", value)
+  }
+  /// Sets `borderBlockStartColor` (lib.dom.d.ts line 6901), a CSS property keying a keyframe.
+  pub fn border_block_start_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(38, "borderBlockStartColor", value)
+  }
+  /// Sets `borderBlockStartStyle` (lib.dom.d.ts line 6907), a CSS property keying a keyframe.
+  pub fn border_block_start_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(39, "borderBlockStartStyle", value)
+  }
+  /// Sets `borderBlockStartWidth` (lib.dom.d.ts line 6913), a CSS property keying a keyframe.
+  pub fn border_block_start_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(40, "borderBlockStartWidth", value)
+  }
+  /// Sets `borderBlockStyle` (lib.dom.d.ts line 6919), a CSS property keying a keyframe.
+  pub fn border_block_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(41, "borderBlockStyle", value)
+  }
+  /// Sets `borderBlockWidth` (lib.dom.d.ts line 6925), a CSS property keying a keyframe.
+  pub fn border_block_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(42, "borderBlockWidth", value)
+  }
+  /// Sets `borderBottom` (lib.dom.d.ts line 6931), a CSS property keying a keyframe.
+  pub fn border_bottom<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(43, "borderBottom", value)
+  }
+  /// Sets `borderBottomColor` (lib.dom.d.ts line 6937), a CSS property keying a keyframe.
+  pub fn border_bottom_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(44, "borderBottomColor", value)
+  }
+  /// Sets `borderBottomLeftRadius` (lib.dom.d.ts line 6943), a CSS property keying a keyframe.
+  pub fn border_bottom_left_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(45, "borderBottomLeftRadius", value)
+  }
+  /// Sets `borderBottomRightRadius` (lib.dom.d.ts line 6949), a CSS property keying a keyframe.
+  pub fn border_bottom_right_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(46, "borderBottomRightRadius", value)
+  }
+  /// Sets `borderBottomStyle` (lib.dom.d.ts line 6955), a CSS property keying a keyframe.
+  pub fn border_bottom_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(47, "borderBottomStyle", value)
+  }
+  /// Sets `borderBottomWidth` (lib.dom.d.ts line 6961), a CSS property keying a keyframe.
+  pub fn border_bottom_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(48, "borderBottomWidth", value)
+  }
+  /// Sets `borderCollapse` (lib.dom.d.ts line 6967), a CSS property keying a keyframe.
+  pub fn border_collapse<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(49, "borderCollapse", value)
+  }
+  /// Sets `borderColor` (lib.dom.d.ts line 6973), a CSS property keying a keyframe.
+  pub fn border_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(50, "borderColor", value)
+  }
+  /// Sets `borderEndEndRadius` (lib.dom.d.ts line 6979), a CSS property keying a keyframe.
+  pub fn border_end_end_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(51, "borderEndEndRadius", value)
+  }
+  /// Sets `borderEndStartRadius` (lib.dom.d.ts line 6985), a CSS property keying a keyframe.
+  pub fn border_end_start_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(52, "borderEndStartRadius", value)
+  }
+  /// Sets `borderImage` (lib.dom.d.ts line 6991), a CSS property keying a keyframe.
+  pub fn border_image<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(53, "borderImage", value)
+  }
+  /// Sets `borderImageOutset` (lib.dom.d.ts line 6997), a CSS property keying a keyframe.
+  pub fn border_image_outset<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(54, "borderImageOutset", value)
+  }
+  /// Sets `borderImageRepeat` (lib.dom.d.ts line 7003), a CSS property keying a keyframe.
+  pub fn border_image_repeat<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(55, "borderImageRepeat", value)
+  }
+  /// Sets `borderImageSlice` (lib.dom.d.ts line 7009), a CSS property keying a keyframe.
+  pub fn border_image_slice<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(56, "borderImageSlice", value)
+  }
+  /// Sets `borderImageSource` (lib.dom.d.ts line 7015), a CSS property keying a keyframe.
+  pub fn border_image_source<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(57, "borderImageSource", value)
+  }
+  /// Sets `borderImageWidth` (lib.dom.d.ts line 7021), a CSS property keying a keyframe.
+  pub fn border_image_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(58, "borderImageWidth", value)
+  }
+  /// Sets `borderInline` (lib.dom.d.ts line 7027), a CSS property keying a keyframe.
+  pub fn border_inline<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(59, "borderInline", value)
+  }
+  /// Sets `borderInlineColor` (lib.dom.d.ts line 7033), a CSS property keying a keyframe.
+  pub fn border_inline_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(60, "borderInlineColor", value)
+  }
+  /// Sets `borderInlineEnd` (lib.dom.d.ts line 7039), a CSS property keying a keyframe.
+  pub fn border_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(61, "borderInlineEnd", value)
+  }
+  /// Sets `borderInlineEndColor` (lib.dom.d.ts line 7045), a CSS property keying a keyframe.
+  pub fn border_inline_end_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(62, "borderInlineEndColor", value)
+  }
+  /// Sets `borderInlineEndStyle` (lib.dom.d.ts line 7051), a CSS property keying a keyframe.
+  pub fn border_inline_end_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(63, "borderInlineEndStyle", value)
+  }
+  /// Sets `borderInlineEndWidth` (lib.dom.d.ts line 7057), a CSS property keying a keyframe.
+  pub fn border_inline_end_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(64, "borderInlineEndWidth", value)
+  }
+  /// Sets `borderInlineStart` (lib.dom.d.ts line 7063), a CSS property keying a keyframe.
+  pub fn border_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(65, "borderInlineStart", value)
+  }
+  /// Sets `borderInlineStartColor` (lib.dom.d.ts line 7069), a CSS property keying a keyframe.
+  pub fn border_inline_start_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(66, "borderInlineStartColor", value)
+  }
+  /// Sets `borderInlineStartStyle` (lib.dom.d.ts line 7075), a CSS property keying a keyframe.
+  pub fn border_inline_start_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(67, "borderInlineStartStyle", value)
+  }
+  /// Sets `borderInlineStartWidth` (lib.dom.d.ts line 7081), a CSS property keying a keyframe.
+  pub fn border_inline_start_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(68, "borderInlineStartWidth", value)
+  }
+  /// Sets `borderInlineStyle` (lib.dom.d.ts line 7087), a CSS property keying a keyframe.
+  pub fn border_inline_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(69, "borderInlineStyle", value)
+  }
+  /// Sets `borderInlineWidth` (lib.dom.d.ts line 7093), a CSS property keying a keyframe.
+  pub fn border_inline_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(70, "borderInlineWidth", value)
+  }
+  /// Sets `borderLeft` (lib.dom.d.ts line 7099), a CSS property keying a keyframe.
+  pub fn border_left<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(71, "borderLeft", value)
+  }
+  /// Sets `borderLeftColor` (lib.dom.d.ts line 7105), a CSS property keying a keyframe.
+  pub fn border_left_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(72, "borderLeftColor", value)
+  }
+  /// Sets `borderLeftStyle` (lib.dom.d.ts line 7111), a CSS property keying a keyframe.
+  pub fn border_left_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(73, "borderLeftStyle", value)
+  }
+  /// Sets `borderLeftWidth` (lib.dom.d.ts line 7117), a CSS property keying a keyframe.
+  pub fn border_left_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(74, "borderLeftWidth", value)
+  }
+  /// Sets `borderRadius` (lib.dom.d.ts line 7123), a CSS property keying a keyframe.
+  pub fn border_radius<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(75, "borderRadius", value)
+  }
+  /// Sets `borderRight` (lib.dom.d.ts line 7129), a CSS property keying a keyframe.
+  pub fn border_right<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(76, "borderRight", value)
+  }
+  /// Sets `borderRightColor` (lib.dom.d.ts line 7135), a CSS property keying a keyframe.
+  pub fn border_right_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(77, "borderRightColor", value)
+  }
+  /// Sets `borderRightStyle` (lib.dom.d.ts line 7141), a CSS property keying a keyframe.
+  pub fn border_right_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(78, "borderRightStyle", value)
+  }
+  /// Sets `borderRightWidth` (lib.dom.d.ts line 7147), a CSS property keying a keyframe.
+  pub fn border_right_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(79, "borderRightWidth", value)
+  }
+  /// Sets `borderSpacing` (lib.dom.d.ts line 7153), a CSS property keying a keyframe.
+  pub fn border_spacing<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(80, "borderSpacing", value)
+  }
+  /// Sets `borderStartEndRadius` (lib.dom.d.ts line 7159), a CSS property keying a keyframe.
+  pub fn border_start_end_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(81, "borderStartEndRadius", value)
+  }
+  /// Sets `borderStartStartRadius` (lib.dom.d.ts line 7165), a CSS property keying a keyframe.
+  pub fn border_start_start_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(82, "borderStartStartRadius", value)
+  }
+  /// Sets `borderStyle` (lib.dom.d.ts line 7171), a CSS property keying a keyframe.
+  pub fn border_style<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(83, "borderStyle", value)
+  }
+  /// Sets `borderTop` (lib.dom.d.ts line 7177), a CSS property keying a keyframe.
+  pub fn border_top<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(84, "borderTop", value)
+  }
+  /// Sets `borderTopColor` (lib.dom.d.ts line 7183), a CSS property keying a keyframe.
+  pub fn border_top_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(85, "borderTopColor", value)
+  }
+  /// Sets `borderTopLeftRadius` (lib.dom.d.ts line 7189), a CSS property keying a keyframe.
+  pub fn border_top_left_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(86, "borderTopLeftRadius", value)
+  }
+  /// Sets `borderTopRightRadius` (lib.dom.d.ts line 7195), a CSS property keying a keyframe.
+  pub fn border_top_right_radius<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(87, "borderTopRightRadius", value)
+  }
+  /// Sets `borderTopStyle` (lib.dom.d.ts line 7201), a CSS property keying a keyframe.
+  pub fn border_top_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(88, "borderTopStyle", value)
+  }
+  /// Sets `borderTopWidth` (lib.dom.d.ts line 7207), a CSS property keying a keyframe.
+  pub fn border_top_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(89, "borderTopWidth", value)
+  }
+  /// Sets `borderWidth` (lib.dom.d.ts line 7213), a CSS property keying a keyframe.
+  pub fn border_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(90, "borderWidth", value)
+  }
+  /// Sets `bottom` (lib.dom.d.ts line 7219), a CSS property keying a keyframe.
+  pub fn bottom<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(91, "bottom", value)
+  }
+  /// Sets `boxDecorationBreak` (lib.dom.d.ts line 7225), a CSS property keying a keyframe.
+  pub fn box_decoration_break<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(92, "boxDecorationBreak", value)
+  }
+  /// Sets `boxShadow` (lib.dom.d.ts line 7231), a CSS property keying a keyframe.
+  pub fn box_shadow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(93, "boxShadow", value)
+  }
+  /// Sets `boxSizing` (lib.dom.d.ts line 7237), a CSS property keying a keyframe.
+  pub fn box_sizing<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(94, "boxSizing", value)
+  }
+  /// Sets `breakAfter` (lib.dom.d.ts line 7243), a CSS property keying a keyframe.
+  pub fn break_after<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(95, "breakAfter", value)
+  }
+  /// Sets `breakBefore` (lib.dom.d.ts line 7249), a CSS property keying a keyframe.
+  pub fn break_before<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(96, "breakBefore", value)
+  }
+  /// Sets `breakInside` (lib.dom.d.ts line 7255), a CSS property keying a keyframe.
+  pub fn break_inside<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(97, "breakInside", value)
+  }
+  /// Sets `captionSide` (lib.dom.d.ts line 7261), a CSS property keying a keyframe.
+  pub fn caption_side<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(98, "captionSide", value)
+  }
+  /// Sets `caretColor` (lib.dom.d.ts line 7267), a CSS property keying a keyframe.
+  pub fn caret_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(99, "caretColor", value)
+  }
+  /// Sets `clear` (lib.dom.d.ts line 7273), a CSS property keying a keyframe.
+  pub fn clear<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(100, "clear", value)
+  }
+  /// Sets `clipPath` (lib.dom.d.ts line 7286), a CSS property keying a keyframe.
+  pub fn clip_path<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(102, "clipPath", value)
+  }
+  /// Sets `clipRule` (lib.dom.d.ts line 7292), a CSS property keying a keyframe.
+  pub fn clip_rule<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(103, "clipRule", value)
+  }
+  /// Sets `color` (lib.dom.d.ts line 7298), a CSS property keying a keyframe.
+  pub fn color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(104, "color", value)
+  }
+  /// Sets `colorInterpolation` (lib.dom.d.ts line 7304), a CSS property keying a keyframe.
+  pub fn color_interpolation<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(105, "colorInterpolation", value)
+  }
+  /// Sets `colorInterpolationFilters` (lib.dom.d.ts line 7310), a CSS property keying a keyframe.
+  pub fn color_interpolation_filters<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(106, "colorInterpolationFilters", value)
+  }
+  /// Sets `colorScheme` (lib.dom.d.ts line 7316), a CSS property keying a keyframe.
+  pub fn color_scheme<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(107, "colorScheme", value)
+  }
+  /// Sets `columnCount` (lib.dom.d.ts line 7322), a CSS property keying a keyframe.
+  pub fn column_count<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(108, "columnCount", value)
+  }
+  /// Sets `columnFill` (lib.dom.d.ts line 7328), a CSS property keying a keyframe.
+  pub fn column_fill<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(109, "columnFill", value)
+  }
+  /// Sets `columnGap` (lib.dom.d.ts line 7334), a CSS property keying a keyframe.
+  pub fn column_gap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(110, "columnGap", value)
+  }
+  /// Sets `columnRule` (lib.dom.d.ts line 7340), a CSS property keying a keyframe.
+  pub fn column_rule<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(111, "columnRule", value)
+  }
+  /// Sets `columnRuleColor` (lib.dom.d.ts line 7346), a CSS property keying a keyframe.
+  pub fn column_rule_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(112, "columnRuleColor", value)
+  }
+  /// Sets `columnRuleStyle` (lib.dom.d.ts line 7352), a CSS property keying a keyframe.
+  pub fn column_rule_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(113, "columnRuleStyle", value)
+  }
+  /// Sets `columnRuleWidth` (lib.dom.d.ts line 7358), a CSS property keying a keyframe.
+  pub fn column_rule_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(114, "columnRuleWidth", value)
+  }
+  /// Sets `columnSpan` (lib.dom.d.ts line 7364), a CSS property keying a keyframe.
+  pub fn column_span<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(115, "columnSpan", value)
+  }
+  /// Sets `columnWidth` (lib.dom.d.ts line 7370), a CSS property keying a keyframe.
+  pub fn column_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(116, "columnWidth", value)
+  }
+  /// Sets `columns` (lib.dom.d.ts line 7376), a CSS property keying a keyframe.
+  pub fn columns<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(117, "columns", value)
+  }
+  /// Sets `contain` (lib.dom.d.ts line 7382), a CSS property keying a keyframe.
+  pub fn contain<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(118, "contain", value)
+  }
+  /// Sets `containIntrinsicBlockSize` (lib.dom.d.ts line 7388), a CSS property keying a keyframe.
+  pub fn contain_intrinsic_block_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(119, "containIntrinsicBlockSize", value)
+  }
+  /// Sets `containIntrinsicHeight` (lib.dom.d.ts line 7394), a CSS property keying a keyframe.
+  pub fn contain_intrinsic_height<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(120, "containIntrinsicHeight", value)
+  }
+  /// Sets `containIntrinsicInlineSize` (lib.dom.d.ts line 7400), a CSS property keying a keyframe.
+  pub fn contain_intrinsic_inline_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(121, "containIntrinsicInlineSize", value)
+  }
+  /// Sets `containIntrinsicSize` (lib.dom.d.ts line 7406), a CSS property keying a keyframe.
+  pub fn contain_intrinsic_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(122, "containIntrinsicSize", value)
+  }
+  /// Sets `containIntrinsicWidth` (lib.dom.d.ts line 7412), a CSS property keying a keyframe.
+  pub fn contain_intrinsic_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(123, "containIntrinsicWidth", value)
+  }
+  /// Sets `container` (lib.dom.d.ts line 7418), a CSS property keying a keyframe.
+  pub fn container<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(124, "container", value)
+  }
+  /// Sets `containerName` (lib.dom.d.ts line 7424), a CSS property keying a keyframe.
+  pub fn container_name<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(125, "containerName", value)
+  }
+  /// Sets `containerType` (lib.dom.d.ts line 7430), a CSS property keying a keyframe.
+  pub fn container_type<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(126, "containerType", value)
+  }
+  /// Sets `content` (lib.dom.d.ts line 7436), a CSS property keying a keyframe.
+  pub fn content<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(127, "content", value)
+  }
+  /// Sets `contentVisibility` (lib.dom.d.ts line 7442), a CSS property keying a keyframe.
+  pub fn content_visibility<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(128, "contentVisibility", value)
+  }
+  /// Sets `counterIncrement` (lib.dom.d.ts line 7448), a CSS property keying a keyframe.
+  pub fn counter_increment<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(129, "counterIncrement", value)
+  }
+  /// Sets `counterReset` (lib.dom.d.ts line 7454), a CSS property keying a keyframe.
+  pub fn counter_reset<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(130, "counterReset", value)
+  }
+  /// Sets `counterSet` (lib.dom.d.ts line 7460), a CSS property keying a keyframe.
+  pub fn counter_set<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(131, "counterSet", value)
+  }
+  /// Sets `cssFloat` (lib.dom.d.ts line 7466), a CSS property keying a keyframe.
+  pub fn css_float<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(132, "cssFloat", value)
+  }
+  /// Sets `cursor` (lib.dom.d.ts line 7472), a CSS property keying a keyframe.
+  pub fn cursor<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(133, "cursor", value)
+  }
+  /// Sets `cx` (lib.dom.d.ts line 7478), a CSS property keying a keyframe.
+  pub fn cx<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(134, "cx", value)
+  }
+  /// Sets `cy` (lib.dom.d.ts line 7484), a CSS property keying a keyframe.
+  pub fn cy<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(135, "cy", value)
+  }
+  /// Sets `d` (lib.dom.d.ts line 7490), a CSS property keying a keyframe.
+  pub fn d<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(136, "d", value)
+  }
+  /// Sets `direction` (lib.dom.d.ts line 7496), a CSS property keying a keyframe.
+  pub fn direction<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(137, "direction", value)
+  }
+  /// Sets `display` (lib.dom.d.ts line 7502), a CSS property keying a keyframe.
+  pub fn display<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(138, "display", value)
+  }
+  /// Sets `dominantBaseline` (lib.dom.d.ts line 7508), a CSS property keying a keyframe.
+  pub fn dominant_baseline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(139, "dominantBaseline", value)
+  }
+  /// Sets `dynamicRangeLimit` (lib.dom.d.ts line 7514), a CSS property keying a keyframe.
+  pub fn dynamic_range_limit<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(140, "dynamicRangeLimit", value)
+  }
+  /// Sets `emptyCells` (lib.dom.d.ts line 7520), a CSS property keying a keyframe.
+  pub fn empty_cells<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(141, "emptyCells", value)
+  }
+  /// Sets `fieldSizing` (lib.dom.d.ts line 7526), a CSS property keying a keyframe.
+  pub fn field_sizing<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(142, "fieldSizing", value)
+  }
+  /// Sets `fill` (lib.dom.d.ts line 7532), a CSS property keying a keyframe.
+  pub fn fill<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(143, "fill", value)
+  }
+  /// Sets `fillOpacity` (lib.dom.d.ts line 7538), a CSS property keying a keyframe.
+  pub fn fill_opacity<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(144, "fillOpacity", value)
+  }
+  /// Sets `fillRule` (lib.dom.d.ts line 7544), a CSS property keying a keyframe.
+  pub fn fill_rule<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(145, "fillRule", value)
+  }
+  /// Sets `filter` (lib.dom.d.ts line 7550), a CSS property keying a keyframe.
+  pub fn filter<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(146, "filter", value)
+  }
+  /// Sets `flex` (lib.dom.d.ts line 7556), a CSS property keying a keyframe.
+  pub fn flex<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(147, "flex", value)
+  }
+  /// Sets `flexBasis` (lib.dom.d.ts line 7562), a CSS property keying a keyframe.
+  pub fn flex_basis<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(148, "flexBasis", value)
+  }
+  /// Sets `flexDirection` (lib.dom.d.ts line 7568), a CSS property keying a keyframe.
+  pub fn flex_direction<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(149, "flexDirection", value)
+  }
+  /// Sets `flexFlow` (lib.dom.d.ts line 7574), a CSS property keying a keyframe.
+  pub fn flex_flow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(150, "flexFlow", value)
+  }
+  /// Sets `flexGrow` (lib.dom.d.ts line 7580), a CSS property keying a keyframe.
+  pub fn flex_grow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(151, "flexGrow", value)
+  }
+  /// Sets `flexShrink` (lib.dom.d.ts line 7586), a CSS property keying a keyframe.
+  pub fn flex_shrink<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(152, "flexShrink", value)
+  }
+  /// Sets `flexWrap` (lib.dom.d.ts line 7592), a CSS property keying a keyframe.
+  pub fn flex_wrap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(153, "flexWrap", value)
+  }
+  /// Sets `floodColor` (lib.dom.d.ts line 7600), a CSS property keying a keyframe.
+  pub fn flood_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(154, "floodColor", value)
+  }
+  /// Sets `floodOpacity` (lib.dom.d.ts line 7606), a CSS property keying a keyframe.
+  pub fn flood_opacity<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(155, "floodOpacity", value)
+  }
+  /// Sets `font` (lib.dom.d.ts line 7612), a CSS property keying a keyframe.
+  pub fn font<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(156, "font", value)
+  }
+  /// Sets `fontFamily` (lib.dom.d.ts line 7618), a CSS property keying a keyframe.
+  pub fn font_family<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(157, "fontFamily", value)
+  }
+  /// Sets `fontFeatureSettings` (lib.dom.d.ts line 7624), a CSS property keying a keyframe.
+  pub fn font_feature_settings<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(158, "fontFeatureSettings", value)
+  }
+  /// Sets `fontKerning` (lib.dom.d.ts line 7630), a CSS property keying a keyframe.
+  pub fn font_kerning<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(159, "fontKerning", value)
+  }
+  /// Sets `fontLanguageOverride` (lib.dom.d.ts line 7636), a CSS property keying a keyframe.
+  pub fn font_language_override<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(160, "fontLanguageOverride", value)
+  }
+  /// Sets `fontOpticalSizing` (lib.dom.d.ts line 7642), a CSS property keying a keyframe.
+  pub fn font_optical_sizing<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(161, "fontOpticalSizing", value)
+  }
+  /// Sets `fontPalette` (lib.dom.d.ts line 7648), a CSS property keying a keyframe.
+  pub fn font_palette<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(162, "fontPalette", value)
+  }
+  /// Sets `fontSize` (lib.dom.d.ts line 7654), a CSS property keying a keyframe.
+  pub fn font_size<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(163, "fontSize", value)
+  }
+  /// Sets `fontSizeAdjust` (lib.dom.d.ts line 7660), a CSS property keying a keyframe.
+  pub fn font_size_adjust<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(164, "fontSizeAdjust", value)
+  }
+  /// Sets `fontStretch` (lib.dom.d.ts line 7666), a CSS property keying a keyframe.
+  pub fn font_stretch<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(165, "fontStretch", value)
+  }
+  /// Sets `fontStyle` (lib.dom.d.ts line 7672), a CSS property keying a keyframe.
+  pub fn font_style<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(166, "fontStyle", value)
+  }
+  /// Sets `fontSynthesis` (lib.dom.d.ts line 7678), a CSS property keying a keyframe.
+  pub fn font_synthesis<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(167, "fontSynthesis", value)
+  }
+  /// Sets `fontSynthesisSmallCaps` (lib.dom.d.ts line 7684), a CSS property keying a keyframe.
+  pub fn font_synthesis_small_caps<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(168, "fontSynthesisSmallCaps", value)
+  }
+  /// Sets `fontSynthesisStyle` (lib.dom.d.ts line 7690), a CSS property keying a keyframe.
+  pub fn font_synthesis_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(169, "fontSynthesisStyle", value)
+  }
+  /// Sets `fontSynthesisWeight` (lib.dom.d.ts line 7696), a CSS property keying a keyframe.
+  pub fn font_synthesis_weight<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(170, "fontSynthesisWeight", value)
+  }
+  /// Sets `fontVariant` (lib.dom.d.ts line 7702), a CSS property keying a keyframe.
+  pub fn font_variant<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(171, "fontVariant", value)
+  }
+  /// Sets `fontVariantAlternates` (lib.dom.d.ts line 7708), a CSS property keying a keyframe.
+  pub fn font_variant_alternates<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(172, "fontVariantAlternates", value)
+  }
+  /// Sets `fontVariantCaps` (lib.dom.d.ts line 7714), a CSS property keying a keyframe.
+  pub fn font_variant_caps<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(173, "fontVariantCaps", value)
+  }
+  /// Sets `fontVariantEastAsian` (lib.dom.d.ts line 7720), a CSS property keying a keyframe.
+  pub fn font_variant_east_asian<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(174, "fontVariantEastAsian", value)
+  }
+  /// Sets `fontVariantEmoji` (lib.dom.d.ts line 7726), a CSS property keying a keyframe.
+  pub fn font_variant_emoji<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(175, "fontVariantEmoji", value)
+  }
+  /// Sets `fontVariantLigatures` (lib.dom.d.ts line 7732), a CSS property keying a keyframe.
+  pub fn font_variant_ligatures<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(176, "fontVariantLigatures", value)
+  }
+  /// Sets `fontVariantNumeric` (lib.dom.d.ts line 7738), a CSS property keying a keyframe.
+  pub fn font_variant_numeric<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(177, "fontVariantNumeric", value)
+  }
+  /// Sets `fontVariantPosition` (lib.dom.d.ts line 7744), a CSS property keying a keyframe.
+  pub fn font_variant_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(178, "fontVariantPosition", value)
+  }
+  /// Sets `fontVariationSettings` (lib.dom.d.ts line 7750), a CSS property keying a keyframe.
+  pub fn font_variation_settings<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(179, "fontVariationSettings", value)
+  }
+  /// Sets `fontWeight` (lib.dom.d.ts line 7756), a CSS property keying a keyframe.
+  pub fn font_weight<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(180, "fontWeight", value)
+  }
+  /// Sets `forcedColorAdjust` (lib.dom.d.ts line 7762), a CSS property keying a keyframe.
+  pub fn forced_color_adjust<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(181, "forcedColorAdjust", value)
+  }
+  /// Sets `gap` (lib.dom.d.ts line 7768), a CSS property keying a keyframe.
+  pub fn gap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(182, "gap", value)
+  }
+  /// Sets `grid` (lib.dom.d.ts line 7774), a CSS property keying a keyframe.
+  pub fn grid<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(183, "grid", value)
+  }
+  /// Sets `gridArea` (lib.dom.d.ts line 7780), a CSS property keying a keyframe.
+  pub fn grid_area<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(184, "gridArea", value)
+  }
+  /// Sets `gridAutoColumns` (lib.dom.d.ts line 7786), a CSS property keying a keyframe.
+  pub fn grid_auto_columns<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(185, "gridAutoColumns", value)
+  }
+  /// Sets `gridAutoFlow` (lib.dom.d.ts line 7792), a CSS property keying a keyframe.
+  pub fn grid_auto_flow<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(186, "gridAutoFlow", value)
+  }
+  /// Sets `gridAutoRows` (lib.dom.d.ts line 7798), a CSS property keying a keyframe.
+  pub fn grid_auto_rows<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(187, "gridAutoRows", value)
+  }
+  /// Sets `gridColumn` (lib.dom.d.ts line 7804), a CSS property keying a keyframe.
+  pub fn grid_column<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(188, "gridColumn", value)
+  }
+  /// Sets `gridColumnEnd` (lib.dom.d.ts line 7810), a CSS property keying a keyframe.
+  pub fn grid_column_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(189, "gridColumnEnd", value)
+  }
+  /// Sets `gridColumnStart` (lib.dom.d.ts line 7818), a CSS property keying a keyframe.
+  pub fn grid_column_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(191, "gridColumnStart", value)
+  }
+  /// Sets `gridRow` (lib.dom.d.ts line 7826), a CSS property keying a keyframe.
+  pub fn grid_row<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(193, "gridRow", value)
+  }
+  /// Sets `gridRowEnd` (lib.dom.d.ts line 7832), a CSS property keying a keyframe.
+  pub fn grid_row_end<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(194, "gridRowEnd", value)
+  }
+  /// Sets `gridRowStart` (lib.dom.d.ts line 7840), a CSS property keying a keyframe.
+  pub fn grid_row_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(196, "gridRowStart", value)
+  }
+  /// Sets `gridTemplate` (lib.dom.d.ts line 7846), a CSS property keying a keyframe.
+  pub fn grid_template<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(197, "gridTemplate", value)
+  }
+  /// Sets `gridTemplateAreas` (lib.dom.d.ts line 7852), a CSS property keying a keyframe.
+  pub fn grid_template_areas<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(198, "gridTemplateAreas", value)
+  }
+  /// Sets `gridTemplateColumns` (lib.dom.d.ts line 7858), a CSS property keying a keyframe.
+  pub fn grid_template_columns<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(199, "gridTemplateColumns", value)
+  }
+  /// Sets `gridTemplateRows` (lib.dom.d.ts line 7864), a CSS property keying a keyframe.
+  pub fn grid_template_rows<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(200, "gridTemplateRows", value)
+  }
+  /// Sets `height` (lib.dom.d.ts line 7870), a CSS property keying a keyframe.
+  pub fn height<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(201, "height", value)
+  }
+  /// Sets `hyphenateCharacter` (lib.dom.d.ts line 7876), a CSS property keying a keyframe.
+  pub fn hyphenate_character<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(202, "hyphenateCharacter", value)
+  }
+  /// Sets `hyphenateLimitChars` (lib.dom.d.ts line 7882), a CSS property keying a keyframe.
+  pub fn hyphenate_limit_chars<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(203, "hyphenateLimitChars", value)
+  }
+  /// Sets `hyphens` (lib.dom.d.ts line 7888), a CSS property keying a keyframe.
+  pub fn hyphens<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(204, "hyphens", value)
+  }
+  /// Sets `imageOrientation` (lib.dom.d.ts line 7894), a CSS property keying a keyframe.
+  pub fn image_orientation<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(205, "imageOrientation", value)
+  }
+  /// Sets `imageRendering` (lib.dom.d.ts line 7900), a CSS property keying a keyframe.
+  pub fn image_rendering<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(206, "imageRendering", value)
+  }
+  /// Sets `inlineSize` (lib.dom.d.ts line 7906), a CSS property keying a keyframe.
+  pub fn inline_size<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(207, "inlineSize", value)
+  }
+  /// Sets `inset` (lib.dom.d.ts line 7912), a CSS property keying a keyframe.
+  pub fn inset<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(208, "inset", value)
+  }
+  /// Sets `insetBlock` (lib.dom.d.ts line 7918), a CSS property keying a keyframe.
+  pub fn inset_block<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(209, "insetBlock", value)
+  }
+  /// Sets `insetBlockEnd` (lib.dom.d.ts line 7924), a CSS property keying a keyframe.
+  pub fn inset_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(210, "insetBlockEnd", value)
+  }
+  /// Sets `insetBlockStart` (lib.dom.d.ts line 7930), a CSS property keying a keyframe.
+  pub fn inset_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(211, "insetBlockStart", value)
+  }
+  /// Sets `insetInline` (lib.dom.d.ts line 7936), a CSS property keying a keyframe.
+  pub fn inset_inline<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(212, "insetInline", value)
+  }
+  /// Sets `insetInlineEnd` (lib.dom.d.ts line 7942), a CSS property keying a keyframe.
+  pub fn inset_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(213, "insetInlineEnd", value)
+  }
+  /// Sets `insetInlineStart` (lib.dom.d.ts line 7948), a CSS property keying a keyframe.
+  pub fn inset_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(214, "insetInlineStart", value)
+  }
+  /// Sets `isolation` (lib.dom.d.ts line 7954), a CSS property keying a keyframe.
+  pub fn isolation<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(215, "isolation", value)
+  }
+  /// Sets `justifyContent` (lib.dom.d.ts line 7960), a CSS property keying a keyframe.
+  pub fn justify_content<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(216, "justifyContent", value)
+  }
+  /// Sets `justifyItems` (lib.dom.d.ts line 7966), a CSS property keying a keyframe.
+  pub fn justify_items<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(217, "justifyItems", value)
+  }
+  /// Sets `justifySelf` (lib.dom.d.ts line 7972), a CSS property keying a keyframe.
+  pub fn justify_self<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(218, "justifySelf", value)
+  }
+  /// Sets `left` (lib.dom.d.ts line 7978), a CSS property keying a keyframe.
+  pub fn left<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(219, "left", value)
+  }
+  /// Sets `letterSpacing` (lib.dom.d.ts line 7984), a CSS property keying a keyframe.
+  pub fn letter_spacing<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(220, "letterSpacing", value)
+  }
+  /// Sets `lightingColor` (lib.dom.d.ts line 7990), a CSS property keying a keyframe.
+  pub fn lighting_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(221, "lightingColor", value)
+  }
+  /// Sets `lineBreak` (lib.dom.d.ts line 7996), a CSS property keying a keyframe.
+  pub fn line_break<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(222, "lineBreak", value)
+  }
+  /// Sets `lineHeight` (lib.dom.d.ts line 8002), a CSS property keying a keyframe.
+  pub fn line_height<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(223, "lineHeight", value)
+  }
+  /// Sets `listStyle` (lib.dom.d.ts line 8008), a CSS property keying a keyframe.
+  pub fn list_style<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(224, "listStyle", value)
+  }
+  /// Sets `listStyleImage` (lib.dom.d.ts line 8014), a CSS property keying a keyframe.
+  pub fn list_style_image<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(225, "listStyleImage", value)
+  }
+  /// Sets `listStylePosition` (lib.dom.d.ts line 8020), a CSS property keying a keyframe.
+  pub fn list_style_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(226, "listStylePosition", value)
+  }
+  /// Sets `listStyleType` (lib.dom.d.ts line 8026), a CSS property keying a keyframe.
+  pub fn list_style_type<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(227, "listStyleType", value)
+  }
+  /// Sets `margin` (lib.dom.d.ts line 8032), a CSS property keying a keyframe.
+  pub fn margin<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(228, "margin", value)
+  }
+  /// Sets `marginBlock` (lib.dom.d.ts line 8038), a CSS property keying a keyframe.
+  pub fn margin_block<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(229, "marginBlock", value)
+  }
+  /// Sets `marginBlockEnd` (lib.dom.d.ts line 8044), a CSS property keying a keyframe.
+  pub fn margin_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(230, "marginBlockEnd", value)
+  }
+  /// Sets `marginBlockStart` (lib.dom.d.ts line 8050), a CSS property keying a keyframe.
+  pub fn margin_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(231, "marginBlockStart", value)
+  }
+  /// Sets `marginBottom` (lib.dom.d.ts line 8056), a CSS property keying a keyframe.
+  pub fn margin_bottom<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(232, "marginBottom", value)
+  }
+  /// Sets `marginInline` (lib.dom.d.ts line 8062), a CSS property keying a keyframe.
+  pub fn margin_inline<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(233, "marginInline", value)
+  }
+  /// Sets `marginInlineEnd` (lib.dom.d.ts line 8068), a CSS property keying a keyframe.
+  pub fn margin_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(234, "marginInlineEnd", value)
+  }
+  /// Sets `marginInlineStart` (lib.dom.d.ts line 8074), a CSS property keying a keyframe.
+  pub fn margin_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(235, "marginInlineStart", value)
+  }
+  /// Sets `marginLeft` (lib.dom.d.ts line 8080), a CSS property keying a keyframe.
+  pub fn margin_left<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(236, "marginLeft", value)
+  }
+  /// Sets `marginRight` (lib.dom.d.ts line 8086), a CSS property keying a keyframe.
+  pub fn margin_right<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(237, "marginRight", value)
+  }
+  /// Sets `marginTop` (lib.dom.d.ts line 8092), a CSS property keying a keyframe.
+  pub fn margin_top<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(238, "marginTop", value)
+  }
+  /// Sets `marker` (lib.dom.d.ts line 8098), a CSS property keying a keyframe.
+  pub fn marker<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(239, "marker", value)
+  }
+  /// Sets `markerEnd` (lib.dom.d.ts line 8104), a CSS property keying a keyframe.
+  pub fn marker_end<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(240, "markerEnd", value)
+  }
+  /// Sets `markerMid` (lib.dom.d.ts line 8110), a CSS property keying a keyframe.
+  pub fn marker_mid<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(241, "markerMid", value)
+  }
+  /// Sets `markerStart` (lib.dom.d.ts line 8116), a CSS property keying a keyframe.
+  pub fn marker_start<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(242, "markerStart", value)
+  }
+  /// Sets `mask` (lib.dom.d.ts line 8122), a CSS property keying a keyframe.
+  pub fn mask<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(243, "mask", value)
+  }
+  /// Sets `maskClip` (lib.dom.d.ts line 8128), a CSS property keying a keyframe.
+  pub fn mask_clip<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(244, "maskClip", value)
+  }
+  /// Sets `maskComposite` (lib.dom.d.ts line 8134), a CSS property keying a keyframe.
+  pub fn mask_composite<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(245, "maskComposite", value)
+  }
+  /// Sets `maskImage` (lib.dom.d.ts line 8140), a CSS property keying a keyframe.
+  pub fn mask_image<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(246, "maskImage", value)
+  }
+  /// Sets `maskMode` (lib.dom.d.ts line 8146), a CSS property keying a keyframe.
+  pub fn mask_mode<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(247, "maskMode", value)
+  }
+  /// Sets `maskOrigin` (lib.dom.d.ts line 8152), a CSS property keying a keyframe.
+  pub fn mask_origin<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(248, "maskOrigin", value)
+  }
+  /// Sets `maskPosition` (lib.dom.d.ts line 8158), a CSS property keying a keyframe.
+  pub fn mask_position<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(249, "maskPosition", value)
+  }
+  /// Sets `maskRepeat` (lib.dom.d.ts line 8164), a CSS property keying a keyframe.
+  pub fn mask_repeat<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(250, "maskRepeat", value)
+  }
+  /// Sets `maskSize` (lib.dom.d.ts line 8170), a CSS property keying a keyframe.
+  pub fn mask_size<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(251, "maskSize", value)
+  }
+  /// Sets `maskType` (lib.dom.d.ts line 8176), a CSS property keying a keyframe.
+  pub fn mask_type<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(252, "maskType", value)
+  }
+  /// Sets `mathDepth` (lib.dom.d.ts line 8182), a CSS property keying a keyframe.
+  pub fn math_depth<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(253, "mathDepth", value)
+  }
+  /// Sets `mathShift` (lib.dom.d.ts line 8188), a CSS property keying a keyframe.
+  pub fn math_shift<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(254, "mathShift", value)
+  }
+  /// Sets `mathStyle` (lib.dom.d.ts line 8194), a CSS property keying a keyframe.
+  pub fn math_style<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(255, "mathStyle", value)
+  }
+  /// Sets `maxBlockSize` (lib.dom.d.ts line 8200), a CSS property keying a keyframe.
+  pub fn max_block_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(256, "maxBlockSize", value)
+  }
+  /// Sets `maxHeight` (lib.dom.d.ts line 8206), a CSS property keying a keyframe.
+  pub fn max_height<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(257, "maxHeight", value)
+  }
+  /// Sets `maxInlineSize` (lib.dom.d.ts line 8212), a CSS property keying a keyframe.
+  pub fn max_inline_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(258, "maxInlineSize", value)
+  }
+  /// Sets `maxWidth` (lib.dom.d.ts line 8218), a CSS property keying a keyframe.
+  pub fn max_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(259, "maxWidth", value)
+  }
+  /// Sets `minBlockSize` (lib.dom.d.ts line 8224), a CSS property keying a keyframe.
+  pub fn min_block_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(260, "minBlockSize", value)
+  }
+  /// Sets `minHeight` (lib.dom.d.ts line 8230), a CSS property keying a keyframe.
+  pub fn min_height<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(261, "minHeight", value)
+  }
+  /// Sets `minInlineSize` (lib.dom.d.ts line 8236), a CSS property keying a keyframe.
+  pub fn min_inline_size<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(262, "minInlineSize", value)
+  }
+  /// Sets `minWidth` (lib.dom.d.ts line 8242), a CSS property keying a keyframe.
+  pub fn min_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(263, "minWidth", value)
+  }
+  /// Sets `mixBlendMode` (lib.dom.d.ts line 8248), a CSS property keying a keyframe.
+  pub fn mix_blend_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(264, "mixBlendMode", value)
+  }
+  /// Sets `objectFit` (lib.dom.d.ts line 8254), a CSS property keying a keyframe.
+  pub fn object_fit<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(265, "objectFit", value)
+  }
+  /// Sets `objectPosition` (lib.dom.d.ts line 8260), a CSS property keying a keyframe.
+  pub fn object_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(266, "objectPosition", value)
+  }
+  /// Sets `offsetAnchor` (lib.dom.d.ts line 8272), a CSS property keying a keyframe.
+  pub fn offset_anchor<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(267, "offsetAnchor", value)
+  }
+  /// Sets `offsetDistance` (lib.dom.d.ts line 8278), a CSS property keying a keyframe.
+  pub fn offset_distance<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(268, "offsetDistance", value)
+  }
+  /// Sets `offsetPath` (lib.dom.d.ts line 8284), a CSS property keying a keyframe.
+  pub fn offset_path<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(269, "offsetPath", value)
+  }
+  /// Sets `offsetPosition` (lib.dom.d.ts line 8290), a CSS property keying a keyframe.
+  pub fn offset_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(270, "offsetPosition", value)
+  }
+  /// Sets `offsetRotate` (lib.dom.d.ts line 8296), a CSS property keying a keyframe.
+  pub fn offset_rotate<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(271, "offsetRotate", value)
+  }
+  /// Sets `opacity` (lib.dom.d.ts line 8302), a CSS property keying a keyframe.
+  pub fn opacity<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(272, "opacity", value)
+  }
+  /// Sets `order` (lib.dom.d.ts line 8308), a CSS property keying a keyframe.
+  pub fn order<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(273, "order", value)
+  }
+  /// Sets `orphans` (lib.dom.d.ts line 8314), a CSS property keying a keyframe.
+  pub fn orphans<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(274, "orphans", value)
+  }
+  /// Sets `outline` (lib.dom.d.ts line 8320), a CSS property keying a keyframe.
+  pub fn outline<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(275, "outline", value)
+  }
+  /// Sets `outlineColor` (lib.dom.d.ts line 8326), a CSS property keying a keyframe.
+  pub fn outline_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(276, "outlineColor", value)
+  }
+  /// Sets `outlineOffset` (lib.dom.d.ts line 8332), a CSS property keying a keyframe.
+  pub fn outline_offset<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(277, "outlineOffset", value)
+  }
+  /// Sets `outlineStyle` (lib.dom.d.ts line 8338), a CSS property keying a keyframe.
+  pub fn outline_style<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(278, "outlineStyle", value)
+  }
+  /// Sets `outlineWidth` (lib.dom.d.ts line 8344), a CSS property keying a keyframe.
+  pub fn outline_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(279, "outlineWidth", value)
+  }
+  /// Sets `overflow` (lib.dom.d.ts line 8350), a CSS property keying a keyframe.
+  pub fn overflow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(280, "overflow", value)
+  }
+  /// Sets `overflowAnchor` (lib.dom.d.ts line 8356), a CSS property keying a keyframe.
+  pub fn overflow_anchor<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(281, "overflowAnchor", value)
+  }
+  /// Sets `overflowBlock` (lib.dom.d.ts line 8362), a CSS property keying a keyframe.
+  pub fn overflow_block<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(282, "overflowBlock", value)
+  }
+  /// Sets `overflowClipMargin` (lib.dom.d.ts line 8368), a CSS property keying a keyframe.
+  pub fn overflow_clip_margin<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(283, "overflowClipMargin", value)
+  }
+  /// Sets `overflowInline` (lib.dom.d.ts line 8374), a CSS property keying a keyframe.
+  pub fn overflow_inline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(284, "overflowInline", value)
+  }
+  /// Sets `overflowWrap` (lib.dom.d.ts line 8380), a CSS property keying a keyframe.
+  pub fn overflow_wrap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(285, "overflowWrap", value)
+  }
+  /// Sets `overflowX` (lib.dom.d.ts line 8386), a CSS property keying a keyframe.
+  pub fn overflow_x<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(286, "overflowX", value)
+  }
+  /// Sets `overflowY` (lib.dom.d.ts line 8392), a CSS property keying a keyframe.
+  pub fn overflow_y<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(287, "overflowY", value)
+  }
+  /// Sets `overscrollBehavior` (lib.dom.d.ts line 8398), a CSS property keying a keyframe.
+  pub fn overscroll_behavior<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(288, "overscrollBehavior", value)
+  }
+  /// Sets `overscrollBehaviorBlock` (lib.dom.d.ts line 8404), a CSS property keying a keyframe.
+  pub fn overscroll_behavior_block<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(289, "overscrollBehaviorBlock", value)
+  }
+  /// Sets `overscrollBehaviorInline` (lib.dom.d.ts line 8410), a CSS property keying a keyframe.
+  pub fn overscroll_behavior_inline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(290, "overscrollBehaviorInline", value)
+  }
+  /// Sets `overscrollBehaviorX` (lib.dom.d.ts line 8416), a CSS property keying a keyframe.
+  pub fn overscroll_behavior_x<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(291, "overscrollBehaviorX", value)
+  }
+  /// Sets `overscrollBehaviorY` (lib.dom.d.ts line 8422), a CSS property keying a keyframe.
+  pub fn overscroll_behavior_y<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(292, "overscrollBehaviorY", value)
+  }
+  /// Sets `padding` (lib.dom.d.ts line 8428), a CSS property keying a keyframe.
+  pub fn padding<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(293, "padding", value)
+  }
+  /// Sets `paddingBlock` (lib.dom.d.ts line 8434), a CSS property keying a keyframe.
+  pub fn padding_block<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(294, "paddingBlock", value)
+  }
+  /// Sets `paddingBlockEnd` (lib.dom.d.ts line 8440), a CSS property keying a keyframe.
+  pub fn padding_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(295, "paddingBlockEnd", value)
+  }
+  /// Sets `paddingBlockStart` (lib.dom.d.ts line 8446), a CSS property keying a keyframe.
+  pub fn padding_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(296, "paddingBlockStart", value)
+  }
+  /// Sets `paddingBottom` (lib.dom.d.ts line 8452), a CSS property keying a keyframe.
+  pub fn padding_bottom<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(297, "paddingBottom", value)
+  }
+  /// Sets `paddingInline` (lib.dom.d.ts line 8458), a CSS property keying a keyframe.
+  pub fn padding_inline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(298, "paddingInline", value)
+  }
+  /// Sets `paddingInlineEnd` (lib.dom.d.ts line 8464), a CSS property keying a keyframe.
+  pub fn padding_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(299, "paddingInlineEnd", value)
+  }
+  /// Sets `paddingInlineStart` (lib.dom.d.ts line 8470), a CSS property keying a keyframe.
+  pub fn padding_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(300, "paddingInlineStart", value)
+  }
+  /// Sets `paddingLeft` (lib.dom.d.ts line 8476), a CSS property keying a keyframe.
+  pub fn padding_left<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(301, "paddingLeft", value)
+  }
+  /// Sets `paddingRight` (lib.dom.d.ts line 8482), a CSS property keying a keyframe.
+  pub fn padding_right<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(302, "paddingRight", value)
+  }
+  /// Sets `paddingTop` (lib.dom.d.ts line 8488), a CSS property keying a keyframe.
+  pub fn padding_top<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(303, "paddingTop", value)
+  }
+  /// Sets `page` (lib.dom.d.ts line 8494), a CSS property keying a keyframe.
+  pub fn page<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(304, "page", value)
+  }
+  /// Sets `paintOrder` (lib.dom.d.ts line 8521), a CSS property keying a keyframe.
+  pub fn paint_order<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(308, "paintOrder", value)
+  }
+  /// Sets `perspective` (lib.dom.d.ts line 8527), a CSS property keying a keyframe.
+  pub fn perspective<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(309, "perspective", value)
+  }
+  /// Sets `perspectiveOrigin` (lib.dom.d.ts line 8533), a CSS property keying a keyframe.
+  pub fn perspective_origin<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(310, "perspectiveOrigin", value)
+  }
+  /// Sets `placeContent` (lib.dom.d.ts line 8539), a CSS property keying a keyframe.
+  pub fn place_content<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(311, "placeContent", value)
+  }
+  /// Sets `placeItems` (lib.dom.d.ts line 8545), a CSS property keying a keyframe.
+  pub fn place_items<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(312, "placeItems", value)
+  }
+  /// Sets `placeSelf` (lib.dom.d.ts line 8551), a CSS property keying a keyframe.
+  pub fn place_self<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(313, "placeSelf", value)
+  }
+  /// Sets `pointerEvents` (lib.dom.d.ts line 8557), a CSS property keying a keyframe.
+  pub fn pointer_events<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(314, "pointerEvents", value)
+  }
+  /// Sets `position` (lib.dom.d.ts line 8563), a CSS property keying a keyframe.
+  pub fn position<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(315, "position", value)
+  }
+  /// Sets `positionAnchor` (lib.dom.d.ts line 8569), a CSS property keying a keyframe.
+  pub fn position_anchor<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(316, "positionAnchor", value)
+  }
+  /// Sets `positionArea` (lib.dom.d.ts line 8575), a CSS property keying a keyframe.
+  pub fn position_area<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(317, "positionArea", value)
+  }
+  /// Sets `positionTry` (lib.dom.d.ts line 8581), a CSS property keying a keyframe.
+  pub fn position_try<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(318, "positionTry", value)
+  }
+  /// Sets `positionTryFallbacks` (lib.dom.d.ts line 8587), a CSS property keying a keyframe.
+  pub fn position_try_fallbacks<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(319, "positionTryFallbacks", value)
+  }
+  /// Sets `positionTryOrder` (lib.dom.d.ts line 8593), a CSS property keying a keyframe.
+  pub fn position_try_order<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(320, "positionTryOrder", value)
+  }
+  /// Sets `positionVisibility` (lib.dom.d.ts line 8599), a CSS property keying a keyframe.
+  pub fn position_visibility<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(321, "positionVisibility", value)
+  }
+  /// Sets `printColorAdjust` (lib.dom.d.ts line 8605), a CSS property keying a keyframe.
+  pub fn print_color_adjust<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(322, "printColorAdjust", value)
+  }
+  /// Sets `quotes` (lib.dom.d.ts line 8611), a CSS property keying a keyframe.
+  pub fn quotes<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(323, "quotes", value)
+  }
+  /// Sets `r` (lib.dom.d.ts line 8617), a CSS property keying a keyframe.
+  pub fn r<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(324, "r", value)
+  }
+  /// Sets `resize` (lib.dom.d.ts line 8623), a CSS property keying a keyframe.
+  pub fn resize<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(325, "resize", value)
+  }
+  /// Sets `right` (lib.dom.d.ts line 8629), a CSS property keying a keyframe.
+  pub fn right<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(326, "right", value)
+  }
+  /// Sets `rotate` (lib.dom.d.ts line 8635), a CSS property keying a keyframe.
+  pub fn rotate<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(327, "rotate", value)
+  }
+  /// Sets `rowGap` (lib.dom.d.ts line 8641), a CSS property keying a keyframe.
+  pub fn row_gap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(328, "rowGap", value)
+  }
+  /// Sets `rubyAlign` (lib.dom.d.ts line 8647), a CSS property keying a keyframe.
+  pub fn ruby_align<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(329, "rubyAlign", value)
+  }
+  /// Sets `rubyPosition` (lib.dom.d.ts line 8653), a CSS property keying a keyframe.
+  pub fn ruby_position<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(330, "rubyPosition", value)
+  }
+  /// Sets `rx` (lib.dom.d.ts line 8659), a CSS property keying a keyframe.
+  pub fn rx<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(331, "rx", value)
+  }
+  /// Sets `ry` (lib.dom.d.ts line 8665), a CSS property keying a keyframe.
+  pub fn ry<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(332, "ry", value)
+  }
+  /// Sets `scale` (lib.dom.d.ts line 8671), a CSS property keying a keyframe.
+  pub fn scale<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(333, "scale", value)
+  }
+  /// Sets `scrollBehavior` (lib.dom.d.ts line 8677), a CSS property keying a keyframe.
+  pub fn scroll_behavior<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(334, "scrollBehavior", value)
+  }
+  /// Sets `scrollMargin` (lib.dom.d.ts line 8683), a CSS property keying a keyframe.
+  pub fn scroll_margin<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(335, "scrollMargin", value)
+  }
+  /// Sets `scrollMarginBlock` (lib.dom.d.ts line 8689), a CSS property keying a keyframe.
+  pub fn scroll_margin_block<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(336, "scrollMarginBlock", value)
+  }
+  /// Sets `scrollMarginBlockEnd` (lib.dom.d.ts line 8695), a CSS property keying a keyframe.
+  pub fn scroll_margin_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(337, "scrollMarginBlockEnd", value)
+  }
+  /// Sets `scrollMarginBlockStart` (lib.dom.d.ts line 8701), a CSS property keying a keyframe.
+  pub fn scroll_margin_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(338, "scrollMarginBlockStart", value)
+  }
+  /// Sets `scrollMarginBottom` (lib.dom.d.ts line 8707), a CSS property keying a keyframe.
+  pub fn scroll_margin_bottom<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(339, "scrollMarginBottom", value)
+  }
+  /// Sets `scrollMarginInline` (lib.dom.d.ts line 8713), a CSS property keying a keyframe.
+  pub fn scroll_margin_inline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(340, "scrollMarginInline", value)
+  }
+  /// Sets `scrollMarginInlineEnd` (lib.dom.d.ts line 8719), a CSS property keying a keyframe.
+  pub fn scroll_margin_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(341, "scrollMarginInlineEnd", value)
+  }
+  /// Sets `scrollMarginInlineStart` (lib.dom.d.ts line 8725), a CSS property keying a keyframe.
+  pub fn scroll_margin_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(342, "scrollMarginInlineStart", value)
+  }
+  /// Sets `scrollMarginLeft` (lib.dom.d.ts line 8731), a CSS property keying a keyframe.
+  pub fn scroll_margin_left<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(343, "scrollMarginLeft", value)
+  }
+  /// Sets `scrollMarginRight` (lib.dom.d.ts line 8737), a CSS property keying a keyframe.
+  pub fn scroll_margin_right<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(344, "scrollMarginRight", value)
+  }
+  /// Sets `scrollMarginTop` (lib.dom.d.ts line 8743), a CSS property keying a keyframe.
+  pub fn scroll_margin_top<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(345, "scrollMarginTop", value)
+  }
+  /// Sets `scrollPadding` (lib.dom.d.ts line 8749), a CSS property keying a keyframe.
+  pub fn scroll_padding<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(346, "scrollPadding", value)
+  }
+  /// Sets `scrollPaddingBlock` (lib.dom.d.ts line 8755), a CSS property keying a keyframe.
+  pub fn scroll_padding_block<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(347, "scrollPaddingBlock", value)
+  }
+  /// Sets `scrollPaddingBlockEnd` (lib.dom.d.ts line 8761), a CSS property keying a keyframe.
+  pub fn scroll_padding_block_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(348, "scrollPaddingBlockEnd", value)
+  }
+  /// Sets `scrollPaddingBlockStart` (lib.dom.d.ts line 8767), a CSS property keying a keyframe.
+  pub fn scroll_padding_block_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(349, "scrollPaddingBlockStart", value)
+  }
+  /// Sets `scrollPaddingBottom` (lib.dom.d.ts line 8773), a CSS property keying a keyframe.
+  pub fn scroll_padding_bottom<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(350, "scrollPaddingBottom", value)
+  }
+  /// Sets `scrollPaddingInline` (lib.dom.d.ts line 8779), a CSS property keying a keyframe.
+  pub fn scroll_padding_inline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(351, "scrollPaddingInline", value)
+  }
+  /// Sets `scrollPaddingInlineEnd` (lib.dom.d.ts line 8785), a CSS property keying a keyframe.
+  pub fn scroll_padding_inline_end<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(352, "scrollPaddingInlineEnd", value)
+  }
+  /// Sets `scrollPaddingInlineStart` (lib.dom.d.ts line 8791), a CSS property keying a keyframe.
+  pub fn scroll_padding_inline_start<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(353, "scrollPaddingInlineStart", value)
+  }
+  /// Sets `scrollPaddingLeft` (lib.dom.d.ts line 8797), a CSS property keying a keyframe.
+  pub fn scroll_padding_left<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(354, "scrollPaddingLeft", value)
+  }
+  /// Sets `scrollPaddingRight` (lib.dom.d.ts line 8803), a CSS property keying a keyframe.
+  pub fn scroll_padding_right<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(355, "scrollPaddingRight", value)
+  }
+  /// Sets `scrollPaddingTop` (lib.dom.d.ts line 8809), a CSS property keying a keyframe.
+  pub fn scroll_padding_top<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(356, "scrollPaddingTop", value)
+  }
+  /// Sets `scrollSnapAlign` (lib.dom.d.ts line 8815), a CSS property keying a keyframe.
+  pub fn scroll_snap_align<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(357, "scrollSnapAlign", value)
+  }
+  /// Sets `scrollSnapStop` (lib.dom.d.ts line 8821), a CSS property keying a keyframe.
+  pub fn scroll_snap_stop<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(358, "scrollSnapStop", value)
+  }
+  /// Sets `scrollSnapType` (lib.dom.d.ts line 8827), a CSS property keying a keyframe.
+  pub fn scroll_snap_type<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(359, "scrollSnapType", value)
+  }
+  /// Sets `scrollTimeline` (lib.dom.d.ts line 8833), a CSS property keying a keyframe.
+  pub fn scroll_timeline<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(360, "scrollTimeline", value)
+  }
+  /// Sets `scrollTimelineAxis` (lib.dom.d.ts line 8839), a CSS property keying a keyframe.
+  pub fn scroll_timeline_axis<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(361, "scrollTimelineAxis", value)
+  }
+  /// Sets `scrollTimelineName` (lib.dom.d.ts line 8845), a CSS property keying a keyframe.
+  pub fn scroll_timeline_name<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(362, "scrollTimelineName", value)
+  }
+  /// Sets `scrollbarColor` (lib.dom.d.ts line 8851), a CSS property keying a keyframe.
+  pub fn scrollbar_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(363, "scrollbarColor", value)
+  }
+  /// Sets `scrollbarGutter` (lib.dom.d.ts line 8857), a CSS property keying a keyframe.
+  pub fn scrollbar_gutter<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(364, "scrollbarGutter", value)
+  }
+  /// Sets `scrollbarWidth` (lib.dom.d.ts line 8863), a CSS property keying a keyframe.
+  pub fn scrollbar_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(365, "scrollbarWidth", value)
+  }
+  /// Sets `shapeImageThreshold` (lib.dom.d.ts line 8869), a CSS property keying a keyframe.
+  pub fn shape_image_threshold<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(366, "shapeImageThreshold", value)
+  }
+  /// Sets `shapeMargin` (lib.dom.d.ts line 8875), a CSS property keying a keyframe.
+  pub fn shape_margin<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(367, "shapeMargin", value)
+  }
+  /// Sets `shapeOutside` (lib.dom.d.ts line 8881), a CSS property keying a keyframe.
+  pub fn shape_outside<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(368, "shapeOutside", value)
+  }
+  /// Sets `shapeRendering` (lib.dom.d.ts line 8887), a CSS property keying a keyframe.
+  pub fn shape_rendering<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(369, "shapeRendering", value)
+  }
+  /// Sets `stopColor` (lib.dom.d.ts line 8893), a CSS property keying a keyframe.
+  pub fn stop_color<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(370, "stopColor", value)
+  }
+  /// Sets `stopOpacity` (lib.dom.d.ts line 8899), a CSS property keying a keyframe.
+  pub fn stop_opacity<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(371, "stopOpacity", value)
+  }
+  /// Sets `stroke` (lib.dom.d.ts line 8905), a CSS property keying a keyframe.
+  pub fn stroke<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(372, "stroke", value)
+  }
+  /// Sets `strokeDasharray` (lib.dom.d.ts line 8911), a CSS property keying a keyframe.
+  pub fn stroke_dasharray<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(373, "strokeDasharray", value)
+  }
+  /// Sets `strokeDashoffset` (lib.dom.d.ts line 8917), a CSS property keying a keyframe.
+  pub fn stroke_dashoffset<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(374, "strokeDashoffset", value)
+  }
+  /// Sets `strokeLinecap` (lib.dom.d.ts line 8923), a CSS property keying a keyframe.
+  pub fn stroke_linecap<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(375, "strokeLinecap", value)
+  }
+  /// Sets `strokeLinejoin` (lib.dom.d.ts line 8929), a CSS property keying a keyframe.
+  pub fn stroke_linejoin<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(376, "strokeLinejoin", value)
+  }
+  /// Sets `strokeMiterlimit` (lib.dom.d.ts line 8935), a CSS property keying a keyframe.
+  pub fn stroke_miterlimit<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(377, "strokeMiterlimit", value)
+  }
+  /// Sets `strokeOpacity` (lib.dom.d.ts line 8941), a CSS property keying a keyframe.
+  pub fn stroke_opacity<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(378, "strokeOpacity", value)
+  }
+  /// Sets `strokeWidth` (lib.dom.d.ts line 8947), a CSS property keying a keyframe.
+  pub fn stroke_width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(379, "strokeWidth", value)
+  }
+  /// Sets `tabSize` (lib.dom.d.ts line 8953), a CSS property keying a keyframe.
+  pub fn tab_size<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(380, "tabSize", value)
+  }
+  /// Sets `tableLayout` (lib.dom.d.ts line 8959), a CSS property keying a keyframe.
+  pub fn table_layout<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(381, "tableLayout", value)
+  }
+  /// Sets `textAlign` (lib.dom.d.ts line 8965), a CSS property keying a keyframe.
+  pub fn text_align<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(382, "textAlign", value)
+  }
+  /// Sets `textAlignLast` (lib.dom.d.ts line 8971), a CSS property keying a keyframe.
+  pub fn text_align_last<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(383, "textAlignLast", value)
+  }
+  /// Sets `textAnchor` (lib.dom.d.ts line 8977), a CSS property keying a keyframe.
+  pub fn text_anchor<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(384, "textAnchor", value)
+  }
+  /// Sets `textAutospace` (lib.dom.d.ts line 8983), a CSS property keying a keyframe.
+  pub fn text_autospace<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(385, "textAutospace", value)
+  }
+  /// Sets `textBox` (lib.dom.d.ts line 8989), a CSS property keying a keyframe.
+  pub fn text_box<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(386, "textBox", value)
+  }
+  /// Sets `textBoxEdge` (lib.dom.d.ts line 8995), a CSS property keying a keyframe.
+  pub fn text_box_edge<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(387, "textBoxEdge", value)
+  }
+  /// Sets `textBoxTrim` (lib.dom.d.ts line 9001), a CSS property keying a keyframe.
+  pub fn text_box_trim<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(388, "textBoxTrim", value)
+  }
+  /// Sets `textCombineUpright` (lib.dom.d.ts line 9007), a CSS property keying a keyframe.
+  pub fn text_combine_upright<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(389, "textCombineUpright", value)
+  }
+  /// Sets `textDecoration` (lib.dom.d.ts line 9013), a CSS property keying a keyframe.
+  pub fn text_decoration<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(390, "textDecoration", value)
+  }
+  /// Sets `textDecorationColor` (lib.dom.d.ts line 9019), a CSS property keying a keyframe.
+  pub fn text_decoration_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(391, "textDecorationColor", value)
+  }
+  /// Sets `textDecorationLine` (lib.dom.d.ts line 9025), a CSS property keying a keyframe.
+  pub fn text_decoration_line<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(392, "textDecorationLine", value)
+  }
+  /// Sets `textDecorationSkipInk` (lib.dom.d.ts line 9031), a CSS property keying a keyframe.
+  pub fn text_decoration_skip_ink<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(393, "textDecorationSkipInk", value)
+  }
+  /// Sets `textDecorationStyle` (lib.dom.d.ts line 9037), a CSS property keying a keyframe.
+  pub fn text_decoration_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(394, "textDecorationStyle", value)
+  }
+  /// Sets `textDecorationThickness` (lib.dom.d.ts line 9043), a CSS property keying a keyframe.
+  pub fn text_decoration_thickness<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(395, "textDecorationThickness", value)
+  }
+  /// Sets `textEmphasis` (lib.dom.d.ts line 9049), a CSS property keying a keyframe.
+  pub fn text_emphasis<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(396, "textEmphasis", value)
+  }
+  /// Sets `textEmphasisColor` (lib.dom.d.ts line 9055), a CSS property keying a keyframe.
+  pub fn text_emphasis_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(397, "textEmphasisColor", value)
+  }
+  /// Sets `textEmphasisPosition` (lib.dom.d.ts line 9061), a CSS property keying a keyframe.
+  pub fn text_emphasis_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(398, "textEmphasisPosition", value)
+  }
+  /// Sets `textEmphasisStyle` (lib.dom.d.ts line 9067), a CSS property keying a keyframe.
+  pub fn text_emphasis_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(399, "textEmphasisStyle", value)
+  }
+  /// Sets `textIndent` (lib.dom.d.ts line 9073), a CSS property keying a keyframe.
+  pub fn text_indent<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(400, "textIndent", value)
+  }
+  /// Sets `textJustify` (lib.dom.d.ts line 9079), a CSS property keying a keyframe.
+  pub fn text_justify<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(401, "textJustify", value)
+  }
+  /// Sets `textOrientation` (lib.dom.d.ts line 9085), a CSS property keying a keyframe.
+  pub fn text_orientation<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(402, "textOrientation", value)
+  }
+  /// Sets `textOverflow` (lib.dom.d.ts line 9091), a CSS property keying a keyframe.
+  pub fn text_overflow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(403, "textOverflow", value)
+  }
+  /// Sets `textRendering` (lib.dom.d.ts line 9097), a CSS property keying a keyframe.
+  pub fn text_rendering<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(404, "textRendering", value)
+  }
+  /// Sets `textShadow` (lib.dom.d.ts line 9103), a CSS property keying a keyframe.
+  pub fn text_shadow<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(405, "textShadow", value)
+  }
+  /// Sets `textTransform` (lib.dom.d.ts line 9109), a CSS property keying a keyframe.
+  pub fn text_transform<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(406, "textTransform", value)
+  }
+  /// Sets `textUnderlineOffset` (lib.dom.d.ts line 9115), a CSS property keying a keyframe.
+  pub fn text_underline_offset<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(407, "textUnderlineOffset", value)
+  }
+  /// Sets `textUnderlinePosition` (lib.dom.d.ts line 9121), a CSS property keying a keyframe.
+  pub fn text_underline_position<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(408, "textUnderlinePosition", value)
+  }
+  /// Sets `textWrap` (lib.dom.d.ts line 9127), a CSS property keying a keyframe.
+  pub fn text_wrap<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(409, "textWrap", value)
+  }
+  /// Sets `textWrapMode` (lib.dom.d.ts line 9133), a CSS property keying a keyframe.
+  pub fn text_wrap_mode<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(410, "textWrapMode", value)
+  }
+  /// Sets `textWrapStyle` (lib.dom.d.ts line 9139), a CSS property keying a keyframe.
+  pub fn text_wrap_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(411, "textWrapStyle", value)
+  }
+  /// Sets `timelineScope` (lib.dom.d.ts line 9145), a CSS property keying a keyframe.
+  pub fn timeline_scope<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(412, "timelineScope", value)
+  }
+  /// Sets `top` (lib.dom.d.ts line 9151), a CSS property keying a keyframe.
+  pub fn top<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(413, "top", value)
+  }
+  /// Sets `touchAction` (lib.dom.d.ts line 9157), a CSS property keying a keyframe.
+  pub fn touch_action<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(414, "touchAction", value)
+  }
+  /// Sets `transform` (lib.dom.d.ts line 9163), a CSS property keying a keyframe.
+  pub fn transform<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(415, "transform", value)
+  }
+  /// Sets `transformBox` (lib.dom.d.ts line 9169), a CSS property keying a keyframe.
+  pub fn transform_box<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(416, "transformBox", value)
+  }
+  /// Sets `transformOrigin` (lib.dom.d.ts line 9175), a CSS property keying a keyframe.
+  pub fn transform_origin<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(417, "transformOrigin", value)
+  }
+  /// Sets `transformStyle` (lib.dom.d.ts line 9181), a CSS property keying a keyframe.
+  pub fn transform_style<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(418, "transformStyle", value)
+  }
+  /// Sets `translate` (lib.dom.d.ts line 9223), a CSS property keying a keyframe.
+  pub fn translate<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(419, "translate", value)
+  }
+  /// Sets `unicodeBidi` (lib.dom.d.ts line 9229), a CSS property keying a keyframe.
+  pub fn unicode_bidi<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(420, "unicodeBidi", value)
+  }
+  /// Sets `userSelect` (lib.dom.d.ts line 9235), a CSS property keying a keyframe.
+  pub fn user_select<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(421, "userSelect", value)
+  }
+  /// Sets `vectorEffect` (lib.dom.d.ts line 9241), a CSS property keying a keyframe.
+  pub fn vector_effect<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(422, "vectorEffect", value)
+  }
+  /// Sets `verticalAlign` (lib.dom.d.ts line 9247), a CSS property keying a keyframe.
+  pub fn vertical_align<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(423, "verticalAlign", value)
+  }
+  /// Sets `viewTimeline` (lib.dom.d.ts line 9253), a CSS property keying a keyframe.
+  pub fn view_timeline<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(424, "viewTimeline", value)
+  }
+  /// Sets `viewTimelineAxis` (lib.dom.d.ts line 9259), a CSS property keying a keyframe.
+  pub fn view_timeline_axis<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(425, "viewTimelineAxis", value)
+  }
+  /// Sets `viewTimelineInset` (lib.dom.d.ts line 9265), a CSS property keying a keyframe.
+  pub fn view_timeline_inset<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(426, "viewTimelineInset", value)
+  }
+  /// Sets `viewTimelineName` (lib.dom.d.ts line 9271), a CSS property keying a keyframe.
+  pub fn view_timeline_name<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(427, "viewTimelineName", value)
+  }
+  /// Sets `viewTransitionClass` (lib.dom.d.ts line 9277), a CSS property keying a keyframe.
+  pub fn view_transition_class<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(428, "viewTransitionClass", value)
+  }
+  /// Sets `viewTransitionName` (lib.dom.d.ts line 9283), a CSS property keying a keyframe.
+  pub fn view_transition_name<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(429, "viewTransitionName", value)
+  }
+  /// Sets `visibility` (lib.dom.d.ts line 9289), a CSS property keying a keyframe.
+  pub fn visibility<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(430, "visibility", value)
+  }
+  /// Sets `webkitLineClamp` (lib.dom.d.ts line 9519), a CSS property keying a keyframe.
+  pub fn webkit_line_clamp<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(469, "webkitLineClamp", value)
+  }
+  /// Sets `webkitTextFillColor` (lib.dom.d.ts line 9629), a CSS property keying a keyframe.
+  pub fn webkit_text_fill_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(487, "webkitTextFillColor", value)
+  }
+  /// Sets `webkitTextStroke` (lib.dom.d.ts line 9641), a CSS property keying a keyframe.
+  pub fn webkit_text_stroke<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(489, "webkitTextStroke", value)
+  }
+  /// Sets `webkitTextStrokeColor` (lib.dom.d.ts line 9647), a CSS property keying a keyframe.
+  pub fn webkit_text_stroke_color<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(490, "webkitTextStrokeColor", value)
+  }
+  /// Sets `webkitTextStrokeWidth` (lib.dom.d.ts line 9653), a CSS property keying a keyframe.
+  pub fn webkit_text_stroke_width<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(491, "webkitTextStrokeWidth", value)
+  }
+  /// Sets `whiteSpace` (lib.dom.d.ts line 9713), a CSS property keying a keyframe.
+  pub fn white_space<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(501, "whiteSpace", value)
+  }
+  /// Sets `whiteSpaceCollapse` (lib.dom.d.ts line 9719), a CSS property keying a keyframe.
+  pub fn white_space_collapse<
+    V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>,
+  >(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(502, "whiteSpaceCollapse", value)
+  }
+  /// Sets `widows` (lib.dom.d.ts line 9725), a CSS property keying a keyframe.
+  pub fn widows<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(503, "widows", value)
+  }
+  /// Sets `width` (lib.dom.d.ts line 9731), a CSS property keying a keyframe.
+  pub fn width<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(504, "width", value)
+  }
+  /// Sets `willChange` (lib.dom.d.ts line 9737), a CSS property keying a keyframe.
+  pub fn will_change<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(505, "willChange", value)
+  }
+  /// Sets `wordBreak` (lib.dom.d.ts line 9743), a CSS property keying a keyframe.
+  pub fn word_break<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(506, "wordBreak", value)
+  }
+  /// Sets `wordSpacing` (lib.dom.d.ts line 9749), a CSS property keying a keyframe.
+  pub fn word_spacing<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(507, "wordSpacing", value)
+  }
+  /// Sets `writingMode` (lib.dom.d.ts line 9761), a CSS property keying a keyframe.
+  pub fn writing_mode<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(509, "writingMode", value)
+  }
+  /// Sets `x` (lib.dom.d.ts line 9767), a CSS property keying a keyframe.
+  pub fn x<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(510, "x", value)
+  }
+  /// Sets `y` (lib.dom.d.ts line 9773), a CSS property keying a keyframe.
+  pub fn y<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(511, "y", value)
+  }
+  /// Sets `zIndex` (lib.dom.d.ts line 9779), a CSS property keying a keyframe.
+  pub fn z_index<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(512, "zIndex", value)
+  }
+  /// Sets `zoom` (lib.dom.d.ts line 9785), a CSS property keying a keyframe.
+  pub fn zoom<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(513, "zoom", value)
   }
 }

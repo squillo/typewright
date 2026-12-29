@@ -6,9 +6,11 @@
 //! `&self` past the seven arguments clippy allows a function); a constant. Each of those waits for its mechanism or
 //! its ruling. A writable property gives a read and a write (`set_` and its name); a getter and setter pair gives the
 //! same. A method's optional and rest parameters are taken as `trailing_parameters` gives them, up to the first that
-//! does not map, so only its required parameters and its return must map. A `[index: number]: T` signature whose `T`
-//! maps and is not nullable gives an index read, `index`, after the named members; a string index signature gives
-//! none. Two offered members whose Rust names fold together are refused, since one would hide the other.
+//! does not map, so only its required parameters and its return must map. A listed parameter is narrowed first
+//! (`narrowed_signature`): `Animatable.animate`'s keyframes keep their `Keyframe[]` arm. A `[index: number]: T`
+//! signature whose `T` maps and is not nullable gives an index read, `index`, after the named members; a string
+//! index signature gives none. Two offered members whose Rust names fold together are refused, since one would
+//! hide the other.
 //!
 //! A member lib.dom.d.ts overloads per tag map is offered as one keyed call (`keyed_member`), unless excluded as a
 //! call, whatever its other overloads are: `createElement`'s deprecated overload, which would skip the name, is not
@@ -23,6 +25,7 @@
 //! - 2026-11-29T03:10:57Z @AI(typewright-v1 TW-7 general unions, on the owner's ruling "Structural name (Recommended)"): keep the unmappable test inputs wider than the supported primitive pairs.
 //! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): dispatch merged methods before singleton deprecation.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): a method's listed parameters are narrowed before they are mapped (`narrowed_signature`).
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
@@ -153,8 +156,11 @@ pub fn owner_members(
     }
     if let [(signature, false)] = methods.as_slice()
       && !excluded(&exclusions.call, name)
-      && let std::option::Option::Some((parameters, returns, trailing)) =
-        crate::map_call::map_call(dom, places, signature)
+      && let std::option::Option::Some((parameters, returns, trailing)) = crate::map_call::map_call(
+        dom,
+        places,
+        &crate::narrowed_signature::narrowed_signature(owner, name, signature),
+      )
     {
       generated.push(crate::generated_member::GeneratedMember::Call {
         rust: rust.clone(),

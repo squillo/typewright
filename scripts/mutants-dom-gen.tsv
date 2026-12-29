@@ -1456,3 +1456,30 @@ DGE98-an-alias-is-recorded-by-another-name	dom-gen/src/read_es_surface.rs	(alias
 DGE99-an-alias-parameter-is-recorded-by-another-name	dom-gen/src/read_es_surface.rs	.map(|parameter| parameter.ident.to_string())	.map(|parameter| std::format!("{}_", parameter.ident))	2	-
 DGE100-a-parameter-is-read-through-no-alias	dom-gen/src/read_es_surface.rs	parameters: constructor.parameters.iter().map(expand).collect(),	parameters: constructor.parameters.clone(),	1	-
 DGE101-a-result-is-read-through-no-alias	dom-gen/src/read_es_surface.rs	constructs: expand(&constructor.constructs),	constructs: constructor.constructs.clone(),	1	-
+DG1320-the-options-of-another-dictionary-are-a-number-dictionary	dom-gen/src/number_dictionary.rs	name == "KeyframeAnimationOptions"	name == "KeyframeEffectOptions"	1	-
+DG1321-another-owners-parameter-is-narrowed	dom-gen/src/narrowed_signature.rs	if owner == "Animatable"	if owner == "Animation"	1	-
+DG1322-another-member-is-narrowed	dom-gen/src/narrowed_signature.rs	&& name == "animate"	&& name == "getAnimations"	1	-
+DG1323-keyframes-keep-another-arm	dom-gen/src/narrowed_signature.rs	.find(|arm| std::matches!(arm, crate::lib_type::LibType::Array(_)))	.find(|arm| !std::matches!(arm, crate::lib_type::LibType::Array(_)))	1	-
+DG1324-keyframes-are-not-narrowed	dom-gen/src/narrowed_signature.rs	keyframes.ty = array.clone();	let _ = array;	1	-
+DG1325-another-member-is-set-as-a-number	dom-gen/src/narrowed_member.rs	(key == "duration"	(key == "delay"	1	-
+DG1326-a-duration-of-any-type-is-set-as-a-number	dom-gen/src/narrowed_member.rs	&& crate::normalize_type::normalize_type(ty)	&& true || crate::normalize_type::normalize_type(ty)	1	-
+DG1327-a-duration-is-set-as-a-string	dom-gen/src/narrowed_member.rs	.then_some(number)	.then_some(crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String))	1	-
+DG1328-a-keyframe-is-keyed-by-a-memberless-interface	dom-gen/src/keyed_dictionary.rs	.then_some("CSSStyleProperties")	.then_some("CSSStyleDeclaration")	1	-
+DG1329-a-keyframe-keeps-its-float-key	dom-gen/src/no_op_keyframe_key.rs	key == "float" || 	key == "cssFloat" || 	1	-
+DG1330-a-keyframe-keeps-the-animation-keys	dom-gen/src/no_op_keyframe_key.rs	 || key.starts_with("animation")	 || false	1	-
+DG1331-a-keyframe-keeps-the-transition-keys	dom-gen/src/no_op_keyframe_key.rs	 || key.starts_with("transition")	 || false	1	-
+DG1332-a-css-key-earns-no-line	dom-gen/src/keyframe_animation_line.rs	text.contains(", a CSS property keying a keyframe.")	text.contains(", a CSS property keying a keyframe!")	1	-
+DG1333-a-duration-earns-no-line	dom-gen/src/keyframe_animation_line.rs	text.contains(", a number of milliseconds only.")	text.contains(", a number of milliseconds only!")	1	-
+DG1334-a-value-or-number-earns-no-line	dom-gen/src/keyframe_animation_line.rs	text.contains("crate::rust::value_or_number::ValueOrNumber<")	text.contains("crate::rust::value_or_number::ValueOrNumber>")	1	-
+DG1335-a-number-beside-any-dictionary-is-a-value-or-number	dom-gen/src/map_type.rs	] if crate::number_dictionary::number_dictionary(name)	] if !crate::number_dictionary::number_dictionary(name)	1	-
+DG1336-a-number-beside-a-dictionary-is-a-value-or-boolean	dom-gen/src/map_type.rs	"value_or_number::ValueOrNumber",	"value_or_boolean::ValueOrBoolean",	1	-
+DG1337-animate-is-not-narrowed	dom-gen/src/owner_members.rs	&crate::narrowed_signature::narrowed_signature(owner, name, signature),	signature,	1	-
+DG1338-a-dictionary-is-keyed-by-nothing	dom-gen/src/dictionary_builder.rs	crate::keyed_dictionary::keyed_dictionary(owner)	crate::keyed_dictionary::keyed_dictionary("")	1	-
+DG1339-a-no-op-key-gets-a-setter	dom-gen/src/dictionary_builder.rs	&& !crate::no_op_keyframe_key::no_op_keyframe_key(key)	&& true	1	-
+DG1340-a-css-key-replaces-the-keyframes-own	dom-gen/src/dictionary_builder.rs	&& !members.iter().any(|(known, ..)| known == key)	&& true	1	-
+DG1341-a-css-key-is-required	dom-gen/src/dictionary_builder.rs	          true,	          false,	1	-
+DG1342-a-css-key-names-no-line	dom-gen/src/dictionary_builder.rs	          member.line,	          0,	1	-
+DG1343-a-css-key-is-documented-plainly	dom-gen/src/dictionary_builder.rs	", a CSS property keying a keyframe",	"",	1	-
+DG1344-a-duration-is-documented-plainly	dom-gen/src/dictionary_builder.rs	(mapped, ", a number of milliseconds only"),	(mapped, ""),	1	-
+DG1345-the-options-carry-no-number-evidence	dom-gen/src/area_files.rs	&& crate::number_dictionary::number_dictionary(name)	&& false	1	-
+DG1346-a-class-file-drops-the-animate-line	dom-gen/src/area_files.rs	+ crate::keyframe_animation_line::keyframe_animation_line(&all)	+ ""	1	-

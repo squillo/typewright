@@ -38,6 +38,7 @@
 //! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): `single_constructor_line`, appended last.
 //! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): `lower_interface_header` and `lower_kept_interface`, appended last, so the ES model keeps each member of an interface that lowers.
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `expand_hand_alias`, appended last.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `number_dictionary`, `narrowed_signature`, `narrowed_member`, `keyed_dictionary`, `no_op_keyframe_key` and `keyframe_animation_line`, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -411,3 +412,21 @@ pub mod lower_kept_interface;
 
 /// A hand type with each type alias it names replaced by the type the alias stands for.
 pub mod expand_hand_alias;
+
+// The named dictionary arms of number unions.
+mod number_dictionary;
+
+/// A lib.dom signature with each listed parameter narrowed to one arm of its union.
+pub mod narrowed_signature;
+
+/// The type a listed dictionary member's setter takes in place of a union no rule maps.
+pub mod narrowed_member;
+
+/// The interface whose properties key a listed dictionary's index signature.
+pub mod keyed_dictionary;
+
+/// A CSS property that does nothing as a keyframe's key.
+pub mod no_op_keyframe_key;
+
+// The generated revision for `Animatable.animate`'s listed narrowings.
+mod keyframe_animation_line;

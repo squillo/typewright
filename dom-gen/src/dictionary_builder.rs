@@ -9,6 +9,13 @@
 //! the dictionary would not be buildable. `new` and each setter are gated on the areas their types need beyond the
 //! owner's (`owned`).
 //!
+//! A listed dictionary keyed by an interface (`keyed_dictionary`: a `Keyframe` by `CSSStyleProperties`) has a setter
+//! for each of that interface's properties it does not declare itself and that is no no-op key (`no_op_keyframe_key`),
+//! after its own members, each documented by its line and as a CSS property keying a keyframe. A member whose type
+//! does not map but is listed (`narrowed_member`: a duration) has a setter of the listed type, documented as a number
+//! of milliseconds only (the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438
+//! (Recommended)").
+//!
 //! Given the paths of the dictionaries only arrays made buildable (`before_arrays`), it is the builder as the
 //! mechanisms before arrays left it: no setter whose type names an array marker (`names_array`) or one of those
 //! dictionaries. Its `new` is as it was, since a dictionary that needs either is itself born of arrays and has no
@@ -19,6 +26,7 @@
 //! - 2026-11-26T14:28:36Z @AI(typewright-v1 TW-7 arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`", "Exact element only" and "Swap to Missing[]"): `before_arrays`, a parameter appended LAST: given the paths born of arrays, no setter whose type names an array marker or one of them; the tests pass none, their fixture's `list` is `Missing[]` where it was `string[]`, a type that does not map, and no expected value changed; the before-arrays test, appended LAST.
 //! - 2026-11-27T23:05:48Z @AI(typewright-v1, the arrays ruling name in rustdoc): docs only: `TsReadonlyArray<T>` is in backticks wherever a doc comment names it, as in the ruling name "New `TsReadonlyArray<T>`", since rustdoc reads a bare `<T>` as an unclosed HTML tag and step 5 of verify.sh denies that warning; no other word changed.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): a keyed dictionary's CSS keys and a listed member's narrowed type get setters; a test appended last.
 
 /// The builder of the dictionary `owner` of `dom`, whose marker is at `path`, given the file's `lines`, the marker
 /// `places` (as `map_type` takes them) and the areas `owned` that the owner's feature turns on; as it was before
@@ -51,13 +59,49 @@ pub fn dictionary_builder(
   };
   let mut required = std::vec::Vec::new();
   let mut setters = std::string::String::new();
-  for (place, (key, ty, optional)) in crate::dictionary_members::dictionary_members(dom, owner)
+  let mut members: std::vec::Vec<(
+    std::string::String,
+    crate::lib_type::LibType,
+    bool,
+    u32,
+    &str,
+  )> = crate::dictionary_members::dictionary_members(dom, owner)
     .into_iter()
-    .enumerate()
+    .map(|(key, ty, optional)| {
+      let line = declared(&key);
+      (key, ty, optional, line, "")
+    })
+    .collect();
+  if let std::option::Option::Some(keys) =
+    crate::keyed_dictionary::keyed_dictionary(owner).and_then(|source| dom.interfaces.get(source))
   {
-    let line = declared(&key);
-    let std::option::Option::Some(mapped) = crate::map_type::map_type(dom, places, &ty) else {
-      continue;
+    for member in &keys.members {
+      if let (
+        crate::member_key::MemberKey::Name(key),
+        crate::member_kind::MemberKind::WritableProperty { ty, .. },
+      ) = (&member.key, &member.kind)
+        && !crate::no_op_keyframe_key::no_op_keyframe_key(key)
+        && !members.iter().any(|(known, ..)| known == key)
+      {
+        members.push((
+          key.clone(),
+          ty.clone(),
+          true,
+          member.line,
+          ", a CSS property keying a keyframe",
+        ));
+      }
+    }
+  }
+  for (place, (key, ty, optional, line, kind)) in members.into_iter().enumerate() {
+    let (mapped, kind) = match crate::map_type::map_type(dom, places, &ty) {
+      std::option::Option::Some(mapped) => (mapped, kind),
+      std::option::Option::None => match crate::narrowed_member::narrowed_member(&key, &ty)
+        .and_then(|ty| crate::map_type::map_type(dom, places, &ty))
+      {
+        std::option::Option::Some(mapped) => (mapped, ", a number of milliseconds only"),
+        std::option::Option::None => continue,
+      },
     };
     if optional
       && before_arrays.is_some_and(|born| {
@@ -72,7 +116,7 @@ pub fn dictionary_builder(
       required.push((place, key, rust, mapped));
     } else if !crate::is_deprecated::is_deprecated(lines, line) {
       setters.push_str(&std::format!(
-        "  /// Sets `{key}` (lib.dom.d.ts line {line}).\n{}  pub fn {rust}<V: crate::rust::assignable::Assignable<{}>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {{\n    self.member({place}, \"{key}\", value)\n  }}\n",
+        "  /// Sets `{key}` (lib.dom.d.ts line {line}){kind}.\n{}  pub fn {rust}<V: crate::rust::assignable::Assignable<{}>>(self, value: &crate::rust::ex::Ex<'s, V>) -> Self {{\n    self.member({place}, \"{key}\", value)\n  }}\n",
         crate::render_cfg::render_cfg(&mapped.areas.difference(owned).cloned().collect()),
         mapped.rust
       ));
@@ -285,5 +329,57 @@ mod tests {
         .map(std::string::String::from)
     };
     std::assert_eq!(new(&before), new(&all));
+  }
+
+  #[test]
+  fn a_keyframe_takes_each_css_key_but_its_own_and_the_no_op_ones_and_a_duration_takes_a_number() {
+    // Test: `Keyframe` (line 9), keyed by `CSSStyleProperties`, keeps its own `offset` (place 0, a nullable number)
+    // and gains `color` at place 1, documented by its line (2) as a CSS property keying a keyframe; it gains no CSS
+    // `offset`, no `float`, no `animationName` and no deprecated `clip`. `EffectTiming`'s `delay` is documented plainly,
+    // and its `duration` of `number | CSSNumericValue | string` is set as a number of milliseconds only.
+    // Justification: a CSS `offset` would replace the keyframe's own, a no-op key would compile and animate nothing,
+    // and a deprecated key is refused elsewhere; an options dictionary without its duration could not time an
+    // animation, and a duration typed wider than a number would need a union no rule maps.
+    let source = "interface CSSStyleProperties {\n    color: string;\n    offset: string;\n    float: string;\n    animationName: string;\n    /** @deprecated */\n    clip: string;\n}\ninterface Keyframe {\n    offset?: number | null;\n    [property: string]: string | number | null | undefined;\n}\ninterface EffectTiming {\n    delay?: number;\n    duration?: number | CSSNumericValue | string;\n}\n";
+    let dom = match crate::parse_declarations::parse_declarations(source) {
+      std::result::Result::Ok(dom) => dom,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let lines: std::vec::Vec<&str> = source.lines().collect();
+    let core = std::collections::BTreeSet::from([std::string::String::from("core")]);
+    let build = |owner: &str| {
+      super::dictionary_builder(
+        &dom,
+        &lines,
+        &std::collections::BTreeMap::new(),
+        owner,
+        "crate::rust::dom::core::d::D",
+        &core,
+        std::option::Option::None,
+      )
+    };
+    let keyframe = build("Keyframe");
+    std::assert!(
+      keyframe.contains("  /// Sets `offset` (lib.dom.d.ts line 10).\n  pub fn offset<V: crate::rust::assignable::Assignable<crate::rust::nullable::Nullable<"),
+      "{keyframe}"
+    );
+    std::assert!(
+      keyframe.contains("  /// Sets `color` (lib.dom.d.ts line 2), a CSS property keying a keyframe.\n  pub fn color<"),
+      "{keyframe}"
+    );
+    std::assert!(
+      keyframe.contains("self.member(1, \"color\", value)"),
+      "{keyframe}"
+    );
+    std::assert_eq!(keyframe.matches("pub fn ").count(), 3, "{keyframe}");
+    let timing = build("EffectTiming");
+    std::assert!(
+      timing.contains("  /// Sets `delay` (lib.dom.d.ts line 14).\n  pub fn delay<"),
+      "{timing}"
+    );
+    std::assert!(
+      timing.contains("  /// Sets `duration` (lib.dom.d.ts line 15), a number of milliseconds only.\n  pub fn duration<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>"),
+      "{timing}"
+    );
   }
 }

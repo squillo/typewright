@@ -8,6 +8,7 @@
 //! - 2026-11-23T06:54:45Z @AI(typewright-v1 TW-7 (c) dictionaries, piece 2, on the owner's ruling "Plan's builder"): its builder, `new` and a setter per optional member, generated.
 //! - 2026-11-23T14:07:39Z @AI(typewright-v1 TW-7 (c) literal enums, on the owner's rulings "Enum is the marker" and "N prefix, Empty"): it names literal types, or dictionaries they made buildable or moved (members that take or give one, or their modules), generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `Animatable.animate` from listed narrowings: a typed keyframe's CSS keys, a number-only duration and `ValueOrNumber`, generated.
 
 /// The DOM's `KeyframeEffectOptions`.
 #[derive(Debug)]
@@ -131,6 +132,13 @@ impl<'s>
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> Self {
     self.member(1, "direction", value)
+  }
+  /// Sets `duration` (lib.dom.d.ts line 684), a number of milliseconds only.
+  pub fn duration<V: crate::rust::assignable::Assignable<crate::rust::ts_number::TsNumber>>(
+    self,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> Self {
+    self.member(2, "duration", value)
   }
   /// Sets `easing` (lib.dom.d.ts line 685).
   pub fn easing<V: crate::rust::assignable::Assignable<crate::rust::ts_string::TsString>>(

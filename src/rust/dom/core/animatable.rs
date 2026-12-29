@@ -6,6 +6,7 @@
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): NEW, generated.
 //! - 2026-11-26T14:23:42Z @AI(typewright-v1 TW-7 (c) arrays, on the owner's rulings "Make it NonNull", "New `TsReadonlyArray<T>`" and "Exact element only"): it names arrays (`TsArray<T>`, `TsReadonlyArray<T>`), dictionaries they made buildable, or dictionaries and literal types they moved (members that take or give one, or their modules), or it is one they moved, or its marker widens through one, generated.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): its marker's `Ty` gives `spelling` in place of `ts_type`, generated.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `Animatable.animate` from listed narrowings: a typed keyframe's CSS keys, a number-only duration and `ValueOrNumber`, generated.
 
 /// The DOM's `Animatable`.
 #[derive(Debug)]
@@ -29,6 +30,26 @@ impl crate::rust::non_null::NonNull for Animatable {}
 /// The generated members of `Animatable`, for every value whose type extends it. Call one by its full path
 /// (`AnimatableMembers::member(&value)`), or bring the trait into scope with the prelude.
 pub trait AnimatableMembers<'s>: crate::rust::member_seal::MemberSeal {
+  /// `self.animate(keyframes, options?)` (lib.dom.d.ts line 3556).
+  #[cfg(feature = "dom-animation")]
+  fn animate<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::core::keyframe::Keyframe>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::value_or_number::ValueOrNumber<
+          crate::rust::dom::core::keyframe_animation_options::KeyframeAnimationOptions,
+        >,
+      >,
+  >(
+    &self,
+    keyframes: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::Animation>,
+    crate::error::build_error::BuildError,
+  >;
   /// `self.getAnimations(options?)` (lib.dom.d.ts line 3558).
   #[cfg(feature = "dom-animation")]
   fn get_animations<
@@ -48,6 +69,32 @@ pub trait AnimatableMembers<'s>: crate::rust::member_seal::MemberSeal {
 impl<'s, I: crate::rust::extends::Extends<crate::rust::dom::core::animatable::Animatable>>
   AnimatableMembers<'s> for crate::rust::ex::Ex<'s, I>
 {
+  #[cfg(feature = "dom-animation")]
+  fn animate<
+    A0: crate::rust::assignable::Assignable<
+        crate::rust::ts_array::TsArray<crate::rust::dom::core::keyframe::Keyframe>,
+      >,
+    O0: crate::rust::optional_arg::OptionalArg<
+        's,
+        crate::rust::value_or_number::ValueOrNumber<
+          crate::rust::dom::core::keyframe_animation_options::KeyframeAnimationOptions,
+        >,
+      >,
+  >(
+    &self,
+    keyframes: &crate::rust::ex::Ex<'s, A0>,
+    options: O0,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::dom::animation::Animation>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_trailing(
+      "animate",
+      std::vec![keyframes.expr().clone()],
+      keyframes.refs(),
+      [crate::rust::optional_parts::OptionalParts::parts(options)],
+    )
+  }
   #[cfg(feature = "dom-animation")]
   fn get_animations<
     O0: crate::rust::optional_arg::OptionalArg<

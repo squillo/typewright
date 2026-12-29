@@ -12,6 +12,8 @@
 //! a hand marker's member code and constants are their own module in the core area, named for its lib name; and
 //! `src/rust/dom/prelude.rs` re-exports every member trait. A marker file that holds constants carries the
 //! `constant_line`. An area module does not: no marker that holds a constant is its area's eponym.
+//! A marker file that `Animatable.animate`'s narrowings reach carries the `keyframe_animation_line`; an area module
+//! does not, since none of them reaches an area's eponym.
 //!
 //! A file's (c)-2 members line and its (c)-3, FnN, dictionaries and literal enums lines are derived from its text as
 //! those mechanisms left it: the marker with its earlier items (`MemberCode::earlier`), without the members of the
@@ -105,6 +107,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): each file holding a marker's `Ty` impl, an area module's eponym included, ends its history with `spelling_line`, which the tests' marker files expect last; the tests' markers are spelled `Other`, as `Absent` is gone.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): the files gain `src/rust/dom_reach.rs`, appended last and laid out by rustfmt alone, as `dom.rs` does not reach it: each area's markers but its maps by reach (`worker_has` over `Tables::worker`, lib.webworker's model, appended last), and the DOM collections at their bound (`render_reach`); the tests pass an empty worker model and no expected value changes; the module doc says so.
 //! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): a file's history ends with `single_constructor_line`, after the spelling line; the constructor-file test pins `Plain`'s single-signature line.
+//! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): a listed number dictionary carries `NumberDictionary` and its `ValueOrNumber` evidence, and each marker file `animate`'s narrowings reach carries `keyframe_animation_line` after `single_constructor_line`; no area's eponym is reached, so an area module carries none.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -508,6 +511,13 @@ pub fn area_files(
               + &std::format!(
                 "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
               )
+          } else if dictionaries.contains(*name)
+            && crate::number_dictionary::number_dictionary(name)
+          {
+            whole
+              + &std::format!(
+                "\nimpl crate::rust::number_dictionary::NumberDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_number::ValueOrNumber<{rust}>> for T {{}}\n"
+              )
           } else if *name == "URL" {
             whole
               + &std::format!(
@@ -673,7 +683,7 @@ pub fn area_files(
               + crate::array_line::array_line(&before_collections, &array_paths, false)
               + crate::sink_member_line::sink_member_line(code.sunk.contains(*name))),
           )
-        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + crate::spelling_line::spelling_line(&all) + crate::single_constructor_line::single_constructor_line(&all) + "\n" + &all,
+        }.trim_end().to_owned() + "\n" + revision + crate::named_union_line::named_union_line(&before_collections) + primitive_union_line(&before_collections) + url_union_line(&before_collections) + crate::collection_line::collection_line(&all,false) + algorithm_line(!algorithm_born.contains(*name) && all.contains("crate::rust::string_or_algorithm::StringOrAlgorithm")) + crate::overload_line::overload_line(&all, false) + url_pattern_line(&all) + crate::constructor_line::constructor_line(&all) + crate::content_model_line::content_model_line(&all) + crate::node_writer_line::node_writer_line(code.unwritten.contains(*name)) + crate::spelling_line::spelling_line(&all) + crate::single_constructor_line::single_constructor_line(&all) + crate::keyframe_animation_line::keyframe_animation_line(&all) + "\n" + &all,
       ));
     }
     let mut own_modules: std::vec::Vec<std::string::String> = names

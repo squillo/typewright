@@ -1,0 +1,11 @@
+error[E0599]: no method named `animation_name` found for struct `Dictionary<'_, typewright::rust::dom::core::keyframe::Keyframe>` in the current scope
+  --> tests/ui/dom/keyframe_takes_no_animation_key.rs:13:10
+   |
+12 |         let _ = typewright::rust::dom::core::keyframe::Keyframe::new()
+   |  _______________-
+13 | |         .animation_name(&b.string("fade"))
+   | |         -^^^^^^^^^^^^^^ method not found in `Dictionary<'_, typewright::rust::dom::core::keyframe::Keyframe>`
+   | |_________|
+   |
+   |
+   = note: the method was found for `Dictionary<'s, typewright::rust::dom::animation::animation_event_init::AnimationEventInit>`
