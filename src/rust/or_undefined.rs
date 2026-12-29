@@ -1,9 +1,10 @@
 //! `OrUndefined<P>`: `P | undefined`, one level deep, and what can be asked of it.
 //!
 //! The type of a read that may find nothing: an array element by a run-time index (`TsArray::index`). Like
-//! `Nullable`, it offers no member of `P`. It offers the test against `undefined`, and `Block::guard_defined` is
-//! the way to a `P`. `P` must be `NonNull` and this type is not `NonNull` itself, so neither `P | undefined |
-//! undefined` nor `P | undefined | null` has a spelling, and a guard always gives back a plain `P`.
+//! `Nullable`, it offers no member of `P`. It offers the test against `undefined` and a fallback (`unwrap_or`,
+//! `or`); `Block::guard_defined` is the way to a `P` handle, and `unwrap_or` to a `P` value. `P` must be
+//! `NonNull` and this type is not `NonNull` itself, so neither `P | undefined | undefined` nor
+//! `P | undefined | null` has a spelling, and a guard always gives back a plain `P`.
 //!
 //! Revision History
 //! - 2026-11-18T21:50:53Z @AI(typewright-v1 TW-11, typed index, on the owner's ruling "Typed index + Trusted Types"): NEW.
@@ -12,6 +13,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `P | undefined` of the value's spelling with the declarations it names, and `LOCAL`, the value's, appended last; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the union of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
+//! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `unwrap_or` and `or`, appended last in its `Ex` block: `self ?? fallback`, typed `P`, and `self ?? other`, typed as `self` is.
 
 /// `P | undefined`.
 #[derive(Debug)]
@@ -44,6 +46,17 @@ impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, OrUndefined<
       ),
       self.refs().to_vec(),
     )
+  }
+
+  /// `self ?? fallback`: the value, or `fallback` when it is `undefined`. The fallback is a `P`, so the result is one.
+  pub fn unwrap_or(&self, fallback: &crate::rust::ex::Ex<'s, P>) -> crate::rust::ex::Ex<'s, P> {
+    self.coalesce(fallback)
+  }
+
+  /// `self ?? other`: the value, or `other` when it is `undefined`. `other` may be `undefined` too, so the result may
+  /// be.
+  pub fn or(&self, other: &Self) -> Self {
+    self.coalesce(other)
   }
 }
 

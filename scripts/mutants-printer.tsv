@@ -1876,3 +1876,10 @@ OAR05-forward-refuses-another-name	src/rust/forward.rs	used.name().as_str() == "
 OAR06-the-arguments-name-is-spelled-otherwise	src/domain/js_literal/js_ident.rs	text: std::string::String::from("arguments"),	text: std::string::String::from("argument"),	1	-
 OAR07-iarguments-is-spelled-otherwise	src/rust/es/i_arguments.rs	JsIdent::new("IArguments")?	JsIdent::new("Arguments")?	1	-
 OAR08-the-outer-arguments-refusal-names-no-fix	src/error/build_error.rs	     `arguments` names its own; hold the outer `arguments` in a `const` in the outer body and read that"	     `arguments` names its own"	1	-
+NC01-a-fallback-prints-or-in-place-of-coalesce	src/rust/coalesce.rs	crate::domain::ts_module::binary_op::BinaryOp::Coalesce,	crate::domain::ts_module::binary_op::BinaryOp::Or,	1	-
+NC02-a-fallback-prints-its-value-twice	src/rust/coalesce.rs	fallback.expr().clone(),	self.expr().clone(),	1	-
+NC03-a-fallback-drops-the-fallbacks-reads	src/rust/coalesce.rs	[self.refs(), fallback.refs()].concat(),	self.refs().to_vec(),	1	-
+NC04-a-nullables-unwrap-or-puts-the-fallback-first	src/rust/nullable.rs	self.coalesce(fallback)	fallback.coalesce(self)	1	-
+NC05-a-nullables-or-puts-the-other-first	src/rust/nullable.rs	self.coalesce(other)	other.coalesce(self)	1	-
+NC06-an-or-undefineds-unwrap-or-puts-the-fallback-first	src/rust/or_undefined.rs	self.coalesce(fallback)	fallback.coalesce(self)	1	-
+NC07-an-or-undefineds-or-puts-the-other-first	src/rust/or_undefined.rs	self.coalesce(other)	other.coalesce(self)	1	-

@@ -98,6 +98,7 @@
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): `value_or_number` and `number_dictionary`, appended last.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)", "Sibling builders (Recommended)" and "TryGiven (Recommended)"): `try_given`, `try_give`, `async_try_give` and `given_arrows`, appended last.
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `function_body` and `gap_function`, appended last.
+//! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `coalesce`, appended last.
 
 pub mod block;
 pub mod click;
@@ -734,3 +735,6 @@ pub mod function_body;
 
 // `GapFunction<'s, T>`: what building a function body that reads its own `arguments` gives.
 pub mod gap_function;
+
+// `a ?? b` on a value that may be missing, the one expression behind `unwrap_or` and `or`.
+mod coalesce;

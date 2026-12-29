@@ -1,0 +1,9 @@
+error[E0599]: no method named `unwrap_or` found for struct `Ex<'_, TsString>` in the current scope
+  --> tests/ui/typed/unwrap_or_of_a_value_never_missing.rs:13:23
+   |
+13 |       let held = text.unwrap_or(&b.string(""));
+   |                       ^^^^^^^^^ method not found in `Ex<'_, TsString>`
+   |
+   = note: the method was found for
+           - `Ex<'s, Nullable<P>>`
+           - `Ex<'s, OrUndefined<P>>`

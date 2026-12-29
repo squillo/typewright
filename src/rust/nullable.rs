@@ -1,10 +1,11 @@
 //! `Nullable<P>`: `P | null`, one level deep, and what can be asked of it.
 //!
 //! `P` must be `NonNull`, so `T | null | null` has no spelling. The only things a nullable offers
-//! are the null test and the comparison with a non-null value; reading a member through it is not
-//! offered, which is what makes "call a method on a possibly-null value" a compile error in Rust
-//! where TypeScript only warns under `strictNullChecks`. A guard (`Block::guard_not_null`,
-//! `Block::guard_instance_of`) is the way to a non-null handle.
+//! are the null test, the comparison with a non-null value and a fallback (`unwrap_or`, `or`);
+//! reading a member through it is not offered, which is what makes "call a method on a
+//! possibly-null value" a compile error in Rust where TypeScript only warns under
+//! `strictNullChecks`. A guard (`Block::guard_not_null`, `Block::guard_instance_of`) is the way to
+//! a non-null handle, and `unwrap_or` to a non-null value.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `is_null` and `strict_eq_value`.
@@ -17,6 +18,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `spelling`, `P | null` of the value's spelling with the declarations it names, in every build, in place of `local_spelling`, and `LOCAL`, the value's; the spelling test's unspelled probe, `EventTarget`, is spelled now, so its assertion pins the union of `EventTarget` in place of `None`.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
+//! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `unwrap_or` and `or`, appended last in its `Ex` block: `self ?? fallback`, typed `P`, and `self ?? other`, typed as `self` is.
 
 /// `P | null`.
 #[derive(Debug)]
@@ -77,6 +79,16 @@ impl<'s, P: crate::rust::non_null::NonNull> crate::rust::ex::Ex<'s, Nullable<P>>
       ),
       [self.refs(), value.refs()].concat(),
     )
+  }
+
+  /// `self ?? fallback`: the value, or `fallback` when it is `null`. The fallback is a `P`, so the result is one.
+  pub fn unwrap_or(&self, fallback: &crate::rust::ex::Ex<'s, P>) -> crate::rust::ex::Ex<'s, P> {
+    self.coalesce(fallback)
+  }
+
+  /// `self ?? other`: the value, or `other` when it is `null`. `other` may be `null` too, so the result may be.
+  pub fn or(&self, other: &Self) -> Self {
+    self.coalesce(other)
   }
 }
 
