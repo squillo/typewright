@@ -108,6 +108,7 @@
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): the files gain `src/rust/dom_reach.rs`, appended last and laid out by rustfmt alone, as `dom.rs` does not reach it: each area's markers but its maps by reach (`worker_has` over `Tables::worker`, lib.webworker's model, appended last), and the DOM collections at their bound (`render_reach`); the tests pass an empty worker model and no expected value changes; the module doc says so.
 //! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): a file's history ends with `single_constructor_line`, after the spelling line; the constructor-file test pins `Plain`'s single-signature line.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): a listed number dictionary carries `NumberDictionary` and its `ValueOrNumber` evidence, and each marker file `animate`'s narrowings reach carries `keyframe_animation_line` after `single_constructor_line`; no area's eponym is reached, so an area module carries none.
+//! - 2026-12-29T05:17:20Z @AI(typewright-v1 0.2.0 gate fix for 330a353, on the owner's ruling "Generated, with duration (Recommended)"): the number dictionary arm asks only `number_dictionary`, whose one name is a dictionary, so the `dictionaries` test it repeated is dropped; the first `} else if dictionaries.contains` is again the `Algorithm` arm, which DG1202 mutates.
 
 /// The area files for the crate at `crate_root`, from the model `dom` (read from the file's `lines`), the hand
 /// surface `surface`, the lib-to-Rust name map `rust_names` and the checked `tables` (areas, exclusions and keys).
@@ -511,9 +512,7 @@ pub fn area_files(
               + &std::format!(
                 "\nimpl crate::rust::boolean_dictionary::BooleanDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_boolean::ValueOrBoolean<{rust}>> for T {{}}\n"
               )
-          } else if dictionaries.contains(*name)
-            && crate::number_dictionary::number_dictionary(name)
-          {
+          } else if crate::number_dictionary::number_dictionary(name) {
             whole
               + &std::format!(
                 "\nimpl crate::rust::number_dictionary::NumberDictionary for {rust} {{}}\n\n#[diagnostic::do_not_recommend]\nimpl<T: crate::rust::extends::Extends<{rust}>> crate::rust::extends::Extends<crate::rust::value_or_number::ValueOrNumber<{rust}>> for T {{}}\n"

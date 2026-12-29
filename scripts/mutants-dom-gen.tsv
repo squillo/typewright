@@ -1481,5 +1481,5 @@ DG1341-a-css-key-is-required	dom-gen/src/dictionary_builder.rs	          true,	 
 DG1342-a-css-key-names-no-line	dom-gen/src/dictionary_builder.rs	          member.line,	          0,	1	-
 DG1343-a-css-key-is-documented-plainly	dom-gen/src/dictionary_builder.rs	", a CSS property keying a keyframe",	"",	1	-
 DG1344-a-duration-is-documented-plainly	dom-gen/src/dictionary_builder.rs	(mapped, ", a number of milliseconds only"),	(mapped, ""),	1	-
-DG1345-the-options-carry-no-number-evidence	dom-gen/src/area_files.rs	&& crate::number_dictionary::number_dictionary(name)	&& false	1	-
+DG1345-the-options-carry-no-number-evidence	dom-gen/src/area_files.rs	} else if crate::number_dictionary::number_dictionary(name) {	} else if false {	1	-
 DG1346-a-class-file-drops-the-animate-line	dom-gen/src/area_files.rs	+ crate::keyframe_animation_line::keyframe_animation_line(&all)	+ ""	1	-

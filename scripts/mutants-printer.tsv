@@ -834,7 +834,7 @@ X852-unary-call-replaces-callee	src/rust/fn1.rs	self.expr().clone(),	crate::doma
 X853-unary-call-drops-argument	src/rust/fn1.rs	std::vec![arg.expr().clone()]	std::vec![]	1	-
 X854-unary-call-forgets-callee	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	arg.refs().to_vec()	1	-
 X855-unary-call-forgets-argument	src/rust/fn1.rs	[self.refs(), arg.refs()].concat()	self.refs().to_vec()	1	-
-X857-string-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	3	-
+X857-string-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	3	refuses E0271 src/rust/es/new_promise.rs
 X858-boolean-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	4	refuses E0599 src/examples/extension_popup.rs
 X859-unknown-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	5	refuses E0599 src/examples/extension_popup.rs
 X860-array-resolves-to-number	src/rust/awaited.rs	type Value = Self;	type Value = crate::rust::ts_number::TsNumber;	6	-
