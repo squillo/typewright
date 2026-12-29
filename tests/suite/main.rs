@@ -54,6 +54,7 @@
 //! - 2026-12-28T17:01:07Z @AI(typewright-v1 0.2.0 overlay promise and compare, on the owner's rulings "resolve + Error reject (Recommended)" and "Two, as named (Recommended)"): `typed_promise`, appended last.
 //! - 2026-12-28T18:31:20Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `typed_animate`, appended last.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)", "Sibling builders (Recommended)" and "TryGiven (Recommended)"): `typed_value_try`, appended last.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `typed_own_arguments`, appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -208,3 +209,6 @@ mod typed_promise;
 mod typed_animate;
 // Four arrows whose bodies each end in a value try, one from each `*_given` builder, pinned and written to the corpus.
 mod typed_value_try;
+
+// A function body that pushes its own `arguments` onto a host queue, pinned and written to the corpus.
+mod typed_own_arguments;

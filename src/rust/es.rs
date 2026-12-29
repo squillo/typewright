@@ -15,6 +15,7 @@
 //! - 2026-12-24T21:25:19Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW. `error` (`Error`), and `Block::new_error`, which constructs one (on the owner's ruling "Typed throw of an Error (Recommended)").
 //! - 2026-12-28T15:34:02Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `Block::new_promise`, appended last.
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `promise_executor`, appended last.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `i_arguments`, appended last.
 
 // `Error`: an ES `Error`, with its `message`.
 pub mod error;
@@ -24,3 +25,5 @@ mod new_error;
 mod new_promise;
 // `PromiseExecutor<T>`: the executor `Block::new_promise` takes.
 pub mod promise_executor;
+// `IArguments`: what a `function`'s own `arguments` holds.
+pub mod i_arguments;

@@ -33,6 +33,7 @@
 //! - 2026-12-24T21:23:59Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `AfterThrow`, appended LAST: something built after `Block::throw_error` in the same block, which a throw ends; its message test, appended last.
 //! - 2026-12-28T04:33:06Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `PublishedEntries`, appended LAST: a `publish_global` whose writes are not its contract's listed entries, each once.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)" and "TryGiven (Recommended)"): `AfterTryGive`, appended last, refuses what is built after a value try, with its message test.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `OuterArguments`, appended last, refuses a `function` declared inside another that reads the outer one's `arguments`, with its message test.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -155,6 +156,13 @@ pub enum BuildError {
      builds; build the rest before it, or give its value from one of its arms"
   )]
   AfterTryGive,
+  /// A `function` declared inside another reads the outer function's own `arguments` (`Block::forward`): inside the inner
+  /// one, `arguments` names its own, so the read would print as that.
+  #[error(
+    "a `function` declared inside another reads the outer function's `arguments`, but inside the inner one \
+     `arguments` names its own; hold the outer `arguments` in a `const` in the outer body and read that"
+  )]
+  OuterArguments,
 }
 
 #[cfg(test)]
@@ -256,5 +264,22 @@ mod tests {
     );
     std::assert!(message.contains("before it"), "{message}");
     std::assert!(message.contains("from one of its arms"), "{message}");
+  }
+
+  #[test]
+  fn an_outer_arguments_refusal_says_whose_arguments_the_read_would_name_and_what_to_do() {
+    // Test: the refusal of an inner function reading an outer function's `arguments` names the outer `arguments`,
+    // says that inside the inner function `arguments` names its own, and names the fix: a `const` in the outer body.
+    // Justification: a refusal a caller cannot act on gets unwrapped.
+    let message = super::BuildError::OuterArguments.to_string();
+    std::assert!(
+      message.contains("the outer function's `arguments`"),
+      "{message}"
+    );
+    std::assert!(message.contains("`arguments` names its own"), "{message}");
+    std::assert!(
+      message.contains("in a `const` in the outer body"),
+      "{message}"
+    );
   }
 }

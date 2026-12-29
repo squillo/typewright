@@ -97,6 +97,7 @@
 //! - 2026-12-28T16:40:39Z @AI(typewright-v1 0.2.0 overlay compare, on the owner's ruling "Two, as named (Recommended)"): `less_than_number` and `greater_than_number`, appended last.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): `value_or_number` and `number_dictionary`, appended last.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)", "Sibling builders (Recommended)" and "TryGiven (Recommended)"): `try_given`, `try_give`, `async_try_give` and `given_arrows`, appended last.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `function_body` and `gap_function`, appended last.
 
 pub mod block;
 pub mod click;
@@ -727,3 +728,9 @@ mod async_try_give;
 
 // `arrow1_given`, `arrow2_given`, `async_arrow1_given` and `async_arrow_given`: arrows whose body ends in a value try.
 mod given_arrows;
+
+// `FunctionBody<'s, T>`: a forward function's body that reads its own `arguments`, which only `forward` takes.
+pub mod function_body;
+
+// `GapFunction<'s, T>`: what building a function body that reads its own `arguments` gives.
+pub mod gap_function;

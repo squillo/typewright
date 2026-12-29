@@ -37,6 +37,7 @@
 //! - 2026-12-05T03:20:01Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `held_temporary`, appended last: the private name of a value `Block::json_object_of_keys` reads once per key.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-12T16:58:01Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): `export_temporary`, appended last: the private name of one export in a contract's declaration file (`rust::contract_declaration`).
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `arguments`, appended last, crate-private: the name a `function` body's own arguments object is read by; a test, appended last.
 
 /// A JavaScript identifier that passed the generator's check: ASCII, well-formed, not reserved, not
 /// a restricted global.
@@ -189,6 +190,15 @@ impl JsIdent {
       text: format!("typewright$export{index}"),
     }
   }
+
+  /// `arguments`, the name a `function`'s own arguments object is read by, which `new` refuses since strict mode
+  /// forbids binding it. Crate-private: only `Gap::void_function` and its siblings build it, for the handle they give a
+  /// `function` body, and nothing declares it.
+  pub(crate) fn arguments() -> Self {
+    Self {
+      text: std::string::String::from("arguments"),
+    }
+  }
 }
 #[cfg(test)]
 mod tests {
@@ -302,5 +312,20 @@ mod tests {
     // Justification: the HexValueItem contract must restate the constructor's invariant, never a second rule.
     let ident = super::JsIdent::new("ok");
     std::assert!(ident.is_ok_and(|value| hexser::HexValueItem::validate(&value).is_ok()));
+  }
+
+  #[test]
+  fn the_arguments_name_is_built_only_by_the_crate_and_refused_to_new() {
+    // Test: `arguments()` holds the text `arguments`, and `new("arguments")` is refused as a reserved word.
+    // Justification: a function body's own `arguments` must print by that name, and since no checked name can be
+    // `arguments`, no declaration of the script can hold it, which is what lets `Block::forward` tell an outer
+    // function's `arguments` by its name.
+    std::assert_eq!(super::JsIdent::arguments().as_str(), "arguments");
+    std::assert_eq!(
+      super::JsIdent::new("arguments"),
+      std::result::Result::Err(crate::error::ident_error::IdentError::ReservedWord {
+        ident: std::string::String::from("arguments"),
+      })
+    );
   }
 }

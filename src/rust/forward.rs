@@ -21,8 +21,9 @@
 //! only after `forward` returns, and by then every declaration the body reads, made before the body, has run.
 //!
 //! Exactly once is the types' too: the body is the closure's return value, a `Lambda` that only a gap's arrow builders
-//! make, so a function never given a body, given one twice or given one that is no arrow does not compile. Any block
-//! has `forward`, not only the script's top level: the gap and the declaration print in the block that called it, and
+//! make or a `FunctionBody` that only its function body builders make, so a function never given a body, given one
+//! twice or given one that is no arrow does not compile. Any block has `forward`, not only the script's top level: the
+//! gap and the declaration print in the block that called it, and
 //! a function declaration is block-scoped there (ES2015 and later, the projections' target), so the function is
 //! callable after `forward` returns and, as any declaration of that block, not after the block ends (`OutOfScope`).
 //! A classic script runs in sloppy mode, where a declaration in a block also gets a `var` binding in the enclosing
@@ -30,12 +31,19 @@
 //! script's own function, so it is no global, and the only read that could see it is one after the block, which is
 //! refused; so the two modes run alike (`harness/tests/suite/vectors.rs`, the nested-forward vectors).
 //!
+//! A body built by `Gap::void_function` or a sibling may read the function's own `arguments`. Inside a `function`,
+//! `arguments` always names that function's own, so a function declared inside another, whose body reads the outer
+//! function's `arguments` (in its statements or in an arrow of them), is refused, `OuterArguments`: the read would
+//! print as one of its own. An arrow of the outer body that reads it is not refused, since an arrow has no `arguments`
+//! of its own, and neither is a `const` of an arrow in the inner function's gap, which prints in the outer body.
+//!
 //! Revision History
 //! - 2026-12-10T13:41:20Z @AI(typewright-v1 G20-G21 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): NEW. `ForwardFn`, its `Deref` to the function's value, and `Block::forward`; `define`, `function_of` and `runs_no_code` in `forward/`.
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): `ForwardFn`, `Block::define` and `forward/` (`define`, `function_of`, `runs_no_code`) removed; `Block::forward` takes the body in the same call: its closure gets a `Gap` and the handle and returns the body, a `Lambda`, so a function never defined (`ForwardUndefined`), a body that is no arrow (`ForwardBody`) and code run before the body exists (`ForwardRunsEarly`) do not compile (tests/ui/typed/forward_*); and since a function declared in a nested block is block-scoped and called only after its declaration, `forward` is any block's, so `ForwardNotTopLevel` has nothing left to refuse; the module is private; the tests build through the closure; the refusal tests of the first three are ui pins now, the fourth's a test that a nested forward prints in its block.
 //! - 2026-12-14T13:10:19Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Allow it, prove at run (Recommended)"): the module docs say why a forward in a nested block is safe in a sloppy classic script; a test, appended last, that a read of it after its block is `OutOfScope`.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the doc no longer says the `FnN` markers have no spelling: they are spelled `(a: A, …) => R`; a declaration needs no annotation of that type, which a `let` would. No code changed.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `forward` refuses a body that reads an outer function's `arguments` (`OuterArguments`), and its documentation names `FunctionBody`; a test, appended last.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -82,7 +90,8 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   ///
   /// The identifier check's refusal for a name that is not an ASCII identifier (a function declaration's name is
   /// one); `Redeclared` when the name is already visible; `OutOfScope` when the body reads a declaration whose scope
-  /// has closed; and what the closure refuses.
+  /// has closed; `OuterArguments` when the body reads the `arguments` of a function this one is declared in;
+  /// and what the closure refuses.
   pub fn forward<T, B>(
     &mut self,
     name: &str,
@@ -105,6 +114,9 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
     }
     let (lambda, defined) = built.defined(handle);
     let refs = lambda.refs().to_vec();
+    if refs.iter().any(|used| used.name().as_str() == "arguments") {
+      return std::result::Result::Err(crate::error::build_error::BuildError::OuterArguments);
+    }
     self.push(
       crate::domain::ts_module::stmt::Stmt::Function(lambda.declaration(function)),
       &refs,
@@ -490,5 +502,85 @@ mod tests {
         "down"
       )
     );
+  }
+
+  #[test]
+  fn a_function_inside_another_that_reads_the_outer_arguments_is_refused_and_an_arrow_that_does_is_not()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: in `outer`'s function body, a function `inner` declared by `forward`, whose body reads `count` and the
+    // outer `arguments`, is refused as `OuterArguments`, and so is one whose body reads it only in an arrow of its
+    // statements; while a `const` arrow of the outer body that reads it, and a nested function reading its own
+    // `arguments`, print.
+    // Justification: inside `inner`, `arguments` names `inner`'s own arguments object, so the read would print as
+    // one of its own and give the wrong values; an arrow has no `arguments` of its own, so in `outer`'s body it reads
+    // `outer`'s.
+    type Void = crate::rust::ts_void::TsVoid;
+    type Effect = crate::rust::fn0::Fn0<Void>;
+    let direct = printed(script(|b| {
+      b.forward::<Effect, _>("outer", |gap, _| {
+        gap.void_function(|body, arguments| {
+          let count = body.constant("count", &body.number(1.0))?;
+          body.forward::<Effect, _>("inner", |gap, _| {
+            gap.void_arrow(|inner| {
+              inner.constant("total", &count)?;
+              inner.constant("seen", arguments)?;
+              std::result::Result::Ok(())
+            })
+          })?;
+          std::result::Result::Ok(())
+        })
+      })?;
+      std::result::Result::Ok(())
+    }));
+    std::assert_eq!(
+      direct,
+      std::result::Result::Err(crate::error::build_error::BuildError::OuterArguments)
+    );
+    let in_an_arrow = printed(script(|b| {
+      b.forward::<Effect, _>("outer", |gap, _| {
+        gap.void_function(|body, arguments| {
+          body.forward::<Effect, _>("inner", |gap, _| {
+            gap.void_arrow(|inner| {
+              let later = inner.void_arrow(|arrow| {
+                arrow.constant("seen", arguments)?;
+                std::result::Result::Ok(())
+              })?;
+              inner.constant("later", &later)?;
+              std::result::Result::Ok(())
+            })
+          })?;
+          std::result::Result::Ok(())
+        })
+      })?;
+      std::result::Result::Ok(())
+    }));
+    std::assert_eq!(
+      in_an_arrow,
+      std::result::Result::Err(crate::error::build_error::BuildError::OuterArguments)
+    );
+    let accepted = printed(script(|b| {
+      b.forward::<Effect, _>("outer", |gap, _| {
+        gap.void_function(|body, arguments| {
+          let later = body.void_arrow(|arrow| {
+            arrow.constant("seen", arguments)?;
+            std::result::Result::Ok(())
+          })?;
+          body.constant("later", &later)?;
+          body.forward::<Effect, _>("inner", |gap, _| {
+            gap.void_function(|inner, own| {
+              inner.constant("mine", own)?;
+              std::result::Result::Ok(())
+            })
+          })?;
+          std::result::Result::Ok(())
+        })
+      })?;
+      std::result::Result::Ok(())
+    }))?;
+    std::assert_eq!(
+      accepted,
+      "(function () {\n  function outer(): void {\n    const later = (): void => {\n      const seen = arguments;\n    };\n    function inner(): void {\n      const mine = arguments;\n    }\n  }\n})();\n"
+    );
+    std::result::Result::Ok(())
   }
 }

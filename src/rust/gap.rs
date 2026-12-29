@@ -4,7 +4,9 @@
 //! function has a name and no body, and a call of it would run before the declarations its body reads exist. So a gap
 //! has no builder of a statement that runs code: no call, no listener, no `let`, no `if`. It offers only what calls
 //! nothing when it is evaluated:
-//! - the arrow builders, each giving a `Lambda`, the only value the closure can return as the body;
+//! - the arrow builders, each giving a `Lambda`, a value the closure can return as the body;
+//! - the function body builders, `void_function` to `void_function5`, each giving a `FunctionBody` whose statements
+//!   may read the function's own `arguments`; it is no arrow, so the closure can only return it, as the body;
 //! - `constant` of a `Lambda`, `const f = arrow;`;
 //! - `forward` of another function, for functions that call each other: the inner one is defined first, and its
 //!   closure gets a gap of its own.
@@ -15,6 +17,7 @@
 //! Revision History
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): NEW. The gap of a forward function, carrying `ForwardRunsEarly` (code run before the body exists) as a compile error.
 //! - 2026-12-22T04:12:11Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `constant` asks `T: Declarable` (`constant<T: Declarable>`), as `Block::constant` does now; an arrow's type always is. `tests/ui/typed/forward_gap_holds_only_arrows.stderr` is re-pinned: the signature line its note quotes is this one.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `void_function` to `void_function5`, appended last, and their private helper `own_arguments`, last.
 
 /// The statements between a forward function's declaration and its body: arrows, `const`s of arrows and other
 /// forward functions only.
@@ -293,4 +296,217 @@ impl<'s, 'b, At: crate::rust::place::Place> Gap<'s, 'b, At> {
   {
     self.block.async_void_lambda(body)
   }
+
+  /// `function name(): void { body }`'s body, whose statements may read the function's own `arguments`, handed to the
+  /// closure as an `IArguments` (the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params
+  /// (Recommended)"). Only `forward` takes what it gives: a function body never prints as an arrow, where `arguments`
+  /// would name an enclosing function's.
+  ///
+  /// # Errors
+  ///
+  /// What the closure refuses, and `OutOfScope` when the body reads a declaration whose scope has closed.
+  pub fn void_function<F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<'s, crate::rust::fn0::Fn0<crate::rust::ts_void::TsVoid>>
+  where
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda(|inner| {
+        let arguments = own_arguments(inner);
+        body(inner, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// `function name(a: A): void { body }`'s body, which may read the function's own `arguments`, as `void_function`.
+  ///
+  /// # Errors
+  ///
+  /// As `void_function`, and the name check's refusal for the parameter.
+  pub fn void_function1<A, F>(
+    &mut self,
+    param: &(impl crate::rust::binding_name::BindingName + ?Sized),
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<
+    's,
+    crate::rust::fn1::Fn1<A, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda1(param, |inner, a| {
+        let arguments = own_arguments(inner);
+        body(inner, a, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// `function name(a: A, b: B): void { body }`'s body, which may read the function's own `arguments`, as
+  /// `void_function`.
+  ///
+  /// # Errors
+  ///
+  /// As `void_function`, and the name check's refusals for the parameters.
+  pub fn void_function2<A, B, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 2],
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<
+    's,
+    crate::rust::fn2::Fn2<A, B, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda2(params, |inner, a, b| {
+        let arguments = own_arguments(inner);
+        body(inner, a, b, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// `function name(a: A, b: B, c: C): void { body }`'s body, which may read the function's own `arguments`, as
+  /// `void_function`.
+  ///
+  /// # Errors
+  ///
+  /// As `void_function`, and the name check's refusals for the parameters.
+  pub fn void_function3<A, B, C, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<
+    's,
+    crate::rust::fn3::Fn3<A, B, C, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda3(params, |inner, a, b, c| {
+        let arguments = own_arguments(inner);
+        body(inner, a, b, c, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// `function name(a: A, b: B, c: C, d: D): void { body }`'s body, which may read the function's own `arguments`, as
+  /// `void_function`.
+  ///
+  /// # Errors
+  ///
+  /// As `void_function`, and the name check's refusals for the parameters.
+  pub fn void_function4<A, B, C, D, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<
+    's,
+    crate::rust::fn4::Fn4<A, B, C, D, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda4(params, |inner, a, b, c, d| {
+        let arguments = own_arguments(inner);
+        body(inner, a, b, c, d, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// `function name(a: A, b: B, c: C, d: D, e: E): void { body }`'s body, which may read the function's own
+  /// `arguments`, as `void_function`.
+  ///
+  /// # Errors
+  ///
+  /// As `void_function`, and the name check's refusals for the parameters.
+  pub fn void_function5<A, B, C, D, E, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
+    body: F,
+  ) -> crate::rust::gap_function::GapFunction<
+    's,
+    crate::rust::fn5::Fn5<A, B, C, D, E, crate::rust::ts_void::TsVoid>,
+  >
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+      &crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments>,
+    ) -> std::result::Result<(), crate::error::build_error::BuildError>,
+  {
+    self
+      .block
+      .void_lambda5(params, |inner, a, b, c, d, e| {
+        let arguments = own_arguments(inner);
+        body(inner, a, b, c, d, e, &arguments)
+      })
+      .map(crate::rust::function_body::FunctionBody::of)
+  }
+}
+
+/// The handle a `function` body reads its own `arguments` by: an alias in `body`'s innermost frame, the frame of the
+/// function's parameters, so a read of it after the body has closed is `OutOfScope`. It is printed `arguments`, a name
+/// no declaration can hold.
+fn own_arguments<'s, At: crate::rust::place::Place>(
+  body: &mut crate::rust::block::Block<'s, '_, crate::rust::ts_void::TsVoid, At>,
+) -> crate::rust::var::Var<'s, crate::rust::es::i_arguments::IArguments> {
+  crate::rust::var::Var::declared(
+    crate::domain::js_literal::js_ident::JsIdent::arguments(),
+    body.scope.alias(),
+  )
 }

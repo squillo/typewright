@@ -21,6 +21,7 @@
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Yes, all of them (Recommended)"): the main test counts the seven hand markers' reach facts, which `check_reach` adds: 160 facts are 167 and the 140 that agree are 147 (the two expected values the ruling lists), and a new assertion, before the counts, says each marker's reach and that it agrees.
 //! - 2026-12-24T21:53:28Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the hand ES markers against the vendored ES2022 lib (`check_es_agreement`), agreeing, and three breaks that each fail it; two tests and their readers, appended last.
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): the ES agreement check reads `es-deviations.toml` (`ES_LEDGER`, appended last), and the hand ES facts include `Block::new_promise`'s four.
+//! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): the ES markers' test names `IArguments` among the markers, and its pinned facts gain `IArguments`'s spelling, ancestors and reach, each agreeing.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -721,9 +722,9 @@ fn check_es(
 
 #[test]
 fn the_hand_es_markers_agree_with_the_es_lib() {
-  // Test: over the hand ES markers under src/rust/es/ (today `Error`, `Block::new_error` and `Block::new_promise`), the
-  // ES agreement check compares exactly the pinned facts, and every one agrees or is accepted by the ES ledger
-  // (`Block::new_promise parameter 1`, its narrowed executor).
+  // Test: over the hand ES markers under src/rust/es/ (today `Error`, `IArguments`, `Block::new_error` and
+  // `Block::new_promise`), the ES agreement check compares exactly the pinned facts, and every one agrees or is
+  // accepted by the ES ledger (`Block::new_promise parameter 1`, its narrowed executor).
   // Justification: the owner's ruling "Hand-typed, lib-checked (Recommended)" makes each hand ES built-in proved
   // against the vendored ES2022 lib; a fact that appears, disappears or disagrees must show here.
   let agreement = check_es(&es_lib(), &hand_sources());
@@ -746,8 +747,11 @@ fn the_hand_es_markers_agree_with_the_es_lib() {
     facts,
     std::vec![
       "spelling of Error",
+      "spelling of IArguments",
       "ancestors of Error",
+      "ancestors of IArguments",
       "reach of Error",
+      "reach of IArguments",
       "Error::message name",
       "Error::message owner",
       "Error::message access",

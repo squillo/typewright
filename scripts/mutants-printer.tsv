@@ -1868,3 +1868,11 @@ VTR22-async-arrow-given-is-not-async	src/rust/given_arrows.rs	        true,	    
 VTR23-async-arrow1-given-is-annotated-with-its-value	src/rust/given_arrows.rs	given_lambda::<U, _, crate::rust::promise::Promise<U::Value>, _>(	given_lambda::<U, _, U, _>(	1	-
 VTR24-async-arrow-given-is-annotated-with-its-value	src/rust/given_arrows.rs	given_lambda::<U, _, crate::rust::promise::Promise<U::Value>, _>(	given_lambda::<U, _, U, _>(	2	-
 VTR25-a-given-arrow-has-no-return-annotation	src/rust/given_arrows.rs	std::option::Option::Some(returns),	std::option::Option::None,	1	-
+OAR01-a-function-bodys-arguments-prints-another-name	src/rust/gap.rs	crate::domain::js_literal::js_ident::JsIdent::arguments(),	crate::domain::js_literal::js_ident::JsIdent::fixed("args"),	1	-
+OAR02-arguments-is-declared-in-the-root-frame	src/rust/gap.rs	body.scope.alias(),	body.scope.document().refs()[0].id(),	1	-
+OAR03-forward-admits-an-outer-arguments	src/rust/forward.rs	if refs.iter().any(|used| used.name().as_str() == "arguments") {	if false {	1	-
+OAR04-forward-refuses-only-when-every-read-is-arguments	src/rust/forward.rs	if refs.iter().any(|used| used.name().as_str() == "arguments") {	if refs.iter().all(|used| used.name().as_str() == "arguments") {	1	-
+OAR05-forward-refuses-another-name	src/rust/forward.rs	used.name().as_str() == "arguments"	used.name().as_str() == "argument"	1	-
+OAR06-the-arguments-name-is-spelled-otherwise	src/domain/js_literal/js_ident.rs	text: std::string::String::from("arguments"),	text: std::string::String::from("argument"),	1	-
+OAR07-iarguments-is-spelled-otherwise	src/rust/es/i_arguments.rs	JsIdent::new("IArguments")?	JsIdent::new("Arguments")?	1	-
+OAR08-the-outer-arguments-refusal-names-no-fix	src/error/build_error.rs	     `arguments` names its own; hold the outer `arguments` in a `const` in the outer body and read that"	     `arguments` names its own"	1	-

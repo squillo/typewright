@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/function_body_as_a_constant.rs:16:30
+   |
+16 |         gap.constant("held", &body)?;
+   |             --------         ^^^^^ expected `&Lambda<'_, _>`, found `&FunctionBody<'_, Fn0<TsVoid>>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected reference `&Lambda<'_, _>`
+              found reference `&FunctionBody<'_, Fn0<TsVoid>>`
+note: method defined here
+  --> src/rust/gap.rs
+   |
+   |   pub fn constant<T: crate::rust::declarable::Declarable>(
+   |          ^^^^^^^^
