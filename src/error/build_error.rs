@@ -32,6 +32,7 @@
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's rulings "B: Ambient+Reach (Recommended)" and "Keep as backstops (Recommended)"): `ForeignAnnotation`'s documentation says it is only the backstop of a reach carrier written by hand, as every `ForeignGlobal` constructor asks `P: PlacesAdmit<T>`; no code changed.
 //! - 2026-12-24T21:23:59Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `AfterThrow`, appended LAST: something built after `Block::throw_error` in the same block, which a throw ends; its message test, appended last.
 //! - 2026-12-28T04:33:06Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `PublishedEntries`, appended LAST: a `publish_global` whose writes are not its contract's listed entries, each once.
+//! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)" and "TryGiven (Recommended)"): `AfterTryGive`, appended last, refuses what is built after a value try, with its message test.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -146,6 +147,14 @@ pub enum BuildError {
     /// The entry names written, in order, joined by ', '.
     written: std::string::String,
   },
+  /// Something was built after `Block::try_give` or `AsyncBlock::try_give` in the block it ends: a statement, or the
+  /// `return` of a value arrow. Both arms of that try return, so it is its block's tail (the owner's rulings "Try as a
+  /// body's tail (Recommended)" and "TryGiven (Recommended)"), and nothing after it builds. Appended last.
+  #[error(
+    "something is built after `try_give` in the block it ends: both arms of that try return, so nothing after it \
+     builds; build the rest before it, or give its value from one of its arms"
+  )]
+  AfterTryGive,
 }
 
 #[cfg(test)]
@@ -232,5 +241,20 @@ mod tests {
     std::assert!(message.contains("[present, restore]"), "{message}");
     std::assert!(message.contains("[present, present]"), "{message}");
     std::assert!(message.contains("set each listed entry once"), "{message}");
+  }
+
+  #[test]
+  fn an_after_try_give_refusal_names_the_try_and_what_to_do() {
+    // Test: the refusal of something built after a value try names `try_give`, says both of its arms return, and names
+    // the two fixes: build the rest before it, or give the value from an arm.
+    // Justification: a refusal a caller cannot act on gets unwrapped.
+    let message = super::BuildError::AfterTryGive.to_string();
+    std::assert!(message.contains("`try_give`"), "{message}");
+    std::assert!(
+      message.contains("both arms of that try return"),
+      "{message}"
+    );
+    std::assert!(message.contains("before it"), "{message}");
+    std::assert!(message.contains("from one of its arms"), "{message}");
   }
 }

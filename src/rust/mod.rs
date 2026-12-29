@@ -96,6 +96,7 @@
 //! - 2026-12-28T04:35:40Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `listed_hooks` (`ListedHooks`), `global_writes` (`GlobalWrites`) and `publish_global` (`Block::publish_global`), appended last.
 //! - 2026-12-28T16:40:39Z @AI(typewright-v1 0.2.0 overlay compare, on the owner's ruling "Two, as named (Recommended)"): `less_than_number` and `greater_than_number`, appended last.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): `value_or_number` and `number_dictionary`, appended last.
+//! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)", "Sibling builders (Recommended)" and "TryGiven (Recommended)"): `try_given`, `try_give`, `async_try_give` and `given_arrows`, appended last.
 
 pub mod block;
 pub mod click;
@@ -714,3 +715,15 @@ pub mod value_or_number;
 // `NumberDictionary`: the bound of `ValueOrNumber`'s dictionary arm.
 #[cfg(feature = "dom-core")]
 pub mod number_dictionary;
+
+// `TryGiven<'s, 'b, U>`: the proof that a value arrow's body ends in a try whose two arms each give its value.
+pub mod try_given;
+
+// `Block::try_give`: `try { …; return a; } catch { …; return b; }`, a value arrow's tail.
+mod try_give;
+
+// `AsyncBlock::try_give`: the value try whose arms are async bodies.
+mod async_try_give;
+
+// `arrow1_given`, `arrow2_given`, `async_arrow1_given` and `async_arrow_given`: arrows whose body ends in a value try.
+mod given_arrows;

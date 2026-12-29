@@ -1843,3 +1843,28 @@ CMP06-greater-than-reads-only-its-left	src/rust/greater_than_number.rs	[self.ref
 VON01-number-union-loses-dictionary	src/rust/value_or_number.rs	        value,	        { let _ = value; crate::domain::ts_module::types::TsType::Boolean },	1	-
 VON02-number-union-loses-number	src/rust/value_or_number.rs	crate::domain::ts_module::types::TsType::Number,	crate::domain::ts_module::types::TsType::Null,	1	-
 VON03-number-dictionary-widening-is-lost	src/rust/value_or_number.rs	T::widens()	false	1	-
+VTR01-a-value-try-binds-its-catch	src/rust/try_give.rs	param: std::option::Option::None,	param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
+VTR02-a-value-try-drops-its-recoverys-reads	src/rust/try_give.rs	free.extend(recovered);	std::mem::drop(recovered);	1	-
+VTR03-a-value-try-gives-its-recovery-in-its-attempt	src/rust/try_give.rs	block: tried,	block: { std::mem::drop(tried); body.clone() },	1	-
+VTR04-a-value-try-arm-returns-no-value	src/rust/try_give.rs	stmt::Stmt::Return(std::option::Option::Some(value.expr().clone())),	stmt::Stmt::Return(std::option::Option::None),	1	-
+VTR05-a-value-try-arm-reads-nothing	src/rust/try_give.rs	    value.refs(),	    &[],	1	-
+VTR06-an-async-value-try-binds-its-catch	src/rust/async_try_give.rs	param: std::option::Option::None,	param: std::option::Option::Some(crate::domain::js_literal::js_ident::JsIdent::fixed("e").into()),	1	-
+VTR07-an-async-value-try-drops-its-recoverys-reads	src/rust/async_try_give.rs	free.extend(recovered);	std::mem::drop(recovered);	1	-
+VTR08-an-async-value-try-gives-its-recovery-in-its-attempt	src/rust/async_try_give.rs	block: tried,	block: { std::mem::drop(tried); body.clone() },	1	-
+VTR09-an-async-value-try-arm-returns-no-value	src/rust/async_try_give.rs	stmt::Stmt::Return(std::option::Option::Some(value.expr().clone())),	stmt::Stmt::Return(std::option::Option::None),	1	-
+VTR10-an-async-value-try-arm-reads-nothing	src/rust/async_try_give.rs	    value.refs(),	    &[],	1	-
+VTR11-a-value-try-does-not-end-its-block	src/rust/block.rs	std::result::Result::Err(crate::error::build_error::BuildError::AfterTryGive)	std::result::Result::Ok(())	1	-
+VTR12-a-try-returning-nothing-ends-its-block	src/rust/block.rs	            std::option::Option::Some(_)	            _	1	-
+VTR13-any-try-ends-its-block	src/rust/block.rs	        if std::matches!(	        if true || std::matches!(	1	-
+VTR14-arrow1-given-reads-nothing	src/rust/given_arrows.rs	lambda.reading(free).into_ex()	lambda.reading(std::vec::Vec::new()).into_ex()	1	-
+VTR15-arrow2-given-reads-nothing	src/rust/given_arrows.rs	lambda.reading(free).into_ex()	lambda.reading(std::vec::Vec::new()).into_ex()	2	-
+VTR16-async-arrow1-given-reads-nothing	src/rust/given_arrows.rs	lambda.reading(free).into_ex()	lambda.reading(std::vec::Vec::new()).into_ex()	3	-
+VTR17-async-arrow-given-reads-nothing	src/rust/given_arrows.rs	lambda.reading(free).into_ex()	lambda.reading(std::vec::Vec::new()).into_ex()	4	-
+VTR18-arrow1-given-is-async	src/rust/given_arrows.rs	std::vec![binding], false)	std::vec![binding], true)	1	-
+VTR19-arrow2-given-is-async	src/rust/given_arrows.rs	std::vec![first, second], false)	std::vec![first, second], true)	1	-
+VTR20-arrow2-given-drops-its-second-parameter	src/rust/given_arrows.rs	std::vec![first, second], false)	std::vec![first], false)	1	-
+VTR21-async-arrow1-given-is-not-async	src/rust/given_arrows.rs	        true,	        false,	1	-
+VTR22-async-arrow-given-is-not-async	src/rust/given_arrows.rs	        true,	        false,	2	-
+VTR23-async-arrow1-given-is-annotated-with-its-value	src/rust/given_arrows.rs	given_lambda::<U, _, crate::rust::promise::Promise<U::Value>, _>(	given_lambda::<U, _, U, _>(	1	-
+VTR24-async-arrow-given-is-annotated-with-its-value	src/rust/given_arrows.rs	given_lambda::<U, _, crate::rust::promise::Promise<U::Value>, _>(	given_lambda::<U, _, U, _>(	2	-
+VTR25-a-given-arrow-has-no-return-annotation	src/rust/given_arrows.rs	std::option::Option::Some(returns),	std::option::Option::None,	1	-

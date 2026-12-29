@@ -1,0 +1,30 @@
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/ui/typed/try_given_of_a_nested_block.rs:17:11
+   |
+14 |         let mut kept = None;
+   |             -------- `kept` declared here, outside of the closure body
+15 |         let yes = body.boolean(true);
+16 |         body.if_(&yes, |then| {
+   |                         ---- `then` is a reference that is only valid in the closure body
+17 |           kept = Some(then.try_give(|_| Ok((**text).clone()), |r| Ok(r.string("none")))?);
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `then` escapes the closure body here
+   |
+   = note: requirement occurs because of the type `TryGiven<'_, '_, TsString>`, which makes the generic argument `'_` invariant
+   = note: the struct `TryGiven<'s, 'b, U>` is invariant over the parameter `'s`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error: lifetime may not live long enough
+  --> tests/ui/typed/try_given_of_a_nested_block.rs:20:9
+   |
+13 |       let check = b.arrow1_given::<S, S, _>("text", |body, text| {
+   |                                                      ----
+   |                                                      |
+   |                                                      has type `&mut typewright::rust::block::Block<'_, '1, TsString, InPage>`
+   |                                                      has type `&mut typewright::rust::block::Block<'2, '_, TsString, InPage>`
+...
+20 |         kept.ok_or(typewright::error::build_error::BuildError::AfterTryGive)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+   |
+   = note: requirement occurs because of the type `TryGiven<'_, '_, TsString>`, which makes the generic argument `'_` invariant
+   = note: the struct `TryGiven<'s, 'b, U>` is invariant over the parameter `'s`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
