@@ -19,6 +19,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-24T21:27:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the model of the vendored ES2022 lib (`model_es_lib` over `ES_LIB_FILES`), pinned by its counts and by the declarations of `Error`, in a test and its reader, appended last.
 //! - 2026-12-28T16:30:09Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "Keep what lowers (Recommended)" and "Re-pin, pin dropped (Recommended)"): the ES model's counts re-pinned (interfaces 92 to 126, globals 26 to 33, left out 76 to 42), and its 34 interfaces kept without some members, their reasons and `PromiseConstructor`'s construct signature pinned.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's rulings "Check in place (Recommended)" and "Re-pin, pin names (Recommended)"): `the_es_lib_models_its_declarations_and_names_what_it_leaves_out`: `this` lowers, so 29 interfaces keep a member left out, not 34 (`Map`, `WeakMap`, `Set`, `WeakSet` and `RegExp` are whole), and their names are pinned.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -1002,10 +1003,11 @@ fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
   // Test: the 57 files of the ES2022 lib model with the pinned counts of each kind of declaration and of the names
   // left out; `Error` is an interface of `name`, `message` (writable), `stack?` and the ES2022 `cause?`, declared in
   // lib.es5.d.ts and re-opened in lib.es2022.error.d.ts; the global value `Error` is an `ErrorConstructor`, whose two
-  // construct signatures (one from each file) give an `Error`; every name left out has a reason naming its file; 34
-  // interfaces are kept without some members (the owner's rulings "Keep what lowers (Recommended)" and "Re-pin, pin
-  // dropped (Recommended)"), each dropped member's reason naming its file; and `PromiseConstructor` holds its one
-  // construct signature though its `all` is dropped.
+  // construct signatures (one from each file) give an `Error`; every name left out has a reason naming its file; the 29
+  // interfaces pinned by name are kept without some members (the owner's rulings "Keep what lowers (Recommended)",
+  // "Re-pin, pin dropped (Recommended)" and, once `this` lowers, "Re-pin, pin names (Recommended)"), each dropped
+  // member's reason naming its file; and `PromiseConstructor` holds its one construct signature though its `all` is
+  // dropped.
   // Justification: the ES agreement check compares the hand ES markers with this model, so it must hold `Error`
   // whole, as TypeScript folds its files, and `PromiseConstructor`'s construct signature, which `Block::new_promise`
   // is checked against; a change to what it represents must show here by count.
@@ -1111,7 +1113,43 @@ fn the_es_lib_models_its_declarations_and_names_what_it_leaves_out() {
       std::string::String::from("readonly prototype: Error"),
     ]
   );
-  std::assert_eq!(es.dropped.len(), 34);
+  std::assert_eq!(
+    es.dropped
+      .keys()
+      .map(std::string::String::as_str)
+      .collect::<std::vec::Vec<_>>(),
+    std::vec![
+      "Array",
+      "ArrayBufferConstructor",
+      "ArrayConstructor",
+      "AsyncGenerator",
+      "AsyncIterator",
+      "CallableFunction",
+      "ClassAccessorDecoratorContext",
+      "ClassFieldDecoratorContext",
+      "ClassGetterDecoratorContext",
+      "ClassMethodDecoratorContext",
+      "ClassSetterDecoratorContext",
+      "Generator",
+      "Iterator",
+      "MapConstructor",
+      "NewableFunction",
+      "ObjectConstructor",
+      "PromiseConstructor",
+      "ProxyConstructor",
+      "ReadonlyArray",
+      "RegExpExecArray",
+      "RegExpMatchArray",
+      "SetConstructor",
+      "StringConstructor",
+      "Symbol",
+      "SymbolConstructor",
+      "TemplateStringsArray",
+      "WeakKeyTypes",
+      "WeakMapConstructor",
+      "WeakSetConstructor",
+    ]
+  );
   std::assert!(
     es.dropped
       .values()

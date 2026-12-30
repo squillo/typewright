@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's rulings "Check in place (Recommended)" and "Re-pin, pin names (Recommended)"): `This`, the type of the receiver, appended last.
 
 /// A TypeScript type.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -65,4 +66,6 @@ pub enum LibType {
     /// `F`.
     otherwise: std::boxed::Box<LibType>,
   },
+  /// `this`, the type of the receiver a method is called on (`Map.set` returns it).
+  This,
 }

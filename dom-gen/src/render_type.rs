@@ -8,6 +8,7 @@
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T00:43:54Z @AI(typewright-v1 TW-7 step (a), mutation review): round-trip sources for `never`, `bigint`, an escaped string literal and each grouping the renderer adds (kills DG189-192, DG214, DG219, DG223, DG224, DG398, DG405).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's rulings "Check in place (Recommended)" and "Re-pin, pin names (Recommended)"): `This` renders `this`, with a test.
 
 fn grouped(ty: &crate::lib_type::LibType) -> std::string::String {
   match ty {
@@ -186,6 +187,7 @@ pub fn render_type(ty: &crate::lib_type::LibType) -> std::string::String {
       render_type(then),
       render_type(otherwise)
     ),
+    crate::lib_type::LibType::This => std::string::String::from("this"),
   }
 }
 
@@ -240,5 +242,11 @@ mod tests {
     ] {
       std::assert_eq!(rendered(source), source);
     }
+  }
+  #[test]
+  fn this_renders_as_this() {
+    // Test: the `this` type renders as `this`.
+    // Justification: `Map.set` returns `this`; the ledger and the member check name it by this text.
+    std::assert_eq!(super::render_type(&crate::lib_type::LibType::This), "this");
   }
 }

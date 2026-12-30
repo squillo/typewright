@@ -2,6 +2,7 @@
 //!
 //! The three shapes of `src/rust`, and only them:
 //! - a CALL: `fn m(&self, a: &Ex<'s, A>, ..) -> Result<Ex<'s, R>, _> { ..; self.call_method("name", args, refs) }`;
+//!   a parameter may also be `&dyn Given<'s, A>`, a value given where an `A` is wanted, read as `A` (`TsMap::set`);
 //! - a READ: `fn m(&self) -> Result<Ex<'s, R>, _> { self.read_member("name") }`;
 //! - a WRITE: `fn set_m(&self, block: &mut Block<..>, value: &Ex<'s, V>) -> Result<(), _> { block.assign_member(self, "name", value) }`.
 //!
@@ -12,6 +13,7 @@
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T00:42:53Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a value return is read only from a `Result` of an `Ex` (kills DG247 and DG248).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a parameter may be `&dyn Given<'s, T>`, read as `T` (`given_argument`, before the tests), with a test.
 
 fn ex_argument(ty: &syn::Type) -> std::option::Option<crate::hand_type::HandType> {
   match crate::syn_hand_type::syn_hand_type(ty)? {
@@ -62,7 +64,7 @@ pub fn read_member_fn(
     .skip(skipped)
     .map(|ty| match ty {
       syn::Type::Reference(reference) if reference.mutability.is_none() => {
-        ex_argument(&reference.elem)
+        ex_argument(&reference.elem).or_else(|| given_argument(&reference.elem))
       }
       _ => std::option::Option::None,
     })
@@ -111,6 +113,25 @@ pub fn read_member_fn(
     returns,
     file: std::string::String::from(file),
   })
+}
+
+/// The `T` of `dyn Given<'s, T>`: a value given where a `T` is wanted, which a parameter of the file's type `T` takes.
+fn given_argument(ty: &syn::Type) -> std::option::Option<crate::hand_type::HandType> {
+  let syn::Type::TraitObject(object) = ty else {
+    return std::option::Option::None;
+  };
+  let [syn::TypeParamBound::Trait(bound)] = object.bounds.iter().collect::<std::vec::Vec<_>>()[..]
+  else {
+    return std::option::Option::None;
+  };
+  match crate::syn_segment_type::syn_segment_type(bound.path.segments.last()?)? {
+    crate::hand_type::HandType { name, arguments } if name == "Given" => {
+      <[crate::hand_type::HandType; 1]>::try_from(arguments)
+        .ok()
+        .map(|[inner]| inner)
+    }
+    _ => std::option::Option::None,
+  }
 }
 
 #[cfg(test)]
@@ -318,5 +339,27 @@ mod tests {
         "{source}"
       );
     }
+  }
+  #[test]
+  fn a_given_parameter_is_read_as_its_type() {
+    // Test: a call taking `value: &dyn Given<'s, T>` reads its parameter as `T`, as one taking `&Ex<'s, T>` does; a
+    // `&dyn Given` with no type argument is refused as a parameter that is not `&Ex<'s, T>`.
+    // Justification: `TsMap::set` takes its value as a `Given`; read as anything else, the check would compare a
+    // parameter the method does not take.
+    std::assert_eq!(
+      read(
+        "pub fn set(&self, key: &Ex<'s, TsString>, value: &dyn crate::rust::given::Given<'s, T>) -> Result<Ex<'s, T>, E> { self.call_method(\"set\", v, r) }"
+      )
+      .map(|member| member.parameters),
+      std::result::Result::Ok(std::vec![named("TsString"), named("T")])
+    );
+    std::assert_eq!(
+      read(
+        "pub fn set(&self, value: &dyn Given<'s>) -> Result<Ex<'s, T>, E> { self.call_method(\"set\", v, r) }"
+      ),
+      std::result::Result::Err(std::string::String::from(
+        "f.rs: `Element::set` takes a parameter that is not `&Ex<'s, T>`"
+      ))
+    );
   }
 }

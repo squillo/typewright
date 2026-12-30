@@ -7,8 +7,11 @@
 //! - `impl Ty for M`: the marker `M` and the spelling its `spelling` returns;
 //! - `impl Extends<A> for M`: an edge of `M` (the reflexive blanket `impl<T> Extends<T> for T` is for `T`, which
 //!   names no lib type);
-//! - `impl Ambient for M`: `M`'s reach, the last segment of its `type Reach` (`Everywhere`, `DomOnly`);
+//! - `impl Ambient for M`: `M`'s reach, the last segment of its `type Reach` (`Everywhere`, `DomOnly`), or a type
+//!   parameter's reach written whole (`<T as Ambient>::Reach`, `reach_text`);
 //! - `impl .. Ex<'s, M>` and `impl<I: Extends<M>> Ex<'s, I>`: `M`'s members, each by `read_member_fn`;
+//!   when `M` is generic there (`impl<'s, T: Ty> Ex<'s, TsMap<T>>`), its type arguments and the block's type
+//!   parameters (`generic_owner`), which every such block must give alike;
 //! - `impl EventKey for K`: the key, its `NAME` and its `Event`;
 //! - `impl .. Block<..>`: the names of its methods, and the marker `add_event_listener` takes its `target` as;
 //! - `enum DomInterface` and `impl DomInterface`: each variant with its `text`, `is_node`, `has_class` and
@@ -27,6 +30,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): a marker's spelling is read from `spelling`, the one required `Ty` item, and an impl without one is refused naming it; the test's markers give `spelling`, `EventTarget`'s through `LibClass`.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `impl Ambient for M` of a lib type's name gives `M`'s reach (`HandSurface::reaches`), the last segment of its `type Reach`; its test, appended last.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a generic owner's type arguments and its blocks' type parameters are recorded in `generic_owners` (`generic_owner`, before the tests), and blocks that give one owner different arguments are refused. A type parameter's reach is read whole (`reach_text`, appended last). A test of both.
 
 fn functions(block: &syn::ItemImpl) -> impl Iterator<Item = &syn::ImplItemFn> {
   block.items.iter().filter_map(|item| match item {
@@ -168,9 +172,9 @@ pub fn read_hand_surface(
           for item in &block.items {
             if let syn::ImplItem::Type(ty) = item
               && ty.ident == "Reach"
-              && let std::option::Option::Some(reach) = crate::syn_hand_type::syn_hand_type(&ty.ty)
+              && let std::option::Option::Some(reach) = reach_text(&ty.ty)
             {
-              surface.reaches.insert(subject.name.clone(), reach.name);
+              surface.reaches.insert(subject.name.clone(), reach);
             }
           }
         }
@@ -235,6 +239,18 @@ pub fn read_hand_surface(
           if let std::option::Option::Some((owner, receiver)) =
             owner.and_then(|owner| lib_names.get(&owner).map(|receiver| (owner, receiver)))
           {
+            if let std::option::Option::Some(generic) = generic_owner(block) {
+              if surface
+                .generic_owners
+                .get(&owner)
+                .is_some_and(|known| known != &generic)
+              {
+                return std::result::Result::Err(refused(std::format!(
+                  "`{owner}` is given other type arguments by another `impl Ex` block"
+                )));
+              }
+              surface.generic_owners.insert(owner.clone(), generic);
+            }
             for function in functions(block) {
               surface.members.push(crate::read_member_fn::read_member_fn(
                 &owner, receiver, function, file,
@@ -300,6 +316,48 @@ pub fn read_hand_surface(
       });
   }
   std::result::Result::Ok(surface)
+}
+
+/// The type arguments `block`'s self type `Ex<'s, Owner<..>>` gives its owner, and the block's type parameters, if the
+/// owner is generic there. `read_ex_owner` has read `block` as an `Ex` block of one owner, so the one argument with type
+/// arguments of its own is the owner applied; a block for the owner itself (`Ex<'s, Owner>`) or through `Extends`
+/// (`Ex<'s, I>`, a type parameter) gives nothing.
+fn generic_owner(block: &syn::ItemImpl) -> std::option::Option<crate::generic_owner::GenericOwner> {
+  let crate::hand_type::HandType { arguments, .. } =
+    crate::syn_hand_type::syn_hand_type(&block.self_ty)?;
+  let [subject] = <[crate::hand_type::HandType; 1]>::try_from(arguments).ok()?;
+  if subject.arguments.is_empty() {
+    return std::option::Option::None;
+  }
+  std::option::Option::Some(crate::generic_owner::GenericOwner {
+    arguments: subject.arguments,
+    parameters: block
+      .generics
+      .type_params()
+      .map(|parameter| parameter.ident.to_string())
+      .collect(),
+  })
+}
+
+/// The reach a `type Reach` names: the last segment of its path (`Everywhere`, `DomOnly`), or a type parameter's reach
+/// written whole (`<T as Ambient>::Reach`).
+fn reach_text(ty: &syn::Type) -> std::option::Option<std::string::String> {
+  if let syn::Type::Path(path) = ty
+    && let std::option::Option::Some(qself) = &path.qself
+  {
+    return std::option::Option::Some(std::format!(
+      "<{} as {}>::{}",
+      crate::syn_hand_type::syn_hand_type(&qself.ty)?.name,
+      path
+        .path
+        .segments
+        .iter()
+        .nth(qself.position.checked_sub(1)?)?
+        .ident,
+      path.path.segments.last()?.ident
+    ));
+  }
+  crate::syn_hand_type::syn_hand_type(ty).map(|reach| reach.name)
 }
 
 #[cfg(test)]
@@ -743,6 +801,56 @@ mod tests {
           std::string::String::from("Everywhere")
         ),
       ]))
+    );
+  }
+  #[test]
+  fn a_generic_owner_and_a_type_parameters_reach_are_read() {
+    // Test: two blocks giving `Element` the argument `T` (`impl<'s, T: Ty> Ex<'s, Element<T>>`) record it once, with the
+    // parameter `T`; a block for `Event` itself records nothing; a third block giving `Element` the argument `U` is
+    // refused, naming the owner; and `Element`'s reach of `<T as crate::rust::ambient::Ambient>::Reach` reads whole as
+    // `<T as Ambient>::Reach`.
+    // Justification: the member check reads a generic owner's members on the type these arguments make; two blocks
+    // giving one owner different arguments would leave it reading one block's members on the other's type.
+    let has = "pub fn has(&self, value: &crate::rust::ex::Ex<'s, T>) -> Result<Ex<'s, TsBoolean>, E> { self.call_method(\"has\", v, r) }";
+    let block = |parameter: &str| {
+      std::format!(
+        "impl<'s, {parameter}: Ty> crate::rust::ex::Ex<'s, Element<{parameter}>> {{ {} }}\n",
+        has.replace("'s, T>", &std::format!("'s, {parameter}>"))
+      )
+    };
+    let reach = "impl<T: crate::rust::ambient::Ambient> crate::rust::ambient::Ambient for Element<T> { type Reach = <T as crate::rust::ambient::Ambient>::Reach; }\n";
+    let event = "impl<'s> crate::rust::ex::Ex<'s, Event> { pub fn kind(&self) -> Result<Ex<'s, TsString>, E> { self.read_member(\"type\") } }\n";
+    let read_two = read(&[(
+      "g.rs",
+      &std::format!("{}{}{event}{reach}", block("T"), block("T")),
+    )]);
+    std::assert_eq!(
+      read_two
+        .as_ref()
+        .map(|surface| (&surface.generic_owners, &surface.reaches)),
+      std::result::Result::Ok((
+        &std::collections::BTreeMap::from([(
+          std::string::String::from("Element"),
+          crate::generic_owner::GenericOwner {
+            arguments: std::vec![crate::hand_type::HandType {
+              name: std::string::String::from("T"),
+              arguments: std::vec::Vec::new(),
+            }],
+            parameters: std::vec![std::string::String::from("T")],
+          }
+        )]),
+        &std::collections::BTreeMap::from([(
+          std::string::String::from("Element"),
+          std::string::String::from("<T as Ambient>::Reach")
+        )])
+      ))
+    );
+    std::assert_eq!(
+      read(&[("g.rs", &std::format!("{}{}", block("T"), block("U")))])
+        .map(|surface| surface.generic_owners),
+      std::result::Result::Err(std::string::String::from(
+        "g.rs: `Element` is given other type arguments by another `impl Ex` block"
+      ))
     );
   }
 }

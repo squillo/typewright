@@ -59,6 +59,7 @@
 //! - 2026-12-12T17:10:49Z @AI(typewright-v1 0.2.0 Phase A, on the owner's ruling "Close all four as 0.2.0 (Recommended)"): a justification comment names the strict type check (`verify.sh` step 13) as what selects by the layer label; no expected value changed.
 //! - 2026-12-14T15:06:45Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the keyed records are declared over `record_keys!` key sets (`Single`, `Pair`), appended last, with their values from an exhaustive closure, and `key` and `choose` take a key of the set and return no `Result`; the same keys and values, so no expected value and no printed byte changes.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-30T07:01:04Z @AI(typewright-v1 0.2.0 Phase D step (b), Map.delete, on the owner's ruling "Check in place (Recommended)"): `a_map_entry_deleted_by_a_run_time_key_is_emitted_for_the_oracle`, appended last: `TsMap::delete` in the corpus as `typed_map_delete`.
 
 type Built = std::result::Result<
   typewright::rust::program::Program,
@@ -2158,4 +2159,34 @@ typewright::record_keys! {
     /// `b`.
     B = "b",
   }
+}
+
+#[test]
+fn a_map_entry_deleted_by_a_run_time_key_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that declares a map of numbers, sets it at a declared key and then deletes that key, holding the
+  // answer, is emitted to the corpus as `typed_map_delete`, and the pair on disk is the artifact's two projections.
+  // Justification: the oracle reads this pair with oxc and compares its digest with the model's, and the strict check
+  // compiles it, so `delete`'s call and its `boolean` are checked by a parser and a compiler that are not ours.
+  let program = script_of(|b| {
+    let scores = b.map::<typewright::rust::ts_number::TsNumber>("scores")?;
+    let a = b.string("a");
+    let key = b.constant("key", &a)?;
+    let one = b.number(1.0);
+    b.run(&scores.set(&key, &one)?)?;
+    let removed = scores.delete(&key)?;
+    b.constant("removed", &removed)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_map_delete", program.module())?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(
+    artifact
+      .js()
+      .contains("const removed = scores.delete(key);")
+  );
+  std::result::Result::Ok(())
 }

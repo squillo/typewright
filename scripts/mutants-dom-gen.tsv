@@ -48,7 +48,7 @@ DG038-unique-symbol-is-accepted	dom-gen/src/lower_type.rs	refused("a `unique sym
 DG039-an-indexed-access-reads-its-index-as-the-object	dom-gen/src/lower_type.rs	object: boxed(&indexed.object_type, source)?,	object: boxed(&indexed.index_type, source)?,	1	-
 DG040-typeof-needs-type-arguments	dom-gen/src/lower_type.rs	if query.type_arguments.is_none() =>	if query.type_arguments.is_some() =>	1	-
 DG041-typeof-import-is-accepted	dom-gen/src/lower_type.rs	std::option::Option::None => refused("a `typeof import(...)` type"),	std::option::Option::None => keyword(crate::keyword::Keyword::Any),	1	-
-DG042-the-this-type-is-accepted	dom-gen/src/lower_type.rs	refused("the `this` type")	keyword(crate::keyword::Keyword::Any)	1	-
+DG042-the-this-type-is-any	dom-gen/src/lower_type.rs	oxc::ast::ast::TSType::TSThisType(_) => std::result::Result::Ok(crate::lib_type::LibType::This),	oxc::ast::ast::TSType::TSThisType(_) => keyword(crate::keyword::Keyword::Any),	1	-
 DG043-a-constructor-type-is-accepted	dom-gen/src/lower_type.rs	refused("a constructor type")	keyword(crate::keyword::Keyword::Any)	1	-
 DG044-typeof-with-type-arguments-is-accepted	dom-gen/src/lower_type.rs	refused("a `typeof` type with type arguments")	keyword(crate::keyword::Keyword::Any)	1	-
 DG045-a-conditional-checks-its-extends-type	dom-gen/src/lower_type.rs	check: boxed(&conditional.check_type, source)?,	check: boxed(&conditional.extends_type, source)?,	1	-
@@ -344,10 +344,10 @@ DG340-the-access-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: foun
 DG341-parameters-are-numbered-from-0	dom-gen/src/check_members.rs	"parameter {}", at + 1	"parameter {}", at	1	-
 DG342-a-subtype-parameter-agrees	dom-gen/src/check_members.rs	agrees: same(mapped, lib),	agrees: subtype(declarations, mapped, lib),	1	-
 DG343-parameter-subtype-is-proved-only-if-same	dom-gen/src/check_members.rs	sound: if subtype(declarations, mapped, lib) {	sound: if same(mapped, lib) {	1	-
-DG344-a-read-reads-what-is-written	dom-gen/src/check_members.rs	let ty = kinds.filter_map(read_type).next();	let ty = kinds.filter_map(write_type).next();	1	-
+DG344-a-read-reads-what-is-written	dom-gen/src/check_members.rs	.filter_map(read_type)	.filter_map(write_type)	1	-
 DG345-the-read-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(ty.is_some()));	findings.push(access(ty.is_none()));	1	-
 DG346-the-read-return-agreement-is-inverted	dom-gen/src/check_members.rs	agrees: same(hand_return.as_ref(), &ty),	agrees: !same(hand_return.as_ref(), &ty),	1	-
-DG347-a-write-writes-what-is-read	dom-gen/src/check_members.rs	let ty = kinds.filter_map(write_type).next();	let ty = kinds.filter_map(read_type).next();	1	-
+DG347-a-write-writes-what-is-read	dom-gen/src/check_members.rs	.filter_map(write_type)	.filter_map(read_type)	1	-
 DG348-the-write-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(ty.is_some()));	findings.push(access(ty.is_none()));	2	-
 DG349-the-call-access-is-inverted	dom-gen/src/check_members.rs	findings.push(access(!overloads.is_empty()));	findings.push(access(overloads.is_empty()));	1	-
 DG350-an-optional-parameter-is-required-by-arity	dom-gen/src/check_members.rs	.filter(|each| !each.optional && !each.rest)	.filter(|each| !each.rest)	1	-
@@ -355,7 +355,7 @@ DG351-a-rest-parameter-is-required-by-arity	dom-gen/src/check_members.rs	.filter
 DG352-a-rest-parameter-is-fillable	dom-gen/src/check_members.rs	let fixed = overload.parameters.iter().filter(|each| !each.rest).count();	let fixed = overload.parameters.len();	1	-
 DG353-too-many-arguments-fit	dom-gen/src/check_members.rs	required <= count && count <= fixed	required <= count	1	-
 DG354-too-few-arguments-fit	dom-gen/src/check_members.rs	required <= count && count <= fixed	count <= fixed	1	-
-DG355-defaults-are-not-substituted	dom-gen/src/check_members.rs	|ty| crate::substitute_defaults::substitute_defaults(ty, &overload.type_parameters);	|ty: &crate::lib_type::LibType| ty.clone();	1	-
+DG355-defaults-are-not-substituted	dom-gen/src/check_members.rs	&overload.type_parameters,	&[],	1	-
 DG356-a-return-default-is-not-substituted	dom-gen/src/check_members.rs	substituted(&overload.returns),	overload.returns.clone(),	1	-
 DG357-an-overload-return-is-ignored	dom-gen/src/check_members.rs	          same(hand_return.as_ref(), returns)	          true	1	-
 DG358-a-subtype-overload-is-preferred	dom-gen/src/check_members.rs	.find(|overload| matches(overload, false))	.find(|overload| matches(overload, true))	1	-
@@ -1483,3 +1483,61 @@ DG1343-a-css-key-is-documented-plainly	dom-gen/src/dictionary_builder.rs	", a CS
 DG1344-a-duration-is-documented-plainly	dom-gen/src/dictionary_builder.rs	(mapped, ", a number of milliseconds only"),	(mapped, ""),	1	-
 DG1345-the-options-carry-no-number-evidence	dom-gen/src/area_files.rs	} else if crate::number_dictionary::number_dictionary(name) {	} else if false {	1	-
 DG1346-a-class-file-drops-the-animate-line	dom-gen/src/area_files.rs	+ crate::keyframe_animation_line::keyframe_animation_line(&all)	+ ""	1	-
+# --- 0.2.0 Phase D step (b), the owner's ruling "Check in place (Recommended)": the language markers `TsMap` and `TsSet` checked against the ES lib where they live (`ES_LANGUAGE_MARKERS`, their `host_member` names written as their text): a generic owner's members read on its instantiation (`generic_owners`, `instantiated`), its spelling set against its interface over its own type parameters (`generic_spellings`, `generic_spelling`, kind `instantiated`), and a reach that is its argument's (`reach_text`, kind `argument-reach`). DG042 is retargeted onto the `this` that now lowers ("Re-pin, pin names (Recommended)"), and DG344, DG347 and DG355 follow their lines, their mutations unchanged; the rows below are new.
+DGE102-a-generic-owner-names-no-type-parameter	dom-gen/src/check_members.rs	names.insert(parameter.clone(), parameter.clone());	names.remove(parameter);	1	-
+DGE103-an-inherited-member-is-read-on-the-receiver	dom-gen/src/check_members.rs	.filter(|_| declaring == member.receiver)	.filter(|_| true)	1	-
+DGE104-the-instantiation-is-the-bare-owner	dom-gen/src/check_members.rs	arguments: generic.arguments.clone(),	arguments: std::vec::Vec::new(),	1	-
+DGE105-a-read-is-not-instantiated	dom-gen/src/check_members.rs	.map(|ty| on_receiver(&ty));	.map(|ty| ty);	1	-
+DGE106-a-write-is-not-instantiated	dom-gen/src/check_members.rs	.map(|ty| on_receiver(&ty));	.map(|ty| ty);	2	-
+DGE107-a-call-is-not-instantiated	dom-gen/src/check_members.rs	&on_receiver(ty),	ty,	1	-
+DGE108-this-is-not-the-instantiation	dom-gen/src/check_members.rs	instantiation.clone()	crate::lib_type::LibType::This	1	-
+DGE109-a-receiver-parameter-is-renamed	dom-gen/src/check_members.rs	name: parameter.name.clone(),	name: std::format!("{}_", parameter.name),	1	-
+DGE110-a-receiver-parameter-takes-no-argument	dom-gen/src/check_members.rs	default: std::option::Option::Some(argument.clone()),	default: std::option::Option::None,	1	-
+DGE111-a-generic-spelling-is-read-as-named	dom-gen/src/check_es_markers.rs	return generic_spelling(marker, generic, declarations, lib_names);	let _ = generic;	1	-
+DGE112-a-generic-marker-parameter-stands-for-nothing	dom-gen/src/check_es_markers.rs	names.insert(parameter.clone(), parameter.clone());	names.remove(parameter);	1	-
+DGE113-the-member-check-reads-a-bare-marker	dom-gen/src/check_es_markers.rs	arguments: generic.parameters.iter().map(named).collect(),	arguments: std::vec::Vec::new(),	1	-
+DGE114-the-lib-is-spelled-over-other-parameters	dom-gen/src/check_es_markers.rs	name: parameter.name.clone(),	name: std::format!("{}_", parameter.name),	1	-
+DGE115-an-unbound-spelling-agrees	dom-gen/src/check_es_markers.rs	agrees: bound && hand == lib,	agrees: hand == lib,	1	-
+DGE116-an-unbound-spelling-is-sound	dom-gen/src/check_es_markers.rs	sound: if bound && fits {	sound: if fits {	1	-
+DGE117-a-spelling-of-another-class-is-sound	dom-gen/src/check_es_markers.rs	let fits = generic.class == marker.lib	let fits = true	1	-
+DGE118-a-spelling-of-another-arity-is-sound	dom-gen/src/check_es_markers.rs	&& generic.arguments.len() == parameters.len()	&& true	1	-
+DGE119-a-marker-parameter-meets-every-constraint	dom-gen/src/check_es_markers.rs	!generic.parameters.contains(&argument.name)	true	1	-
+DGE120-every-argument-meets-its-constraint	dom-gen/src/check_es_markers.rs	&& crate::is_subtype::is_subtype(declarations, ty, constraint)	&& true	1	-
+DGE121-an-unconstrained-parameter-takes-nothing	dom-gen/src/check_es_markers.rs	std::option::Option::None => true,	std::option::Option::None => false,	1	-
+DGE122-an-unmapped-generic-spelling-is-renamed	dom-gen/src/check_es_markers.rs	std::string::String::from("another TsType")	std::string::String::from("another type")	2	-
+DGE123-an-instantiated-spelling-proves-nothing	dom-gen/src/check_es_markers.rs	std::vec![crate::deviation_kind::DeviationKind::Instantiated]	std::vec::Vec::new()	1	-
+DGE124-an-argument-reach-proves-nothing	dom-gen/src/check_es_markers.rs	std::vec![crate::deviation_kind::DeviationKind::ArgumentReach]	std::vec::Vec::new()	1	-
+DGE125-any-other-reach-is-the-arguments	dom-gen/src/check_es_markers.rs	.any(|parameter| hand == std::format!("<{parameter} as Ambient>::Reach"))	.any(|parameter| hand != std::format!("<{parameter} as Ambient>::Reach"))	1	-
+DGE126-a-generic-owner-is-not-recorded	dom-gen/src/read_hand_surface.rs	surface.generic_owners.insert(owner.clone(), generic);	let _ = generic;	1	-
+DGE127-two-blocks-alike-are-refused	dom-gen/src/read_hand_surface.rs	.is_some_and(|known| known != &generic)	.is_some_and(|known| known == &generic)	1	-
+DGE128-the-refusal-names-no-owner	dom-gen/src/read_hand_surface.rs	"`{owner}` is given other type arguments by another `impl Ex` block"	"`owner` is given other type arguments by another `impl Ex` block"	1	-
+DGE129-a-plain-owner-is-generic	dom-gen/src/read_hand_surface.rs	if subject.arguments.is_empty() {	if false {	1	-
+DGE130-a-generic-owner-parameter-is-renamed	dom-gen/src/read_hand_surface.rs	.map(|parameter| parameter.ident.to_string())	.map(|parameter| std::format!("{}_", parameter.ident))	1	-
+DGE131-a-qualified-reach-names-its-last-segment-as-trait	dom-gen/src/read_hand_surface.rs	.nth(qself.position.checked_sub(1)?)?	.nth(qself.position)?	1	-
+DGE132-a-qualified-reach-names-another-type	dom-gen/src/read_hand_surface.rs	crate::syn_hand_type::syn_hand_type(&qself.ty)?.name,	std::string::String::from("U"),	1	-
+DGE133-a-generic-spelling-is-not-recorded	dom-gen/src/read_es_surface.rs	.insert(subject.name.clone(), generic);	.insert(subject.name.clone(), std::default::Default::default());	1	-
+DGE134-a-string-argument-is-a-number	dom-gen/src/read_es_surface.rs	["String", "TsType"] => std::option::Option::Some(named("TsString")),	["String", "TsType"] => std::option::Option::Some(named("TsNumber")),	1	-
+DGE135-a-number-argument-is-a-boolean	dom-gen/src/read_es_surface.rs	["Number", "TsType"] => std::option::Option::Some(named("TsNumber")),	["Number", "TsType"] => std::option::Option::Some(named("TsBoolean")),	1	-
+DGE136-a-boolean-argument-is-a-number	dom-gen/src/read_es_surface.rs	["Boolean", "TsType"] => std::option::Option::Some(named("TsBoolean")),	["Boolean", "TsType"] => std::option::Option::Some(named("TsNumber")),	1	-
+DGE137-the-closure-value-is-not-the-parameter	dom-gen/src/read_es_surface.rs	if path.path.is_ident(value) {	if false {	1	-
+DGE138-a-spelling-of-another-type-is-read	dom-gen/src/read_es_surface.rs	if !parameters.contains(&parameter) {	if false {	1	-
+DGE139-the-class-is-read-from-another-call	dom-gen/src/read_es_surface.rs	"new",	"neww",	1	-
+DGE140-a-generic-spelling-is-read-as-another-variant	dom-gen/src/read_es_surface.rs	tried(argument(argument(trailing, "Ok")?, "Generic")?)?	tried(argument(argument(trailing, "Ok")?, "Named")?)?	1	-
+DGE141-the-arguments-are-read-from-the-name	dom-gen/src/read_es_surface.rs	applied.args.iter().nth(1)?	applied.args.iter().nth(0)?	1	-
+DGE142-a-generic-spelling-parameter-is-renamed	dom-gen/src/read_es_surface.rs	.map(|parameter| parameter.ident.to_string())	.map(|parameter| std::format!("{}_", parameter.ident))	3	-
+DGE143-a-map-key-is-a-number	dom-gen/src/hand_lib_type.rs	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::String),	crate::lib_type::LibType::Keyword(crate::keyword::Keyword::Number),	1	-
+DGE144-a-map-is-another-class	dom-gen/src/hand_lib_type.rs	name: std::string::String::from("Map"),	name: std::string::String::from("Maps"),	1	-
+DGE145-a-set-is-another-class	dom-gen/src/hand_lib_type.rs	name: std::string::String::from("Set"),	name: std::string::String::from("Sets"),	1	-
+DGE146-this-renders-as-another-word	dom-gen/src/render_type.rs	crate::lib_type::LibType::This => std::string::String::from("this"),	crate::lib_type::LibType::This => std::string::String::from("This"),	1	-
+DGE147-instantiated-is-written-another-way	dom-gen/src/deviation_kind.rs	DeviationKind::Instantiated => "instantiated",	DeviationKind::Instantiated => "instantiate",	1	-
+DGE148-argument-reach-is-written-another-way	dom-gen/src/deviation_kind.rs	DeviationKind::ArgumentReach => "argument-reach",	DeviationKind::ArgumentReach => "argument reach",	1	-
+DGE149-a-given-parameter-is-refused	dom-gen/src/read_member_fn.rs	.or_else(|| given_argument(&reference.elem))	.or_else(|| std::option::Option::None)	1	-
+DGE150-any-trait-object-is-given	dom-gen/src/read_member_fn.rs	if name == "Given" =>	if name != "Given" =>	1	-
+DGE151-the-core-names-are-read-from-other-files	dom-gen/src/check_es_agreement.rs	.filter(|(path, _)| path == "src/domain/ts_module/host_member.rs")	.filter(|(path, _)| path != "src/domain/ts_module/host_member.rs")	1	-
+DGE152-the-shortest-core-name-is-written-first	dom-gen/src/check_es_agreement.rs	std::cmp::Reverse(name.len())	name.len()	1	-
+DGE153-a-core-name-is-written-unquoted	dom-gen/src/check_es_agreement.rs	&std::format!("{value:?}"),	&std::format!("{value}"),	1	-
+DGE154-a-language-marker-names-no-lib-type	dom-gen/src/check_es_agreement.rs	std::string::String::from(rust),	std::format!("{rust}_"),	1	-
+DGE155-every-other-source-is-a-language-marker	dom-gen/src/check_es_agreement.rs	.any(|(_, _, file)| file == path)	.any(|(_, _, file)| file != path)	1	-
+DGE156-a-language-marker-keeps-its-core-names	dom-gen/src/check_es_agreement.rs	std::option::Option::Some((path.clone(), with_core_names(text, &names)))	std::option::Option::Some((path.clone(), text.clone()))	1	-
+DGE157-the-set-file-is-another	dom-gen/src/es_language_markers.rs	("TsSet", "Set", "src/rust/ts_set.rs"),	("TsSet", "Set", "src/rust/ts_sets.rs"),	1	-
+DGE158-the-map-is-another-built-in	dom-gen/src/es_language_markers.rs	("TsMap", "Map", "src/rust/ts_map.rs"),	("TsMap", "WeakMap", "src/rust/ts_map.rs"),	1	-

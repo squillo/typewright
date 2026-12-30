@@ -1,5 +1,6 @@
-# The ES deviation ledger: every fact where a hand ES built-in under src/rust/es/ differs from the vendored ES2022 lib
-# (TypeScript 6.0.3), each a sound narrowing. `tests/agreement.rs` passes it to the ES agreement check, which accepts
+# The ES deviation ledger: every fact where a hand ES built-in under src/rust/es/, or a language marker the check reads
+# where it lives (`ES_LANGUAGE_MARKERS`: `TsMap`, `TsSet`), differs from the vendored ES2022 lib (TypeScript 6.0.3), each
+# a sound narrowing. `tests/agreement.rs` passes it to the ES agreement check, which accepts
 # a differing fact ONLY through an entry here, under the rules `tests/deviations.toml` states for lib.dom.d.ts: the
 # entry names the fact, pins the hand's text and the file's text exactly as the check renders them, claims a kind the
 # check proves from the model, and gives a reason. An entry for a fact that agrees, or that the check does not have, is
@@ -13,3 +14,29 @@ kind = "parameter-subtype"
 hand = "(a: (a: T) => void, b: (a: Error) => void) => void"
 lib = "(resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void"
 reason = "PromiseConstructor's new <T> takes an executor whose resolve takes T | PromiseLike<T> and whose reject takes an optional any. The hand's executor resolves with a settled T only and rejects with an Error only (the owner's ruling \"resolve + Error reject (Recommended)\"), so every executor the hand accepts is one the file accepts, and every rejection a typed program makes is an Error."
+
+# instantiated: a generic marker spells its interface with a type parameter fixed (the owner's ruling "Check in place
+# (Recommended)").
+
+[[deviation]]
+fact = "spelling of TsMap"
+kind = "instantiated"
+hand = "Map<string, T>"
+lib = "Map<K, V>"
+reason = "TsMap is the typed map of the owner's write contract (\"All three\"): its key comes from outside and is always a string, so it spells Map with K fixed to string and V its own T. Map's K and V have no constraint, so every map the hand declares is a Map<K, V>, and its members are checked on Map<string, T>."
+
+# argument-reach: a generic marker is reached where its argument is.
+
+[[deviation]]
+fact = "reach of TsMap"
+kind = "argument-reach"
+hand = "<T as Ambient>::Reach"
+lib = "Everywhere"
+reason = "Map is part of every place's lib, but a map of DOM elements can only exist where they do. TsMap's reach is its value's, which is never wider than everywhere, so a map is reached at most where the file's Map is."
+
+[[deviation]]
+fact = "reach of TsSet"
+kind = "argument-reach"
+hand = "<T as Ambient>::Reach"
+lib = "Everywhere"
+reason = "Set is part of every place's lib, but a set of DOM elements can only exist where they do. TsSet's reach is its element's, which is never wider than everywhere, so a set is reached at most where the file's Set is."

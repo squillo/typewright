@@ -39,6 +39,7 @@
 //! - 2026-12-28T15:54:43Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "Keep what lowers (Recommended)"): `lower_interface_header` and `lower_kept_interface`, appended last, so the ES model keeps each member of an interface that lowers.
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `expand_hand_alias`, appended last.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `number_dictionary`, `narrowed_signature`, `narrowed_member`, `keyed_dictionary`, `no_op_keyframe_key` and `keyframe_animation_line`, appended last.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): `es_language_markers`, `generic_owner` and `hand_generic_spelling`, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -430,3 +431,12 @@ pub mod no_op_keyframe_key;
 
 // The generated revision for `Animatable.animate`'s listed narrowings.
 mod keyframe_animation_line;
+
+/// The language markers the ES check reads where they live.
+pub mod es_language_markers;
+
+/// The type arguments a generic owner is given by its `impl Ex` blocks.
+pub mod generic_owner;
+
+/// What a generic marker's `spelling` gives.
+pub mod hand_generic_spelling;

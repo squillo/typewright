@@ -6,6 +6,10 @@
 //!   `Ok(Spelling::plain(TsType::Named(TypeName::new(JsIdent::new("Name")?)?)))`, gives `Name`;
 //! - `impl .. Block<..>`: each method that ends in `self.global_construct("Class", args, refs)` is a constructor, its
 //!   parameters each `&Ex<'s, T>` and its return `Result<Ex<'s, C>, _>`, or the file is refused.
+//! - a generic marker's `spelling`, `<T as Ty>::spelling()?.try_map(|value| { let name = JsIdent::new("Map")?; ..;
+//!   Ok(TsType::Generic(GenericType::new(name, vec![TsType::String, value])?)) })`, gives its class and arguments
+//!   (`generic`): the closure's parameter is the marker's type parameter `T`, and `TsType::String`, `Number` and `Boolean`
+//!   are the keyword markers; any other shape gives no spelling;
 //! - `type A<T> = …;`: an alias of any file; each constructor's parameter and result types are read through it
 //!   (`expand_hand_alias`), so `new_promise` may name its executor `PromiseExecutor<T>`.
 //!
@@ -13,6 +17,7 @@
 //! - 2026-12-24T21:17:44Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): a constructor records its type parameters' names.
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): each file's type aliases are read first, and each constructor's parameter and result types are expanded through them (`expand_hand_alias`); a test appended last.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a generic marker's spelling is read into `generic_spellings` (`generic` and `generic_argument`, appended last), with a test.
 
 fn argument<'e>(expr: &'e syn::Expr, function: &str) -> std::option::Option<&'e syn::Expr> {
   match expr {
@@ -187,11 +192,18 @@ pub fn read_es_surface(
               subject.name
             )));
           }
-          if let std::option::Option::Some(name) = functions
+          let spelling = functions
             .filter(|function| function.sig.ident == "spelling")
-            .find_map(named)
-          {
+            .collect::<std::vec::Vec<_>>();
+          if let std::option::Option::Some(name) = spelling.iter().copied().find_map(named) {
             surface.spellings.insert(subject.name.clone(), name);
+          } else if let std::option::Option::Some(generic) = spelling
+            .iter()
+            .find_map(|function| generic(function, block))
+          {
+            surface
+              .generic_spellings
+              .insert(subject.name.clone(), generic);
           }
         }
         std::option::Option::None if subject.name == "Block" => {
@@ -212,6 +224,114 @@ pub fn read_es_surface(
     }
   }
   std::result::Result::Ok(surface)
+}
+
+/// A keyword marker for `TsType::String`, `Number` or `Boolean`, the marker's type parameter `T` for `value`, the
+/// closure's own parameter, or nothing.
+fn generic_argument(
+  element: &syn::Expr,
+  value: &syn::Ident,
+  parameter: &str,
+) -> std::option::Option<crate::hand_type::HandType> {
+  let syn::Expr::Path(path) = element else {
+    return std::option::Option::None;
+  };
+  let named = |name: &str| crate::hand_type::HandType {
+    name: std::string::String::from(name),
+    arguments: std::vec::Vec::new(),
+  };
+  if path.path.is_ident(value) {
+    return std::option::Option::Some(named(parameter));
+  }
+  let segments: std::vec::Vec<std::string::String> = path
+    .path
+    .segments
+    .iter()
+    .map(|segment| segment.ident.to_string())
+    .collect();
+  match segments
+    .iter()
+    .rev()
+    .take(2)
+    .map(std::string::String::as_str)
+    .collect::<std::vec::Vec<_>>()[..]
+  {
+    ["String", "TsType"] => std::option::Option::Some(named("TsString")),
+    ["Number", "TsType"] => std::option::Option::Some(named("TsNumber")),
+    ["Boolean", "TsType"] => std::option::Option::Some(named("TsBoolean")),
+    _ => std::option::Option::None,
+  }
+}
+
+/// The class and arguments of a generic marker's `spelling`, `<T as Ty>::spelling()?.try_map(|value| { .. })`, where
+/// `block` is the marker's `impl Ty` (`impl<T: Ty> Ty for TsMap<T>`), whose type parameters are the marker's, or nothing
+/// for any other shape.
+fn generic(
+  spelling: &syn::ImplItemFn,
+  block: &syn::ItemImpl,
+) -> std::option::Option<crate::hand_generic_spelling::HandGenericSpelling> {
+  let parameters: std::vec::Vec<std::string::String> = block
+    .generics
+    .type_params()
+    .map(|parameter| parameter.ident.to_string())
+    .collect();
+  let syn::Expr::MethodCall(call) = crate::syn_trailing_expr::syn_trailing_expr(spelling)? else {
+    return std::option::Option::None;
+  };
+  let syn::Expr::Call(spelled) = tried(&call.receiver)? else {
+    return std::option::Option::None;
+  };
+  let syn::Expr::Path(path) = spelled.func.as_ref() else {
+    return std::option::Option::None;
+  };
+  let parameter = crate::syn_hand_type::syn_hand_type(&path.qself.as_ref()?.ty)?.name;
+  let [syn::Expr::Closure(closure)] = call.args.iter().collect::<std::vec::Vec<_>>()[..] else {
+    return std::option::Option::None;
+  };
+  let [syn::Pat::Ident(value)] = closure.inputs.iter().collect::<std::vec::Vec<_>>()[..] else {
+    return std::option::Option::None;
+  };
+  let syn::Expr::Block(body) = closure.body.as_ref() else {
+    return std::option::Option::None;
+  };
+  let class = body
+    .block
+    .stmts
+    .iter()
+    .find_map(|statement| match statement {
+      syn::Stmt::Local(local) => crate::syn_string_literal::syn_string_literal(argument(
+        tried(&local.init.as_ref()?.expr)?,
+        "new",
+      )?),
+      _ => std::option::Option::None,
+    })?;
+  let std::option::Option::Some(syn::Stmt::Expr(trailing, std::option::Option::None)) =
+    body.block.stmts.last()
+  else {
+    return std::option::Option::None;
+  };
+  let syn::Expr::Call(applied) = tried(argument(argument(trailing, "Ok")?, "Generic")?)? else {
+    return std::option::Option::None;
+  };
+  let syn::Expr::Macro(listed) = applied.args.iter().nth(1)? else {
+    return std::option::Option::None;
+  };
+  let elements = listed
+    .mac
+    .parse_body_with(syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated)
+    .ok()?;
+  let arguments = elements
+    .iter()
+    .map(|element| generic_argument(element, &value.ident, &parameter))
+    .collect::<std::option::Option<std::vec::Vec<_>>>()?;
+  if !parameters.contains(&parameter) {
+    return std::option::Option::None;
+  }
+  std::option::Option::Some(crate::hand_generic_spelling::HandGenericSpelling {
+    class,
+    arguments,
+    parameters,
+  })
 }
 
 #[cfg(test)]
@@ -267,6 +387,7 @@ mod tests {
     std::assert_eq!(
       surface,
       std::result::Result::Ok(crate::es_surface::EsSurface {
+        generic_spellings: std::collections::BTreeMap::new(),
         spellings: std::collections::BTreeMap::from([(
           std::string::String::from("Error"),
           std::string::String::from("Error")
@@ -417,5 +538,85 @@ mod tests {
         type_parameters: std::vec::Vec::new(),
       }])
     );
+  }
+  #[test]
+  fn a_generic_spelling_is_read_as_its_class_and_arguments() {
+    // Test: `TsMap<T>` spelling `Map` of `TsType::String` and its closure's value reads as the class `Map`, the arguments
+    // `TsString` and `T`, and the parameter `T`; `TsType::Number` and `TsType::Boolean` read as `TsNumber` and
+    // `TsBoolean`; a spelling with another element (`TsType::Undefined`), one mapping the spelling of a type that is not
+    // its parameter (`<U as Ty>`), one naming its class by no string, one whose closure ends in another call, and one
+    // taking two closure parameters each give no generic spelling.
+    // Justification: the generic spelling is what `spelling of TsMap` checks; a misread class or argument would let a
+    // marker spelled as another type pass as `instantiated`.
+    let names = std::collections::BTreeMap::from([(
+      std::string::String::from("TsMap"),
+      std::string::String::from("Map"),
+    )]);
+    let read = |closure: &str, of: &str, elements: &str| {
+      let source = std::format!(
+        "impl<T: Ty> crate::rust::ty::Ty for TsMap<T> {{ fn spelling() -> R {{ <{of} as Ty>::spelling()?.try_map({closure} {{ let name = JsIdent::new(\"Map\")?; let name = TypeName::new(name)?; std::result::Result::Ok(TsType::Generic(GenericType::new(name, std::vec![{elements}])?)) }}) }} }}"
+      );
+      super::read_es_surface(
+        &[(std::string::String::from("src/rust/ts_map.rs"), source)],
+        &names,
+      )
+      .map(|surface| surface.generic_spellings.get("TsMap").cloned())
+      .map_err(|error| error.to_string())
+    };
+    let spelled = |arguments: &[&str]| {
+      std::result::Result::Ok(std::option::Option::Some(
+        crate::hand_generic_spelling::HandGenericSpelling {
+          class: std::string::String::from("Map"),
+          arguments: arguments
+            .iter()
+            .map(|argument| crate::hand_type::HandType {
+              name: std::string::String::from(*argument),
+              arguments: std::vec::Vec::new(),
+            })
+            .collect(),
+          parameters: std::vec![std::string::String::from("T")],
+        },
+      ))
+    };
+    std::assert_eq!(
+      read(
+        "|value|",
+        "T",
+        "crate::domain::ts_module::types::TsType::String, value"
+      ),
+      spelled(&["TsString", "T"])
+    );
+    std::assert_eq!(
+      read("|value|", "T", "TsType::Number, TsType::Boolean"),
+      spelled(&["TsNumber", "TsBoolean"])
+    );
+    for (closure, of, elements) in [
+      ("|value|", "T", "TsType::Undefined, value"),
+      ("|value|", "U", "TsType::String, value"),
+      ("|value, other|", "T", "TsType::String, value"),
+    ] {
+      std::assert_eq!(
+        read(closure, of, elements),
+        std::result::Result::Ok(std::option::Option::None),
+        "{elements}"
+      );
+    }
+    for source in [
+      "impl<T: Ty> Ty for TsMap<T> { fn spelling() -> R { <T as Ty>::spelling()?.try_map(|value| { let name = JsIdent::new(NAME)?; Ok(TsType::Generic(GenericType::new(name, vec![value])?)) }) } }",
+      "impl<T: Ty> Ty for TsMap<T> { fn spelling() -> R { <T as Ty>::spelling()?.try_map(|value| { let name = JsIdent::new(\"Map\")?; other(name) }) } }",
+    ] {
+      std::assert_eq!(
+        super::read_es_surface(
+          &[(
+            std::string::String::from("src/rust/ts_map.rs"),
+            std::string::String::from(source)
+          )],
+          &names
+        )
+        .map(|surface| surface.generic_spellings),
+        std::result::Result::Ok(std::collections::BTreeMap::new()),
+        "{source}"
+      );
+    }
   }
 }

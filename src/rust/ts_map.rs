@@ -7,7 +7,8 @@
 //! ruling "Annotated const", which covers records and maps): `new Map()` alone would be `Map<any, any>`.
 //!
 //! `get` is typed `T | undefined` (`OrUndefined<T>`) and so needs `Block::guard_defined` before use; `set`
-//! gives the map back, as TypeScript's does, and is run as a statement (`Block::run`). A map is not `NonNull`:
+//! gives the map back, as TypeScript's does, and is run as a statement (`Block::run`); `delete` takes a key out and
+//! answers, as a `boolean`, whether it was there. A map is not `NonNull`:
 //! nothing holds one in a `Nullable` or an `OrUndefined`, so the impl waits for a use and the owner's word, as
 //! `TsArray`'s did.
 //!
@@ -20,6 +21,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-22T17:20:47Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Convert all (Recommended)"): `set`'s value is a `&dyn Given<'s, T>`, so a bare `null` is held in a map of `P | null`; a value of exactly `T` passes as before and the printed call is unchanged.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
+//! - 2026-12-30T07:01:04Z @AI(typewright-v1 0.2.0 Phase D step (b), Map.delete, on the owner's ruling "Check in place (Recommended)"): `delete`, appended to the first `Ex` block: `self.delete(key)`, a `boolean`, as `Map.delete`; with a test appended last.
 
 /// `Map<string, T>`.
 #[derive(Debug)]
@@ -70,6 +72,15 @@ impl<'s, T: crate::rust::ty::Ty> crate::rust::ex::Ex<'s, TsMap<T>> {
       std::vec![key.expr().clone(), value.expr().clone()],
       &[key.refs(), value.refs()].concat(),
     )
+  }
+  pub fn delete(
+    &self,
+    key: &crate::rust::ex::Ex<'s, crate::rust::ts_string::TsString>,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, crate::rust::ts_boolean::TsBoolean>,
+    crate::error::build_error::BuildError,
+  > {
+    self.call_method("delete", std::vec![key.expr().clone()], key.refs())
   }
 }
 
@@ -139,5 +150,31 @@ mod tests {
         )
       })
     );
+  }
+  #[test]
+  fn delete_takes_a_key_out_and_answers_whether_it_was_there()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `delete` of a declared key on a map of numbers prints `scores.delete(key)`, held as a `boolean`, and
+    // reads the map and then the key.
+    // Justification: a deletion read after the key's scope closed must be refused where it is used, and one that
+    // called another method would leave the entry in place or answer a question not asked.
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let scores = b.map::<crate::rust::ts_number::TsNumber>("scores")?;
+        let key = b.constant("key", &b.string("a"))?;
+        let removed = scores.delete(&key)?;
+        std::assert_eq!(removed.refs(), [scores.refs(), key.refs()].concat());
+        let removed: crate::rust::ex::Ex<'_, crate::rust::ts_boolean::TsBoolean> = removed;
+        b.constant("removed", &removed)?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    std::assert_eq!(
+      crate::domain::compile_native::compile_native(module.module()).ts(),
+      "(function () {\n  const scores: Map< string, number> = new Map();\n  const key = 'a';\n  const removed = scores.delete(key);\n})();\n"
+    );
+    std::result::Result::Ok(())
   }
 }

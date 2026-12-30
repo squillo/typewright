@@ -22,6 +22,8 @@
 //! - 2026-12-24T21:53:28Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): the hand ES markers against the vendored ES2022 lib (`check_es_agreement`), agreeing, and three breaks that each fail it; two tests and their readers, appended last.
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): the ES agreement check reads `es-deviations.toml` (`ES_LEDGER`, appended last), and the hand ES facts include `Block::new_promise`'s four.
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): the ES markers' test names `IArguments` among the markers, and its pinned facts gain `IArguments`'s spelling, ancestors and reach, each agreeing.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): the ES check reads `es_sources` (the hand sources and the core's names, appended last), and `the_hand_es_markers_agree_with_the_es_lib` pins the facts of `TsMap` and `TsSet`, checked where they live. `breaking_a_hand_es_marker_fails_the_es_check` breaks each.
+//! - 2026-12-30T07:01:04Z @AI(typewright-v1 0.2.0 Phase D step (b), Map.delete, on the owner's ruling "Check in place (Recommended)"): the pinned ES facts gain `TsMap::delete`'s five.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -723,11 +725,13 @@ fn check_es(
 #[test]
 fn the_hand_es_markers_agree_with_the_es_lib() {
   // Test: over the hand ES markers under src/rust/es/ (today `Error`, `IArguments`, `Block::new_error` and
-  // `Block::new_promise`), the ES agreement check compares exactly the pinned facts, and every one agrees or is
-  // accepted by the ES ledger (`Block::new_promise parameter 1`, its narrowed executor).
+  // `Block::new_promise`) and the language markers `TsMap` and `TsSet`, checked where they live, the ES agreement check
+  // compares exactly the pinned facts, and every one agrees or is accepted by the ES ledger (`Block::new_promise
+  // parameter 1`, its narrowed executor; `spelling of TsMap`, instantiated; the reach of `TsMap` and of `TsSet`, their
+  // argument's).
   // Justification: the owner's ruling "Hand-typed, lib-checked (Recommended)" makes each hand ES built-in proved
   // against the vendored ES2022 lib; a fact that appears, disappears or disagrees must show here.
-  let agreement = check_es(&es_lib(), &hand_sources());
+  let agreement = check_es(&es_lib(), &es_sources());
   let failures: std::vec::Vec<std::string::String> = agreement
     .disagreements
     .iter()
@@ -748,14 +752,56 @@ fn the_hand_es_markers_agree_with_the_es_lib() {
     std::vec![
       "spelling of Error",
       "spelling of IArguments",
+      "spelling of TsMap",
+      "spelling of TsSet",
       "ancestors of Error",
       "ancestors of IArguments",
+      "ancestors of TsMap",
+      "ancestors of TsSet",
       "reach of Error",
       "reach of IArguments",
+      "reach of TsMap",
+      "reach of TsSet",
       "Error::message name",
       "Error::message owner",
       "Error::message access",
       "Error::message return",
+      "TsMap::has name",
+      "TsMap::has owner",
+      "TsMap::has access",
+      "TsMap::has parameter 1",
+      "TsMap::has return",
+      "TsMap::set name",
+      "TsMap::set owner",
+      "TsMap::set access",
+      "TsMap::set parameter 1",
+      "TsMap::set parameter 2",
+      "TsMap::set return",
+      "TsMap::delete name",
+      "TsMap::delete owner",
+      "TsMap::delete access",
+      "TsMap::delete parameter 1",
+      "TsMap::delete return",
+      "TsMap::get name",
+      "TsMap::get owner",
+      "TsMap::get access",
+      "TsMap::get parameter 1",
+      "TsMap::get return",
+      "TsSet::add name",
+      "TsSet::add owner",
+      "TsSet::add access",
+      "TsSet::add parameter 1",
+      "TsSet::add return",
+      "TsSet::has name",
+      "TsSet::has owner",
+      "TsSet::has access",
+      "TsSet::has parameter 1",
+      "TsSet::has return",
+      "TsSet::delete name",
+      "TsSet::delete owner",
+      "TsSet::delete access",
+      "TsSet::delete parameter 1",
+      "TsSet::delete return",
       "Block::new_error name",
       "Block::new_error class",
       "Block::new_error parameter 1",
@@ -772,10 +818,13 @@ fn the_hand_es_markers_agree_with_the_es_lib() {
 fn breaking_a_hand_es_marker_fails_the_es_check() {
   // Test: each break below is made to an in-memory copy of the hand sources, and each fails the ES agreement check with
   // a disagreement naming the fact it broke: `Error` spelt `Errors`, `message` reading `messages`, and `new_error`
-  // taking a number, which matches no construct signature of `ErrorConstructor`.
+  // taking a number, which matches no construct signature of `ErrorConstructor`; `TsMap` spelt with a number key,
+  // `TsMap::set` returning a map of numbers where `this` is the map of its own `T`, `TsSet` spelt `WeakMap` through the
+  // core's names, `TsSet::add` calling `delete`, and `TsSet` reached only in the DOM, where its ledger entry names its
+  // argument's reach.
   // Justification: the check is only worth its pass if a hand ES marker that drifts from the lib fails it.
   let es = es_lib();
-  let sources = hand_sources();
+  let sources = es_sources();
   let fails_on = |file: &str, from: &str, to: &str, fact: &str| {
     let found: std::vec::Vec<std::string::String> =
       check_es(&es, &broken(&sources, file, from, to))
@@ -806,7 +855,49 @@ fn breaking_a_hand_es_marker_fails_the_es_check() {
     "message: &crate::rust::ex::Ex<'s, crate::rust::ts_number::TsNumber>",
     "Block::new_error signature",
   );
+  fails_on(
+    "src/rust/ts_map.rs",
+    "std::vec![crate::domain::ts_module::types::TsType::String, value],",
+    "std::vec![crate::domain::ts_module::types::TsType::Number, value],",
+    "spelling of TsMap",
+  );
+  fails_on(
+    "src/rust/ts_map.rs",
+    "-> std::result::Result<crate::rust::ex::Ex<'s, TsMap<T>>, crate::error::build_error::BuildError>",
+    "-> std::result::Result<crate::rust::ex::Ex<'s, TsMap<crate::rust::ts_number::TsNumber>>, crate::error::build_error::BuildError>",
+    "TsMap::set signature",
+  );
+  fails_on(
+    "src/rust/ts_set.rs",
+    "crate::domain::ts_module::host_member::SET_CLASS,",
+    "crate::domain::ts_module::host_member::WEAK_MAP,",
+    "spelling of TsSet",
+  );
+  fails_on(
+    "src/rust/ts_set.rs",
+    "crate::domain::ts_module::host_member::SET_ADD,",
+    "crate::domain::ts_module::host_member::MAP_DELETE,",
+    "TsSet::add name",
+  );
+  fails_on(
+    "src/rust/ts_set.rs",
+    "type Reach = <T as crate::rust::ambient::Ambient>::Reach;",
+    "type Reach = crate::rust::dom_only::DomOnly;",
+    "reach of TsSet",
+  );
 }
 
 /// The ES deviation ledger, passed to every ES agreement check.
 const ES_LEDGER: &str = include_str!("es-deviations.toml");
+
+/// The sources the ES check reads: the hand sources, and `src/domain/ts_module/host_member.rs`, the core's names, which
+/// the language markers name their members and classes by.
+fn es_sources() -> std::vec::Vec<(std::string::String, std::string::String)> {
+  let path = "src/domain/ts_module/host_member.rs";
+  let mut sources = hand_sources();
+  match std::fs::read_to_string(typewright_dom_gen::crate_root::crate_root().join(path)) {
+    std::result::Result::Ok(text) => sources.push((std::string::String::from(path), text)),
+    std::result::Result::Err(error) => std::panic!("{path}: {error}"),
+  }
+  sources
+}

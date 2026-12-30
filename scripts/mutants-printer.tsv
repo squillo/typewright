@@ -1914,3 +1914,5 @@ NOP15-at-least-reads-only-its-left	src/rust/at_least_number.rs	[self.refs(), oth
 NOP16-at-most-is-lessthan	src/rust/at_most_number.rs	crate::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual,	crate::domain::ts_module::binary_op::BinaryOp::LessThan,	1	-
 NOP17-at-most-uses-other-twice	src/rust/at_most_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
 NOP18-at-most-reads-only-its-left	src/rust/at_most_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+MDL01-delete-asks-has	src/rust/ts_map.rs	    self.call_method("delete", std::vec![key.expr().clone()], key.refs())	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	1	-
+MDL02-delete-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("delete", std::vec![key.expr().clone()], key.refs())	    self.call_method("delete", std::vec![key.expr().clone()], &[])	1	-

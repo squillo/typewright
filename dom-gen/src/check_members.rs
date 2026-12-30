@@ -15,11 +15,15 @@
 //!   facts are then each exact or `parameter-subtype`, and its `return` agrees. With no such overload, `signature`
 //!   fails.
 //!
+//! A generic owner (`TsMap<T>`, `generic_owners`) names its type parameters as themselves, and each lib type is read on
+//! its instantiation (`instantiated`): `this` is `Map<string, T>`, and the receiver's own `K` and `V` are `string` and `T`.
+//!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-11-21T00:43:54Z @AI(typewright-v1 TW-7 step (a), mutation review): a test that a constant, a reordered union and each arity bound are read as the file declares them (kills DG320, DG325, DG351-354).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the test's markers give `spelling`, the one required `Ty` item, in place of `ts_type`.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a generic owner names its type parameters as themselves, and each lib type is read on its instantiation (`instantiated`, appended last), with a test. The test of the unsound members takes `Opaque<TsString>` as the type the check cannot compare, since `TsMap<TsString>` now compares (the owner's ruling "Swap the type (Recommended)").
 
 fn same(
   hand: std::option::Option<&crate::lib_type::LibType>,
@@ -137,6 +141,39 @@ pub fn check_members(
       });
       continue;
     };
+    let generic = surface.generic_owners.get(&member.owner);
+    let names: std::borrow::Cow<
+      '_,
+      std::collections::BTreeMap<std::string::String, std::string::String>,
+    > = match generic {
+      std::option::Option::None => std::borrow::Cow::Borrowed(lib_names),
+      std::option::Option::Some(generic) => {
+        let mut names = lib_names.clone();
+        for parameter in &generic.parameters {
+          names.insert(parameter.clone(), parameter.clone());
+        }
+        std::borrow::Cow::Owned(names)
+      }
+    };
+    let lib_names: &std::collections::BTreeMap<std::string::String, std::string::String> = &names;
+    let instantiation = generic
+      .filter(|_| declaring == member.receiver)
+      .and_then(|generic| {
+        crate::hand_lib_type::hand_lib_type(
+          &crate::hand_type::HandType {
+            name: member.owner.clone(),
+            arguments: generic.arguments.clone(),
+          },
+          lib_names,
+        )
+      });
+    let receiver = declarations
+      .interfaces
+      .get(&member.receiver)
+      .map(|interface| interface.type_parameters.as_slice())
+      .unwrap_or_default();
+    let on_receiver =
+      |ty: &crate::lib_type::LibType| instantiated(ty, receiver, instantiation.as_ref());
     let extends = surface
       .markers
       .iter()
@@ -207,7 +244,10 @@ pub fn check_members(
     let kinds = members.iter().map(|declaration| &declaration.kind);
     match member.access {
       crate::hand_access::HandAccess::Read => {
-        let ty = kinds.filter_map(read_type).next();
+        let ty = kinds
+          .filter_map(read_type)
+          .next()
+          .map(|ty| on_receiver(&ty));
         findings.push(access(ty.is_some()));
         if let std::option::Option::Some(ty) = ty {
           findings.push(crate::finding::Finding {
@@ -220,7 +260,10 @@ pub fn check_members(
         }
       }
       crate::hand_access::HandAccess::Write => {
-        let ty = kinds.filter_map(write_type).next();
+        let ty = kinds
+          .filter_map(write_type)
+          .next()
+          .map(|ty| on_receiver(&ty));
         findings.push(access(ty.is_some()));
         if let std::option::Option::Some(ty) = ty {
           for (at, (hand, mapped)) in member.parameters.iter().zip(&hand_parameters).enumerate() {
@@ -248,8 +291,12 @@ pub fn check_members(
             required <= count && count <= fixed
           })
           .map(|overload| {
-            let substituted =
-              |ty| crate::substitute_defaults::substitute_defaults(ty, &overload.type_parameters);
+            let substituted = |ty| {
+              crate::substitute_defaults::substitute_defaults(
+                &on_receiver(ty),
+                &overload.type_parameters,
+              )
+            };
             (
               overload
                 .parameters
@@ -321,6 +368,36 @@ pub fn check_members(
     }
   }
   findings
+}
+
+/// `ty` read on the receiver `instantiation` (`Map<string, T>`): `this` is the instantiation, and each of the receiver's
+/// own type parameters (`K`, `V`) is the instantiation's argument at its place, as far as `substitute_defaults` reaches.
+/// With no instantiation (the owner is not generic), `ty` is as written.
+fn instantiated(
+  ty: &crate::lib_type::LibType,
+  receiver: &[crate::type_parameter::TypeParameter],
+  instantiation: std::option::Option<&crate::lib_type::LibType>,
+) -> crate::lib_type::LibType {
+  match (ty, instantiation) {
+    (crate::lib_type::LibType::This, std::option::Option::Some(instantiation)) => {
+      instantiation.clone()
+    }
+    (_, std::option::Option::Some(crate::lib_type::LibType::Reference { arguments, .. })) => {
+      let parameters: std::vec::Vec<crate::type_parameter::TypeParameter> = receiver
+        .iter()
+        .zip(arguments)
+        .map(
+          |(parameter, argument)| crate::type_parameter::TypeParameter {
+            name: parameter.name.clone(),
+            constraint: parameter.constraint.clone(),
+            default: std::option::Option::Some(argument.clone()),
+          },
+        )
+        .collect();
+      crate::substitute_defaults::substitute_defaults(ty, &parameters)
+    }
+    _ => ty.clone(),
+  }
 }
 
 #[cfg(test)]
@@ -604,7 +681,7 @@ interface WheelEvent extends MouseEvent {}
       read("method", "method", "TsVoid"),
       call("rest", "rest", "TsString", "TsVoid"),
       call("get_attribute", "getAttribute", "TsString", "TsString"),
-      call("two", "two", "TsMap<TsString>", "TsVoid"),
+      call("two", "two", "Opaque<TsString>", "TsVoid"),
       read("tag_name", "tagName", "TsNumber"),
       write("set_slot", "slot", "Unknown"),
       write("set_kind", "KIND", "TsNumber"),
@@ -648,7 +725,7 @@ interface WheelEvent extends MouseEvent {}
       ),
       (
         "Element::two signature",
-        "(TsMap<TsString>) => void",
+        "(Opaque<TsString>) => void",
         "(a: string, b?: string) => void",
       ),
       ("Element::tag_name return", "number", "string"),
@@ -673,5 +750,82 @@ interface WheelEvent extends MouseEvent {}
       );
     }
     std::assert!(verdict(&findings, "Element::id owner").0);
+  }
+  #[test]
+  fn a_generic_owners_members_are_read_on_its_instantiation() {
+    // Test: with `TsMap` the hand marker of `Map<K, V>`, read as `Map<string, T>`: `get`, `has` and `set` taking a
+    // `TsString` key, `set` returning `TsMap<T>` for `this`, `entry` read and written as `T` and `size` read as
+    // `TsNumber` each agree; `held`, which `Map` inherits from `Base` (whose `V` is not `Map`'s), does not read as `T` (and its owner is the
+    // walk's);
+    // and `set` returning a map of numbers, `has` taking a number key and `entry` read as a number each disagree.
+    // Justification: the instantiation is what makes `K`, `V` and `this` comparable at all; read on another type, a
+    // map's members would pass for keys and values it does not take.
+    let declarations = match crate::parse_declarations::parse_declarations(
+      "interface Base { held: V; }\ninterface Map<K, V> extends Base { get(key: K): V | undefined; has(key: K): boolean; set(key: K, value: V): this; entry: V; readonly size: number; }\n",
+    ) {
+      std::result::Result::Ok(declarations) => declarations,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let mut lib_names = match crate::lib_names::lib_names(&declarations) {
+      std::result::Result::Ok(lib_names) => lib_names,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    lib_names.insert(
+      std::string::String::from("TsMap"),
+      std::string::String::from("Map"),
+    );
+    let check = |members: &[std::string::String]| {
+      let rust = std::format!(
+        "impl<'s, T: Ty> crate::rust::ex::Ex<'s, TsMap<T>> {{\n{}}}\n",
+        members.concat()
+      );
+      match crate::read_hand_surface::read_hand_surface(
+        &[(std::string::String::from("m.rs"), rust)],
+        &lib_names,
+      ) {
+        std::result::Result::Ok(surface) => {
+          super::check_members(&declarations, &surface, &lib_names)
+            .into_iter()
+            .map(|finding| (finding.fact, finding.agrees))
+            .collect::<std::collections::BTreeMap<_, _>>()
+        }
+        std::result::Result::Err(error) => std::panic!("{error}"),
+      }
+    };
+    let sound = check(&[
+      call("get", "get", "TsString", "OrUndefined<T>"),
+      call("has", "has", "TsString", "TsBoolean"),
+      call("set", "set", "TsString,T", "TsMap<T>"),
+      read("entry", "entry", "T"),
+      write("set_entry", "entry", "T"),
+      read("size", "size", "TsNumber"),
+      read("held", "held", "T"),
+    ]);
+    std::assert_eq!(
+      sound
+        .iter()
+        .filter(|(_, agrees)| !**agrees)
+        .map(|(fact, _)| fact.as_str())
+        .collect::<std::vec::Vec<_>>(),
+      ["TsMap::held owner", "TsMap::held return"]
+    );
+    std::assert_eq!(sound.len(), 32);
+    let unsound = check(&[
+      call("set", "set", "TsString,T", "TsMap<TsNumber>"),
+      call("has", "has", "TsNumber", "TsBoolean"),
+      read("entry", "entry", "TsNumber"),
+    ]);
+    std::assert_eq!(
+      unsound
+        .iter()
+        .filter(|(_, agrees)| !**agrees)
+        .map(|(fact, _)| fact.as_str())
+        .collect::<std::vec::Vec<_>>(),
+      [
+        "TsMap::entry return",
+        "TsMap::has signature",
+        "TsMap::set signature"
+      ]
+    );
   }
 }

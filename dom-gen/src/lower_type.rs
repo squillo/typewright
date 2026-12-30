@@ -7,6 +7,7 @@
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's rulings "Check in place (Recommended)" and "Re-pin, pin names (Recommended)"): the `this` type lowers to `LibType::This`, no longer refused; a test pins it, appended last.
 
 fn keyword(
   keyword: crate::keyword::Keyword,
@@ -124,7 +125,7 @@ pub fn lower_type(
         std::option::Option::None => refused("a `typeof import(...)` type"),
       }
     }
-    oxc::ast::ast::TSType::TSThisType(_) => refused("the `this` type"),
+    oxc::ast::ast::TSType::TSThisType(_) => std::result::Result::Ok(crate::lib_type::LibType::This),
     oxc::ast::ast::TSType::TSConstructorType(_) => refused("a constructor type"),
     oxc::ast::ast::TSType::TSTypeQuery(_) => refused("a `typeof` type with type arguments"),
     oxc::ast::ast::TSType::TSConditionalType(conditional) => {
@@ -349,7 +350,7 @@ mod tests {
 
   #[test]
   fn each_construct_the_files_do_not_use_is_refused_by_name_at_its_line() {
-    // Test: on line 2 of a fixture, `symbol`, `object`, `this`, a constructor type, `readonly T[]`, `unique symbol`, a
+    // Test: on line 2 of a fixture, `symbol`, `object`, a constructor type, `readonly T[]`, `unique symbol`, a
     // mapped type, `infer`, an `import(...)` type, a named or an optional tuple member, `typeof` with type arguments
     // or of an import, a parameter predicate, an `asserts` predicate with and without a type, a bigint literal,
     // `intrinsic` and a JSDoc type are each `Unrepresented`, at line 2, naming the construct.
@@ -358,7 +359,6 @@ mod tests {
     for (source, construct) in [
       ("type A = symbol;", "the `symbol` type"),
       ("type A = object;", "the `object` type"),
-      ("interface A { m(): this; }", "the `this` type"),
       ("type A = new () => B;", "a constructor type"),
       ("type A = readonly B[];", "a `readonly` type operator"),
       ("declare var a: unique symbol;", "a `unique symbol` type"),
@@ -399,6 +399,21 @@ mod tests {
         }),
         "{source}"
       );
+    }
+  }
+
+  #[test]
+  fn a_this_return_lowers_to_the_type_of_the_receiver() {
+    // Test: `m(): this` on an interface lowers to a method whose return is `LibType::This`.
+    // Justification: the ES lib returns `this` from `Map.set`, `Set.add` and their kin, so a hand member that gives the
+    // receiver back is checked against it; a `this` read as anything else would match some other type.
+    match crate::parse_declarations::parse_declarations("interface A { m(): this; }") {
+      std::result::Result::Ok(declarations) => std::assert!(std::matches!(
+        &declarations.interfaces["A"].members[0].kind,
+        crate::member_kind::MemberKind::Method { signature, .. }
+          if signature.returns == crate::lib_type::LibType::This
+      )),
+      std::result::Result::Err(error) => std::panic!("{error}"),
     }
   }
 }

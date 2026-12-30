@@ -17,6 +17,7 @@
 //! - 2026-12-24T22:43:44Z @AI(typewright-v1 0.2.0 Phase D step (b), lane take-in): a test appended last (and `Pair` in its lib): an argument count that fits no overload fits no signature, and an exact overload is chosen before a looser one.
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): a hand constructor's type parameters stand for themselves, and an overload fits only when its type parameters are the hand's, in order; a test appended last.
 //! - 2026-12-28T18:42:27Z @AI(typewright-v1 0.2.0 overlay promise, on the mutation gate's survivor DGE89): a test appended last, where only a generic overload's type parameter names tell a hand's `T` from a `U`.
+//! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): the tests' `EsSurface` values name its new `generic_spellings`, empty.
 
 fn construct_signatures<'d>(
   declarations: &'d crate::declarations::Declarations,
@@ -271,6 +272,7 @@ declare var Pair: { prototype: Pair; new (a: string | number): Pair; new (a: str
       arguments: std::vec::Vec::new(),
     };
     let es = crate::es_surface::EsSurface {
+      generic_spellings: std::collections::BTreeMap::new(),
       spellings: std::collections::BTreeMap::new(),
       constructors: constructors
         .iter()
@@ -565,6 +567,7 @@ declare var Pair: { prototype: Pair; new (a: string | number): Pair; new (a: str
       let named = || hand(parameter, std::vec::Vec::new());
       let void = || hand("TsVoid", std::vec::Vec::new());
       let es = crate::es_surface::EsSurface {
+        generic_spellings: std::collections::BTreeMap::new(),
         spellings: std::collections::BTreeMap::new(),
         constructors: std::vec![crate::hand_constructor::HandConstructor {
           rust_name: std::string::String::from("new_promise"),
@@ -639,6 +642,7 @@ declare var Pair: { prototype: Pair; new (a: string | number): Pair; new (a: str
     };
     let findings = |parameter: &str| {
       let es = crate::es_surface::EsSurface {
+        generic_spellings: std::collections::BTreeMap::new(),
         spellings: std::collections::BTreeMap::new(),
         constructors: std::vec![crate::hand_constructor::HandConstructor {
           rust_name: std::string::String::from("new_cell"),
