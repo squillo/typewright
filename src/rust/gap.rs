@@ -18,6 +18,7 @@
 //! - 2026-12-14T07:24:47Z @AI(typewright-v1 0.2.0 Phase C E, on the owner's ruling "Yes, all of Phase C (Recommended)"): NEW. The gap of a forward function, carrying `ForwardRunsEarly` (code run before the body exists) as a compile error.
 //! - 2026-12-22T04:12:11Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): `constant` asks `T: Declarable` (`constant<T: Declarable>`), as `Block::constant` does now; an arrow's type always is. `tests/ui/typed/forward_gap_holds_only_arrows.stderr` is re-pinned: the signature line its note quotes is this one.
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `void_function` to `void_function5`, appended last, and their private helper `own_arguments`, last.
+//! - 2026-12-30T02:15:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "0 and 3-5 (Recommended)"): `arrow`, `arrow3`, `arrow4` and `arrow5`, the value arrows of no parameters and of three to five, as `Block`'s builders of the same names build them, appended last in the impl.
 
 /// The statements between a forward function's declaration and its body: arrows, `const`s of arrows and other
 /// forward functions only.
@@ -496,6 +497,101 @@ impl<'s, 'b, At: crate::rust::place::Place> Gap<'s, 'b, At> {
         body(inner, a, b, c, d, e, &arguments)
       })
       .map(crate::rust::function_body::FunctionBody::of)
+  }
+
+  /// An arrow of no parameters whose body gives a value of type `U`, as `Block::arrow` builds it.
+  pub fn arrow<U, F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn0::Fn0<U>>
+  where
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.block.lambda(body)
+  }
+
+  /// An arrow of three parameters whose body gives a value of type `U`, as `Block::arrow3` builds it.
+  pub fn arrow3<A, B, C, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn3::Fn3<A, B, C, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.block.lambda3(params, body)
+  }
+
+  /// An arrow of four parameters whose body gives a value of type `U`, as `Block::arrow4` builds it.
+  pub fn arrow4<A, B, C, D, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn4::Fn4<A, B, C, D, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.block.lambda4(params, body)
+  }
+
+  /// An arrow of five parameters whose body gives a value of type `U`, as `Block::arrow5` builds it.
+  pub fn arrow5<A, B, C, D, E, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn5::Fn5<A, B, C, D, E, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut crate::rust::block::Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.block.lambda5(params, body)
   }
 }
 

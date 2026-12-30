@@ -88,6 +88,7 @@
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 //! - 2026-12-24T21:24:19Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Typed throw of an Error (Recommended)"): `push` and `finish_value_arrow` refuse with `BuildError::AfterThrow` once the block's last statement is a `throw` (`check_open`), so nothing builds after `Block::throw_error`; `global_construct` (`new Name(args)` of a global class every place has, read by its name as `global_call` reads one) and `check_open`, appended last in the generic impl; the paragraph on globals read by name names `Error` (`new_error`, `throw_error`); their tests, appended last. No printed byte of an existing program changes.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)" and "TryGiven (Recommended)"): `check_open` refuses with `AfterTryGive` once the block ends in a try whose attempt ends in `return value;`, which only `try_give` builds; `push`'s doc names it.
+//! - 2026-12-30T02:15:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "0 and 3-5 (Recommended)"): sync value arrows of no parameters and of three to five, `arrow`, `arrow3`, `arrow4` and `arrow5`, and their crate-private parts `lambda`, `lambda3`, `lambda4` and `lambda5` for `Gap`'s builders of the same names, appended last in the generic impl; their test, appended last. No existing builder's signature or printed byte changes.
 
 /// The statements of one function body.
 pub struct Block<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> {
@@ -1962,6 +1963,245 @@ impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place> Block<'s, 'b
       }
       _ => std::result::Result::Ok(()),
     }
+  }
+
+  /// Builds an arrow of no parameters whose body gives a value of type `U`, typed `Fn0<U>`.
+  pub fn arrow<U, F>(&mut self, body: F) -> crate::rust::arrow::Arrow<'s, crate::rust::fn0::Fn0<U>>
+  where
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self.lambda(body).map(crate::rust::lambda::Lambda::into_ex)
+  }
+
+  /// Builds an arrow whose three parameters are bound in order and whose body gives a value of type `U`, typed
+  /// `Fn3<A, B, C, U>`. A name given twice is refused as the scope refuses it.
+  pub fn arrow3<A, B, C, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn3::Fn3<A, B, C, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self
+      .lambda3(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
+  }
+
+  /// Builds an arrow whose four parameters are bound in order and whose body gives a value of type `U`, typed
+  /// `Fn4<A, B, C, D, U>`. A name given twice is refused as the scope refuses it.
+  pub fn arrow4<A, B, C, D, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn4::Fn4<A, B, C, D, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self
+      .lambda4(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
+  }
+
+  /// Builds an arrow whose five parameters are bound in order and whose body gives a value of type `U`, typed
+  /// `Fn5<A, B, C, D, E, U>`. A name given twice is refused as the scope refuses it.
+  pub fn arrow5<A, B, C, D, E, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
+    body: F,
+  ) -> crate::rust::arrow::Arrow<'s, crate::rust::fn5::Fn5<A, B, C, D, E, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    self
+      .lambda5(params, body)
+      .map(crate::rust::lambda::Lambda::into_ex)
+  }
+
+  /// An arrow of no parameters whose body gives a value of type `U`, with its declaration's parts, for `arrow` and
+  /// `Gap::arrow`.
+  pub(crate) fn lambda<U, F>(
+    &mut self,
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn0::Fn0<U>>
+  where
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let (lambda, free) = self.framed(|me| {
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner)?;
+      inner.finish_value_arrow::<U, _>(std::vec::Vec::new(), value, false)
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An arrow of three parameters whose body gives a value of type `U`, with its declaration's parts, for `arrow3`
+  /// and `Gap::arrow3`.
+  pub(crate) fn lambda3<A, B, C, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 3],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn3::Fn3<A, B, C, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let [a_name, b_name, c_name] = params;
+    let (lambda, free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &a, &b, &c)?;
+      inner.finish_value_arrow::<U, _>(std::vec![a_param, b_param, c_param], value, false)
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An arrow of four parameters whose body gives a value of type `U`, with its declaration's parts, for `arrow4`
+  /// and `Gap::arrow4`.
+  pub(crate) fn lambda4<A, B, C, D, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 4],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn4::Fn4<A, B, C, D, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let [a_name, b_name, c_name, d_name] = params;
+    let (lambda, free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &a, &b, &c, &d)?;
+      inner.finish_value_arrow::<U, _>(std::vec![a_param, b_param, c_param, d_param], value, false)
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
+  }
+
+  /// An arrow of five parameters whose body gives a value of type `U`, with its declaration's parts, for `arrow5`
+  /// and `Gap::arrow5`.
+  pub(crate) fn lambda5<A, B, C, D, E, U, F>(
+    &mut self,
+    params: [&(impl crate::rust::binding_name::BindingName + ?Sized); 5],
+    body: F,
+  ) -> crate::rust::gap_arrow::GapArrow<'s, crate::rust::fn5::Fn5<A, B, C, D, E, U>>
+  where
+    A: crate::rust::ty::Ty,
+    B: crate::rust::ty::Ty,
+    C: crate::rust::ty::Ty,
+    D: crate::rust::ty::Ty,
+    E: crate::rust::ty::Ty,
+    U: crate::rust::value_ty::ValueTy,
+    F: FnOnce(
+      &mut Block<'s, '_, U, At>,
+      &crate::rust::var::Var<'s, A>,
+      &crate::rust::var::Var<'s, B>,
+      &crate::rust::var::Var<'s, C>,
+      &crate::rust::var::Var<'s, D>,
+      &crate::rust::var::Var<'s, E>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    let [a_name, b_name, c_name, d_name, e_name] = params;
+    let (lambda, free) = self.framed(|me| {
+      let (a_param, a) = me.parameter::<A>(a_name)?;
+      let (b_param, b) = me.parameter::<B>(b_name)?;
+      let (c_param, c) = me.parameter::<C>(c_name)?;
+      let (d_param, d) = me.parameter::<D>(d_name)?;
+      let (e_param, e) = me.parameter::<E>(e_name)?;
+      let mut inner = me.child::<U>();
+      let value = body(&mut inner, &a, &b, &c, &d, &e)?;
+      inner.finish_value_arrow::<U, _>(
+        std::vec![a_param, b_param, c_param, d_param, e_param],
+        value,
+        false,
+      )
+    })?;
+    std::result::Result::Ok(lambda.reading(free))
   }
 }
 
@@ -4020,5 +4260,155 @@ mod tests {
       "(function () {\n  const show = (label) => {\n    const labels = { a: label, b: null };\n    const key = 'c';\n    const more = { ...labels, [key]: null };\n    const gone = label === null;\n    const held = label !== null;\n  };\n})();\n"
     );
     std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn the_value_arrows_of_no_parameters_and_of_three_to_five_annotate_each_parameter_in_order_and_give_their_value()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: `arrow` and `arrow3` to `arrow5` print their parameters in order, each annotated from its type, and the
+    // type of the value their body gives; a body that only gives a value prints an expression arrow, and one with a
+    // statement prints a block that returns the value. Each call, `call0` to `call5`, prints its arguments in place,
+    // and a constant of it is declared. JavaScript keeps the names and drops the annotations.
+    // Justification: a function of no parameters or of three to five that returns a value is written downstream as
+    // often as one of one or two (the owner's ruling "0 and 3-5 (Recommended)"); an arrow whose annotations, order or
+    // result differed from its type would print a script TypeScript refuses, or one that reads the wrong argument.
+    type Number = crate::rust::ts_number::TsNumber;
+    type Text = crate::rust::ts_string::TsString;
+    type Flag = crate::rust::ts_boolean::TsBoolean;
+    let module = crate::rust::script::Script::iife(
+      crate::domain::artifact::script_kind::ScriptKind::Classic,
+      crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+      |b| {
+        let zero = b.arrow::<Number, _>(|h| std::result::Result::Ok(h.number(1.0)))?;
+        let zero = b.constant("zero", &zero)?;
+        let three = b.arrow3::<Number, Text, Flag, Flag, _>(["a", "b", "c"], |_, _a, _b, c| {
+          std::result::Result::Ok((**c).clone())
+        })?;
+        let three = b.constant("three", &three)?;
+        let four = b.arrow4::<Number, Text, Flag, Number, Text, _>(
+          ["a", "b", "c", "d"],
+          |h, _a, b, _c, _d| {
+            h.constant("seen", b)?;
+            std::result::Result::Ok((**b).clone())
+          },
+        )?;
+        let four = b.constant("four", &four)?;
+        let five = b.arrow5::<Number, Text, Flag, Number, Text, Number, _>(
+          ["a", "b", "c", "d", "e"],
+          |_, _a, _b, _c, d, _e| std::result::Result::Ok((**d).clone()),
+        )?;
+        let five = b.constant("five", &five)?;
+        b.constant("one", &zero.call0())?;
+        b.constant(
+          "flag",
+          &three.call3(&b.number(2.0), &b.string("s"), &b.boolean(true)),
+        )?;
+        b.constant(
+          "text",
+          &four.call4(
+            &b.number(3.0),
+            &b.string("t"),
+            &b.boolean(false),
+            &b.number(4.0),
+          ),
+        )?;
+        b.constant(
+          "count",
+          &five.call5(
+            &b.number(5.0),
+            &b.string("u"),
+            &b.boolean(true),
+            &b.number(6.0),
+            &b.string("v"),
+          ),
+        )?;
+        std::result::Result::Ok(())
+      },
+    )?;
+    let artifact = crate::domain::compile_native::compile_native(module.module());
+    std::assert_eq!(
+      artifact.ts(),
+      "(function () {\n  const zero = (): number => 1;\n  const three = (a: number, b: string, c: boolean): boolean => c;\n  const four = (a: number, b: string, c: boolean, d: number): string => {\n    const seen = b;\n    return b;\n  };\n  const five = (a: number, b: string, c: boolean, d: number, e: string): number => d;\n  const one = zero();\n  const flag = three(2, 's', true);\n  const text = four(3, 't', false, 4);\n  const count = five(5, 'u', true, 6, 'v');\n})();\n"
+    );
+    std::assert_eq!(
+      artifact.js(),
+      "(function () {\n  const zero = () => 1;\n  const three = (a, b, c) => c;\n  const four = (a, b, c, d) => {\n    const seen = b;\n    return b;\n  };\n  const five = (a, b, c, d, e) => d;\n  const one = zero();\n  const flag = three(2, 's', true);\n  const text = four(3, 't', false, 4);\n  const count = five(5, 'u', true, 6, 'v');\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_value_arrow_of_no_parameters_or_of_three_to_five_that_reads_a_declaration_cannot_outlive_it()
+  {
+    // Test: each of `arrow`, `arrow3`, `arrow4` and `arrow5`, built inside an `if` body and giving the body's `x`,
+    // kept and declared after the body closed, is refused as `OutOfScope` naming `x`.
+    // Justification: as a void arrow does, a value arrow carries what it reads from outside it, so a function value
+    // can never close over a name that no longer exists where it is used.
+    type Number = crate::rust::ts_number::TsNumber;
+    type Text = crate::rust::ts_string::TsString;
+    fn escaped<T, F>(
+      build: F,
+    ) -> std::result::Result<crate::rust::program::Program, crate::error::build_error::BuildError>
+    where
+      T: crate::rust::declarable::Declarable,
+      F: for<'s> FnOnce(
+        &mut crate::rust::block::Block<
+          's,
+          '_,
+          crate::rust::ts_void::TsVoid,
+          crate::rust::in_page::InPage,
+        >,
+        &crate::rust::var::Var<'s, crate::rust::ts_string::TsString>,
+      ) -> crate::rust::arrow::Arrow<'s, T>,
+    {
+      crate::rust::script::Script::iife(
+        crate::domain::artifact::script_kind::ScriptKind::Classic,
+        crate::domain::ts_module::print_style::PrintStyle::SingleQuote,
+        |b| {
+          let yes = b.boolean(true);
+          let mut escaped = std::option::Option::None;
+          b.if_(&yes, |h| {
+            let text = h.string("x");
+            let x = h.constant("x", &text)?;
+            escaped = std::option::Option::Some(build(h, &x)?);
+            std::result::Result::Ok(())
+          })?;
+          match escaped {
+            std::option::Option::Some(arrow) => {
+              b.constant("late", &arrow)?;
+              std::result::Result::Ok(())
+            }
+            std::option::Option::None => std::result::Result::Ok(()),
+          }
+        },
+      )
+    }
+    let out_of_scope =
+      std::result::Result::Err(crate::error::build_error::BuildError::OutOfScope {
+        ident: std::string::String::from("x"),
+      });
+    let none = escaped::<crate::rust::fn0::Fn0<Text>, _>(|h, x| {
+      h.arrow(|_| std::result::Result::Ok((**x).clone()))
+    });
+    std::assert_eq!(none, out_of_scope);
+    let three = escaped::<crate::rust::fn3::Fn3<Number, Number, Number, Text>, _>(|h, x| {
+      h.arrow3(["a", "b", "c"], |_, _, _, _| {
+        std::result::Result::Ok((**x).clone())
+      })
+    });
+    std::assert_eq!(three, out_of_scope);
+    let four = escaped::<crate::rust::fn4::Fn4<Number, Number, Number, Number, Text>, _>(|h, x| {
+      h.arrow4(["a", "b", "c", "d"], |_, _, _, _, _| {
+        std::result::Result::Ok((**x).clone())
+      })
+    });
+    std::assert_eq!(four, out_of_scope);
+    let five =
+      escaped::<crate::rust::fn5::Fn5<Number, Number, Number, Number, Number, Text>, _>(|h, x| {
+        h.arrow5(["a", "b", "c", "d", "e"], |_, _, _, _, _, _| {
+          std::result::Result::Ok((**x).clone())
+        })
+      });
+    std::assert_eq!(five, out_of_scope);
   }
 }

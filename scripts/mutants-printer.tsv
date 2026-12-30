@@ -1883,3 +1883,15 @@ NC04-a-nullables-unwrap-or-puts-the-fallback-first	src/rust/nullable.rs	self.coa
 NC05-a-nullables-or-puts-the-other-first	src/rust/nullable.rs	self.coalesce(other)	other.coalesce(self)	1	-
 NC06-an-or-undefineds-unwrap-or-puts-the-fallback-first	src/rust/or_undefined.rs	self.coalesce(fallback)	fallback.coalesce(self)	1	-
 NC07-an-or-undefineds-or-puts-the-other-first	src/rust/or_undefined.rs	self.coalesce(other)	other.coalesce(self)	1	-
+# --- Phase D step (b), sync value arrows of no parameters and of three to five (the owner's ruling "0 and 3-5 (Recommended)"): Block::arrow and arrow3 to arrow5, and their crate-private parts lambda and lambda3 to lambda5.
+VA01-arity-0-value-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	5	-
+VA02-arity-3-value-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	6	-
+VA03-arity-4-value-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	7	-
+VA04-arity-5-value-capture-lost	src/rust/block.rs	lambda.reading(free)	lambda.reading(std::vec![])	8	-
+VA05-arity-0-value-arrow-is-async	src/rust/block.rs	std::vec::Vec::new(), value, false)	std::vec::Vec::new(), value, true)	1	-
+VA06-arity-3-value-arrow-is-async	src/rust/block.rs	std::vec![a_param, b_param, c_param], value, false)	std::vec![a_param, b_param, c_param], value, true)	1	-
+VA07-arity-4-value-arrow-is-async	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param], value, false)	std::vec![a_param, b_param, c_param, d_param], value, true)	1	-
+VA08-arity-5-value-arrow-is-async	src/rust/block.rs	        false,	        true,	1	-
+VA09-arity-3-value-arrow-swaps-its-first-two-parameters	src/rust/block.rs	std::vec![a_param, b_param, c_param], value	std::vec![b_param, a_param, c_param], value	1	-
+VA10-arity-4-value-arrow-drops-its-last-parameter	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param], value	std::vec![a_param, b_param, c_param], value	1	-
+VA11-arity-5-value-arrow-swaps-its-last-two-parameters	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param, e_param],	std::vec![a_param, b_param, c_param, e_param, d_param],	2	-

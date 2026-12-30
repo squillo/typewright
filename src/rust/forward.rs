@@ -44,6 +44,7 @@
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): the doc no longer says the `FnN` markers have no spelling: they are spelled `(a: A, …) => R`; a declaration needs no annotation of that type, which a `let` would. No code changed.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `forward` refuses a body that reads an outer function's `arguments` (`OuterArguments`), and its documentation names `FunctionBody`; a test, appended last.
+//! - 2026-12-30T02:15:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "0 and 3-5 (Recommended)"): a test, appended last, of a gap's value arrows of no parameters and of three to five printed as declarations. No code changed.
 
 impl<'s, 'b, R: crate::rust::ty::Ty, At: crate::rust::place::Place>
   crate::rust::block::Block<'s, 'b, R, At>
@@ -580,6 +581,51 @@ mod tests {
     std::assert_eq!(
       accepted,
       "(function () {\n  function outer(): void {\n    const later = (): void => {\n      const seen = arguments;\n    };\n    function inner(): void {\n      const mine = arguments;\n    }\n  }\n})();\n"
+    );
+    std::result::Result::Ok(())
+  }
+
+  #[test]
+  fn a_gaps_value_arrows_of_no_parameters_and_of_three_to_five_become_declarations()
+  -> std::result::Result<(), crate::error::build_error::BuildError> {
+    // Test: a gap's value arrows of no parameters and of three to five each print as a declaration with the arrow's
+    // parameters, in order, annotated, the type of its value, and a body that returns it.
+    // Justification: each gap builder is the block builder of the same name, keeping the parts its declaration needs
+    // (the owner's ruling "0 and 3-5 (Recommended)"); a parameter dropped or reordered, or a value not returned, would
+    // change the function's signature or its result.
+    type Text = crate::rust::ts_string::TsString;
+    let ts = printed(script(|b| {
+      b.forward::<crate::rust::fn0::Fn0<Number>, _>("zero", |gap, _| {
+        gap.arrow::<Number, _>(|inner| std::result::Result::Ok(inner.number(1.0)))
+      })?;
+      b.forward::<crate::rust::fn3::Fn3<Number, Text, Number, Text>, _>("three", |gap, _| {
+        gap.arrow3::<Number, Text, Number, Text, _>(["a", "b", "c"], |_, _, b, _| {
+          std::result::Result::Ok((**b).clone())
+        })
+      })?;
+      b.forward::<crate::rust::fn4::Fn4<Number, Text, Number, Text, Number>, _>(
+        "four",
+        |gap, _| {
+          gap.arrow4::<Number, Text, Number, Text, Number, _>(
+            ["a", "b", "c", "d"],
+            |_, _, _, c, _| std::result::Result::Ok((**c).clone()),
+          )
+        },
+      )?;
+      b.forward::<crate::rust::fn5::Fn5<Number, Text, Number, Text, Number, Text>, _>(
+        "five",
+        |gap, _| {
+          gap.arrow5::<Number, Text, Number, Text, Number, Text, _>(
+            ["a", "b", "c", "d", "e"],
+            |_, _, _, _, d, _| std::result::Result::Ok((**d).clone()),
+          )
+        },
+      )?;
+      std::result::Result::Ok(())
+    }))?;
+    std::assert_eq!(
+      ts,
+      "(function () {\n  function zero(): number {\n    return 1;\n  }\n  function three(a: number, b: string, c: number): string {\n    return b;\n  }\n  function four(a: number, b: string, c: number, d: string): number {\n    return c;\n  }\n  function five(a: number, b: string, c: number, d: string, e: number): string {\n    return d;\n  }\n})();\n"
     );
     std::result::Result::Ok(())
   }
