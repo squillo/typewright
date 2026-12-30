@@ -99,6 +99,7 @@
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)", "Sibling builders (Recommended)" and "TryGiven (Recommended)"): `try_given`, `try_give`, `async_try_give` and `given_arrows`, appended last.
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `function_body` and `gap_function`, appended last.
 //! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `coalesce`, appended last.
+//! - 2026-12-30T04:15:00Z @AI(typewright-v1 0.2.0 Phase D step (b), number operators): `minus_number`, `times_number`, `divided_by_number`, `remainder_number`, `at_least_number` and `at_most_number`, appended last.
 
 pub mod block;
 pub mod click;
@@ -738,3 +739,16 @@ pub mod gap_function;
 
 // `a ?? b` on a value that may be missing, the one expression behind `unwrap_or` and `or`.
 mod coalesce;
+
+// `minus_number`: `a - b` of two numbers.
+mod minus_number;
+// `times_number`: `a * b` of two numbers.
+mod times_number;
+// `divided_by_number`: `a / b` of two numbers.
+mod divided_by_number;
+// `remainder_number`: `a % b` of two numbers.
+mod remainder_number;
+// `at_least_number`: `a >= b` of two numbers, a boolean.
+mod at_least_number;
+// `at_most_number`: `a <= b` of two numbers, a boolean.
+mod at_most_number;

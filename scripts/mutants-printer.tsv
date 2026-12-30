@@ -1895,3 +1895,22 @@ VA08-arity-5-value-arrow-is-async	src/rust/block.rs	        false,	        true,
 VA09-arity-3-value-arrow-swaps-its-first-two-parameters	src/rust/block.rs	std::vec![a_param, b_param, c_param], value	std::vec![b_param, a_param, c_param], value	1	-
 VA10-arity-4-value-arrow-drops-its-last-parameter	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param], value	std::vec![a_param, b_param, c_param], value	1	-
 VA11-arity-5-value-arrow-swaps-its-last-two-parameters	src/rust/block.rs	std::vec![a_param, b_param, c_param, d_param, e_param],	std::vec![a_param, b_param, c_param, e_param, d_param],	2	-
+# --- Phase D step (b), the number operators: each operator changed to a neighbour, its left operand replaced by its right, and its right operand's reads dropped
+NOP01-minus-is-add	src/rust/minus_number.rs	crate::domain::ts_module::binary_op::BinaryOp::Subtract,	crate::domain::ts_module::binary_op::BinaryOp::Add,	1	-
+NOP02-minus-uses-other-twice	src/rust/minus_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP03-minus-reads-only-its-left	src/rust/minus_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+NOP04-times-is-divide	src/rust/times_number.rs	crate::domain::ts_module::binary_op::BinaryOp::Multiply,	crate::domain::ts_module::binary_op::BinaryOp::Divide,	1	-
+NOP05-times-uses-other-twice	src/rust/times_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP06-times-reads-only-its-left	src/rust/times_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+NOP07-divided-by-is-multiply	src/rust/divided_by_number.rs	crate::domain::ts_module::binary_op::BinaryOp::Divide,	crate::domain::ts_module::binary_op::BinaryOp::Multiply,	1	-
+NOP08-divided-by-uses-other-twice	src/rust/divided_by_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP09-divided-by-reads-only-its-left	src/rust/divided_by_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+NOP10-remainder-is-divide	src/rust/remainder_number.rs	crate::domain::ts_module::binary_op::BinaryOp::Remainder,	crate::domain::ts_module::binary_op::BinaryOp::Divide,	1	-
+NOP11-remainder-uses-other-twice	src/rust/remainder_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP12-remainder-reads-only-its-left	src/rust/remainder_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+NOP13-at-least-is-greaterthan	src/rust/at_least_number.rs	crate::domain::ts_module::binary_op::BinaryOp::GreaterThanOrEqual,	crate::domain::ts_module::binary_op::BinaryOp::GreaterThan,	1	-
+NOP14-at-least-uses-other-twice	src/rust/at_least_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP15-at-least-reads-only-its-left	src/rust/at_least_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
+NOP16-at-most-is-lessthan	src/rust/at_most_number.rs	crate::domain::ts_module::binary_op::BinaryOp::LessThanOrEqual,	crate::domain::ts_module::binary_op::BinaryOp::LessThan,	1	-
+NOP17-at-most-uses-other-twice	src/rust/at_most_number.rs	        self.expr().clone(),	        other.expr().clone(),	1	-
+NOP18-at-most-reads-only-its-left	src/rust/at_most_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-

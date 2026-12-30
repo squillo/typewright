@@ -57,6 +57,7 @@
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `typed_own_arguments`, appended last.
 //! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `typed_fallback`, appended last, with `dom-core`.
 //! - 2026-12-30T02:15:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "0 and 3-5 (Recommended)"): `typed_value_arrows`, appended last.
+//! - 2026-12-30T04:15:00Z @AI(typewright-v1 0.2.0 Phase D step (b), number operators): `typed_number_operators`, appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -221,3 +222,6 @@ mod typed_fallback;
 
 // Four value arrows of no parameters and of three to five, each called, pinned and written to the corpus.
 mod typed_value_arrows;
+
+// The number operators, each in one calculation, pinned and written to the corpus.
+mod typed_number_operators;
