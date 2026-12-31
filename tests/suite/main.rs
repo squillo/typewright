@@ -58,6 +58,8 @@
 //! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `typed_fallback`, appended last, with `dom-core`.
 //! - 2026-12-30T02:15:50Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "0 and 3-5 (Recommended)"): `typed_value_arrows`, appended last.
 //! - 2026-12-30T04:15:00Z @AI(typewright-v1 0.2.0 Phase D step (b), number operators): `typed_number_operators`, appended last.
+//! - 2026-12-30T16:56:10Z @AI(typewright-v1 0.2.0 Phase D step (b), value guards, on the owner's ruling "Value guards (Recommended)"): `typed_find_first`, appended last with `dom-core`.
+//! - 2026-12-30T19:32:29Z @AI(typewright-v1 0.2.0 Phase D step (b), TsRecord NonNull for the web i18n store, on the owner's ruling "Make it NonNull (Recommended)"): `typed_nested_record`, appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -225,3 +227,10 @@ mod typed_value_arrows;
 
 // The number operators, each in one calculation, pinned and written to the corpus.
 mod typed_number_operators;
+
+// Find-first as a bounded recursion through value guards, pinned and written to the corpus.
+#[cfg(feature = "dom-core")]
+mod typed_find_first;
+
+// A record of records read by two keys, each read guarded, pinned and written to the corpus.
+mod typed_nested_record;

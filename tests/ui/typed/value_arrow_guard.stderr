@@ -2,4 +2,14 @@ error[E0599]: no method named `guard_defined` found for mutable reference `&mut 
  --> tests/ui/typed/value_arrow_guard.rs:9:24
   |
 9 |     let number = inner.guard_defined(n)?;
-  |                        ^^^^^^^^^^^^^ method not found in `&mut typewright::rust::block::Block<'_, '_, TsNumber, InPage>`
+  |                        ^^^^^^^^^^^^^
+  |
+help: there is a method `guard_defined_or` with a similar name, but with different arguments
+ --> src/rust/guard_defined_or.rs
+  |
+  | /   pub fn guard_defined_or<P: crate::rust::non_null::NonNull>(
+  | |     &mut self,
+  | |     subject: &crate::rust::var::Var<'s, crate::rust::or_undefined::OrUndefined<P>>,
+  | |     fallback: &dyn crate::rust::given::Given<'s, R>,
+  | |   ) -> std::result::Result<crate::rust::var::Var<'s, P>, crate::error::build_error::BuildError> {
+  | |_______________________________________________________________________________________________^

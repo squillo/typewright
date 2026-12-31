@@ -24,6 +24,7 @@
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): the ES markers' test names `IArguments` among the markers, and its pinned facts gain `IArguments`'s spelling, ancestors and reach, each agreeing.
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): the ES check reads `es_sources` (the hand sources and the core's names, appended last), and `the_hand_es_markers_agree_with_the_es_lib` pins the facts of `TsMap` and `TsSet`, checked where they live. `breaking_a_hand_es_marker_fails_the_es_check` breaks each.
 //! - 2026-12-30T07:01:04Z @AI(typewright-v1 0.2.0 Phase D step (b), Map.delete, on the owner's ruling "Check in place (Recommended)"): the pinned ES facts gain `TsMap::delete`'s five.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `the_hand_es_markers_agree_with_the_es_lib` names `WeakSet`'s 23 facts and its reach's entry; a break of its bound, appended to `breaking_a_hand_es_marker_fails_the_es_check`.
 
 extern crate oxc as _;
 extern crate serde as _;
@@ -724,11 +725,11 @@ fn check_es(
 
 #[test]
 fn the_hand_es_markers_agree_with_the_es_lib() {
-  // Test: over the hand ES markers under src/rust/es/ (today `Error`, `IArguments`, `Block::new_error` and
-  // `Block::new_promise`) and the language markers `TsMap` and `TsSet`, checked where they live, the ES agreement check
-  // compares exactly the pinned facts, and every one agrees or is accepted by the ES ledger (`Block::new_promise
-  // parameter 1`, its narrowed executor; `spelling of TsMap`, instantiated; the reach of `TsMap` and of `TsSet`, their
-  // argument's).
+  // Test: over the hand ES markers under src/rust/es/ (today `Error`, `IArguments`, `WeakSet`, `Block::new_error`
+  // and `Block::new_promise`) and the language markers `TsMap` and `TsSet`, checked where they live, the ES agreement
+  // check compares exactly the pinned facts, and every one agrees or is accepted by the ES ledger (`Block::new_promise
+  // parameter 1`, its narrowed executor; `spelling of TsMap`, instantiated; the reach of `TsMap`, of `TsSet` and of
+  // `WeakSet`, their argument's).
   // Justification: the owner's ruling "Hand-typed, lib-checked (Recommended)" makes each hand ES built-in proved
   // against the vendored ES2022 lib; a fact that appears, disappears or disagrees must show here.
   let agreement = check_es(&es_lib(), &es_sources());
@@ -752,20 +753,38 @@ fn the_hand_es_markers_agree_with_the_es_lib() {
     std::vec![
       "spelling of Error",
       "spelling of IArguments",
+      "spelling of WeakSet",
       "spelling of TsMap",
       "spelling of TsSet",
       "ancestors of Error",
       "ancestors of IArguments",
+      "ancestors of WeakSet",
       "ancestors of TsMap",
       "ancestors of TsSet",
       "reach of Error",
       "reach of IArguments",
+      "reach of WeakSet",
       "reach of TsMap",
       "reach of TsSet",
       "Error::message name",
       "Error::message owner",
       "Error::message access",
       "Error::message return",
+      "WeakSet::add name",
+      "WeakSet::add owner",
+      "WeakSet::add access",
+      "WeakSet::add parameter 1",
+      "WeakSet::add return",
+      "WeakSet::has name",
+      "WeakSet::has owner",
+      "WeakSet::has access",
+      "WeakSet::has parameter 1",
+      "WeakSet::has return",
+      "WeakSet::delete name",
+      "WeakSet::delete owner",
+      "WeakSet::delete access",
+      "WeakSet::delete parameter 1",
+      "WeakSet::delete return",
       "TsMap::has name",
       "TsMap::has owner",
       "TsMap::has access",
@@ -820,8 +839,9 @@ fn breaking_a_hand_es_marker_fails_the_es_check() {
   // a disagreement naming the fact it broke: `Error` spelt `Errors`, `message` reading `messages`, and `new_error`
   // taking a number, which matches no construct signature of `ErrorConstructor`; `TsMap` spelt with a number key,
   // `TsMap::set` returning a map of numbers where `this` is the map of its own `T`, `TsSet` spelt `WeakMap` through the
-  // core's names, `TsSet::add` calling `delete`, and `TsSet` reached only in the DOM, where its ledger entry names its
-  // argument's reach.
+  // core's names, `TsSet::add` calling `delete`, `TsSet` reached only in the DOM, where its ledger entry names its
+  // argument's reach, and `WeakSet` taking a `T` bounded by `NonNull`, which stands for no lib type, where the lib's
+  // `T` extends `WeakKey`.
   // Justification: the check is only worth its pass if a hand ES marker that drifts from the lib fails it.
   let es = es_lib();
   let sources = es_sources();
@@ -884,6 +904,12 @@ fn breaking_a_hand_es_marker_fails_the_es_check() {
     "type Reach = <T as crate::rust::ambient::Ambient>::Reach;",
     "type Reach = crate::rust::dom_only::DomOnly;",
     "reach of TsSet",
+  );
+  fails_on(
+    "src/rust/es/weak_set.rs",
+    "impl<T: crate::rust::weak_key::WeakKey> crate::rust::ty::Ty for WeakSet<T> {",
+    "impl<T: crate::rust::non_null::NonNull> crate::rust::ty::Ty for WeakSet<T> {",
+    "spelling of WeakSet",
   );
 }
 

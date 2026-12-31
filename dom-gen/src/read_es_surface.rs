@@ -18,6 +18,7 @@
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): a constructor records its type parameters' names.
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): each file's type aliases are read first, and each constructor's parameter and result types are expanded through them (`expand_hand_alias`); a test appended last.
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a generic marker's spelling is read into `generic_spellings` (`generic` and `generic_argument`, appended last), with a test.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): a generic spelling records the constraints its type parameters meet by their bounds (`met`, appended last); a test, appended last.
 
 fn argument<'e>(expr: &'e syn::Expr, function: &str) -> std::option::Option<&'e syn::Expr> {
   match expr {
@@ -331,7 +332,36 @@ fn generic(
     class,
     arguments,
     parameters,
+    meets: met(block),
   })
+}
+
+/// The lib constraints each type parameter of `block` meets by its bounds, by `ES_BOUND_TRAITS` (`impl<T: WeakKey>`
+/// gives `T` the constraint `WeakKey`); a parameter bounded by no trait of the table has no entry.
+fn met(
+  block: &syn::ItemImpl,
+) -> std::collections::BTreeMap<std::string::String, std::vec::Vec<std::string::String>> {
+  block
+    .generics
+    .type_params()
+    .filter_map(|parameter| {
+      let met: std::vec::Vec<std::string::String> = parameter
+        .bounds
+        .iter()
+        .filter_map(|bound| match bound {
+          syn::TypeParamBound::Trait(bound) => bound.path.segments.last(),
+          _ => std::option::Option::None,
+        })
+        .filter_map(|segment| {
+          crate::es_bound_traits::ES_BOUND_TRAITS
+            .iter()
+            .find(|(rust, _)| segment.ident == rust)
+            .map(|(_, lib)| std::string::String::from(*lib))
+        })
+        .collect();
+      (!met.is_empty()).then(|| (parameter.ident.to_string(), met))
+    })
+    .collect()
 }
 
 #[cfg(test)]
@@ -575,6 +605,7 @@ mod tests {
             })
             .collect(),
           parameters: std::vec![std::string::String::from("T")],
+          meets: std::collections::BTreeMap::new(),
         },
       ))
     };
@@ -617,6 +648,53 @@ mod tests {
         std::result::Result::Ok(std::collections::BTreeMap::new()),
         "{source}"
       );
+    }
+  }
+  #[test]
+  fn a_generic_spellings_type_parameters_meet_the_constraints_their_bounds_stand_for() {
+    // Test: `WeakSet<T>` whose `T` is bounded by `crate::rust::weak_key::WeakKey`, alone or after `Ty`, reads `T` as
+    // meeting the lib's `WeakKey`; bounded by `Ty` alone, by `WeakKeys`, or by a lifetime, `T` meets nothing and has no
+    // entry.
+    // Justification: a parameter's met constraints are what lets a generic spelling stand where the lib's type
+    // parameter is constrained; a bound read as meeting a constraint it does not stand for would pass a weak set of
+    // strings.
+    let names = std::collections::BTreeMap::from([(
+      std::string::String::from("WeakSet"),
+      std::string::String::from("WeakSet"),
+    )]);
+    let met = |bounds: &str| {
+      let source = std::format!(
+        "impl<T: {bounds}> crate::rust::ty::Ty for WeakSet<T> {{ fn spelling() -> R {{ <T as Ty>::spelling()?.try_map(|value| {{ let name = JsIdent::new(\"WeakSet\")?; let name = TypeName::new(name)?; std::result::Result::Ok(TsType::Generic(GenericType::new(name, std::vec![value])?)) }}) }} }}"
+      );
+      super::read_es_surface(
+        &[(std::string::String::from("src/rust/es/weak_set.rs"), source)],
+        &names,
+      )
+      .map(|surface| {
+        surface
+          .generic_spellings
+          .get("WeakSet")
+          .map(|generic| generic.meets.clone())
+      })
+      .map_err(|error| error.to_string())
+    };
+    let meets = |constraints: &[&str]| {
+      std::result::Result::Ok(std::option::Option::Some(
+        constraints
+          .iter()
+          .map(|constraint| {
+            (
+              std::string::String::from("T"),
+              std::vec![std::string::String::from(*constraint)],
+            )
+          })
+          .collect::<std::collections::BTreeMap<_, _>>(),
+      ))
+    };
+    std::assert_eq!(met("crate::rust::weak_key::WeakKey"), meets(&["WeakKey"]));
+    std::assert_eq!(met("Ty + WeakKey"), meets(&["WeakKey"]));
+    for bounds in ["Ty", "WeakKeys", "'static"] {
+      std::assert_eq!(met(bounds), meets(&[]), "{bounds}");
     }
   }
 }

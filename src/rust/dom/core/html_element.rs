@@ -10,6 +10,7 @@
 //! - 2026-11-22T01:55:38Z @AI(typewright-v1 TW-7 (c)-4, the hand markers' generated ancestors): the `Extends` impls to its lib ancestors with generated markers, generated.
 //! - 2026-11-25T03:53:57Z @AI(typewright-v1 TW-7 (c) optional and rest arguments, on the owner's rulings "Given or None", "Stop at first unmapped" and "Exact rest slice"): its members take optional and rest arguments, generated.
 //! - 2026-11-25T20:09:15Z @AI(typewright-v1 TW-7 (c) EventIn/listen, on the owner's rulings "Two new traits", "Block::listen + ListenTarget", "capture: bool now", "Checked ledger" and "Skip them"): its `ListenTarget` impl, naming the event map its `addEventListener` is keyed by, generated.
+//! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): `set_hidden`, its `hidden` written as lib's `boolean` arm only, generated.
 
 impl
   crate::rust::extends::Extends<
@@ -161,6 +162,16 @@ pub trait HtmlElementMembers<'s>: crate::rust::member_seal::MemberSeal {
   >;
   /// `self.draggable = value;` (lib.dom.d.ts line 17765).
   fn set_draggable<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError>;
+  /// `self.hidden = value;` (lib.dom.d.ts line 17771).
+  fn set_hidden<
     R: crate::rust::ty::Ty,
     At: crate::rust::place::Place,
     V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
@@ -488,6 +499,17 @@ impl<'s, I: crate::rust::extends::Extends<crate::rust::html_element::HtmlElement
     value: &crate::rust::ex::Ex<'s, V>,
   ) -> std::result::Result<(), crate::error::build_error::BuildError> {
     block.assign_member(self, "draggable", value)
+  }
+  fn set_hidden<
+    R: crate::rust::ty::Ty,
+    At: crate::rust::place::Place,
+    V: crate::rust::assignable::Assignable<crate::rust::ts_boolean::TsBoolean>,
+  >(
+    &self,
+    block: &mut crate::rust::block::Block<'s, '_, R, At>,
+    value: &crate::rust::ex::Ex<'s, V>,
+  ) -> std::result::Result<(), crate::error::build_error::BuildError> {
+    block.assign_member(self, "hidden", value)
   }
   fn inert(
     &self,

@@ -60,6 +60,7 @@
 //! - 2026-12-14T15:06:45Z @AI(typewright-v1 0.2.0 Phase C B, on the owner's rulings "Sealed macros (Recommended)" and "Exhaustive closure (Recommended)"): the keyed records are declared over `record_keys!` key sets (`Single`, `Pair`), appended last, with their values from an exhaustive closure, and `key` and `choose` take a key of the set and return no `Result`; the same keys and values, so no expected value and no printed byte changes.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
 //! - 2026-12-30T07:01:04Z @AI(typewright-v1 0.2.0 Phase D step (b), Map.delete, on the owner's ruling "Check in place (Recommended)"): `a_map_entry_deleted_by_a_run_time_key_is_emitted_for_the_oracle`, appended last: `TsMap::delete` in the corpus as `typed_map_delete`.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `a_weak_set_of_ports_is_emitted_for_the_oracle`, appended last: a `WeakSet` of `RuntimePort` in the corpus as `typed_weak_set`, the proof of its `WeakKey` impl.
 
 type Built = std::result::Result<
   typewright::rust::program::Program,
@@ -2188,5 +2189,34 @@ fn a_map_entry_deleted_by_a_run_time_key_is_emitted_for_the_oracle()
       .js()
       .contains("const removed = scores.delete(key);")
   );
+  std::result::Result::Ok(())
+}
+
+#[test]
+fn a_weak_set_of_ports_is_emitted_for_the_oracle()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: a script that declares a weak set of ports, opens a port, adds it, asks about it and deletes it is emitted
+  // to the corpus as `typed_weak_set`, and the pair on disk is the artifact's two projections.
+  // Justification: `RuntimePort` is a `WeakKey` by an impl written by hand, so this pair is its proof: the strict check
+  // compiles `WeakSet<chrome.runtime.Port>` against `@types/chrome` and the ES2022 lib's `WeakSet<T extends WeakKey>`,
+  // and the oracle reads the three calls with a parser that is not ours.
+  let program = script_of(|b| {
+    let ports = b.weak_set_of::<typewright::rust::runtime_port::RuntimePort>("ports")?;
+    let name = b.string("p");
+    let opened = b.runtime_connect(&name)?;
+    let port = b.constant("port", &opened)?;
+    b.run(&ports.add(&port)?)?;
+    let known = ports.has(&port)?;
+    b.constant("known", &known)?;
+    let removed = ports.delete(&port)?;
+    b.constant("removed", &removed)?;
+    std::result::Result::Ok(())
+  })?;
+  let artifact = typewright::domain::compile_native::compile_native(program.module());
+  let (typescript, javascript) =
+    crate::corpus_typed::emit_typed("typed_weak_set", program.module())?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::assert!(artifact.js().contains("const ports = new WeakSet();"));
   std::result::Result::Ok(())
 }

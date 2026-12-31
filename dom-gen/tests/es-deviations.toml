@@ -40,3 +40,10 @@ kind = "argument-reach"
 hand = "<T as Ambient>::Reach"
 lib = "Everywhere"
 reason = "Set is part of every place's lib, but a set of DOM elements can only exist where they do. TsSet's reach is its element's, which is never wider than everywhere, so a set is reached at most where the file's Set is."
+
+[[deviation]]
+fact = "reach of WeakSet"
+kind = "argument-reach"
+hand = "<T as Ambient>::Reach"
+lib = "Everywhere"
+reason = "WeakSet is part of every place's lib, but a weak set of extension ports can only exist where chrome.runtime is. WeakSet's reach is its element's, which is never wider than everywhere, so a weak set is reached at most where the file's WeakSet is."

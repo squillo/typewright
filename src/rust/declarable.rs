@@ -16,6 +16,7 @@
 //! Revision History
 //! - 2026-12-22T04:05:37Z @AI(typewright-v1 0.2.0 Phase C G, on the owner's ruling "Where T | null wanted (Recommended)"): NEW.
 //! - 2026-12-23T04:12:37Z @AI(typewright-v1 0.2.0 Phase C G merged onto C, on the owner's rulings "Spell all (Recommended)" and "Exact spellings (Recommended)"): `every_marker_but_a_bare_null_is_declarable` asserts the spelling C gives a walk (`never`) and a class constructor (`typeof Element`), which had none when the test was written.
+//! - 2026-12-30T19:32:29Z @AI(typewright-v1 0.2.0 Phase D step (b), TsRecord NonNull for the web i18n store, on the owner's ruling "Make it NonNull (Recommended)"): `TsRecord`'s own impl is removed: the blanket impl over `NonNull` gives it the same `Init`.
 
 /// A type a declaration can hold: every marker but `TsNull`.
 #[diagnostic::on_unimplemented(
@@ -76,11 +77,6 @@ impl Declarable for crate::rust::interval_id::IntervalId {
 
 #[diagnostic::do_not_recommend]
 impl Declarable for crate::rust::in_walk::InWalk {
-  type Init<'s> = crate::rust::ex::Ex<'s, Self>;
-}
-
-#[diagnostic::do_not_recommend]
-impl<T: crate::rust::ty::Ty> Declarable for crate::rust::ts_record::TsRecord<T> {
   type Init<'s> = crate::rust::ex::Ex<'s, Self>;
 }
 

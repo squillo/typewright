@@ -40,6 +40,8 @@
 //! - 2026-12-28T18:55:12Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's ruling "resolve + Error reject (Recommended)"): `expand_hand_alias`, appended last.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's rulings "Generated, with duration (Recommended)" and "Drop no-op keys, 438 (Recommended)"): `number_dictionary`, `narrowed_signature`, `narrowed_member`, `keyed_dictionary`, `no_op_keyframe_key` and `keyframe_animation_line`, appended last.
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): `es_language_markers`, `generic_owner` and `hand_generic_spelling`, appended last.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `es_bound_traits`, appended last.
+//! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): `narrowed_write` and `narrowed_write_line`, appended last.
 
 #![forbid(unsafe_code)]
 
@@ -440,3 +442,12 @@ pub mod generic_owner;
 
 /// What a generic marker's `spelling` gives.
 pub mod hand_generic_spelling;
+
+/// The sealed traits that stand for an ES lib type a generic interface is constrained by.
+pub mod es_bound_traits;
+
+/// The type a listed property's write takes in place of a union no rule maps.
+pub mod narrowed_write;
+
+/// The revision line of a generated file that offers a narrowed write.
+pub mod narrowed_write_line;

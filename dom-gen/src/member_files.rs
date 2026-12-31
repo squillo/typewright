@@ -98,6 +98,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): the tests' markers are spelled `Other`, as `Absent` is gone.
 //! - 2026-12-28T14:59:17Z @AI(typewright-v1 0.2.0 overlay constructors, on the owner's rulings "Generate single ctors (Recommended)" and "Parameterized only (Recommended)"): the constructors are rendered with whether the class declares exactly one construct signature; the overloaded-constructor test expects `Single`'s constructor.
+//! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): a hand marker's member file takes `narrowed_write_line` after its node-writer line.
 
 /// The member code for `dom`, given the file's `lines`, the `exclusions`, the hand `surface`, the marker `places`
 /// (lib name to path and area, none for a hand marker; a path ends in its marker's Rust name), the areas' direct
@@ -764,6 +765,7 @@ pub fn member_files(
           + crate::overload_line::overload_line(&all, false)
           + crate::content_model_line::content_model_line(&all)
           + crate::node_writer_line::node_writer_line(code.unwritten.contains(&marker.lib))
+          + crate::narrowed_write_line::narrowed_write_line(&all)
           + "\n"
           + &all,
       ));

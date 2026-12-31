@@ -7,7 +7,9 @@
 //! its ruling. A writable property gives a read and a write (`set_` and its name); a getter and setter pair gives the
 //! same. A method's optional and rest parameters are taken as `trailing_parameters` gives them, up to the first that
 //! does not map, so only its required parameters and its return must map. A listed parameter is narrowed first
-//! (`narrowed_signature`): `Animatable.animate`'s keyframes keep their `Keyframe[]` arm. A `[index: number]: T`
+//! (`narrowed_signature`): `Animatable.animate`'s keyframes keep their `Keyframe[]` arm. A listed write is narrowed too
+//! (`narrowed_write`): `HTMLElement.hidden` is written as a `boolean`, and its read, which is not narrowed, is not
+//! offered. A `[index: number]: T`
 //! signature whose `T` maps and is not nullable gives an index read, `index`, after the named members; a string
 //! index signature gives none. Two offered members whose Rust names fold together are refused, since one would
 //! hide the other.
@@ -26,6 +28,7 @@
 //! - 2026-11-29T20:11:12Z @AI(typewright-v1 TW-7 overloads, on the owner's ruling "Supplied JS arguments (Recommended)"): dispatch merged methods before singleton deprecation.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-28T17:35:44Z @AI(typewright-v1 0.2.0 overlay animate, on the owner's ruling "Generated, with duration (Recommended)"): a method's listed parameters are narrowed before they are mapped (`narrowed_signature`).
+//! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): a listed write is narrowed first (`narrowed_write`): `HTMLElement.hidden` is written as a `boolean`. A test, appended last.
 
 /// The members of the interface `owner` of `dom` to generate, in the file's order, given the file's `lines`, the
 /// `exclusions`, the marker `places` (as `map_type` takes them) and the tag maps' `lookup` order.
@@ -145,7 +148,10 @@ pub fn owner_members(
       });
     }
     if !excluded(&exclusions.write, name)
-      && let std::option::Option::Some(ty) = write.and_then(map)
+      && let std::option::Option::Some(ty) = write
+        .map(|ty| crate::narrowed_write::narrowed_write(owner, name, ty))
+        .as_ref()
+        .and_then(map)
     {
       generated.push(crate::generated_member::GeneratedMember::Write {
         rust: std::format!("set_{}", rust.trim_end_matches('_')),
@@ -700,5 +706,52 @@ mod tests {
       .unwrap()
       .is_empty()
     );
+  }
+  #[test]
+  fn hiddens_write_takes_its_boolean_arm_and_its_read_is_not_offered() {
+    // Test: `HTMLElement`'s `hidden: boolean | "until-found"` is offered as the write `set_hidden` only, beside the
+    // read and write of `inert: boolean`; the same `hidden` on another owner is offered as neither.
+    // Justification: a write narrowed to one arm takes only values lib accepts, so `set_hidden` is sound, while a read
+    // narrowed to `boolean` would promise less than the element may hold; on an owner nobody listed, the union maps
+    // to nothing.
+    let offered = |owner: &str| {
+      let dom = match crate::parse_declarations::parse_declarations(&std::format!(
+        "interface {owner} {{ hidden: boolean | \"until-found\"; inert: boolean; }}\n"
+      )) {
+        std::result::Result::Ok(dom) => dom,
+        std::result::Result::Err(error) => std::panic!("{error}"),
+      };
+      let table = match crate::read_exclusions::read_exclusions("deprecated = \"old\"\n", &dom) {
+        std::result::Result::Ok(table) => table,
+        std::result::Result::Err(error) => std::panic!("{error}"),
+      };
+      super::owner_members(
+        &dom,
+        &[],
+        &table,
+        &std::collections::BTreeMap::new(),
+        owner,
+        &[],
+      )
+      .map(|members| {
+        members
+          .iter()
+          .map(|member| std::string::String::from(member.rust()))
+          .collect::<std::vec::Vec<_>>()
+      })
+    };
+    let names = |names: &[&str]| {
+      std::result::Result::Ok(
+        names
+          .iter()
+          .map(|name| std::string::String::from(*name))
+          .collect::<std::vec::Vec<_>>(),
+      )
+    };
+    std::assert_eq!(
+      offered("HTMLElement"),
+      names(&["set_hidden", "inert", "set_inert"])
+    );
+    std::assert_eq!(offered("SVGElement"), names(&["inert", "set_inert"]));
   }
 }

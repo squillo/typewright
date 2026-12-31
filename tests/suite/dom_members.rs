@@ -63,6 +63,7 @@
 //! - 2026-12-05T02:28:42Z @AI(typewright-v1 14-stc-consumer, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"; and "Typed content model (Recommended)"): the content-model door `insert_before`'s program (`tests/fixtures/insert_before.rs`), pinned byte for byte and written to the oracle's corpus as `typed_insert_before`; the fixture module and the test, appended LAST.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): `hidden_is_written_as_a_boolean`, appended last: the narrowed write of `hidden`, in the corpus as `typed_hidden`.
 
 /// The member trait program's TypeScript projection, byte for byte.
 const MEMBERS_TS: &str = r#"(function () {
@@ -2793,4 +2794,49 @@ fn the_insertion_door_appends_on_none_and_inserts_before_a_child_reference()
   std::assert_eq!(artifact.js(), expected);
   crate::corpus_typed::emit_typed("typed_insert_before", module.module())?;
   Ok(())
+}
+
+#[test]
+fn hidden_is_written_as_a_boolean()
+-> std::result::Result<(), std::boxed::Box<dyn std::error::Error>> {
+  // Test: on a click target narrowed to the generated `HtmlDivElement`, `HtmlElementMembers::set_hidden` writes
+  // `hidden` with a boolean (`target.hidden = true;`), and the program is emitted to the corpus as `typed_hidden`.
+  // Justification: lib types `hidden` as `boolean | "until-found"`, a union no rule maps, so its write takes the
+  // `boolean` arm only (the owner's ruling "Generated, with duration (Recommended)"); the strict check proves the
+  // narrowed write is one lib accepts, and the pinned text proves it writes the member it names.
+  let module = typewright::rust::script::Script::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    |b| {
+      let document = b.document();
+      b.add_event_listener(
+        &document,
+        typewright::rust::click::Click,
+        "event",
+        true,
+        |h, event| {
+          let raw = event.target()?;
+          let target = h.constant("target", &raw)?;
+          let div = h
+            .guard_instance_of::<_, typewright::rust::dom::html::html_div_element::HtmlDivElement>(
+              &target,
+            )?;
+          let hide = h.boolean(true);
+          typewright::rust::dom::core::html_element::HtmlElementMembers::set_hidden(
+            &*div, h, &hide,
+          )?;
+          std::result::Result::Ok(())
+        },
+      )
+    },
+  )?;
+  let artifact = typewright::domain::compile_native::compile_native(module.module());
+  std::assert_eq!(
+    artifact.ts(),
+    "(function () {\n  document.addEventListener('click', (event: MouseEvent): void => {\n    const target = event.target;\n    if (!(target instanceof HTMLDivElement)) {\n      return;\n    }\n    target.hidden = true;\n  }, true);\n})();\n"
+  );
+  let (typescript, javascript) = crate::corpus_typed::emit_typed("typed_hidden", module.module())?;
+  std::assert_eq!(std::fs::read_to_string(typescript)?, artifact.ts());
+  std::assert_eq!(std::fs::read_to_string(javascript)?, artifact.js());
+  std::result::Result::Ok(())
 }

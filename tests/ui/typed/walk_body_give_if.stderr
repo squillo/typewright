@@ -1,0 +1,14 @@
+error[E0599]: the method `give_if` exists for mutable reference `&mut WalkBody<'_, '_, '_, InPage>`, but its trait bounds were not satisfied
+  --> tests/ui/typed/walk_body_give_if.rs:18:15
+   |
+18 |             w.give_if(&w.boolean(true), name)?;
+   |               ^^^^^^^ method cannot be called on `&mut WalkBody<'_, '_, '_, InPage>` due to unsatisfied trait bounds
+   |
+  ::: src/rust/in_walk.rs
+   |
+   | pub enum InWalk {}
+   | --------------- doesn't satisfy `InWalk: ValueTy` or `InWalk: typewright::rust::non_null::NonNull`
+   |
+   = note: the following trait bounds were not satisfied:
+           `InWalk: typewright::rust::non_null::NonNull`
+           which is required by `InWalk: ValueTy`

@@ -1916,3 +1916,20 @@ NOP17-at-most-uses-other-twice	src/rust/at_most_number.rs	        self.expr().cl
 NOP18-at-most-reads-only-its-left	src/rust/at_most_number.rs	[self.refs(), other.refs()].concat(),	self.refs().to_vec(),	1	-
 MDL01-delete-asks-has	src/rust/ts_map.rs	    self.call_method("delete", std::vec![key.expr().clone()], key.refs())	    self.call_method("has", std::vec![key.expr().clone()], key.refs())	1	-
 MDL02-delete-keeps-no-reads	src/rust/ts_map.rs	    self.call_method("delete", std::vec![key.expr().clone()], key.refs())	    self.call_method("delete", std::vec![key.expr().clone()], &[])	1	-
+# --- 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)": a weak set is spelled `WeakSet<T>`, declared by `weak_set_of` over the held global `WeakSet`, and its `add`, `has` and `delete` each call their own name and read the set and the value.
+WKS01-weak-set-spelled-set	src/rust/es/weak_set.rs	JsIdent::new("WeakSet")?;	JsIdent::new("Set")?;	1	-
+WKS02-weak-set-add-asks-has	src/rust/es/weak_set.rs	    self.call_method("add", std::vec![value.expr().clone()], value.refs())	    self.call_method("has", std::vec![value.expr().clone()], value.refs())	1	-
+WKS03-weak-set-add-keeps-no-reads	src/rust/es/weak_set.rs	    self.call_method("add", std::vec![value.expr().clone()], value.refs())	    self.call_method("add", std::vec![value.expr().clone()], &[])	1	-
+WKS04-weak-set-has-deletes	src/rust/es/weak_set.rs	    self.call_method("has", std::vec![value.expr().clone()], value.refs())	    self.call_method("delete", std::vec![value.expr().clone()], value.refs())	1	-
+WKS05-weak-set-has-keeps-no-reads	src/rust/es/weak_set.rs	    self.call_method("has", std::vec![value.expr().clone()], value.refs())	    self.call_method("has", std::vec![value.expr().clone()], &[])	1	-
+WKS06-weak-set-delete-asks-has	src/rust/es/weak_set.rs	    self.call_method("delete", std::vec![value.expr().clone()], value.refs())	    self.call_method("has", std::vec![value.expr().clone()], value.refs())	1	-
+WKS07-weak-set-delete-keeps-no-reads	src/rust/es/weak_set.rs	    self.call_method("delete", std::vec![value.expr().clone()], value.refs())	    self.call_method("delete", std::vec![value.expr().clone()], &[])	1	-
+WKS08-weak-set-of-holds-set	src/rust/es/weak_set_of.rs	self.scope.ambient("WeakSet")?;	self.scope.ambient("Set")?;	1	-
+VGD01-give-if-gives-nothing	src/rust/give_if.rs	std::option::Option::Some(value.expr().clone())	std::option::Option::None	1	-
+VGD02-give-if-tests-its-value	src/rust/give_if.rs	test: test.expr().clone(),	test: value.expr().clone(),	1	-
+VGD03-give-if-value-read-unchecked	src/rust/give_if.rs	&[test.refs(), value.refs()].concat(),	test.refs(),	1	-
+VGD04-give-if-test-read-unchecked	src/rust/give_if.rs	&[test.refs(), value.refs()].concat(),	value.refs(),	1	-
+VGD05-guard-or-never-gives	src/rust/guard_not_null_or.rs	self.give_if(&subject.is_null(), fallback)?;	let _ = fallback;	1	-
+VGD06-guard-or-gives-when-present	src/rust/guard_not_null_or.rs	self.give_if(&subject.is_null(), fallback)?;	self.give_if(&subject.is_null().not(), fallback)?;	1	-
+GDO01-guard-defined-or-never-gives	src/rust/guard_defined_or.rs	self.give_if(&subject.is_undefined(), fallback)?;	let _ = fallback;	1	-
+GDO02-guard-defined-or-gives-when-defined	src/rust/guard_defined_or.rs	self.give_if(&subject.is_undefined(), fallback)?;	self.give_if(&subject.is_undefined().not(), fallback)?;	1	-

@@ -2,15 +2,16 @@
 //!
 //! `TsString`, `TsNumber`, `TsBoolean`, `TsVoid` and `Unknown` are the keywords; `Nullable<T>` is `T | null`,
 //! `OrUndefined<T>` is `T | undefined`, `Promise<T>` is `Promise<T>`, `TsArray<T>` is `T[]`, `TsMap<T>` is
-//! `Map<string, T>` and `TsSet<T>` is `Set<T>`; `FnN<A, .., R>` is the function `(a: A, ..) => R` of its N parameters,
-//! named `a`, `b` and on in order; a marker is a reference to the lib type its name folds from. Anything else stands for
-//! nothing the check can compare.
+//! `Map<string, T>`, `TsSet<T>` is `Set<T>` and `WeakSet<T>` is `WeakSet<T>`; `FnN<A, .., R>` is the function
+//! `(a: A, ..) => R` of its N parameters, named `a`, `b` and on in order; a marker is a reference to the lib type its
+//! name folds from. Anything else stands for nothing the check can compare.
 //!
 //! Revision History
 //! - 2026-11-20T19:13:55Z @AI(typewright-v1 TW-7 step (a), on the owner's rulings "New dom-gen/ root", "Whole file, by area" and "Agreement check"): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-28T15:58:54Z @AI(typewright-v1 0.2.0 overlay promise, on the owner's rulings "resolve + Error reject (Recommended)" and "Keep what lowers (Recommended)"): `FnN<A, .., R>` stands for the function of its N parameters; a test appended last.
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): `TsMap<T>` is `Map<string, T>` and `TsSet<T>` is `Set<T>`, with a test.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `WeakSet<T>` stands for `WeakSet<T>`; a test, appended last.
 
 /// The lib type `hand` stands for, or nothing.
 pub fn hand_lib_type(
@@ -50,6 +51,10 @@ pub fn hand_lib_type(
     }),
     ("TsSet", [value]) => std::option::Option::Some(crate::lib_type::LibType::Reference {
       name: std::string::String::from("Set"),
+      arguments: std::vec![hand_lib_type(value, lib_names)?],
+    }),
+    ("WeakSet", [value]) => std::option::Option::Some(crate::lib_type::LibType::Reference {
+      name: std::string::String::from("WeakSet"),
       arguments: std::vec![hand_lib_type(value, lib_names)?],
     }),
     (name, [parameters @ .., returns])
@@ -262,6 +267,38 @@ mod tests {
           "{name}{arguments:?}"
         );
       }
+    }
+  }
+  #[test]
+  fn a_weak_set_stands_for_its_class_of_its_argument() {
+    // Test: `WeakSet<HtmlElement>` stands for `WeakSet<HTMLElement>`; a weak set of something unknown, or given two
+    // arguments or none, stands for nothing.
+    // Justification: a weak set's members are checked on this type; another class or argument would agree an `add`
+    // that marks another kind of value.
+    let lib_names: std::collections::BTreeMap<std::string::String, std::string::String> =
+      std::iter::once((
+        std::string::String::from("HtmlElement"),
+        std::string::String::from("HTMLElement"),
+      ))
+      .collect();
+    let named = |name: &str| hand(name, std::vec::Vec::new());
+    let text = |hand: &crate::hand_type::HandType| {
+      super::hand_lib_type(hand, &lib_names).map(|ty| crate::render_type::render_type(&ty))
+    };
+    std::assert_eq!(
+      text(&hand("WeakSet", std::vec![named("HtmlElement")])).as_deref(),
+      std::option::Option::Some("WeakSet<HTMLElement>")
+    );
+    for arguments in [
+      std::vec![named("Unknowable")],
+      std::vec![named("HtmlElement"), named("HtmlElement")],
+      std::vec::Vec::new(),
+    ] {
+      std::assert_eq!(
+        text(&hand("WeakSet", arguments.clone())),
+        std::option::Option::None,
+        "{arguments:?}"
+      );
     }
   }
 }

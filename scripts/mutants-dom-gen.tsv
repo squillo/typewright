@@ -1497,12 +1497,12 @@ DGE111-a-generic-spelling-is-read-as-named	dom-gen/src/check_es_markers.rs	retur
 DGE112-a-generic-marker-parameter-stands-for-nothing	dom-gen/src/check_es_markers.rs	names.insert(parameter.clone(), parameter.clone());	names.remove(parameter);	1	-
 DGE113-the-member-check-reads-a-bare-marker	dom-gen/src/check_es_markers.rs	arguments: generic.parameters.iter().map(named).collect(),	arguments: std::vec::Vec::new(),	1	-
 DGE114-the-lib-is-spelled-over-other-parameters	dom-gen/src/check_es_markers.rs	name: parameter.name.clone(),	name: std::format!("{}_", parameter.name),	1	-
-DGE115-an-unbound-spelling-agrees	dom-gen/src/check_es_markers.rs	agrees: bound && hand == lib,	agrees: hand == lib,	1	-
+DGE115-an-unbound-spelling-agrees	dom-gen/src/check_es_markers.rs	agrees: bound && hand == lib && met,	agrees: hand == lib && met,	1	-
 DGE116-an-unbound-spelling-is-sound	dom-gen/src/check_es_markers.rs	sound: if bound && fits {	sound: if fits {	1	-
 DGE117-a-spelling-of-another-class-is-sound	dom-gen/src/check_es_markers.rs	let fits = generic.class == marker.lib	let fits = true	1	-
 DGE118-a-spelling-of-another-arity-is-sound	dom-gen/src/check_es_markers.rs	&& generic.arguments.len() == parameters.len()	&& true	1	-
-DGE119-a-marker-parameter-meets-every-constraint	dom-gen/src/check_es_markers.rs	!generic.parameters.contains(&argument.name)	true	1	-
-DGE120-every-argument-meets-its-constraint	dom-gen/src/check_es_markers.rs	&& crate::is_subtype::is_subtype(declarations, ty, constraint)	&& true	1	-
+DGE119-a-marker-parameter-meets-every-constraint	dom-gen/src/check_es_markers.rs	generic.meets.get(&argument.name).is_some_and(|met| {	true || generic.meets.get(&argument.name).is_some_and(|met| {	1	-
+DGE120-every-argument-meets-its-constraint	dom-gen/src/check_es_markers.rs	crate::is_subtype::is_subtype(declarations, ty, constraint)	true	1	-
 DGE121-an-unconstrained-parameter-takes-nothing	dom-gen/src/check_es_markers.rs	std::option::Option::None => true,	std::option::Option::None => false,	1	-
 DGE122-an-unmapped-generic-spelling-is-renamed	dom-gen/src/check_es_markers.rs	std::string::String::from("another TsType")	std::string::String::from("another type")	2	-
 DGE123-an-instantiated-spelling-proves-nothing	dom-gen/src/check_es_markers.rs	std::vec![crate::deviation_kind::DeviationKind::Instantiated]	std::vec::Vec::new()	1	-
@@ -1541,3 +1541,26 @@ DGE155-every-other-source-is-a-language-marker	dom-gen/src/check_es_agreement.rs
 DGE156-a-language-marker-keeps-its-core-names	dom-gen/src/check_es_agreement.rs	std::option::Option::Some((path.clone(), with_core_names(text, &names)))	std::option::Option::Some((path.clone(), text.clone()))	1	-
 DGE157-the-set-file-is-another	dom-gen/src/es_language_markers.rs	("TsSet", "Set", "src/rust/ts_set.rs"),	("TsSet", "Set", "src/rust/ts_sets.rs"),	1	-
 DGE158-the-map-is-another-built-in	dom-gen/src/es_language_markers.rs	("TsMap", "Map", "src/rust/ts_map.rs"),	("TsMap", "WeakMap", "src/rust/ts_map.rs"),	1	-
+# --- 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)": a type parameter of a generic marker meets a constraint only where its bound is the trait `ES_BOUND_TRAITS` pairs with it, a spelling agrees only where every constraint is met, the reader records each parameter's met constraints, and `WeakSet<T>` stands for `WeakSet<T>`.
+DGE159-a-bound-meets-any-constraint	dom-gen/src/check_es_markers.rs	              == crate::lib_type::LibType::Reference {	              != crate::lib_type::LibType::Reference {	1	-
+DGE160-one-parameter-meets-only-by-every-bound	dom-gen/src/check_es_markers.rs	met.iter().any(|lib| {	met.iter().all(|lib| {	1	-
+DGE161-a-parameter-is-held-to-subtyping	dom-gen/src/check_es_markers.rs	std::option::Option::Some(constraint) if generic.parameters.contains(&argument.name) => {	std::option::Option::Some(constraint) if false => {	1	-
+DGE162-every-argument-is-held-to-a-bound	dom-gen/src/check_es_markers.rs	if generic.parameters.contains(&argument.name) => {	if !generic.parameters.is_empty() => {	1	-
+DGE163-agreement-ignores-constraints	dom-gen/src/check_es_markers.rs	agrees: bound && hand == lib && met,	agrees: bound && hand == lib,	1	-
+DGE164-fitting-ignores-constraints	dom-gen/src/check_es_markers.rs	== parameters.len() && met;	== parameters.len();	1	-
+DGE165-a-bound-stands-for-every-trait	dom-gen/src/read_es_surface.rs	.find(|(rust, _)| segment.ident == rust)	.find(|(rust, _)| segment.ident != rust)	1	-
+DGE166-an-unmet-parameter-has-an-entry	dom-gen/src/read_es_surface.rs	(!met.is_empty()).then(	true.then(	1	-
+DGE167-a-spelling-meets-nothing	dom-gen/src/read_es_surface.rs	    meets: met(block),	    meets: std::collections::BTreeMap::new(),	1	-
+DGE168-a-trait-bound-is-unread	dom-gen/src/read_es_surface.rs	syn::TypeParamBound::Trait(bound) => bound.path.segments.last(),	syn::TypeParamBound::Trait(_) => std::option::Option::<&syn::PathSegment>::None,	1	-
+DGE169-a-bound-is-read-by-its-first-segment	dom-gen/src/read_es_surface.rs	bound.path.segments.last()	bound.path.segments.first()	1	-
+DGE170-a-weak-set-is-a-set	dom-gen/src/hand_lib_type.rs	      name: std::string::String::from("WeakSet"),	      name: std::string::String::from("Set"),	1	-
+DGE171-weak-key-stands-for-another-type	dom-gen/src/es_bound_traits.rs	[("WeakKey", "WeakKey")]	[("WeakKey", "Other")]	1	-
+DGE172-no-trait-stands-for-weak-key	dom-gen/src/es_bound_traits.rs	[("WeakKey", "WeakKey")]	[("WeakKeys", "WeakKey")]	1	-
+# --- 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)": `HTMLElement.hidden`, `boolean | "until-found"`, is written as its `boolean` arm only (`narrowed_write`), its read not offered, and its member file takes the narrowed write's revision line.
+DGE173-hidden-is-written-unnarrowed	dom-gen/src/owner_members.rs	.map(|ty| crate::narrowed_write::narrowed_write(owner, name, ty))	.map(|ty| ty.clone())	1	-
+DGE174-hidden-is-narrowed-on-any-owner	dom-gen/src/narrowed_write.rs	if owner == "HTMLElement" && name == "hidden" && arms.contains(&boolean) =>	if name == "hidden" && arms.contains(&boolean) =>	1	-
+DGE175-any-member-of-html-element-is-narrowed	dom-gen/src/narrowed_write.rs	if owner == "HTMLElement" && name == "hidden" && arms.contains(&boolean) =>	if owner == "HTMLElement" && arms.contains(&boolean) =>	1	-
+DGE176-a-union-with-no-boolean-is-narrowed	dom-gen/src/narrowed_write.rs	if owner == "HTMLElement" && name == "hidden" && arms.contains(&boolean) =>	if owner == "HTMLElement" && name == "hidden" =>	1	-
+DGE177-the-narrowed-write-keeps-its-union	dom-gen/src/narrowed_write.rs	      boolean	      ty.clone()	1	-
+DGE178-every-file-earns-the-narrowed-write-line	dom-gen/src/narrowed_write_line.rs	if text.contains("fn set_hidden<") {	if !text.contains("fn set_hidden<") {	1	-
+DGE179-the-member-file-drops-the-narrowed-write-line	dom-gen/src/member_files.rs	+ crate::narrowed_write_line::narrowed_write_line(&all)	+ ""	1	-

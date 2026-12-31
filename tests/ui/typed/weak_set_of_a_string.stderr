@@ -1,0 +1,60 @@
+error[E0277]: `TsString` is not a `WeakKey`: a `WeakSet` holds only objects
+  --> tests/ui/typed/weak_set_of_a_string.rs:12:19
+   |
+12 |   b.weak_set_of::<typewright::rust::ts_string::TsString>("names")?;
+   |     -----------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not an object type
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `WeakKey` is not implemented for `TsString`
+   = note: TypeScript's `WeakSet<T extends WeakKey>` takes only objects, and `add` of a primitive throws a `TypeError`; a marker whose every value is an object is a `WeakKey` by an impl written by hand
+help: the trait `WeakKey` is implemented for `RuntimePort`
+  --> src/rust/runtime_port.rs
+   |
+   | impl crate::rust::weak_key::WeakKey for RuntimePort {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `es::weak_set_of::<impl typewright::rust::block::Block<'s, 'b, R, At>>::weak_set_of`
+  --> src/rust/es/weak_set_of.rs
+   |
+   |   pub fn weak_set_of<T: crate::rust::weak_key::WeakKey>(
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `es::weak_set_of::<impl Block<'s, 'b, R, At>>::weak_set_of`
+
+error[E0277]: `TsString` is not a `WeakKey`: a `WeakSet` holds only objects
+  --> tests/ui/typed/weak_set_of_a_string.rs:12:3
+   |
+12 |   b.weak_set_of::<typewright::rust::ts_string::TsString>("names")?;
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not an object type
+   |
+   = help: the trait `WeakKey` is not implemented for `TsString`
+   = note: TypeScript's `WeakSet<T extends WeakKey>` takes only objects, and `add` of a primitive throws a `TypeError`; a marker whose every value is an object is a `WeakKey` by an impl written by hand
+help: the trait `WeakKey` is implemented for `RuntimePort`
+  --> src/rust/runtime_port.rs
+   |
+   | impl crate::rust::weak_key::WeakKey for RuntimePort {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `WeakSet<TsString>` to implement `Ty`
+note: required by a bound in `Var`
+  --> src/rust/var.rs
+   |
+   | pub struct Var<'s, T: crate::rust::ty::Ty> {
+   |                       ^^^^^^^^^^^^^^^^^^^ required by this bound in `Var`
+
+error[E0277]: `TsString` is not a `WeakKey`: a `WeakSet` holds only objects
+  --> tests/ui/typed/weak_set_of_a_string.rs:12:3
+   |
+12 |   b.weak_set_of::<typewright::rust::ts_string::TsString>("names")?;
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not an object type
+   |
+   = help: the trait `WeakKey` is not implemented for `TsString`
+   = note: TypeScript's `WeakSet<T extends WeakKey>` takes only objects, and `add` of a primitive throws a `TypeError`; a marker whose every value is an object is a `WeakKey` by an impl written by hand
+help: the trait `WeakKey` is implemented for `RuntimePort`
+  --> src/rust/runtime_port.rs
+   |
+   | impl crate::rust::weak_key::WeakKey for RuntimePort {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `WeakSet<TsString>` to implement `Ty`
+note: required by a bound in `Var`
+  --> src/rust/var.rs
+   |
+   | pub struct Var<'s, T: crate::rust::ty::Ty> {
+   |                       ^^^^^^^^^^^^^^^^^^^ required by this bound in `Var`

@@ -6,7 +6,9 @@
 //!   `L` over its own type parameters (`Map<K, V>`, `generic_spelling`): it agrees when the two are one text and it is
 //!   the spelling the member check reads the marker as (`hand_lib_type`), and it is `instantiated` when it is that
 //!   spelling and names `L` with as many arguments as `L` has type parameters, each a type parameter of the marker where
-//!   `L`'s has no constraint, or a type that meets the constraint;
+//!   `L`'s has no constraint or where it is bounded by the trait `ES_BOUND_TRAITS` pairs with the constraint
+//!   (`WeakSet<T>` over `T: WeakKey` for `WeakSet<T extends WeakKey>`), or a type that meets the constraint; a
+//!   spelling whose text is the lib's agrees only where every constraint is met so;
 //! - `M extends A` and `ancestors of M`: as `check_markers` compares them, over the ES lib's interfaces (its own
 //!   spelling facts, which name the DOM's table, are not the ES markers');
 //! - `reach of M`: its `impl Ambient`'s reach is `Everywhere`, since the ES library is part of every place's lib (the
@@ -17,6 +19,7 @@
 //! Revision History
 //! - 2026-12-24T21:18:23Z @AI(typewright-v1 0.2.0 Phase D step (b), on the owner's ruling "Hand-typed, lib-checked (Recommended)"): NEW.
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): a generic marker's spelling is set against its interface over its own type parameters, `instantiated` when sound (`generic_spelling`, appended last), and a reach that is its type parameter's is `argument-reach`; a test of each.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): a type parameter of a generic marker meets a constraint where its bound is the trait `ES_BOUND_TRAITS` pairs with it, and a spelling agrees only where every constraint is met; a test, appended last.
 
 /// The findings for every marker of `surface`, whose spellings `es` holds, against `declarations` (the ES lib's model)
 /// named by `lib_names`: every spelling, then each marker's ancestry, then every reach.
@@ -136,23 +139,32 @@ fn generic_spelling(
   );
   let lib = crate::render_type::render_type(&lib);
   let bound = spelled.is_some() && spelled == read;
-  let fits = generic.class == marker.lib
-    && generic.arguments.len() == parameters.len()
-    && generic
-      .arguments
-      .iter()
-      .zip(mapped.iter().flatten())
-      .zip(parameters)
-      .all(|((argument, ty), parameter)| match &parameter.constraint {
-        std::option::Option::None => true,
-        std::option::Option::Some(constraint) => {
-          !generic.parameters.contains(&argument.name)
-            && crate::is_subtype::is_subtype(declarations, ty, constraint)
-        }
-      });
+  let met = generic
+    .arguments
+    .iter()
+    .zip(mapped.iter().flatten())
+    .zip(parameters)
+    .all(|((argument, ty), parameter)| match &parameter.constraint {
+      std::option::Option::None => true,
+      std::option::Option::Some(constraint) if generic.parameters.contains(&argument.name) => {
+        generic.meets.get(&argument.name).is_some_and(|met| {
+          met.iter().any(|lib| {
+            *constraint
+              == crate::lib_type::LibType::Reference {
+                name: lib.clone(),
+                arguments: std::vec::Vec::new(),
+              }
+          })
+        })
+      }
+      std::option::Option::Some(constraint) => {
+        crate::is_subtype::is_subtype(declarations, ty, constraint)
+      }
+    });
+  let fits = generic.class == marker.lib && generic.arguments.len() == parameters.len() && met;
   crate::finding::Finding {
     fact: std::format!("spelling of {}", marker.name),
-    agrees: bound && hand == lib,
+    agrees: bound && hand == lib && met,
     hand,
     lib,
     sound: if bound && fits {
@@ -313,6 +325,7 @@ mod tests {
             class: text(class),
             arguments: arguments.iter().map(|argument| named(argument)).collect(),
             parameters: std::vec![text("T")],
+            meets: std::collections::BTreeMap::new(),
           },
         )]),
         ..crate::es_surface::EsSurface::default()
@@ -456,5 +469,96 @@ mod tests {
         std::vec::Vec::new()
       )
     );
+  }
+  #[test]
+  fn a_type_parameter_meets_a_constraint_only_by_the_trait_that_stands_for_it() {
+    // Test: with the ES interfaces `WeakKey`, `Other` and `WeakSet<T extends WeakKey>`, a marker `WeakSet` spelling
+    // `WeakSet<T>` agrees and is `instantiated` where its `T` meets `WeakKey`, alone or among others; where `T` meets
+    // nothing, meets only `Other`, or where only another name (`U`) meets `WeakKey`, its text is the lib's and it
+    // neither agrees nor is `instantiated`.
+    // Justification: a `WeakSet` holds only objects; a spelling agreed over a `T` that is not bounded by the trait
+    // standing for `WeakKey` would let a typed program declare a weak set of strings, which TypeScript refuses.
+    let declarations = match crate::parse_declarations::parse_declarations(
+      "interface WeakKey { size: number; }\ninterface Other { size: number; }\ninterface WeakSet<T extends WeakKey> { size: number; }\n",
+    ) {
+      std::result::Result::Ok(declarations) => declarations,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let lib_names = match crate::lib_names::lib_names(&declarations) {
+      std::result::Result::Ok(lib_names) => lib_names,
+      std::result::Result::Err(error) => std::panic!("{error}"),
+    };
+    let text = |text: &str| std::string::String::from(text);
+    let spelling = |meets: &[(&str, &[&str])]| {
+      let surface = crate::hand_surface::HandSurface {
+        markers: std::vec![crate::hand_marker::HandMarker {
+          name: text("WeakSet"),
+          lib: text("WeakSet"),
+          spelling: crate::hand_spelling::HandSpelling::Other,
+          extends: std::vec::Vec::new(),
+          file: text("src/rust/es/weak_set.rs"),
+        }],
+        ..crate::hand_surface::HandSurface::default()
+      };
+      let es = crate::es_surface::EsSurface {
+        generic_spellings: std::collections::BTreeMap::from([(
+          text("WeakSet"),
+          crate::hand_generic_spelling::HandGenericSpelling {
+            class: text("WeakSet"),
+            arguments: std::vec![crate::hand_type::HandType {
+              name: text("T"),
+              arguments: std::vec::Vec::new(),
+            }],
+            parameters: std::vec![text("T")],
+            meets: meets
+              .iter()
+              .map(|(parameter, constraints)| {
+                (
+                  text(parameter),
+                  constraints
+                    .iter()
+                    .map(|constraint| text(constraint))
+                    .collect(),
+                )
+              })
+              .collect(),
+          },
+        )]),
+        ..crate::es_surface::EsSurface::default()
+      };
+      super::check_es_markers(&declarations, &surface, &es, &lib_names)
+        .into_iter()
+        .find(|finding| finding.fact == "spelling of WeakSet")
+        .map(|finding| (finding.agrees, finding.hand, finding.lib, finding.sound))
+    };
+    let lib = || (text("WeakSet<T>"), text("WeakSet<T>"));
+    for meets in [
+      &[("T", &["WeakKey"][..])][..],
+      &[("T", &["Other", "WeakKey"][..])][..],
+    ] {
+      let (hand, file) = lib();
+      std::assert_eq!(
+        spelling(meets),
+        std::option::Option::Some((
+          true,
+          hand,
+          file,
+          std::vec![crate::deviation_kind::DeviationKind::Instantiated]
+        )),
+        "{meets:?}"
+      );
+    }
+    for meets in [
+      &[][..],
+      &[("T", &["Other"][..])][..],
+      &[("U", &["WeakKey"][..])][..],
+    ] {
+      let (hand, file) = lib();
+      std::assert_eq!(
+        spelling(meets),
+        std::option::Option::Some((false, hand, file, std::vec::Vec::new())),
+        "{meets:?}"
+      );
+    }
   }
 }

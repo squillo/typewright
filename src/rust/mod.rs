@@ -100,6 +100,9 @@
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `function_body` and `gap_function`, appended last.
 //! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `coalesce`, appended last.
 //! - 2026-12-30T04:15:00Z @AI(typewright-v1 0.2.0 Phase D step (b), number operators): `minus_number`, `times_number`, `divided_by_number`, `remainder_number`, `at_least_number` and `at_most_number`, appended last.
+//! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `weak_key`, appended last.
+//! - 2026-12-30T16:56:10Z @AI(typewright-v1 0.2.0 Phase D step (b), value guards, on the owner's ruling "Value guards (Recommended)"): `give_if` and `guard_not_null_or`, appended last.
+//! - 2026-12-30T19:32:29Z @AI(typewright-v1 0.2.0 Phase D step (b), TsRecord NonNull for the web i18n store, on the owner's ruling "Make it NonNull (Recommended)"): `guard_defined_or`, appended last.
 
 pub mod block;
 pub mod click;
@@ -752,3 +755,11 @@ mod remainder_number;
 mod at_least_number;
 // `at_most_number`: `a <= b` of two numbers, a boolean.
 mod at_most_number;
+// `WeakKey`: a type whose values are always objects, what a `WeakSet` holds.
+pub mod weak_key;
+// `Block::give_if`: `if (test) { return value; }`, a value body's early return.
+mod give_if;
+// `Block::guard_not_null_or`: `if (subject === null) { return fallback; }`, then `subject` as a `P`.
+mod guard_not_null_or;
+// `Block::guard_defined_or`: `if (subject === undefined) { return fallback; }`, then `subject` as a `P`.
+mod guard_defined_or;
