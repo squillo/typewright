@@ -27,12 +27,15 @@
 //! - 2026-11-27T21:17:15Z @AI(typewright-v1, the security landing, on the owner's ruling "One reductive landing first"): check 4: each script element's text (the instance scripts and the module script) is scanned for a raw script-data hazard or line separator (`check_raw_text`), after the other checks; one test.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:13:23Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): `check_svelte_corpus` takes the corpus as data (each file's full path to its text, as `check_corpus` does) and reads nothing from disk, and its tests build that map in memory instead of writing a directory.
 
-/// The number of components checked, when every one agrees with its model.
+/// The number of components checked under `directory` among `files` (each corpus file's full path to its text, as
+/// `read_corpus` reads them), when every one agrees with its model.
 pub fn check_svelte_corpus(
   directory: &std::path::Path,
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
 ) -> std::result::Result<usize, crate::oracle_error::OracleError> {
-  let listing = crate::corpus::list(directory)?;
+  let listing = crate::corpus::list(directory, files)?;
   if listing.component_digests.is_empty() {
     return std::result::Result::Err(refuse(
       directory,
@@ -78,7 +81,10 @@ pub fn check_svelte_corpus(
       }
     }
     let read = |path: &std::path::Path| {
-      std::fs::read_to_string(path).map_err(|e| refuse(path, &e.to_string()))
+      files
+        .get(path)
+        .cloned()
+        .ok_or_else(|| refuse(path, "no such file in the corpus"))
     };
     let in_pair = |source| crate::oracle_error::OracleError::InPair {
       pair: std::string::String::from(name),
@@ -179,24 +185,25 @@ mod tests {
   const JS: &str = "<script>\n  const a = 'x';\n</script>\n<p title=\"t\">{a}</p>\n";
   const DIGEST: &str = "ts (component (script ts (program (const (bind a (ty string)) (str \"x\")))) (markup (element p (attrs (attr title \"t\")) (expr (name a)))))\njs (component (script js (program (const (bind a) (str \"x\")))) (markup (element p (attrs (attr title \"t\")) (expr (name a)))))\n";
 
-  /// A fresh directory holding `files`.
-  fn corpus(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-    let directory = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(["typewright-oracle-svelte-", name].concat());
-    let _ = std::fs::remove_dir_all(&directory);
-    if let std::result::Result::Err(error) = std::fs::create_dir_all(&directory) {
-      std::panic!("{error}");
-    }
-    for (file, text) in files {
-      if let std::result::Result::Err(error) = std::fs::write(directory.join(file), text) {
-        std::panic!("{error}");
-      }
-    }
-    directory
+  /// The corpus of the directory `corpus` holding `files`, each keyed by its full path.
+  fn corpus(
+    files: &[(&str, &str)],
+  ) -> std::collections::BTreeMap<std::path::PathBuf, std::string::String> {
+    files
+      .iter()
+      .map(|(file, text)| {
+        (
+          std::path::Path::new("corpus").join(file),
+          std::string::String::from(*text),
+        )
+      })
+      .collect()
   }
 
-  fn refusal(directory: &std::path::Path) -> std::string::String {
-    match super::check_svelte_corpus(directory) {
+  fn refusal(
+    files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
+  ) -> std::string::String {
+    match super::check_svelte_corpus(std::path::Path::new("corpus"), files) {
       std::result::Result::Err(error) => error.to_string(),
       std::result::Result::Ok(count) => std::panic!("expected a refusal, got {count}"),
     }
@@ -207,17 +214,14 @@ mod tests {
     // Test: one component whose projections read as their model digests, beside a program pair the check ignores,
     // is counted once.
     // Justification: the positive control for the refusals below.
-    let directory = corpus(
-      "good",
-      &[
-        ("c.ts.svelte", TS),
-        ("c.js.svelte", JS),
-        ("c.svelte-digest", DIGEST),
-        ("p.classic.ts", "x"),
-      ],
-    );
+    let files = corpus(&[
+      ("c.ts.svelte", TS),
+      ("c.js.svelte", JS),
+      ("c.svelte-digest", DIGEST),
+      ("p.classic.ts", "x"),
+    ]);
     std::assert_eq!(
-      super::check_svelte_corpus(&directory).ok(),
+      super::check_svelte_corpus(std::path::Path::new("corpus"), &files).ok(),
       std::option::Option::Some(1)
     );
   }
@@ -229,39 +233,25 @@ mod tests {
     // line); a JavaScript
     // script that is not the TypeScript one erased; and a script in one projection only.
     // Justification: each is a way a printed component could escape the check unread or read wrongly.
+    std::assert!(refusal(&corpus(&[("p.classic.ts", "x")])).contains("no Svelte component"));
     std::assert!(
-      refusal(&corpus("none", &[("p.classic.ts", "x")])).contains("no Svelte component")
+      refusal(&corpus(&[("c.svelte", TS), ("c.svelte-digest", DIGEST)]))
+        .contains("<name>.ts.svelte")
     );
     std::assert!(
-      refusal(&corpus(
-        "misnamed",
-        &[("c.svelte", TS), ("c.svelte-digest", DIGEST)]
-      ))
-      .contains("<name>.ts.svelte")
+      refusal(&corpus(&[("c.ts.svelte", TS), ("d.svelte-digest", DIGEST)]))
+        .contains("no .svelte-digest")
     );
     std::assert!(
-      refusal(&corpus(
-        "undigested",
-        &[("c.ts.svelte", TS), ("d.svelte-digest", DIGEST)]
-      ))
-      .contains("no .svelte-digest")
-    );
-    std::assert!(
-      refusal(&corpus(
-        "half",
-        &[("c.ts.svelte", TS), ("c.svelte-digest", DIGEST)]
-      ))
-      .contains("missing this projection")
+      refusal(&corpus(&[("c.ts.svelte", TS), ("c.svelte-digest", DIGEST)]))
+        .contains("missing this projection")
     );
     let tampered = DIGEST.replacen("(attr title \"t\")", "(attr title \"u\")", 1);
-    let message = refusal(&corpus(
-      "tampered",
-      &[
-        ("c.ts.svelte", TS),
-        ("c.js.svelte", JS),
-        ("c.svelte-digest", &tampered),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", TS),
+      ("c.js.svelte", JS),
+      ("c.svelte-digest", &tampered),
+    ]));
     std::assert!(
       message.contains("TypeScript parses to a different tree"),
       "{message}"
@@ -270,14 +260,11 @@ mod tests {
       "js (component (script js (program (const (bind a) (str \"x\")))) (markup (element p (attrs (attr title \"t\"))",
       "js (component (script js (program (const (bind a) (str \"x\")))) (markup (element p (attrs (attr title \"u\"))",
     );
-    let message = refusal(&corpus(
-      "tampered-js",
-      &[
-        ("c.ts.svelte", TS),
-        ("c.js.svelte", JS),
-        ("c.svelte-digest", &tampered),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", TS),
+      ("c.js.svelte", JS),
+      ("c.svelte-digest", &tampered),
+    ]));
     std::assert!(
       message.contains("JavaScript parses to a different tree"),
       "{message}"
@@ -287,14 +274,11 @@ mod tests {
       "js (component (script js (program (const (bind a) (str \"x\"))))",
       "js (component (script js (program (const (bind a) (str \"y\"))))",
     );
-    let message = refusal(&corpus(
-      "unerased",
-      &[
-        ("c.ts.svelte", TS),
-        ("c.js.svelte", &other_program),
-        ("c.svelte-digest", &other_digest),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", TS),
+      ("c.js.svelte", &other_program),
+      ("c.svelte-digest", &other_digest),
+    ]));
     std::assert!(
       message.contains("the erased TypeScript differs"),
       "{message}"
@@ -304,14 +288,11 @@ mod tests {
       "js (component (script js (program (const (bind a) (str \"x\")))) (markup",
       "js (component (markup",
     );
-    let message = refusal(&corpus(
-      "one-script",
-      &[
-        ("c.ts.svelte", TS),
-        ("c.js.svelte", scriptless),
-        ("c.svelte-digest", &scriptless_digest),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", TS),
+      ("c.js.svelte", scriptless),
+      ("c.svelte-digest", &scriptless_digest),
+    ]));
     std::assert!(
       message.contains("one projection has an instance script"),
       "{message}"
@@ -337,27 +318,24 @@ mod tests {
     let declared = module("declare var b: string;");
     let declared_digest = module_digest("(declare var (bind b (ty string)))");
     std::assert_eq!(
-      super::check_svelte_corpus(&corpus(
-        "module",
-        &[
+      super::check_svelte_corpus(
+        std::path::Path::new("corpus"),
+        &corpus(&[
           ("c.ts.svelte", &declared),
           ("c.js.svelte", JS),
           ("c.svelte-digest", &declared_digest),
-        ],
-      ))
+        ],)
+      )
       .ok(),
       std::option::Option::Some(1)
     );
     let valued = module("const b = 1;");
     let valued_digest = module_digest("(const (bind b) (num 0x3ff0000000000000))");
-    let message = refusal(&corpus(
-      "module-value",
-      &[
-        ("c.ts.svelte", &valued),
-        ("c.js.svelte", JS),
-        ("c.svelte-digest", &valued_digest),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", &valued),
+      ("c.js.svelte", JS),
+      ("c.svelte-digest", &valued_digest),
+    ]));
     std::assert!(
       message.contains("the erased TypeScript differs"),
       "{message}"
@@ -372,14 +350,11 @@ mod tests {
       "js (component (module ts (program (declare var (bind b (ty string))))) (script",
       1,
     );
-    let message = refusal(&corpus(
-      "module-js",
-      &[
-        ("c.ts.svelte", &declared),
-        ("c.js.svelte", &js_module),
-        ("c.svelte-digest", &js_module_digest),
-      ],
-    ));
+    let message = refusal(&corpus(&[
+      ("c.ts.svelte", &declared),
+      ("c.js.svelte", &js_module),
+      ("c.svelte-digest", &js_module_digest),
+    ]));
     std::assert!(
       message.contains("the JavaScript projection has a module script"),
       "{message}"
@@ -401,14 +376,14 @@ mod tests {
     let escaped = "'\\u003cscript>'";
     let raw = "'<script>'";
     std::assert_eq!(
-      super::check_svelte_corpus(&corpus(
-        "raw-escaped",
-        &[
+      super::check_svelte_corpus(
+        std::path::Path::new("corpus"),
+        &corpus(&[
           ("c.ts.svelte", &ts(escaped)),
           ("c.js.svelte", &js(escaped)),
           ("c.svelte-digest", &digest),
-        ],
-      ))
+        ],)
+      )
       .ok(),
       std::option::Option::Some(1)
     );
@@ -451,15 +426,12 @@ mod tests {
         17,
       ),
     ] {
-      let directory = corpus(
-        name,
-        &[
-          ("c.ts.svelte", &typescript),
-          ("c.js.svelte", &javascript),
-          ("c.svelte-digest", digests),
-        ],
-      );
-      match super::check_svelte_corpus(&directory) {
+      let files = corpus(&[
+        ("c.ts.svelte", &typescript),
+        ("c.js.svelte", &javascript),
+        ("c.svelte-digest", digests),
+      ]);
+      match super::check_svelte_corpus(std::path::Path::new("corpus"), &files) {
         std::result::Result::Err(crate::oracle_error::OracleError::InPair { source, .. }) => {
           std::assert!(
             std::matches!(

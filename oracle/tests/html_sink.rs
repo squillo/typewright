@@ -10,6 +10,7 @@
 //! Revision History
 //! - 2026-10-24T22:30:00Z @AI(typewright-v1 P1): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:18:36Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): the test reads `accepted.hex` and `refused.hex` with `read_hex_lines` and hands the two decoded lists to `check_html_corpus`, which no longer takes a directory; its assertions are unchanged.
 
 // The oracle's dependencies are used by the library; the house marker keeps `unused_crate_dependencies`
 // quiet for this test target.
@@ -27,12 +28,15 @@ fn nothing_the_generator_accepted_has_a_foreign_script() {
   let directory = std::env::var("TYPEWRIGHT_HTML_CORPUS").expect(
     "TYPEWRIGHT_HTML_CORPUS must name the directory the generator's tests wrote (scripts/verify.sh sets it)",
   );
-  let report =
-    match typewright_oracle::check_html_corpus::check_html_corpus(std::path::Path::new(&directory))
-    {
-      Ok(report) => report,
-      Err(error) => panic!("{error}"),
-    };
+  let directory = std::path::Path::new(&directory);
+  let report = match typewright_oracle::hex_lines::read_hex_lines(&directory.join("accepted.hex"))
+    .and_then(|accepted| {
+      let refused = typewright_oracle::hex_lines::read_hex_lines(&directory.join("refused.hex"))?;
+      typewright_oracle::check_html_corpus::check_html_corpus(&accepted, &refused)
+    }) {
+    Ok(report) => report,
+    Err(error) => panic!("{error}"),
+  };
   assert!(report.accepted > 0, "the accepted list was empty");
   assert!(report.refused > 0, "the refused list was empty");
   println!(

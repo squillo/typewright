@@ -17,20 +17,22 @@
 //! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): reports `GateEvent`s instead of lines.
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): every mutant is given the gate's first stage; the baseline still runs the full judge alone.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on.
 
 /// Runs `gate` under `settings`; `judge_environment` is what the judge is given beyond the ambient environment.
 pub fn run_gate(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gate: &crate::gate::Gate,
   judge_environment: &[(std::string::String, std::string::String)],
   sink: &mut dyn FnMut(&crate::gate_event::GateEvent),
 ) -> std::result::Result<crate::gate_exit::GateExit, crate::mutate_error::MutateError> {
-  let rows = crate::gate_rows::gate_rows(settings, gate)?;
-  let measured = crate::measure_gate::measure_gate(settings, gate, judge_environment)?;
+  let rows = crate::gate_rows::gate_rows(files, settings, gate)?;
+  let measured = crate::measure_gate::measure_gate(files, settings, gate, judge_environment)?;
   let key_of =
     |row: &crate::mutant_row::MutantRow| crate::mutant_key::mutant_key(&measured.base, row);
   let parts = crate::partition::Partition::of(&rows, |row| {
-    crate::ledger_get::ledger_get(&settings.ledger, &key_of(row))
+    crate::ledger_get::ledger_get(files, &settings.ledger, &key_of(row))
   });
   let served_keys: std::vec::Vec<(std::string::String, crate::key::Key)> = parts
     .served
@@ -99,7 +101,7 @@ pub fn run_gate(
       std::option::Option::Some((_, record)) if !reverify => {
         crate::row_outcome::RowOutcome::Served(record.tests.clone())
       }
-      _ => match crate::run_row::run_row(&run, row, &key_of(row), reverify, sink)? {
+      _ => match crate::run_row::run_row(files, &run, row, &key_of(row), reverify, sink)? {
         crate::row_step::RowStep::Done(outcome) => outcome,
         crate::row_step::RowStep::Stop(exit) => return std::result::Result::Ok(exit),
       },

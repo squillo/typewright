@@ -1,0 +1,4 @@
+K1-killed	fixture/src/lib.rs	x * 2	x * 3	3	-
+S1-survives	fixture/src/lib.rs	x * 2	x + 2	3	-
+K2-killed	fixture/src/lib.rs	x * 2	x - 2	3	-
+C1-aborts	fixture/src/lib.rs	x * 2	std::process::abort()	3	-

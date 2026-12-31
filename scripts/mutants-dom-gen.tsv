@@ -488,7 +488,6 @@ DG485-an-area-is-gated-by-its-bare-name	dom-gen/src/render_dom_module.rs	#[cfg(f
 DG486-an-area-module-keeps-its-hyphen	dom-gen/src/render_dom_module.rs	crate::area_module::area_module(area)	area	1	-
 DG487-rustfmt-reads-another-config	dom-gen/src/format_rust.rs	.arg(crate_root.join(".rustfmt.toml"))	.arg(crate_root.join("Cargo.toml"))	1	-
 DG488-a-rustfmt-refusal-is-accepted	dom-gen/src/format_rust.rs	if !output.status.success() {	if false {	1	-
-DG489-the-directory-is-left-behind	dom-gen/src/format_rust.rs	let removed = std::fs::remove_dir_all(&directory);	let removed: std::io::Result<()> = std::result::Result::Ok(());	1	-
 DG490-a-directory-is-not-walked	dom-gen/src/files_under.rs	if entry.file_type().is_ok_and(|kind| kind.is_dir()) {	if false {	1	-
 DG491-the-files-are-reverse-sorted	dom-gen/src/files_under.rs	found.sort();	found.sort_by(|a, b| b.cmp(a));	1	-
 DG492-generated-source-is-hand-source	dom-gen/src/read_hand_sources.rs	if GENERATED.contains(&path.as_str()) {	if false {	1	-
@@ -1564,3 +1563,15 @@ DGE176-a-union-with-no-boolean-is-narrowed	dom-gen/src/narrowed_write.rs	if owne
 DGE177-the-narrowed-write-keeps-its-union	dom-gen/src/narrowed_write.rs	      boolean	      ty.clone()	1	-
 DGE178-every-file-earns-the-narrowed-write-line	dom-gen/src/narrowed_write_line.rs	if text.contains("fn set_hidden<") {	if !text.contains("fn set_hidden<") {	1	-
 DGE179-the-member-file-drops-the-narrowed-write-line	dom-gen/src/member_files.rs	+ crate::narrowed_write_line::narrowed_write_line(&all)	+ ""	1	-
+DGE180-a-lib-rs-entry-reads-its-modules-under-its-stem	dom-gen/src/format_rust.rs	std::option::Option::Some("mod.rs" | "lib.rs" | "main.rs") => file_path	std::option::Option::Some("mod.rs" | "main.rs") => file_path	1	-
+DGE181-a-module-is-read-beside-its-file	dom-gen/src/format_rust.rs	_ => file_path.with_extension(""),	_ => file_path.parent().unwrap_or(std::path::Path::new("")).to_path_buf(),	1	-
+DGE182-a-mod-rs-module-is-not-found	dom-gen/src/format_rust.rs	directory.join(&name).join("mod.rs"),	directory.join(&name).join("lib.rs"),	1	-
+DGE183-an-inline-module-is-not-a-directory	dom-gen/src/format_rust.rs	modules(path, inner, &directory.join(&name), texts, found)?	modules(path, inner, directory, texts, found)?	1	-
+DGE184-a-raw-module-name-keeps-its-prefix	dom-gen/src/format_rust.rs	let name = syn::ext::IdentExt::unraw(&module.ident).to_string();	let name = module.ident.to_string();	1	-
+DGE185-a-path-module-is-followed	dom-gen/src/format_rust.rs	.any(|attribute| attribute.path().is_ident("path"))	.any(|_| false)	1	-
+DGE186-an-unreached-file-comes-back-empty	dom-gen/src/format_rust.rs	std::option::Option::None => std::string::String::from(text),	std::option::Option::None => std::string::String::new(),	1	-
+DGE187-the-tree-stops-at-the-entry	dom-gen/src/format_rust.rs	next.extend(declared_files(&path, &text, texts)?);	let _ = declared_files(&path, &text, texts)?;	1	-
+DGE188-the-walk-stops-after-a-module	dom-gen/src/format_rust.rs	modules(path, rest, directory, texts, found)	std::result::Result::Ok(found)	1	-
+DGE189-a-non-module-item-ends-the-walk	dom-gen/src/format_rust.rs	[_, rest @ ..] => modules(path, rest, directory, texts, found),	[_, ..] => std::result::Result::Ok(found),	1	-
+DGE190-a-module-file-is-not-looked-up	dom-gen/src/format_rust.rs	.find(|candidate| texts.contains_key(candidate.as_str()))	.next()	1	-
+DGE191-an-entry-not-given-is-laid-out-empty	dom-gen/src/format_rust.rs	let text = texts.get(path).ok_or_else(|| {	let text = texts.get(path).or(std::option::Option::Some(&"")).ok_or_else(|| {	1	-

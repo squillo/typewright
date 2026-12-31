@@ -9,9 +9,11 @@
 //! - 2026-10-26T08:30:00Z @AI(typewright-v1 P14 phase 2): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): creates the directory, writes each temporary and renames it into place through the file port; its tests run on `MemoryFiles`.
 
 /// Writes the journal entry for `target` (whose current bytes are `original`) in `directory` and returns its id.
 pub fn journal_write(
+  files: &dyn crate::files_port::FilesPort,
   directory: &std::path::Path,
   target: &std::path::Path,
   original: &[u8],
@@ -21,7 +23,9 @@ pub fn journal_write(
       path: path.display().to_string(),
       reason: error.to_string(),
     };
-  std::fs::create_dir_all(directory).map_err(|error| fail(directory, error))?;
+  files
+    .create_dirs(directory, 0o777)
+    .map_err(|error| fail(directory, error))?;
   let target_text = target
     .to_str()
     .ok_or_else(|| crate::mutate_error::MutateError::Journal {
@@ -35,19 +39,29 @@ pub fn journal_write(
   for (suffix, bytes) in [("orig", original), ("target", target_text.as_bytes())] {
     let temporary = directory.join(std::format!("{id}.{suffix}.tmp"));
     let finished = directory.join(std::format!("{id}.{suffix}"));
-    std::fs::write(&temporary, bytes).map_err(|error| fail(&temporary, error))?;
-    std::fs::rename(&temporary, &finished).map_err(|error| fail(&finished, error))?;
+    files
+      .write(&temporary, bytes)
+      .map_err(|error| fail(&temporary, error))?;
+    files
+      .rename(&temporary, &finished)
+      .map_err(|error| fail(&finished, error))?;
   }
   std::result::Result::Ok(id)
 }
 
 #[cfg(test)]
 mod tests {
-  fn directory(name: &str) -> std::path::PathBuf {
-    let path = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-journal-write-{name}"));
-    let _ = std::fs::remove_dir_all(&path);
-    path
+  /// The names in `dir`, as text.
+  fn names(
+    port: &dyn crate::files_port::FilesPort,
+    dir: &std::path::Path,
+  ) -> std::vec::Vec<std::string::String> {
+    port
+      .names(dir)
+      .unwrap_or_default()
+      .iter()
+      .map(|name| name.to_string_lossy().into_owned())
+      .collect()
   }
 
   #[test]
@@ -55,30 +69,30 @@ mod tests {
     // Test: after a write, `<id>.orig` holds the bytes, `<id>.target` holds the path text, and nothing ends in
     // `.tmp`.
     // Justification: recovery trusts these two files; a leftover temporary would mean a rename did not happen.
-    let dir = directory("two-files");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/journal");
     let id = super::journal_write(
-      &dir,
+      port,
+      dir,
       std::path::Path::new("/some/file.rs"),
       b"original \xff bytes",
     );
     let id = id.unwrap_or_default();
     std::assert!(!id.is_empty());
     std::assert_eq!(
-      std::fs::read(dir.join(std::format!("{id}.orig"))).unwrap_or_default(),
+      port
+        .read(&dir.join(std::format!("{id}.orig")))
+        .unwrap_or_default(),
       b"original \xff bytes".to_vec()
     );
     std::assert_eq!(
-      std::fs::read_to_string(dir.join(std::format!("{id}.target"))).unwrap_or_default(),
+      port
+        .read_text(&dir.join(std::format!("{id}.target")))
+        .unwrap_or_default(),
       "/some/file.rs"
     );
-    let names: std::vec::Vec<std::string::String> = std::fs::read_dir(&dir)
-      .map(|entries| {
-        entries
-          .filter_map(|e| e.ok())
-          .map(|e| e.file_name().to_string_lossy().into_owned())
-          .collect()
-      })
-      .unwrap_or_default();
+    let names = names(port, dir);
     std::assert_eq!(names.len(), 2, "{names:?}");
     std::assert!(
       names.iter().all(|name| !name.ends_with(".tmp")),
@@ -90,15 +104,13 @@ mod tests {
   fn two_entries_written_in_a_row_have_different_ids() {
     // Test: two writes to one directory give two ids and four files.
     // Justification: a run mutates one file after another; entries must never overwrite each other.
-    let dir = directory("two-ids");
-    let first = super::journal_write(&dir, std::path::Path::new("/a"), b"1").unwrap_or_default();
-    let second = super::journal_write(&dir, std::path::Path::new("/b"), b"2").unwrap_or_default();
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/journal");
+    let first =
+      super::journal_write(&files, dir, std::path::Path::new("/a"), b"1").unwrap_or_default();
+    let second =
+      super::journal_write(&files, dir, std::path::Path::new("/b"), b"2").unwrap_or_default();
     std::assert_ne!(first, second);
-    std::assert_eq!(
-      std::fs::read_dir(&dir)
-        .map(|entries| entries.count())
-        .unwrap_or(0),
-      4
-    );
+    std::assert_eq!(names(&files, dir).len(), 4);
   }
 }

@@ -19,13 +19,15 @@
 //!   the settings are derived; a relative `--output` reached the oracle judge (cwd `oracle/`) as a relative corpus path.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): makes the repository canonical through the file port; its tests read the real repository through `DiskFiles` and the rest from `MemoryFiles`.
 
 /// The settings for `options`; `needs_instrument` is true for a command that keys verdicts.
 pub fn resolve_settings(
+  files: &dyn crate::files_port::FilesPort,
   options: &crate::options::Options,
   needs_instrument: bool,
 ) -> std::result::Result<crate::run_settings::RunSettings, std::string::String> {
-  let repository = std::fs::canonicalize(&options.repository).map_err(|error| {
+  let repository = files.canonical(&options.repository).map_err(|error| {
     std::format!(
       "cannot use the repository {}: {error}",
       options.repository.display()
@@ -40,7 +42,7 @@ pub fn resolve_settings(
     output: options.output.as_ref().map(absolute).transpose()?,
     ..options.clone()
   };
-  let instrument = match crate::instrument_for::instrument_for(&repository) {
+  let instrument = match crate::instrument_for::instrument_for(files, &repository) {
     std::result::Result::Ok(key) => key,
     std::result::Result::Err(error) if needs_instrument => {
       return std::result::Result::Err(std::format!("{error}"));
@@ -70,9 +72,10 @@ mod tests {
     // Test: a repository given with a `..` in it resolves to the canonical absolute path (no `..`), the journal is
     // below it, and for `needs_instrument` the identity equals `instrument_for` of it.
     // Justification: a relative path in the journal would restore the wrong file from another directory.
+    let disk = crate::disk_files::DiskFiles;
     let manifest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let given = manifest.join("src").join("..").join("..");
-    let settings = super::resolve_settings(&options_for(&given), true)
+    let settings = super::resolve_settings(&disk, &options_for(&given), true)
       .unwrap_or_else(|reason| std::panic!("{reason}"));
     std::assert!(settings.repository.is_absolute());
     std::assert!(
@@ -83,7 +86,7 @@ mod tests {
     );
     std::assert!(settings.journal.starts_with(&settings.repository));
     std::assert_eq!(
-      crate::instrument_for::instrument_for(&settings.repository).ok(),
+      crate::instrument_for::instrument_for(&disk, &settings.repository).ok(),
       std::option::Option::Some(settings.instrument.clone())
     );
     std::assert!(settings.now_seconds > 1_700_000_000);
@@ -104,11 +107,10 @@ mod tests {
     const PROBE: &str = "TYPEWRIGHT_MUTATE_AMBIENT_PROBE";
     const NAME: &str = "resolve_settings::tests::the_process_environment_reaches_the_settings_whatever_this_machine_sets";
     if std::env::var_os(PROBE).is_some() {
-      let empty = crate::checkout_temp_dir::checkout_temp_dir()
-        .join("typewright-mutate-resolve-settings-ambient");
-      let _ = std::fs::remove_dir_all(&empty);
-      std::assert!(std::fs::create_dir_all(&empty).is_ok());
-      let settings = super::resolve_settings(&options_for(&empty), false)
+      let files = crate::memory_files::MemoryFiles::new();
+      let empty = std::path::Path::new("/empty");
+      files.put_dir(empty);
+      let settings = super::resolve_settings(&files, &options_for(empty), false)
         .unwrap_or_else(|reason| std::panic!("{reason}"));
       std::assert!(
         settings
@@ -143,12 +145,11 @@ mod tests {
     // Test: an empty directory resolves for a command that does not key verdicts, and is an error naming the
     // missing `Cargo.toml` for one that does; a directory that does not exist is an error for both.
     // Justification: `recover` must work on a machine where `mutate/` is the thing that is broken.
-    let empty = crate::checkout_temp_dir::checkout_temp_dir()
-      .join("typewright-mutate-resolve-settings-empty");
-    let _ = std::fs::remove_dir_all(&empty);
-    std::assert!(std::fs::create_dir_all(&empty).is_ok());
-    std::assert!(super::resolve_settings(&options_for(&empty), false).is_ok());
-    let refused = super::resolve_settings(&options_for(&empty), true);
+    let files = crate::memory_files::MemoryFiles::new();
+    let empty = std::path::Path::new("/empty");
+    files.put_dir(empty);
+    std::assert!(super::resolve_settings(&files, &options_for(empty), false).is_ok());
+    let refused = super::resolve_settings(&files, &options_for(empty), true);
     std::assert!(
       refused
         .as_ref()
@@ -157,8 +158,8 @@ mod tests {
       "{refused:?}"
     );
     let missing = std::path::PathBuf::from("/nonexistent/typewright-mutate-repo");
-    std::assert!(super::resolve_settings(&options_for(&missing), false).is_err());
-    std::assert!(super::resolve_settings(&options_for(&missing), true).is_err());
+    std::assert!(super::resolve_settings(&files, &options_for(&missing), false).is_err());
+    std::assert!(super::resolve_settings(&files, &options_for(&missing), true).is_err());
   }
 
   #[test]
@@ -168,6 +169,7 @@ mod tests {
     // Justification: the oracle gate's judge runs in another directory and is handed its corpus under the output as
     // an environment variable: a relative path there named a directory that did not exist, and the gate's unmutated
     // baseline went red on the M1 (A1's bootstrap run, 2026-11-01).
+    let disk = crate::disk_files::DiskFiles;
     let manifest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let current = std::env::current_dir().unwrap_or_else(|error| std::panic!("{error}"));
     let resolved = |output: std::option::Option<&str>, ledger: std::option::Option<&str>| {
@@ -176,7 +178,8 @@ mod tests {
         ledger: ledger.map(std::path::PathBuf::from),
         ..options_for(&manifest)
       };
-      super::resolve_settings(&options, false).unwrap_or_else(|reason| std::panic!("{reason}"))
+      super::resolve_settings(&disk, &options, false)
+        .unwrap_or_else(|reason| std::panic!("{reason}"))
     };
     let relative = resolved(
       std::option::Option::Some("target/x"),

@@ -10,6 +10,7 @@
 //! - 2026-11-21T08:21:34Z @AI(typewright-v1 TW-7 (c)-1, on the owner's rulings "Whole file, by area" and "Markers first"): skips the generated `src/rust/dom.rs` and `src/rust/dom/`.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:14:43Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): the tests read the tracked fixture crates under `tests/fixtures/hand` (`full`, `no-table`, `generated`, and an `absent` root) in place of a scratch crate; every assertion is unchanged.
 
 /// dom-gen's own output below `src/rust`, which is not hand source.
 const GENERATED: [&str; 2] = ["src/rust/dom", "src/rust/dom.rs"];
@@ -67,25 +68,20 @@ pub fn read_hand_sources(
 
 #[cfg(test)]
 mod tests {
+  /// The tracked fixture crate `name` under `tests/fixtures/hand`; `absent` is not there.
+  fn fixture(name: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+      .join("tests/fixtures/hand")
+      .join(name)
+  }
+
   #[test]
   fn every_rust_file_under_src_rust_and_the_table_are_read_sorted() {
-    // Test: in a scratch crate with `src/rust/b.rs`, `src/rust/a/c.rs`, `src/rust/notes.txt` and the table, the
-    // three `.rs` files are read with their text, sorted by path; without the table it is `HandSource` naming it,
-    // and without `src/rust` it is `HandSource` naming that.
+    // Test: in the tracked fixture crate `full`, with `src/rust/b.rs`, `src/rust/a/c.rs`, `src/rust/notes.txt` and the
+    // table, the three `.rs` files are read with their text, sorted by path; in `no-table`, the same without the
+    // table, it is `HandSource` naming it; and at a root with no `src/rust` it is `HandSource` naming that.
     // Justification: a hand file the walk missed is a marker nothing checks; a nested directory (`serde_trace`) is
     // part of `src/rust`.
-    let root =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-dom-gen-read-hand-sources");
-    let _ = std::fs::remove_dir_all(&root);
-    for (path, text) in [
-      ("src/rust/b.rs", "b"),
-      ("src/rust/a/c.rs", "c"),
-      ("src/rust/notes.txt", "n"),
-      ("src/domain/ts_module/dom_interface.rs", "d"),
-    ] {
-      std::assert!(std::fs::create_dir_all(root.join(path).parent().unwrap_or(&root)).is_ok());
-      std::assert!(std::fs::write(root.join(path), text).is_ok());
-    }
     let owned = |pairs: &[(&str, &str)]| {
       pairs
         .iter()
@@ -98,44 +94,30 @@ mod tests {
         .collect::<std::vec::Vec<_>>()
     };
     std::assert_eq!(
-      super::read_hand_sources(&root),
+      super::read_hand_sources(&fixture("full")),
       std::result::Result::Ok(owned(&[
         ("src/domain/ts_module/dom_interface.rs", "d"),
         ("src/rust/a/c.rs", "c"),
         ("src/rust/b.rs", "b")
       ]))
     );
-    std::assert!(std::fs::remove_file(root.join("src/domain/ts_module/dom_interface.rs")).is_ok());
     std::assert!(
-      std::matches!(super::read_hand_sources(&root), std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource { file, .. }) if file == "src/domain/ts_module/dom_interface.rs")
+      std::matches!(super::read_hand_sources(&fixture("no-table")), std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource { file, .. }) if file == "src/domain/ts_module/dom_interface.rs")
     );
-    std::assert!(std::fs::remove_dir_all(root.join("src/rust")).is_ok());
     std::assert!(
-      std::matches!(super::read_hand_sources(&root), std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource { file, .. }) if file == "src/rust")
+      std::matches!(super::read_hand_sources(&fixture("absent")), std::result::Result::Err(crate::dom_gen_error::DomGenError::HandSource { file, .. }) if file == "src/rust")
     );
   }
 
   #[test]
   fn the_generated_dom_module_and_tree_are_not_hand_source() {
-    // Test: in a scratch crate with `src/rust/dom.rs`, `src/rust/dom/core/node.rs`, `src/rust/dome.rs` and the table,
-    // only the table and `dome.rs` are read.
+    // Test: in the tracked fixture crate `generated`, with `src/rust/dom.rs`, `src/rust/dom/core/node.rs`,
+    // `src/rust/dome.rs` and the table, only the table and `dome.rs` are read.
     // Justification: on the second run the generated `Node` would be read as a hand marker, and its lib name then
     // left out of the markers it was generated as; only the generated paths themselves are skipped, not a hand file
     // whose name merely starts with `dom`.
-    let root = crate::checkout_temp_dir::checkout_temp_dir()
-      .join("typewright-dom-gen-read-hand-sources-generated");
-    let _ = std::fs::remove_dir_all(&root);
-    for (path, text) in [
-      ("src/rust/dom.rs", "g"),
-      ("src/rust/dom/core/node.rs", "n"),
-      ("src/rust/dome.rs", "h"),
-      ("src/domain/ts_module/dom_interface.rs", "d"),
-    ] {
-      std::assert!(std::fs::create_dir_all(root.join(path).parent().unwrap_or(&root)).is_ok());
-      std::assert!(std::fs::write(root.join(path), text).is_ok());
-    }
     std::assert_eq!(
-      super::read_hand_sources(&root),
+      super::read_hand_sources(&fixture("generated")),
       std::result::Result::Ok(std::vec![
         (
           std::string::String::from("src/domain/ts_module/dom_interface.rs"),
@@ -147,6 +129,5 @@ mod tests {
         ),
       ])
     );
-    std::assert!(std::fs::remove_dir_all(&root).is_ok());
   }
 }

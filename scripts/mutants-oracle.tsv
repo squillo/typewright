@@ -105,7 +105,7 @@ O99-a-string-key-naming-a-reserved-name-is-not-seen	oracle/src/reserved_names.rs
 O100-no-name-is-reserved	oracle/src/reserved_names.rs	.filter(|(name, _)| reserved.contains(name))	.filter(|_| false)	1	-
 O101-the-scan-builds-no-nodes	oracle/src/reserved_names.rs	.with_build_nodes(true)	.with_build_nodes(false)	1	-
 O102-the-last-naming-is-reported	oracle/src/reserved_names.rs	.min_by_key(	.max_by_key(	1	-
-O103-a-shipped-marker-is-ignored	oracle/src/corpus.rs	if !marker.is_file() {	if true {	1	-
+O103-a-shipped-marker-is-ignored	oracle/src/corpus.rs	if !files.contains_key(&marker) {	if true {	1	-
 O104-a-marker-that-lists-nothing-is-accepted	oracle/src/corpus.rs	if reserved.is_empty() {	if false {	1	-
 O105-a-marker-with-no-pair-is-accepted	oracle/src/corpus.rs	if !typescript.contains(&path.with_extension("ts")) {	if false {	3	-
 O106-a-template-with-no-hole-is-read	oracle/src/digest.rs	if template.expressions.is_empty() {	if false {	1	-
@@ -305,7 +305,7 @@ O297-async-value-read-as-sync	oracle/src/digest.rs	if arrow.r#async {	if false {
 O298-generic-async-arrow-accepted	oracle/src/digest.rs	if arrow.type_parameters.is_none() && arrow.params.rest.is_none()	if arrow.params.rest.is_none()	1	-
 # --- Audit TypeScript: derived slots, artifact bytes and independent corpus checks.
 O299-misclassify-audit	oracle/src/corpus.rs	name.ends_with(".audit.ts")	name.ends_with(".audits.ts")	1	-
-O300-skip-audit	oracle/src/corpus.rs	check_one(path, !audits.is_empty())	check_one(path, false)	1	-
+O300-skip-audit	oracle/src/corpus.rs	check_one(path, !audits.is_empty(), files)	check_one(path, false, files)	1	-
 O301-accept-orphan	oracle/src/corpus.rs	if !typescript.contains(&audit.with_extension("").with_extension("ts"))	if false && !typescript.contains(&audit.with_extension("").with_extension("ts"))	1	-
 O302-read-shipped-for-audit	oracle/src/corpus.rs	let audit_path = typescript.with_extension("audit.ts");	let audit_path = typescript.with_extension("ts");	1	-
 O303-omit-independent-erasure	oracle/src/corpus.rs	check_pair(&audit, &js_text, kind)	check_pair(&ts_text, &js_text, kind)	1	-
@@ -362,3 +362,6 @@ TSRO7-an-import-type-with-type-arguments-is-read	oracle/src/digest.rs	if importe
 # --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": a type query of one name with no type arguments is `(ty typeof NAME)`; its rows in `tests/digest.rs` judge it.
 OCC01-a-type-query-reads-as-a-name	oracle/src/digest.rs	out.push_str("(ty typeof ");	out.push_str("(ty name ");	1	-
 OCC02-a-type-query-with-arguments-is-read	oracle/src/digest.rs	if query.type_arguments.is_none() =>	if true =>	1	-
+O327-an-unlistable-corpus-reads-as-empty	oracle/src/read_corpus.rs	for entry in std::fs::read_dir(directory).map_err(|error| refuse(directory, error))? {	for entry in std::fs::read_dir(directory).into_iter().flatten() {	1	-
+O328-an-unreadable-entry-is-skipped	oracle/src/read_corpus.rs	let text = std::fs::read_to_string(&path).map_err(|error| refuse(&path, error))?;	let std::result::Result::Ok(text) = std::fs::read_to_string(&path) else { continue };	1	-
+O329-a-file-is-keyed-by-its-name	oracle/src/read_corpus.rs	files.insert(path, text);	files.insert(std::path::PathBuf::from(path.file_name().unwrap_or_default()), text);	1	-

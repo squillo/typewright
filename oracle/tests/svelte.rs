@@ -14,6 +14,7 @@
 //! Revision History
 //! - 2026-11-18T14:03:00Z @AI(typewright-v1 TW-11 L12, the Svelte oracle): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:18:36Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): the gate reads the generated corpus with `read_corpus` and hands what it read to `check_svelte_corpus`; its assertions are unchanged.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -39,8 +40,11 @@ fn the_generated_components_agree()
   let directory = std::env::var("TYPEWRIGHT_CORPUS").expect(
     "TYPEWRIGHT_CORPUS must name the corpus directory the generator's tests wrote (scripts/verify.sh sets it)",
   );
-  let checked =
-    typewright_oracle::check_svelte_corpus::check_svelte_corpus(std::path::Path::new(&directory))?;
+  let files = typewright_oracle::read_corpus::read_corpus(std::path::Path::new(&directory))?;
+  let checked = typewright_oracle::check_svelte_corpus::check_svelte_corpus(
+    std::path::Path::new(&directory),
+    &files,
+  )?;
   std::println!("svelte corpus: {checked} component(s) verified in {directory}");
   for name in [
     "svelte_counter",

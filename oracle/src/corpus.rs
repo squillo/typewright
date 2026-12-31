@@ -4,7 +4,9 @@
 //! `<name>.<kind>.digest`, the generator's structural digest of the MODEL that both were printed from.
 //! The reader refuses everything that could let a pair escape unchecked: an empty directory, a `.ts`
 //! with no `.js` (or the reverse), an unknown kind label, and any file that is not a corpus file. A
-//! gate that passes on nothing is no gate, so "nothing here" is an error, not a pass.
+//! gate that passes on nothing is no gate, so "nothing here" is an error, not a pass. The files come in as
+//! data, each one's full path to its text (`read_corpus` is the reader that takes them from disk), so every
+//! refusal names the path it would name on disk.
 //!
 //! Revision History
 //! - 2026-10-23T08:30:00Z @AI(typewright-v1 TW-5): NEW.
@@ -18,6 +20,7 @@
 //! - 2026-11-29T19:25:08Z @AI(typewright-v1 TW-4 audit projection, per the PRD's §3.6 "The audit projection" and §3.2 "derived, never supplied"): recognize audit siblings and verify their erasure and type-slot digest.
 //! - 2026-11-29T21:51:26Z @AI(typewright-v1 the typed-layer label, on the owner's ruling "Typed-layer stems (Recommended)"): a pair may carry a `.layer` marker naming the layer it was built through, the input a type verdict selects by; it is read as the `.environment` marker is: a marker with no pair, or not exactly one non-blank line, is refused. No type verdict is run.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:12:25Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): `check_corpus` and `list` take the corpus as data (each file's full path to its text) and read nothing from disk, a file's read is a lookup refused by its path when absent, and a `.shipped` marker is one the map holds.
 
 /// A refusal about one path.
 fn refuse(path: &std::path::Path, reason: &str) -> crate::oracle_error::OracleError {
@@ -50,11 +53,11 @@ pub(crate) struct Listing {
 }
 
 /// The `.ts`, `.js`, `.digest`, `.shipped`, `.svelte`, `.svelte-digest`, `.environment` and `.layer` files of the
-/// directory, each sorted. Any other entry is refused.
+/// directory among `files` (keyed by full path), each sorted. Any other entry of the directory is refused.
 pub(crate) fn list(
   directory: &std::path::Path,
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
 ) -> std::result::Result<Listing, crate::oracle_error::OracleError> {
-  let entries = std::fs::read_dir(directory).map_err(|e| refuse(directory, &e.to_string()))?;
   let mut listing = Listing {
     typescript: std::vec::Vec::new(),
     javascript: std::vec::Vec::new(),
@@ -66,8 +69,11 @@ pub(crate) fn list(
     audits: std::vec::Vec::new(),
     layers: std::vec::Vec::new(),
   };
-  for entry in entries {
-    let path = entry.map_err(|e| refuse(directory, &e.to_string()))?.path();
+  for path in files
+    .keys()
+    .filter(|path| path.parent() == std::option::Option::Some(directory))
+  {
+    let path = path.clone();
     match path.extension().and_then(|extension| extension.to_str()) {
       std::option::Option::Some("ts")
         if path
@@ -107,6 +113,7 @@ pub(crate) fn list(
 fn check_one(
   typescript: &std::path::Path,
   check_audit: bool,
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
 ) -> std::result::Result<(), crate::oracle_error::OracleError> {
   let stem_path = typescript.with_extension("");
   let pair = stem_path
@@ -125,13 +132,10 @@ fn check_one(
     )
   })?;
   let javascript_path = typescript.with_extension("js");
-  let ts_text =
-    std::fs::read_to_string(typescript).map_err(|e| refuse(typescript, &e.to_string()))?;
-  let js_text = std::fs::read_to_string(&javascript_path)
-    .map_err(|e| refuse(&javascript_path, &e.to_string()))?;
+  let ts_text = text(files, typescript)?;
+  let js_text = text(files, &javascript_path)?;
   let digest_path = typescript.with_extension("digest");
-  let digest_text =
-    std::fs::read_to_string(&digest_path).map_err(|e| refuse(&digest_path, &e.to_string()))?;
+  let digest_text = text(files, &digest_path)?;
   let in_pair = |source| crate::oracle_error::OracleError::InPair {
     pair: pair.clone(),
     source: std::boxed::Box::new(source),
@@ -144,8 +148,7 @@ fn check_one(
     .map_err(in_pair)?;
   if check_audit {
     let audit_path = typescript.with_extension("audit.ts");
-    let audit =
-      std::fs::read_to_string(&audit_path).map_err(|e| refuse(&audit_path, &e.to_string()))?;
+    let audit = text(files, &audit_path)?;
     crate::check_pair::check_pair(&audit, &js_text, kind).map_err(in_pair)?;
     let language = crate::language::Language::TypeScript;
     let erased = crate::digest::program_digest(
@@ -174,12 +177,12 @@ fn check_one(
     .map_err(in_pair)?;
   }
   let marker = typescript.with_extension("shipped");
-  if !marker.is_file() {
+  if !files.contains_key(&marker) {
     return std::result::Result::Ok(());
   }
   // A shipped pair: neither projection may name a capability only the test host provides. The names are the
   // marker's lines, written by the generator; a marker that reserves nothing would check nothing.
-  let listed = std::fs::read_to_string(&marker).map_err(|e| refuse(&marker, &e.to_string()))?;
+  let listed = text(files, &marker)?;
   let reserved: std::vec::Vec<&str> = listed.lines().filter(|line| !line.is_empty()).collect();
   if reserved.is_empty() {
     return std::result::Result::Err(refuse(
@@ -204,9 +207,11 @@ fn check_one(
   std::result::Result::Ok(())
 }
 
-/// Check every pair under `directory` and return how many were checked. Fails on the first refusal.
+/// Check every pair under `directory` among `files` (each corpus file's full path to its text, as `read_corpus`
+/// reads them) and return how many were checked. Fails on the first refusal.
 pub fn check_corpus(
   directory: &std::path::Path,
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
 ) -> std::result::Result<usize, crate::oracle_error::OracleError> {
   let Listing {
     typescript,
@@ -217,7 +222,7 @@ pub fn check_corpus(
     audits,
     layers,
     ..
-  } = list(directory)?;
+  } = list(directory, files)?;
   for audit in &audits {
     if !typescript.contains(&audit.with_extension("").with_extension("ts")) {
       return Err(refuse(
@@ -252,7 +257,7 @@ pub fn check_corpus(
     if !typescript.contains(&path.with_extension("ts")) {
       return std::result::Result::Err(refuse(path, "a .environment with no .ts beside it"));
     }
-    let label = std::fs::read_to_string(path).map_err(|e| refuse(path, &e.to_string()))?;
+    let label = text(files, path)?;
     let lines: std::vec::Vec<&str> = label.lines().collect();
     if !std::matches!(lines.as_slice(), [name] if !name.trim().is_empty()) {
       return std::result::Result::Err(refuse(
@@ -267,7 +272,7 @@ pub fn check_corpus(
     if !typescript.contains(&path.with_extension("ts")) {
       return std::result::Result::Err(refuse(path, "a .layer with no .ts beside it"));
     }
-    let marker = std::fs::read_to_string(path).map_err(|e| refuse(path, &e.to_string()))?;
+    let marker = text(files, path)?;
     let lines: std::vec::Vec<&str> = marker.lines().collect();
     if !std::matches!(lines.as_slice(), [layer] if !layer.trim().is_empty()) {
       return std::result::Result::Err(refuse(
@@ -286,7 +291,18 @@ pub fn check_corpus(
         "a .ts with no .digest beside it (a pair with no model digest verifies nothing about the tree)",
       ));
     }
-    check_one(path, !audits.is_empty())?;
+    check_one(path, !audits.is_empty(), files)?;
   }
   std::result::Result::Ok(typescript.len())
+}
+
+/// The text of the corpus file at `path`, or a refusal naming it when the corpus holds no such file.
+fn text(
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
+  path: &std::path::Path,
+) -> std::result::Result<std::string::String, crate::oracle_error::OracleError> {
+  files
+    .get(path)
+    .cloned()
+    .ok_or_else(|| refuse(path, "no such file in the corpus"))
 }

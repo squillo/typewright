@@ -20,6 +20,7 @@
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): reads the receipt and measures through the file port; its tests read the tracked `tests/fixtures/receipt` into memory at its own path, where the processes run.
 
 /// Said after a base mismatch: a base also covers the ambient environment, which no edit explains.
 const AMBIENT_HINT: &str = "a gate's base also covers the ambient CARGO* and RUST* environment variables (RUSTFLAGS and the like, by value): if no source changed, run the check under the same variables the receipt was written under";
@@ -65,6 +66,7 @@ fn refuse(
 
 /// The whole verb, with the re-measurement of the roots given by `remeasure`.
 fn verify_with(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
   receipt: &std::path::Path,
@@ -73,18 +75,19 @@ fn verify_with(
   crate::gate_exit::GateExit,
   std::vec::Vec<std::string::String>,
 ) {
-  let _clear = match crate::receipt_gate_clear::receipt_gate_clear(settings) {
+  let _clear = match crate::receipt_gate_clear::receipt_gate_clear(files, settings) {
     std::result::Result::Ok(lock) => lock,
     std::result::Result::Err(problem) => return refuse(&[problem]),
   };
-  let decoded = match crate::receipt_read::receipt_read(receipt, gates) {
+  let decoded = match crate::receipt_read::receipt_read(files, receipt, gates) {
     std::result::Result::Ok(decoded) => decoded,
     std::result::Result::Err(problem) => return refuse(&[problem]),
   };
-  let (facts, before) = match crate::measure_receipt_facts::measure_receipt_facts(settings, gates) {
-    std::result::Result::Ok(measured) => measured,
-    std::result::Result::Err(problem) => return refuse(&[problem]),
-  };
+  let (facts, before) =
+    match crate::measure_receipt_facts::measure_receipt_facts(files, settings, gates) {
+      std::result::Result::Ok(measured) => measured,
+      std::result::Result::Err(problem) => return refuse(&[problem]),
+    };
   let problems = crate::receipt_verify::receipt_verify(&decoded, &facts);
   let after = match remeasure(settings, gates) {
     std::result::Result::Ok((_, roots)) => roots,
@@ -109,6 +112,7 @@ fn verify_with(
 
 /// Checks the receipt at `receipt` against the tree under `settings` and the gate table `gates`.
 pub fn receipt_verify_command(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
   receipt: &std::path::Path,
@@ -116,12 +120,9 @@ pub fn receipt_verify_command(
   crate::gate_exit::GateExit,
   std::vec::Vec<std::string::String>,
 ) {
-  verify_with(
-    settings,
-    gates,
-    receipt,
-    &crate::measure_receipt_facts::measure_receipt_facts,
-  )
+  verify_with(files, settings, gates, receipt, &|settings, gates| {
+    crate::measure_receipt_facts::measure_receipt_facts(files, settings, gates)
+  })
 }
 
 #[cfg(test)]
@@ -157,23 +158,17 @@ mod tests {
     }
   }
 
-  /// A scratch repository with the tracked fixture crate as both cargo roots (`fixture/` and `mutate/`) and one-row lists.
-  fn scratch(name: &str) -> (std::path::PathBuf, crate::run_settings::RunSettings) {
-    let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
-    let base = crate::checkout_temp_dir::checkout_temp_dir().join(std::format!(
-      "typewright-mutate-receipt-verify-command-{name}"
-    ));
-    let _ = std::fs::remove_dir_all(&base);
-    let repository = base.join("repository");
-    std::assert!(std::fs::create_dir_all(repository.join("scripts")).is_ok());
-    for root in ["fixture", "mutate"] {
-      std::assert!(std::fs::create_dir_all(repository.join(root).join("src")).is_ok());
-      for file in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
-        std::assert!(std::fs::copy(tracked.join(file), repository.join(root).join(file)).is_ok());
-      }
-    }
-    std::assert!(std::fs::write(repository.join("scripts/fixture.tsv"), ONE_ROW).is_ok());
-    std::assert!(std::fs::write(repository.join("scripts/mutate.tsv"), BASH_ROW).is_ok());
+  /// The tracked repository `tests/fixtures/receipt` read into memory at its own path: the fixture crate as both cargo
+  /// roots (`fixture/` and `mutate/`) and one-row lists. `rustc` and `cargo` are asked for the toolchain in the real
+  /// directories, and the tests change the copy.
+  fn fixture_repository() -> (
+    crate::memory_files::MemoryFiles,
+    std::path::PathBuf,
+    crate::run_settings::RunSettings,
+  ) {
+    let (files, repository) = crate::memory_fixture::memory_fixture("receipt");
+    files.put_file(repository.join("scripts/fixture.tsv"), ONE_ROW);
+    files.put_file(repository.join("scripts/mutate.tsv"), BASH_ROW);
     let settings = crate::settings_for::settings_for(
       &crate::options::Options::default(),
       &repository,
@@ -181,16 +176,20 @@ mod tests {
       std::vec::Vec::new(),
       1_800_000_000,
     );
-    (repository, settings)
+    (files, repository, settings)
   }
 
   /// A hand-made ledger: one record per noteless row of `gate`, under the gate's measured base.
-  fn record_kills(settings: &crate::run_settings::RunSettings, gate: &crate::gate::Gate) {
-    let base = crate::measure_gate::measure_gate(settings, gate, &[])
+  fn record_kills(
+    files: &dyn crate::files_port::FilesPort,
+    settings: &crate::run_settings::RunSettings,
+    gate: &crate::gate::Gate,
+  ) {
+    let base = crate::measure_gate::measure_gate(files, settings, gate, &[])
       .unwrap_or_else(|error| std::panic!("{error}"))
       .base;
-    let rows =
-      crate::gate_rows::gate_rows(settings, gate).unwrap_or_else(|error| std::panic!("{error}"));
+    let rows = crate::gate_rows::gate_rows(files, settings, gate)
+      .unwrap_or_else(|error| std::panic!("{error}"));
     for row in rows.iter().filter(|row| row.note.is_none()) {
       let record = crate::ledger_record::LedgerRecord {
         key: crate::mutant_key::mutant_key(&base, row),
@@ -199,66 +198,72 @@ mod tests {
         tests: std::vec!["tests::doubles_two".to_string()],
         unix_seconds: settings.now_seconds,
       };
-      std::assert!(crate::ledger_put::ledger_put(&settings.ledger, &record).is_ok());
+      std::assert!(crate::ledger_put::ledger_put(files, &settings.ledger, &record).is_ok());
     }
   }
 
-  /// A scratch repository with a complete ledger and a receipt written for `gates` through the write command.
+  /// The repository with a complete ledger and a receipt written for `gates` through the write command.
   fn written(
-    name: &str,
     gates: &[crate::gate::Gate],
   ) -> (
+    crate::memory_files::MemoryFiles,
     std::path::PathBuf,
     crate::run_settings::RunSettings,
     std::path::PathBuf,
   ) {
-    let (repository, settings) = scratch(name);
+    let (files, repository, settings) = fixture_repository();
     for gate in gates.iter().filter(|gate| gate.name != "mutate") {
-      record_kills(&settings, gate);
+      record_kills(&files, &settings, gate);
     }
     let bash = repository.join("bash.out");
-    std::assert!(std::fs::write(&bash, BASH_CLEAN).is_ok());
+    files.put_file(&bash, BASH_CLEAN);
     let receipt = repository.join("mutation-receipt.txt");
     let (exit, lines) = crate::receipt_write_command::receipt_write_command(
+      &files,
       &settings,
       gates,
       &receipt,
       std::option::Option::Some(bash.as_path()),
     );
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok, "{lines:?}");
-    (repository, settings, receipt)
+    (files, repository, settings, receipt)
   }
 
-  fn append(path: &std::path::Path, text: &str) {
-    let mut bytes = std::fs::read(path).unwrap_or_else(|error| std::panic!("{error}"));
+  fn append(files: &crate::memory_files::MemoryFiles, path: &std::path::Path, text: &str) {
+    let mut bytes = crate::files_port::FilesPort::read(files, path)
+      .unwrap_or_else(|error| std::panic!("{error}"));
     bytes.extend_from_slice(text.as_bytes());
-    std::assert!(std::fs::write(path, bytes).is_ok());
+    files.put_file(path, bytes);
   }
 
   /// Every file under `root` with its bytes, by path relative to `root` (directories are not listed).
   fn snapshot(
+    files: &dyn crate::files_port::FilesPort,
     root: &std::path::Path,
   ) -> std::collections::BTreeMap<std::string::String, std::vec::Vec<u8>> {
     fn walk(
+      files: &dyn crate::files_port::FilesPort,
       directory: &std::path::Path,
       root: &std::path::Path,
       found: &mut std::collections::BTreeMap<std::string::String, std::vec::Vec<u8>>,
     ) {
-      for entry in std::fs::read_dir(directory).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-          walk(&path, root, found);
+      for name in files.names(directory).unwrap_or_default() {
+        let path = directory.join(name);
+        if files.kind(&path).ok()
+          == std::option::Option::Some(crate::file_kind::FileKind::Directory)
+        {
+          walk(files, &path, root, found);
         } else {
           let name = path
             .strip_prefix(root)
             .map(|relative| relative.display().to_string())
             .unwrap_or_default();
-          found.insert(name, std::fs::read(&path).unwrap_or_default());
+          found.insert(name, files.read(&path).unwrap_or_default());
         }
       }
     }
     let mut found = std::collections::BTreeMap::new();
-    walk(root, root, &mut found);
+    walk(files, root, root, &mut found);
     found
   }
 
@@ -292,8 +297,9 @@ mod tests {
     // tree: exit 0, and the last line is exactly `receipt: 1 gate(s), 1 row(s)`.
     // Justification: this is the line the push gate requires with a count above zero, so a verify that exits 0
     // without printing it, or prints it for a tree it did not check, defeats the gate.
-    let (_repository, settings, receipt) = written("verifies", &[runner_gate()]);
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (files, _repository, settings, receipt) = written(&[runner_gate()]);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok, "{lines:?}");
     std::assert_eq!(
       lines.last().map(std::string::String::as_str),
@@ -307,15 +313,16 @@ mod tests {
     // line says to run `receipt write`; it creates no receipt.
     // Justification: a push with no receipt must stop, and the person who hits it needs the next step in the words
     // of the refusal, not an I/O error.
-    let (repository, settings) = scratch("absent");
+    let (files, repository, settings) = fixture_repository();
     let receipt = repository.join("mutation-receipt.txt");
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Refused, "{lines:?}");
     std::assert!(
       lines.iter().any(|line| line.contains("receipt write")),
       "{lines:?}"
     );
-    std::assert!(!receipt.exists());
+    std::assert!(crate::files_port::FilesPort::kind(&files, &receipt).is_err());
   }
 
   #[test]
@@ -324,12 +331,14 @@ mod tests {
     // `base`, and a line says the base covers the ambient `CARGO*` and `RUST*` variables.
     // Justification: an edit and a different RUSTFLAGS both show as a changed base; the message must not let a
     // person who only changed their environment believe a source was edited (P1 section 5).
-    let (repository, settings, receipt) = written("source", &[runner_gate()]);
+    let (files, repository, settings, receipt) = written(&[runner_gate()]);
     append(
+      &files,
       &repository.join("fixture/src/lib.rs"),
       "\n// edited after the write\n",
     );
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Failed, "{lines:?}");
     std::assert!(
       lines
@@ -351,12 +360,14 @@ mod tests {
     // the mutant list changed and names the gate.
     // Justification: the list digest is over the raw bytes, comments and notes included, so a note edited to say a
     // mutant survives cannot slip past; and nothing else differs here, so the one cause must be the only one named.
-    let (repository, settings, receipt) = written("list", &[runner_gate()]);
+    let (files, repository, settings, receipt) = written(&[runner_gate()]);
     append(
+      &files,
       &repository.join("scripts/fixture.tsv"),
       "# edited after the write\n",
     );
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Failed, "{lines:?}");
     std::assert_eq!(lines.len(), 1, "{lines:?}");
     std::assert!(
@@ -371,12 +382,14 @@ mod tests {
     // that says the check line does not match.
     // Justification: an edited receipt is a receipt that cannot be read as itself (exit 2), not a tree that differs
     // (exit 1); the seal is what tells a hand edit from an honest mismatch.
-    let (_repository, settings, receipt) = written("edited", &[runner_gate()]);
-    let text = std::fs::read_to_string(&receipt).unwrap_or_else(|error| std::panic!("{error}"));
+    let (files, _repository, settings, receipt) = written(&[runner_gate()]);
+    let text = crate::files_port::FilesPort::read_text(&files, &receipt)
+      .unwrap_or_else(|error| std::panic!("{error}"));
     let edited = flip_base(&text);
     std::assert_ne!(edited, text);
-    std::assert!(std::fs::write(&receipt, edited).is_ok());
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    files.put_file(&receipt, edited);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Refused, "{lines:?}");
     std::assert_eq!(lines.len(), 1, "{lines:?}");
     std::assert!(lines[0].contains("check"), "{lines:?}");
@@ -388,9 +401,10 @@ mod tests {
     // for), names the pending file, and leaves no run lock and no target directory behind.
     // Justification: a tree that may hold a mutation cannot be verified or pushed (the design book ch15 §119, §320),
     // and the refusal must come first, before anything is read or measured.
-    let (repository, settings) = scratch("pending");
+    let (files, repository, settings) = fixture_repository();
     std::assert!(
       crate::journal_write::journal_write(
+        &files,
         &settings.journal,
         std::path::Path::new("/some/file.rs"),
         b"original"
@@ -398,7 +412,8 @@ mod tests {
       .is_ok()
     );
     let receipt = repository.join("mutation-receipt.txt");
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(
       exit,
       crate::gate_exit::GateExit::JournalPending,
@@ -408,8 +423,16 @@ mod tests {
       lines.iter().any(|line| line.contains("/some/file.rs")),
       "{lines:?}"
     );
-    std::assert!(!repository.join(".gate/run.lock").exists());
-    std::assert!(!repository.join("fixture/target").exists());
+    std::assert!(
+      crate::files_port::FilesPort::kind(&files, &repository.join(".gate/run.lock")).is_err()
+    );
+    std::assert!(
+      crate::files_port::FilesPort::kind(
+        &crate::disk_files::DiskFiles,
+        &repository.join("fixture/target")
+      )
+      .is_err()
+    );
   }
 
   #[test]
@@ -418,9 +441,9 @@ mod tests {
     // names the gate the receipt lacks.
     // Justification: a gate added to the table after the receipt was written has not been judged; the receipt
     // predates it, which is a difference (exit 1), not an unreadable file.
-    let (_repository, settings, receipt) = written("missing-gate", &[runner_gate()]);
+    let (files, _repository, settings, receipt) = written(&[runner_gate()]);
     let table = [runner_gate(), bash_gate()];
-    let (exit, lines) = super::receipt_verify_command(&settings, &table, &receipt);
+    let (exit, lines) = super::receipt_verify_command(&files, &settings, &table, &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Failed, "{lines:?}");
     std::assert_eq!(lines.len(), 1, "{lines:?}");
     std::assert!(
@@ -431,19 +454,30 @@ mod tests {
 
   #[test]
   fn verify_runs_no_judge_and_changes_no_file_no_target_directory_no_journal() {
-    // Test: around a passing verify, every file of the scratch repository (sources, lists, ledger, receipt) has the
+    // Test: around a passing verify, every file of the repository (sources, lists, ledger, receipt) has the
     // same bytes and no file appears; no `target/` exists in the cargo root, no journal exists, and the run lock is
     // released.
     // Justification: there is no judge-invocation counter in this crate, so "no judge ran" is shown by what a judge
     // leaves behind (cargo's target directory, a journal entry, an edited source) and by every byte being equal.
-    let (repository, settings, receipt) = written("no-judge", &[runner_gate()]);
-    let before = snapshot(&repository);
-    let (exit, lines) = super::receipt_verify_command(&settings, &[runner_gate()], &receipt);
+    let (files, repository, settings, receipt) = written(&[runner_gate()]);
+    let before = snapshot(&files, &repository);
+    let (exit, lines) =
+      super::receipt_verify_command(&files, &settings, &[runner_gate()], &receipt);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok, "{lines:?}");
-    std::assert_eq!(snapshot(&repository), before);
-    std::assert!(!repository.join("fixture/target").exists());
-    std::assert!(!repository.join(".gate/journal").exists());
-    std::assert!(!repository.join(".gate/run.lock").exists());
+    std::assert_eq!(snapshot(&files, &repository), before);
+    std::assert!(
+      crate::files_port::FilesPort::kind(
+        &crate::disk_files::DiskFiles,
+        &repository.join("fixture/target")
+      )
+      .is_err()
+    );
+    std::assert!(
+      crate::files_port::FilesPort::kind(&files, &repository.join(".gate/journal")).is_err()
+    );
+    std::assert!(
+      crate::files_port::FilesPort::kind(&files, &repository.join(".gate/run.lock")).is_err()
+    );
   }
 
   #[test]
@@ -453,11 +487,12 @@ mod tests {
     // line is then NOT printed.
     // Justification: a verdict about a tree that changed while it was measured is about a tree that no longer
     // exists (the design book ch15 §320), so it is withheld, whether it would have been a pass or a refusal.
-    let (repository, settings, receipt) = written("moved", &[runner_gate()]);
+    let (files, repository, settings, receipt) = written(&[runner_gate()]);
     let moved = |settings: &crate::run_settings::RunSettings,
                  gates: &[crate::gate::Gate]|
      -> super::Measured {
-      let (facts, roots) = crate::measure_receipt_facts::measure_receipt_facts(settings, gates)?;
+      let (facts, roots) =
+        crate::measure_receipt_facts::measure_receipt_facts(&files, settings, gates)?;
       std::result::Result::Ok((
         facts,
         roots
@@ -466,14 +501,15 @@ mod tests {
           .collect(),
       ))
     };
-    let (exit, lines) = super::verify_with(&settings, &[runner_gate()], &receipt, &moved);
+    let (exit, lines) = super::verify_with(&files, &settings, &[runner_gate()], &receipt, &moved);
     std::assert_eq!(exit, crate::gate_exit::GateExit::TreeChanged, "{lines:?}");
     std::assert!(lines.iter().all(|line| !line.starts_with("receipt:")));
     append(
+      &files,
       &repository.join("scripts/fixture.tsv"),
       "# edited after the write\n",
     );
-    let (exit, lines) = super::verify_with(&settings, &[runner_gate()], &receipt, &moved);
+    let (exit, lines) = super::verify_with(&files, &settings, &[runner_gate()], &receipt, &moved);
     std::assert_eq!(exit, crate::gate_exit::GateExit::TreeChanged, "{lines:?}");
     std::assert_eq!(lines.len(), 1, "{lines:?}");
     std::assert!(lines[0].contains("changed while"), "{lines:?}");
@@ -487,7 +523,7 @@ mod tests {
     // Justification: when the second measurement cannot be made there is no proof the tree held still, so the
     // answer must be the failure and never a pass; and the exit is the problem's own (a failed restore stops
     // everything with 3), not one fixed refusal.
-    let (_repository, settings, receipt) = written("remeasure-fails", &[runner_gate()]);
+    let (files, _repository, settings, receipt) = written(&[runner_gate()]);
     for (restore, want) in [
       (false, crate::gate_exit::GateExit::Refused),
       (true, crate::gate_exit::GateExit::RestoreFailed),
@@ -507,7 +543,8 @@ mod tests {
           error,
         })
       };
-      let (exit, lines) = super::verify_with(&settings, &[runner_gate()], &receipt, &failing);
+      let (exit, lines) =
+        super::verify_with(&files, &settings, &[runner_gate()], &receipt, &failing);
       std::assert_eq!(exit, want, "{lines:?}");
       std::assert_eq!(lines.len(), 1, "{lines:?}");
       std::assert!(

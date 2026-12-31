@@ -69,6 +69,7 @@
 //! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): seven type rows, appended last: an import type with one name (`import('./bindings/Page').Page`), as an alias and as an annotation, is `(ty import STR NAME)` and not a qualified name; one with type arguments, import options, a dotted name or no name is outside the grammar.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): five type rows, appended last: a type query of one name (`typeof globalThis`, `typeof AbortSignal`, as a union member and as an array element) is `(ty typeof NAME)`, and a qualified one, or one with type arguments, is outside the grammar.
 //! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index (ICONS ask 2), on the owner's standing permission for these rows "Yes, each as it lands" (2026-11-18)): the two rows "an optional index is outside the grammar" become "an optional index is a link of its chain" and "an optional index with a quoted key is a link of its chain", expecting `(optindex (name a) (str "b"))` and `(optindex (name a) (str "b-c"))` inside the chain (the second keeps its tamper, the index without `?.`); the marker row "an optional computed member" is in the grammar, `(chain (call (optindex (name a) (name b))))`.
+//! - 2026-12-31T04:19:00Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): the corpus tests build their corpora in memory (`corpus`, appended last, under the directory `corpus`, which need not exist) in place of the `scratch` directory and the files written into it; `refusal`, `shipped_corpus`, `labelled_corpus` and `layered_corpus` take and make those maps; every assertion is unchanged.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -77,24 +78,14 @@ extern crate markup5ever_rcdom as _;
 extern crate oxc as _;
 extern crate thiserror as _;
 
-/// A fresh empty directory under the target's scratch space.
-fn scratch(name: &str) -> std::io::Result<std::path::PathBuf> {
-  let directory = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
-  if directory.exists() {
-    std::fs::remove_dir_all(&directory)?;
-  }
-  std::fs::create_dir_all(&directory)?;
-  std::result::Result::Ok(directory)
-}
-
 const PROGRAM: &str = "(function () {\n  const a = 1;\n})();\n";
 const DIGEST: &str = "ts (program (iife (const (bind a) (num 0x3ff0000000000000))))\njs (program (iife (const (bind a) (num 0x3ff0000000000000))))\n";
 
-/// The refusal a corpus directory ends in.
+/// The refusal a corpus of the directory `corpus` ends in.
 fn refusal(
-  directory: &std::path::Path,
+  files: &std::collections::BTreeMap<std::path::PathBuf, std::string::String>,
 ) -> std::result::Result<typewright_oracle::oracle_error::OracleError, std::string::String> {
-  match typewright_oracle::corpus::check_corpus(directory) {
+  match typewright_oracle::corpus::check_corpus(std::path::Path::new("corpus"), files) {
     std::result::Result::Err(error) => std::result::Result::Ok(error),
     std::result::Result::Ok(count) => {
       std::result::Result::Err(std::format!("expected a refusal, {count} pair(s) passed"))
@@ -107,10 +98,8 @@ fn a_pair_with_no_digest_is_refused_not_skipped() -> std::result::Result<(), std
   // Test: a `.ts` and `.js` with no `.digest` beside them is a `Corpus` refusal naming the digest.
   // Justification: a pair with no model digest verifies nothing about the tree; if it were skipped, a
   // generator that stopped writing digests would make the whole check pass on nothing.
-  let directory = scratch("digest-missing").map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let files = corpus(&[("a.classic.ts", PROGRAM), ("a.classic.js", PROGRAM)]);
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::Corpus { reason, .. } => {
       std::assert!(reason.contains(".digest"), "{reason}");
     }
@@ -124,12 +113,13 @@ fn a_digest_with_no_pair_is_refused() -> std::result::Result<(), std::string::St
   // Test: a `.digest` whose `.ts` is absent is a `Corpus` refusal.
   // Justification: a leftover digest of a pair that is gone is a stale file; the corpus must be exactly
   // what the generator just wrote.
-  let directory = scratch("digest-stray").map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("gone.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let files = corpus(&[
+    ("a.classic.ts", PROGRAM),
+    ("a.classic.js", PROGRAM),
+    ("a.classic.digest", DIGEST),
+    ("gone.classic.digest", DIGEST),
+  ]);
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
       std::assert!(file.ends_with("gone.classic.digest"), "{file}");
       std::assert!(reason.contains("no .ts"), "{reason}");
@@ -140,19 +130,19 @@ fn a_digest_with_no_pair_is_refused() -> std::result::Result<(), std::string::St
 }
 
 #[test]
-fn a_matching_digest_passes() -> std::result::Result<(), std::string::String> {
+fn a_matching_digest_passes() {
   // Test: the control for the refusals: a pair with a correct digest is counted.
   // Justification: the refusals above mean nothing if a correct corpus is refused too.
-  let directory = scratch("digest-good").map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.digest"), DIGEST).map_err(|e| e.to_string())?;
-  let verdict = typewright_oracle::corpus::check_corpus(&directory);
+  let files = corpus(&[
+    ("a.classic.ts", PROGRAM),
+    ("a.classic.js", PROGRAM),
+    ("a.classic.digest", DIGEST),
+  ]);
+  let verdict = typewright_oracle::corpus::check_corpus(std::path::Path::new("corpus"), &files);
   std::assert!(
     std::matches!(verdict, std::result::Result::Ok(1)),
     "{verdict:?}"
   );
-  std::result::Result::Ok(())
 }
 
 #[test]
@@ -2059,15 +2049,15 @@ fn a_corpus_pair_whose_model_digest_is_wrong_names_the_pair()
   // the model was a different program is refused as `InPair`, naming the pair, wrapping a `DigestMismatch`.
   // Justification: this is the whole point of the check at the level the gate runs it: text that is a valid,
   // self-consistent pair but is not the program that was built. The pair-level checks alone pass it.
-  let directory = scratch("digest-wrong-corpus").map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.ts"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(directory.join("a.classic.js"), PROGRAM).map_err(|e| e.to_string())?;
-  std::fs::write(
-    directory.join("a.classic.digest"),
-    DIGEST.replace("(const (bind a)", "(const (bind b)"),
-  )
-  .map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let files = corpus(&[
+    ("a.classic.ts", PROGRAM),
+    ("a.classic.js", PROGRAM),
+    (
+      "a.classic.digest",
+      &DIGEST.replace("(const (bind a)", "(const (bind b)"),
+    ),
+  ]);
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::InPair { pair, source } => {
       std::assert_eq!(pair, "a.classic");
       std::assert!(
@@ -2132,26 +2122,22 @@ fn the_new_nodes_mark_what_their_grammar_does_not_cover_never_skipping_it() {
 const PUBLISHING: &str = "(function () {\n  publish('a', 1);\n})();\n";
 const PUBLISHING_DIGEST: &str = "ts (program (iife (expr (call (name publish) (str \"a\") (num 0x3ff0000000000000)))))\njs (program (iife (expr (call (name publish) (str \"a\") (num 0x3ff0000000000000)))))\n";
 
-/// A scratch corpus holding the one pair `a.classic` with `program` and `digest`, and a `.shipped` marker
+/// A corpus holding the one pair `a.classic` with `program` and `digest`, and a `.shipped` marker
 /// holding `marker` when one is given.
 fn shipped_corpus(
-  name: &str,
   program: &str,
   digest: &str,
   marker: std::option::Option<&str>,
-) -> std::result::Result<std::path::PathBuf, std::string::String> {
-  let directory = scratch(name).map_err(|e| e.to_string())?;
-  for (file, text) in [
+) -> std::collections::BTreeMap<std::path::PathBuf, std::string::String> {
+  let mut files = corpus(&[
     ("a.classic.ts", program),
     ("a.classic.js", program),
     ("a.classic.digest", digest),
-  ] {
-    std::fs::write(directory.join(file), text).map_err(|e| e.to_string())?;
-  }
+  ]);
   if let std::option::Option::Some(marker) = marker {
-    std::fs::write(directory.join("a.classic.shipped"), marker).map_err(|e| e.to_string())?;
+    files.extend(corpus(&[("a.classic.shipped", marker)]));
   }
-  std::result::Result::Ok(directory)
+  files
 }
 
 #[test]
@@ -2163,11 +2149,10 @@ fn a_shipped_pair_that_names_a_test_host_capability_is_refused()
   // Justification: `publish` exists only in the test host. This is the check that a program meant to ship
   // does not use it; the two controls show the refusal comes from the marker and the name, not from the pair.
   let refused = refusal(&shipped_corpus(
-    "shipped-publishing",
     PUBLISHING,
     PUBLISHING_DIGEST,
     std::option::Option::Some("publish\n"),
-  )?)?;
+  ))?;
   match refused {
     typewright_oracle::oracle_error::OracleError::InPair { pair, source } => {
       std::assert_eq!(pair, "a.classic");
@@ -2206,8 +2191,10 @@ fn a_shipped_pair_that_names_a_test_host_capability_is_refused()
       std::option::Option::Some("announce\n"),
     ),
   ] {
-    let verdict =
-      typewright_oracle::corpus::check_corpus(&shipped_corpus(name, program, digest, marker)?);
+    let verdict = typewright_oracle::corpus::check_corpus(
+      std::path::Path::new("corpus"),
+      &shipped_corpus(program, digest, marker),
+    );
     std::assert!(
       std::matches!(verdict, std::result::Result::Ok(1)),
       "{name}: {verdict:?}"
@@ -2225,11 +2212,10 @@ fn a_marker_that_checks_nothing_or_marks_no_pair_is_refused()
   // that is not there means the generator and the corpus disagree about what exists.
   for (name, marker) in [("shipped-empty", ""), ("shipped-blank", "\n\n")] {
     match refusal(&shipped_corpus(
-      name,
       PROGRAM,
       DIGEST,
       std::option::Option::Some(marker),
-    )?)? {
+    ))? {
       typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
         std::assert!(file.ends_with("a.classic.shipped"), "{file}");
         std::assert!(reason.contains("lists no reserved name"), "{reason}");
@@ -2237,9 +2223,9 @@ fn a_marker_that_checks_nothing_or_marks_no_pair_is_refused()
       other => std::panic!("{name}: expected Corpus, got {other:?}"),
     }
   }
-  let directory = shipped_corpus("shipped-orphan", PROGRAM, DIGEST, std::option::Option::None)?;
-  std::fs::write(directory.join("gone.classic.shipped"), "publish\n").map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let mut files = shipped_corpus(PROGRAM, DIGEST, std::option::Option::None);
+  files.extend(corpus(&[("gone.classic.shipped", "publish\n")]));
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
       std::assert!(file.ends_with("gone.classic.shipped"), "{file}");
       std::assert!(reason.contains("no .ts"), "{reason}");
@@ -2249,18 +2235,17 @@ fn a_marker_that_checks_nothing_or_marks_no_pair_is_refused()
   std::result::Result::Ok(())
 }
 
-/// A scratch corpus holding the one pair `a.classic` of `PROGRAM`, with a `.environment` marker holding `label`.
+/// A corpus holding the one pair `a.classic` of `PROGRAM`, with a `.environment` marker holding `label`.
 fn labelled_corpus(
-  name: &str,
   label: &str,
-) -> std::result::Result<std::path::PathBuf, std::string::String> {
-  let directory = shipped_corpus(name, PROGRAM, DIGEST, std::option::Option::None)?;
-  std::fs::write(directory.join("a.classic.environment"), label).map_err(|e| e.to_string())?;
-  std::result::Result::Ok(directory)
+) -> std::collections::BTreeMap<std::path::PathBuf, std::string::String> {
+  let mut files = shipped_corpus(PROGRAM, DIGEST, std::option::Option::None);
+  files.extend(corpus(&[("a.classic.environment", label)]));
+  files
 }
 
 #[test]
-fn a_pair_labelled_with_its_environment_passes() -> std::result::Result<(), std::string::String> {
+fn a_pair_labelled_with_its_environment_passes() {
   // Test: a pair with a `.environment` marker naming `service-worker` on one line passes, with or without the
   // line break, and counts as one pair.
   // Justification: the label is data for a type checker; the oracle reads it only to refuse a malformed one, so a
@@ -2269,13 +2254,15 @@ fn a_pair_labelled_with_its_environment_passes() -> std::result::Result<(), std:
     ("labelled", "service-worker\n"),
     ("labelled-no-break", "service-worker"),
   ] {
-    let verdict = typewright_oracle::corpus::check_corpus(&labelled_corpus(name, label)?);
+    let verdict = typewright_oracle::corpus::check_corpus(
+      std::path::Path::new("corpus"),
+      &labelled_corpus(label),
+    );
     std::assert!(
       std::matches!(verdict, std::result::Result::Ok(1)),
       "{name}: {verdict:?}"
     );
   }
-  std::result::Result::Ok(())
 }
 
 #[test]
@@ -2290,7 +2277,7 @@ fn a_label_that_names_no_environment_two_or_no_pair_is_refused()
     ("label-blank", " \n"),
     ("label-two", "page\nworker\n"),
   ] {
-    match refusal(&labelled_corpus(name, label)?)? {
+    match refusal(&labelled_corpus(label))? {
       typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
         std::assert!(file.ends_with("a.classic.environment"), "{name}: {file}");
         std::assert!(
@@ -2301,10 +2288,9 @@ fn a_label_that_names_no_environment_two_or_no_pair_is_refused()
       other => std::panic!("{name}: expected Corpus, got {other:?}"),
     }
   }
-  let directory = labelled_corpus("label-orphan", "page\n")?;
-  std::fs::write(directory.join("gone.classic.environment"), "page\n")
-    .map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let mut files = labelled_corpus("page\n");
+  files.extend(corpus(&[("gone.classic.environment", "page\n")]));
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
       std::assert!(file.ends_with("gone.classic.environment"), "{file}");
       std::assert!(reason.contains("no .ts"), "{reason}");
@@ -2375,36 +2361,37 @@ fn async_value_and_unsupported_signatures_have_distinct_digests() {
 
 /// A one-pair corpus whose pair carries a `.layer` marker holding `label`.
 fn layered_corpus(
-  name: &str,
   label: &str,
-) -> std::result::Result<std::path::PathBuf, std::string::String> {
-  let directory = shipped_corpus(name, PROGRAM, DIGEST, std::option::Option::None)?;
-  std::fs::write(directory.join("a.classic.layer"), label).map_err(|e| e.to_string())?;
-  std::result::Result::Ok(directory)
+) -> std::collections::BTreeMap<std::path::PathBuf, std::string::String> {
+  let mut files = shipped_corpus(PROGRAM, DIGEST, std::option::Option::None);
+  files.extend(corpus(&[("a.classic.layer", label)]));
+  files
 }
 
 #[test]
-fn a_pair_labelled_with_its_layer_passes() -> std::result::Result<(), std::string::String> {
+fn a_pair_labelled_with_its_layer_passes() {
   // Test: a pair with a `.layer` marker naming `typed` on one line passes, with or without the line break, and so
   // does a pair that also carries a `.environment` marker; each counts as one pair.
   // Justification: the label is data for a type verdict, which selects the stems it applies to by it; the oracle reads
   // it only to refuse a malformed one, so a well-formed label, alone or beside the environment label, must never turn
   // a passing pair red.
   for (name, label) in [("layered", "typed\n"), ("layered-no-break", "typed")] {
-    let verdict = typewright_oracle::corpus::check_corpus(&layered_corpus(name, label)?);
+    let verdict = typewright_oracle::corpus::check_corpus(
+      std::path::Path::new("corpus"),
+      &layered_corpus(label),
+    );
     std::assert!(
       std::matches!(verdict, std::result::Result::Ok(1)),
       "{name}: {verdict:?}"
     );
   }
-  let both = layered_corpus("layered-and-environment", "typed\n")?;
-  std::fs::write(both.join("a.classic.environment"), "worker\n").map_err(|e| e.to_string())?;
-  let verdict = typewright_oracle::corpus::check_corpus(&both);
+  let mut both = layered_corpus("typed\n");
+  both.extend(corpus(&[("a.classic.environment", "worker\n")]));
+  let verdict = typewright_oracle::corpus::check_corpus(std::path::Path::new("corpus"), &both);
   std::assert!(
     std::matches!(verdict, std::result::Result::Ok(1)),
     "{verdict:?}"
   );
-  std::result::Result::Ok(())
 }
 
 #[test]
@@ -2419,7 +2406,7 @@ fn a_layer_label_that_names_no_layer_two_or_no_pair_is_refused()
     ("layer-blank", " \n"),
     ("layer-two", "typed\nmodel\n"),
   ] {
-    match refusal(&layered_corpus(name, label)?)? {
+    match refusal(&layered_corpus(label))? {
       typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
         std::assert!(file.ends_with("a.classic.layer"), "{name}: {file}");
         std::assert!(
@@ -2430,9 +2417,9 @@ fn a_layer_label_that_names_no_layer_two_or_no_pair_is_refused()
       other => std::panic!("{name}: expected Corpus, got {other:?}"),
     }
   }
-  let directory = layered_corpus("layer-orphan", "typed\n")?;
-  std::fs::write(directory.join("gone.classic.layer"), "typed\n").map_err(|e| e.to_string())?;
-  match refusal(&directory)? {
+  let mut files = layered_corpus("typed\n");
+  files.extend(corpus(&[("gone.classic.layer", "typed\n")]));
+  match refusal(&files)? {
     typewright_oracle::oracle_error::OracleError::Corpus { file, reason } => {
       std::assert!(file.ends_with("gone.classic.layer"), "{file}");
       std::assert!(reason.contains("no .ts"), "{reason}");
@@ -2537,4 +2524,20 @@ fn a_whitespace_regex_literal_digests_its_escaped_pattern_and_its_flags_even_non
       }
     }
   }
+}
+
+/// The corpus of the directory `corpus` holding `files` (each name with its text), keyed by full path as
+/// `read_corpus` keys a directory it reads; it is built in memory, and the directory need not exist.
+fn corpus(
+  files: &[(&str, &str)],
+) -> std::collections::BTreeMap<std::path::PathBuf, std::string::String> {
+  files
+    .iter()
+    .map(|(name, text)| {
+      (
+        std::path::Path::new("corpus").join(name),
+        std::string::String::from(*text),
+      )
+    })
+    .collect()
 }

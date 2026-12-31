@@ -28,6 +28,7 @@
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-30T21:37:45Z @AI(typewright-v1 0.2.0 gate fix, on the owner's ruling "Add the 16th path (Recommended)"): the dom-gen data's spelled-out paths gain `src/domain/ts_module/host_member.rs`, appended LAST (sixteen), as `DOM_GEN_ROOT` does; the test's assertions are unchanged.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): measures through the file port; its tests read the tracked `tests/fixtures/measure` into memory at its own path, where the toolchain processes run.
 
 /// The directory below the repository that holds the mutant lists.
 const SCRIPTS: &str = "scripts";
@@ -44,6 +45,7 @@ const RECEIPT_SNAPSHOT: &str = "receipt-dom-gen-root";
 
 /// The facts of `gates` (in the order given) under `settings`, and the cargo roots measured on the way.
 pub fn measure_receipt_facts(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
 ) -> std::result::Result<
@@ -65,6 +67,7 @@ pub fn measure_receipt_facts(
     .find(|gate| gate.reads.contains(&crate::dom_gen_root::DOM_GEN_ROOT.0));
   if let std::option::Option::Some(reader) = reader {
     crate::snapshot_tree::snapshot_tree(
+      files,
       &settings.repository,
       &settings.output.join(RECEIPT_SNAPSHOT),
       &crate::dom_gen_root::DOM_GEN_ROOT.2,
@@ -77,7 +80,7 @@ pub fn measure_receipt_facts(
   let mut measured = std::vec::Vec::new();
   let mut roots: std::vec::Vec<(std::string::String, crate::key::Key)> = std::vec::Vec::new();
   for gate in gates {
-    let (facts, seen) = measure_one(settings, gate, &corpus)?;
+    let (facts, seen) = measure_one(files, settings, gate, &corpus)?;
     for pair in seen {
       if !roots.contains(&pair) {
         roots.push(pair);
@@ -118,6 +121,7 @@ fn corpus_environment(
 
 /// One gate: its list read once, its measurement, and its facts, with the roots the measurement saw.
 fn measure_one(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gate: &crate::gate::Gate,
   corpus: &[(std::string::String, std::string::String)],
@@ -129,6 +133,7 @@ fn measure_one(
   crate::receipt_problem::ReceiptProblem,
 > {
   let list = read_list_bytes(
+    files,
     &settings.repository.join(SCRIPTS).join(gate.list),
     gate.name,
   )?;
@@ -138,7 +143,7 @@ fn measure_one(
     .cloned()
     .collect();
   let measured =
-    crate::measure_gate::measure_gate(settings, gate, &environment).map_err(|error| {
+    crate::measure_gate::measure_gate(files, settings, gate, &environment).map_err(|error| {
       crate::receipt_problem::ReceiptProblem::Measure {
         gate: gate.name.to_string(),
         error,
@@ -150,6 +155,7 @@ fn measure_one(
 
 /// The bytes of the list at `path`, at most `MAX_LIST_BYTES` of them, or why `gate`'s list cannot be used.
 fn read_list_bytes(
+  files: &dyn crate::files_port::FilesPort,
   path: &std::path::Path,
   gate: &str,
 ) -> std::result::Result<std::vec::Vec<u8>, crate::receipt_problem::ReceiptProblem> {
@@ -158,14 +164,9 @@ fn read_list_bytes(
       gate: gate.to_string(),
       reason,
     };
-  let file = std::fs::File::open(path)
+  let bytes = files
+    .read_at_most(path, MAX_LIST_BYTES as u64 + 1)
     .map_err(|error| unreadable(std::format!("cannot read {}: {error}", path.display())))?;
-  let mut bytes = std::vec::Vec::new();
-  std::io::Read::read_to_end(
-    &mut std::io::Read::take(file, MAX_LIST_BYTES as u64 + 1),
-    &mut bytes,
-  )
-  .map_err(|error| unreadable(std::format!("cannot read {}: {error}", path.display())))?;
   if bytes.len() > MAX_LIST_BYTES {
     return std::result::Result::Err(unreadable(std::format!(
       "{} is larger than {} bytes",
@@ -191,32 +192,23 @@ mod tests {
   const CORPUS: &str = "target/tmp/typewright-corpus";
   const HTML_CORPUS: &str = "target/tmp/typewright-html-corpus";
 
-  /// A scratch repository: a cargo root `r`, two lists in `scripts/`, an empty directory `nope`.
-  fn repository(name: &str) -> std::path::PathBuf {
-    let dir = crate::checkout_temp_dir::checkout_temp_dir().join(std::format!(
-      "typewright-mutate-measure-receipt-facts-{name}"
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
-    for path in ["r/src", "scripts", "nope"] {
-      std::assert!(std::fs::create_dir_all(dir.join(path)).is_ok());
-    }
-    std::assert!(std::fs::write(dir.join("r/Cargo.toml"), b"[package]").is_ok());
-    std::assert!(std::fs::write(dir.join("r/src/lib.rs"), b"fn f() {}").is_ok());
-    std::assert!(std::fs::write(dir.join("scripts/alpha.tsv"), ALPHA).is_ok());
-    std::assert!(
-      std::fs::write(
-        dir.join("scripts/beta.tsv"),
-        "B01\tr/src/lib.rs\tfn f\tfn g\t1\t-\n"
-      )
-      .is_ok()
+  /// The tracked repository `tests/fixtures/measure` (a cargo root `r`) read into memory at its own path, with two
+  /// lists in `scripts/` and an empty directory `nope`; `rustc` and `cargo` are asked for the toolchain in the real
+  /// directory, and the tests change the copy.
+  fn repository() -> (crate::memory_files::MemoryFiles, std::path::PathBuf) {
+    let (files, dir) = crate::memory_fixture::memory_fixture("measure");
+    files.put_dir(dir.join("nope"));
+    files.put_file(dir.join("scripts/alpha.tsv"), ALPHA);
+    files.put_file(
+      dir.join("scripts/beta.tsv"),
+      "B01\tr/src/lib.rs\tfn f\tfn g\t1\t-\n",
     );
-    dir
+    (files, dir)
   }
 
-  fn corpora(dir: &std::path::Path) {
+  fn corpora(files: &crate::memory_files::MemoryFiles, dir: &std::path::Path) {
     for (path, file) in [(CORPUS, "a.ts"), (HTML_CORPUS, "b.html")] {
-      std::assert!(std::fs::create_dir_all(dir.join(path)).is_ok());
-      std::assert!(std::fs::write(dir.join(path).join(file), b"one").is_ok());
+      files.put_file(dir.join(path).join(file), b"one");
     }
   }
 
@@ -248,26 +240,32 @@ mod tests {
     )
   }
 
-  fn measured(dir: &std::path::Path, gates: &[crate::gate::Gate]) -> Measured {
-    super::measure_receipt_facts(&settings(dir), gates)
+  fn measured(
+    files: &dyn crate::files_port::FilesPort,
+    dir: &std::path::Path,
+    gates: &[crate::gate::Gate],
+  ) -> Measured {
+    super::measure_receipt_facts(files, &settings(dir), gates)
   }
 
   fn good(
+    files: &dyn crate::files_port::FilesPort,
     dir: &std::path::Path,
     gates: &[crate::gate::Gate],
   ) -> (
     crate::receipt_facts::Facts,
     std::vec::Vec<(std::string::String, crate::key::Key)>,
   ) {
-    measured(dir, gates).unwrap_or_else(|problem| std::panic!("{problem}"))
+    measured(files, dir, gates).unwrap_or_else(|problem| std::panic!("{problem}"))
   }
 
   fn base_of(
+    files: &dyn crate::files_port::FilesPort,
     dir: &std::path::Path,
     gate: &crate::gate::Gate,
     environment: &[(std::string::String, std::string::String)],
   ) -> crate::key::Key {
-    crate::measure_gate::measure_gate(&settings(dir), gate, environment)
+    crate::measure_gate::measure_gate(files, &settings(dir), gate, environment)
       .unwrap_or_else(|error| std::panic!("{error}"))
       .base
   }
@@ -307,12 +305,12 @@ mod tests {
     // Justification: the receipt is compared gate by gate in the table's order, so the order given is the order
     // kept; a list read from the wrong directory, or an identity replaced by a constant, would make a receipt that
     // verifies against nothing real.
-    let dir = repository("table-order");
+    let (files, dir) = repository();
     let gates = [
       gate("beta", "beta.tsv", &["r"], &[]),
       gate("alpha", "alpha.tsv", &["r"], &[]),
     ];
-    let (facts, roots) = good(&dir, &gates);
+    let (facts, roots) = good(&files, &dir, &gates);
     std::assert_eq!(facts.instrument, crate::key::Key::of(b"identity"));
     let names: std::vec::Vec<&str> = facts.gates.iter().map(|gate| gate.name.as_str()).collect();
     std::assert_eq!(names, ["beta", "alpha"]);
@@ -339,7 +337,8 @@ mod tests {
       facts.gates[1].list_digest,
       crate::key::Key::of(ALPHA.as_bytes())
     );
-    let expected_roots = crate::measure_roots::measure_roots(&dir, &["r"]).unwrap_or_default();
+    let expected_roots =
+      crate::measure_roots::measure_roots(&files, &dir, &["r"]).unwrap_or_default();
     std::assert_eq!(expected_roots.len(), 1);
     std::assert_eq!(roots, expected_roots);
   }
@@ -353,13 +352,13 @@ mod tests {
     // Justification: `measure_gate` keys an undeclared variable by its value, and the value is a path that differs
     // per checkout; if the corpus reached every gate, every base would change with where the repository sits, and
     // a receipt written on one machine would never verify on another.
-    let dir = repository("no-data");
-    corpora(&dir);
+    let (files, dir) = repository();
+    corpora(&files, &dir);
     let gate = gate("alpha", "alpha.tsv", &["r"], &[]);
-    let (facts, _) = good(&dir, &[gate]);
-    let alone = base_of(&dir, &gate, &[]);
+    let (facts, _) = good(&files, &dir, &[gate]);
+    let alone = base_of(&files, &dir, &gate, &[]);
     std::assert_eq!(facts.gates[0].base, alone);
-    std::assert_ne!(alone, base_of(&dir, &gate, &corpus_variables(&dir)));
+    std::assert_ne!(alone, base_of(&files, &dir, &gate, &corpus_variables(&dir)));
   }
 
   #[test]
@@ -371,25 +370,25 @@ mod tests {
     // a file in either directory changes the base, and the new base is again the one `measure_gate` gives.
     // Justification: the oracle's kills depend on the content of its corpora, and the receipt must move when they
     // do; a wrong join for either directory would leave one corpus out of the base (or fail to measure it).
-    let dir = repository("corpus");
-    corpora(&dir);
+    let (files, dir) = repository();
+    corpora(&files, &dir);
     let gate = gate(
       "alpha",
       "alpha.tsv",
       &["r"],
       &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
     );
-    let first = base_of(&dir, &gate, &corpus_variables(&dir));
-    let (facts, _) = good(&dir, &[gate]);
+    let first = base_of(&files, &dir, &gate, &corpus_variables(&dir));
+    let (facts, _) = good(&files, &dir, &[gate]);
     std::assert_eq!(facts.gates[0].base, first);
     for (path, file) in [(CORPUS, "a.ts"), (HTML_CORPUS, "b.html")] {
-      let before = base_of(&dir, &gate, &corpus_variables(&dir));
-      std::assert!(std::fs::write(dir.join(path).join(file), b"two").is_ok());
-      let (changed, _) = good(&dir, &[gate]);
+      let before = base_of(&files, &dir, &gate, &corpus_variables(&dir));
+      files.put_file(dir.join(path).join(file), b"two");
+      let (changed, _) = good(&files, &dir, &[gate]);
       std::assert_ne!(changed.gates[0].base, before, "{path}");
       std::assert_eq!(
         changed.gates[0].base,
-        base_of(&dir, &gate, &corpus_variables(&dir))
+        base_of(&files, &dir, &gate, &corpus_variables(&dir))
       );
     }
   }
@@ -401,21 +400,23 @@ mod tests {
     // Justification: the cap is on what is read, and it is a refusal, not a truncation (a truncated list would be
     // digested and parsed as another list); the boundary pins `>` against `>=`, and a missing list must never read
     // as an empty one.
-    let dir = repository("cap");
+    let (files, dir) = repository();
     let gates = [gate("alpha", "alpha.tsv", &["r"], &[])];
     let exact = std::format!("#{}", "x".repeat(1_048_575));
-    std::assert!(std::fs::write(dir.join("scripts/alpha.tsv"), &exact).is_ok());
-    let (facts, _) = good(&dir, &gates);
+    files.put_file(dir.join("scripts/alpha.tsv"), &exact);
+    let (facts, _) = good(&files, &dir, &gates);
     std::assert!(facts.gates[0].rows.is_empty());
     std::assert_eq!(
       facts.gates[0].list_digest,
       crate::key::Key::of(exact.as_bytes())
     );
     let over = std::format!("{exact}x");
-    std::assert!(std::fs::write(dir.join("scripts/alpha.tsv"), &over).is_ok());
-    std::assert_eq!(unreadable_gate(measured(&dir, &gates)), "alpha");
-    std::assert!(std::fs::remove_file(dir.join("scripts/alpha.tsv")).is_ok());
-    std::assert_eq!(unreadable_gate(measured(&dir, &gates)), "alpha");
+    files.put_file(dir.join("scripts/alpha.tsv"), &over);
+    std::assert_eq!(unreadable_gate(measured(&files, &dir, &gates)), "alpha");
+    std::assert!(
+      crate::files_port::FilesPort::remove_file(&files, &dir.join("scripts/alpha.tsv")).is_ok()
+    );
+    std::assert_eq!(unreadable_gate(measured(&files, &dir, &gates)), "alpha");
   }
 
   #[test]
@@ -425,12 +426,12 @@ mod tests {
     // `Cargo.toml`.
     // Justification: a mistyped or missing root must not hash to nothing and match forever; and the exit-2 message
     // has to name the gate whose inputs could not be read, not the one measured before it.
-    let dir = repository("unmeasurable");
+    let (files, dir) = repository();
     let gates = [
       gate("alpha", "alpha.tsv", &["r"], &[]),
       gate("bad", "beta.tsv", &["nope"], &[]),
     ];
-    match measured(&dir, &gates) {
+    match measured(&files, &dir, &gates) {
       std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Measure { gate, error }) => {
         std::assert_eq!(gate, "bad");
         match error {
@@ -447,18 +448,18 @@ mod tests {
   #[test]
   fn measuring_twice_without_touching_anything_gives_equal_facts_and_the_toolchain_is_the_key_of_the_repository_toolchain_text()
    {
-    // Test: two measurements of an untouched scratch repository give equal facts and equal roots; the facts'
+    // Test: two measurements of an untouched repository give equal facts and equal roots; the facts'
     // toolchain is `Key::of` of the text `read_toolchain` gives for the repository root.
     // Justification: a receipt can only verify if measuring is repeatable; and the receipt's single toolchain is
     // defined as the key of the repository's toolchain text (each gate's own stays inside its base), so a wiring
     // that hashed something else, or read it from another directory, would differ.
-    let dir = repository("twice");
+    let (files, dir) = repository();
     let gates = [
       gate("alpha", "alpha.tsv", &["r"], &[]),
       gate("beta", "beta.tsv", &["r"], &[]),
     ];
-    let (first, first_roots) = good(&dir, &gates);
-    let (second, second_roots) = good(&dir, &gates);
+    let (first, first_roots) = good(&files, &dir, &gates);
+    let (second, second_roots) = good(&files, &dir, &gates);
     std::assert_eq!(first, second);
     std::assert_eq!(first_roots, second_roots);
     let text =
@@ -468,17 +469,19 @@ mod tests {
 
   #[test]
   fn a_toolchain_that_cannot_be_read_is_a_measure_problem_naming_the_toolchain() {
-    // Test: with the repository set to a directory that is not there (named below a scratch directory the test
-    // makes, and never created) and one gate given, the result is `Measure` naming `toolchain` (not `alpha`),
+    // Test: with the repository set to a directory that is not there (named below the fixture, and never created on the
+    // disk, where the toolchain is asked for) and one gate given, the result is `Measure` naming `toolchain` (not `alpha`),
     // whose error is `Spawn` and is the very error `read_toolchain` gives for that directory.
     // Justification: an identity that cannot be read must stop the measurement, and the exit-2 message has to say
     // it was the toolchain (it belongs to no gate); the toolchain is read from the repository the settings name,
     // and before any list, so a read from another directory, or a list error that came first, would show here.
-    let dir = repository("no-toolchain");
+    let (files, dir) = repository();
     let absent = dir.join("absent");
-    std::assert!(!absent.exists());
+    std::assert!(
+      crate::files_port::FilesPort::kind(&crate::disk_files::DiskFiles, &absent).is_err()
+    );
     let gates = [gate("alpha", "alpha.tsv", &["r"], &[])];
-    match measured(&absent, &gates) {
+    match measured(&files, &absent, &gates) {
       std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Measure { gate, error }) => {
         std::assert_eq!(gate, "toolchain");
         std::assert!(
@@ -492,10 +495,12 @@ mod tests {
       }
       other => std::panic!("expected Measure, got {other:?}"),
     }
-    std::assert!(!absent.exists());
+    std::assert!(
+      crate::files_port::FilesPort::kind(&crate::disk_files::DiskFiles, &absent).is_err()
+    );
   }
 
-  /// The paths the dom-gen gate's data holds below a checkout, with the bytes a scratch repository gives them; spelled
+  /// The paths the dom-gen gate's data holds below a checkout, with the bytes the repository in memory gives them; spelled
   /// out here, not read from `dom_gen_root::DOM_GEN_ROOT`, so a path wrong there is seen.
   const CRATE_FILES: [(&str, &str); 16] = [
     (".rustfmt.toml", "tab_spaces = 2\n"),
@@ -521,7 +526,7 @@ mod tests {
 
   #[test]
   fn a_gate_that_reads_the_crate_root_is_measured_on_a_snapshot_of_its_paths_alone() {
-    // Test: in a scratch repository holding the sixteen paths the dom-gen gate reads, plus a `src/lib.rs` it does not,
+    // Test: in a repository holding the sixteen paths the dom-gen gate reads, plus a `src/lib.rs` it does not,
     // a gate declaring `TYPEWRIGHT_ROOT` has the base `measure_gate` gives it with the variable pointing at a directory
     // built here holding the sixteen alone; rewriting `src/lib.rs` leaves that base, editing `.rustfmt.toml` moves it;
     // a gate declaring the two corpus variables, measured beside it, has the base it has with the corpora alone; and
@@ -529,27 +534,26 @@ mod tests {
     // Justification: the runner keys the dom-gen gate on its private snapshot, and the receipt must give the same base
     // from the tree alone; a file outside the paths in the base would re-judge every dom-gen row on any crate edit,
     // one missing would leave an input out of the key, and the variable reaching the oracle would key it by a path.
-    let dir = repository("crate-root");
-    corpora(&dir);
+    let (files, dir) = repository();
+    corpora(&files, &dir);
     let expected = dir.join("expected-root");
     for (path, bytes) in CRATE_FILES {
       for base in [&dir, &expected] {
-        std::assert!(std::fs::create_dir_all(base.join(path).parent().unwrap_or(base)).is_ok());
-        std::assert!(std::fs::write(base.join(path), bytes).is_ok());
+        files.put_file(base.join(path), bytes);
       }
     }
-    std::assert!(std::fs::write(dir.join("src/lib.rs"), b"outside").is_ok());
+    files.put_file(dir.join("src/lib.rs"), b"outside");
     let reading = gate("alpha", "alpha.tsv", &["r"], &["TYPEWRIGHT_ROOT"]);
     let root = std::vec![(
       "TYPEWRIGHT_ROOT".to_string(),
       expected.display().to_string()
     )];
-    let first = good(&dir, &[reading]).0.gates[0].base.clone();
-    std::assert_eq!(first, base_of(&dir, &reading, &root));
-    std::assert!(std::fs::write(dir.join("src/lib.rs"), b"changed").is_ok());
-    std::assert_eq!(good(&dir, &[reading]).0.gates[0].base, first);
-    std::assert!(std::fs::write(dir.join(".rustfmt.toml"), b"tab_spaces = 4\n").is_ok());
-    std::assert_ne!(good(&dir, &[reading]).0.gates[0].base, first);
+    let first = good(&files, &dir, &[reading]).0.gates[0].base.clone();
+    std::assert_eq!(first, base_of(&files, &dir, &reading, &root));
+    files.put_file(dir.join("src/lib.rs"), b"changed");
+    std::assert_eq!(good(&files, &dir, &[reading]).0.gates[0].base, first);
+    files.put_file(dir.join(".rustfmt.toml"), b"tab_spaces = 4\n");
+    std::assert_ne!(good(&files, &dir, &[reading]).0.gates[0].base, first);
     let corpus = gate(
       "beta",
       "beta.tsv",
@@ -557,11 +561,13 @@ mod tests {
       &["TYPEWRIGHT_CORPUS", "TYPEWRIGHT_HTML_CORPUS"],
     );
     std::assert_eq!(
-      good(&dir, &[reading, corpus]).0.gates[1].base,
-      base_of(&dir, &corpus, &corpus_variables(&dir))
+      good(&files, &dir, &[reading, corpus]).0.gates[1].base,
+      base_of(&files, &dir, &corpus, &corpus_variables(&dir))
     );
-    std::assert!(std::fs::remove_file(dir.join("dom-gen/keys.toml")).is_ok());
-    match measured(&dir, &[corpus, reading]) {
+    std::assert!(
+      crate::files_port::FilesPort::remove_file(&files, &dir.join("dom-gen/keys.toml")).is_ok()
+    );
+    match measured(&files, &dir, &[corpus, reading]) {
       std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Measure {
         gate, ..
       }) => {

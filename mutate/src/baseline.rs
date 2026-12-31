@@ -9,6 +9,7 @@
 //! - 2026-10-28T11:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on; its tests run in place on the tracked `tests/fixture`, one at a time.
 
 /// How many log lines a red baseline shows.
 const SHOWN: usize = 25;
@@ -45,16 +46,18 @@ pub fn baseline(
 
 #[cfg(test)]
 mod tests {
-  fn fixture(name: &str) -> std::path::PathBuf {
-    let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
-    let dir = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-baseline-{name}"));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::assert!(std::fs::create_dir_all(dir.join("src")).is_ok());
-    for file in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
-      std::assert!(std::fs::copy(tracked.join(file), dir.join(file)).is_ok());
-    }
-    dir
+  /// One test at a time on the tracked fixture crate: cargo runs in it where it lives, and its `target/` is build
+  /// output (the owner's ruling "Tracked fixture in place").
+  static FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+  /// The tracked fixture crate, and the guard that holds it for this test.
+  fn fixture() -> (std::path::PathBuf, std::sync::MutexGuard<'static, ()>) {
+    (
+      std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture"),
+      FIXTURE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
   }
 
   #[test]
@@ -62,7 +65,7 @@ mod tests {
     // Test: the fixture crate passes (None); with its `fail` feature on, one test fails and the baseline is red
     // with a non-empty tail of at most 25 lines that mentions the failing test.
     // Justification: both directions of the gate's precondition, on a real cargo run.
-    let dir = fixture("modes");
+    let (dir, _held) = fixture();
     let limit = std::time::Duration::from_secs(120);
     std::assert_eq!(
       super::baseline(&dir, &[], &[], limit),
@@ -85,7 +88,7 @@ mod tests {
   fn a_time_out_is_red_not_green() {
     // Test: a limit too short for cargo to finish makes the baseline red (not an error, not green).
     // Justification: a baseline that did not finish has not passed.
-    let dir = fixture("timeout");
+    let (dir, _held) = fixture();
     match super::baseline(&dir, &[], &[], std::time::Duration::from_millis(1)) {
       std::result::Result::Ok(std::option::Option::Some(_)) => {}
       other => std::panic!("expected red, got {other:?}"),

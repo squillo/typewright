@@ -14,9 +14,9 @@
 //!    a U+2028 or U+2029 raw (`check_raw_text`): the first three read cooked values, so they cannot see how a
 //!    value was spelled.
 //!
-//! It reads pairs from disk (`check_corpus`) and depends on nothing but oxc and html5ever (the HTML5
-//! parser, for the typed HTML sink check: `check_html_corpus`), so it trusts nothing about
-//! the generator and has no path dependency a neutral repository would have to rewrite.
+//! It reads pairs from disk (`read_corpus`, the one reader, whose map `check_corpus` takes) and depends on nothing
+//! but oxc and html5ever (the HTML5 parser, for the typed HTML sink check: `check_html_corpus`), so it trusts
+//! nothing about the generator and has no path dependency a neutral repository would have to rewrite.
 //!
 //! It also reads each printed Svelte component (`check_svelte_corpus`, `read_component`): its own splitter takes
 //! out each `{...}`, html5ever parses the markup, and oxc parses the instance script and each expression; the
@@ -49,6 +49,7 @@
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): `checkout_temp_dir`, the folder in the system temp dir for this checkout's unit-test scratch, appended last, test builds only.
 //! - 2026-12-03T23:20:37Z @AI(typewright-v1 G7 DEC, on the owner's instruction to build the recommended options ("get to work on the obvious")): Check generated record decoders independently.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:16:18Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): `read_corpus`, the one reader of a corpus directory, appended last; `checkout_temp_dir` is gone, since no test writes a scratch tree any more.
 
 #![forbid(unsafe_code)]
 
@@ -84,9 +85,8 @@ pub mod check_raw_text;
 // Type slots included in a structural digest.
 mod digest_mode;
 
-// The checkout's temp folder for unit-test scratch (SPD-1 step R10, the receipt-test race of the VM verify).
-#[cfg(test)]
-mod checkout_temp_dir;
-
 // Check record decoder bodies against local interfaces.
 mod decoder_agreement;
+
+// The one reader of a corpus directory, whose map the corpus checks take (0.2.0, no scratch trees), appended last.
+pub mod read_corpus;

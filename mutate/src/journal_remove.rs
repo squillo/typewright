@@ -7,15 +7,17 @@
 //! - 2026-10-26T08:30:00Z @AI(typewright-v1 P14 phase 2): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): removes the entry's files through the file port; its tests run on `MemoryFiles`.
 
 /// Removes the entry `id` from `directory`.
 pub fn journal_remove(
+  files: &dyn crate::files_port::FilesPort,
   directory: &std::path::Path,
   id: &str,
 ) -> std::result::Result<(), crate::mutate_error::MutateError> {
   for suffix in ["target", "orig"] {
     let path = directory.join(std::format!("{id}.{suffix}"));
-    if let std::result::Result::Err(error) = std::fs::remove_file(&path)
+    if let std::result::Result::Err(error) = files.remove_file(&path)
       && error.kind() != std::io::ErrorKind::NotFound
     {
       return std::result::Result::Err(crate::mutate_error::MutateError::Journal {
@@ -34,23 +36,20 @@ mod tests {
     // Test: after a write and a remove the directory is empty; removing the same id again succeeds.
     // Justification: a restore that already removed the entry, then runs again (a retry, a Drop after an explicit
     // restore), must not fail.
-    let dir =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-journal-remove");
-    let _ = std::fs::remove_dir_all(&dir);
-    let id = crate::journal_write::journal_write(&dir, std::path::Path::new("/a"), b"x")
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/journal");
+    let id = crate::journal_write::journal_write(&files, dir, std::path::Path::new("/a"), b"x")
       .unwrap_or_default();
     std::assert_eq!(
-      super::journal_remove(&dir, &id),
+      super::journal_remove(&files, dir, &id),
       std::result::Result::Ok(())
     );
     std::assert_eq!(
-      std::fs::read_dir(&dir)
-        .map(|entries| entries.count())
-        .unwrap_or(1),
+      crate::files_port::FilesPort::names(&files, dir).map_or(1, |names| names.len()),
       0
     );
     std::assert_eq!(
-      super::journal_remove(&dir, &id),
+      super::journal_remove(&files, dir, &id),
       std::result::Result::Ok(())
     );
   }

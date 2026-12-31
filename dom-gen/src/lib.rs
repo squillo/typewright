@@ -42,6 +42,7 @@
 //! - 2026-12-30T06:00:13Z @AI(typewright-v1 0.2.0 Phase D step (b), Map and Set under the ES check, on the owner's ruling "Check in place (Recommended)"): `es_language_markers`, `generic_owner` and `hand_generic_spelling`, appended last.
 //! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `es_bound_traits`, appended last.
 //! - 2026-12-30T16:02:33Z @AI(typewright-v1 0.2.0 Phase D step (b), .hidden, on the owner's ruling "Generated, with duration (Recommended)"): `narrowed_write` and `narrowed_write_line`, appended last.
+//! - 2026-12-31T04:14:43Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): `checkout_temp_dir` is removed: no test writes a scratch tree any more.
 
 #![forbid(unsafe_code)]
 
@@ -334,10 +335,6 @@ pub mod render_constructors;
 
 /// The history of generated constructors.
 pub mod constructor_line;
-
-/// The checkout's temp folder for unit-test scratch, appended last.
-#[cfg(test)]
-mod checkout_temp_dir;
 
 /// One of the five content models dom-gen gives a concrete element marker.
 pub mod element_model;

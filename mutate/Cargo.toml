@@ -23,6 +23,9 @@ publish = false
 description = "Mutation-gate orchestrator for the typewright repository: parses mutant lists, classifies judge runs soundly, and (from phase 3) keeps a content-addressed verdict ledger."
 
 [dependencies]
+# 0.2.0 (no scratch trees, the owner's ruling "Data in, port at the edge"): hexser registers the file port and its two
+# adapters, as the typewright crate registers its crossing port; the same pin as the crate's.
+hexser = "0.7.0"
 sha2 = "0.11.1"
 thiserror = "2"
 

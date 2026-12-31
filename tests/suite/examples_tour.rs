@@ -45,6 +45,7 @@
 //! - 2026-12-04T04:13:16Z @AI(typewright-v1 tour retirement, on the owner's ruling "Approve, retire old later (Recommended)"): the six L0 originals' pins, JavaScript checks, build-twice checks and corpus pairs are retired with the programs; the typed programs get the same three checks against the approved typed pins, appended last. `settings`, `unmute`, the README guard, the scans and every other expected value are unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-31T04:30:42Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "The tests' scratch trees"): `underscore_paths` is the guard over relative paths; the walk is `tree_paths`, appended LAST. The must-fail test gives the guard the paths of its old scratch tree in memory, with the same three expected, in place of writing that tree; it also checks that the walk of `tests` lists the directory `suite` and this file inside it, so a walk that lists no directory or does not go down still fails.
 
 /// The one boxed error every fallible step here returns.
 type Failure = std::boxed::Box<dyn std::error::Error>;
@@ -455,61 +456,57 @@ fn the_inline_spelling_scan_sees_a_literal_and_ignores_a_typed_event() {
   std::assert!(inline_spellings(typed).is_empty());
 }
 
-/// Every path under `root` (files and directories, at any depth) whose own name starts with an underscore,
-/// relative to `root`, sorted.
-fn underscore_paths(root: &std::path::Path) -> std::io::Result<Vec<String>> {
-  let mut found = Vec::new();
-  let mut pending = vec![root.to_path_buf()];
-  while let Some(directory) = pending.pop() {
-    for entry in std::fs::read_dir(&directory)? {
-      let entry = entry?;
-      let name = entry.file_name().to_string_lossy().into_owned();
-      let path = entry.path();
-      if name.starts_with('_') {
-        found.push(
-          path
-            .strip_prefix(root)
-            .unwrap_or(&path)
-            .display()
-            .to_string(),
-        );
-      }
-      if entry.file_type()?.is_dir() {
-        pending.push(path);
-      }
-    }
-  }
+/// The paths among `paths` (relative, `/`-separated) whose own name starts with an underscore, sorted.
+fn underscore_paths(paths: &[String]) -> Vec<String> {
+  let mut found: Vec<String> = paths
+    .iter()
+    .filter(|path| {
+      path
+        .rsplit('/')
+        .next()
+        .is_some_and(|name| name.starts_with('_'))
+    })
+    .cloned()
+    .collect();
   found.sort();
-  Ok(found)
+  found
 }
 
 #[test]
 fn the_guard_finds_an_underscore_directory_at_any_depth() -> Result<(), Failure> {
-  // Test: in a scratch tree holding `book/_notes/plan.md`, `book/1. Start/_draft.md` and `book/README.md`, the
-  // walk reports the directory, the file inside the numbered chapter and an underscore directory two levels
-  // down, and nothing else.
-  // Justification: this is the guard's must-fail arm. A walk that could not find an underscore path would
-  // let the next test pass on a tree that holds one.
-  let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("underscore-guard");
-  let _ = std::fs::remove_dir_all(&root);
-  for directory in ["book/_notes", "book/1. Start", "book/2. More/deep/_kept"] {
-    std::fs::create_dir_all(root.join(directory))?;
-  }
-  for file in [
+  // Test: among the paths of a tree holding `book/_notes/plan.md`, `book/1. Start/_draft.md`, `book/README.md` and
+  // the empty directory `book/2. More/deep/_kept`, the guard reports the directory, the file inside the numbered
+  // chapter and an underscore directory two levels down, and nothing else; and the walk of this repository's
+  // `tests` lists the directory `suite` and this file inside it.
+  // Justification: this is the guard's must-fail arm. A guard that could not find an underscore path, or a walk
+  // that listed no directory or did not go down into one, would let the next test pass on a tree that holds one.
+  let paths = [
+    "book",
+    "book/_notes",
     "book/_notes/plan.md",
+    "book/1. Start",
     "book/1. Start/_draft.md",
+    "book/2. More",
+    "book/2. More/deep",
+    "book/2. More/deep/_kept",
     "book/README.md",
-  ] {
-    std::fs::write(root.join(file), "x")?;
-  }
+  ]
+  .map(String::from);
   std::assert_eq!(
-    underscore_paths(&root)?,
+    underscore_paths(&paths),
     [
       "book/1. Start/_draft.md",
       "book/2. More/deep/_kept",
       "book/_notes"
     ]
   );
+  let walked = tree_paths(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests"))?;
+  for path in ["suite", "suite/examples_tour.rs"] {
+    std::assert!(
+      walked.iter().any(|found| found == path),
+      "{path} in {walked:?}"
+    );
+  }
   Ok(())
 }
 
@@ -521,7 +518,7 @@ fn no_underscore_path_is_in_this_repository() -> Result<(), Failure> {
   // are internal and cite internal records. The public tree takes the book by an allow-list, and this is the
   // cell that fails if one of them, or any later underscore directory, ever reaches it.
   let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-  let mut found = underscore_paths(&root.join("TYPEWRIGHT_BOOK"))?;
+  let mut found = underscore_paths(&tree_paths(&root.join("TYPEWRIGHT_BOOK"))?);
   for entry in std::fs::read_dir(root)? {
     let name = entry?.file_name().to_string_lossy().into_owned();
     if name.starts_with('_') {
@@ -1164,4 +1161,27 @@ fn typed_load_more_javascript_is_its_pin_without_the_annotations() -> Checked {
 #[test]
 fn typed_load_more_builds_to_equal_bytes_twice() -> Checked {
   builds_equal(built_typed_load_more(), built_typed_load_more())
+}
+
+/// Every path under `root` (files and directories, at any depth), relative to `root` and `/`-separated.
+fn tree_paths(root: &std::path::Path) -> std::io::Result<Vec<String>> {
+  let mut found = Vec::new();
+  let mut pending = vec![root.to_path_buf()];
+  while let Some(directory) = pending.pop() {
+    for entry in std::fs::read_dir(&directory)? {
+      let entry = entry?;
+      let path = entry.path();
+      found.push(
+        path
+          .strip_prefix(root)
+          .unwrap_or(&path)
+          .display()
+          .to_string(),
+      );
+      if entry.file_type()?.is_dir() {
+        pending.push(path);
+      }
+    }
+  }
+  Ok(found)
 }

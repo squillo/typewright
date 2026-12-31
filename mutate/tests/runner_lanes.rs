@@ -2,8 +2,9 @@
 //! lane B, leaves each gate's `.out` and `.exit` where the M1 driver reads them, and stops a lane at an outcome that
 //! ends the run.
 //!
-//! Two scratch fixture crates, `fixture` (gate in lane B) and `fixture2` (gate in lane A), each with a one-row list
-//! (`K1` to `x * 3`, killed by `doubles_two`) written here. Every cargo run is real; expectations are by hand.
+//! Two tracked copies of the fixture crate, `fixture` (gate in lane B) and `fixture2` (gate in lane A), in the tracked
+//! repository `tests/fixtures/lanes`, each with a one-row list (`K1` to `x * 3`, killed by `doubles_two`). The tests run
+//! in it in place, one at a time, under a `FixtureGuard` that puts back what a run or a test wrote. Every cargo run is real; expectations are by hand.
 //!
 //! Revision History
 //! - 2026-10-28T16:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
@@ -13,9 +14,14 @@
 //! - 2026-12-01T15:49:38Z @AI(typewright-v1 tour gap G4 take-in, on the owner's rulings "Check against lib.dom (Recommended)" and "Add the 15th path (Recommended)"): the dom-gen snapshot's spelled-out paths gain the harness's reflected ARIA list, appended LAST (fifteen with `Cargo.toml`); the snapshot the two tests count is 15 files, the rest of their assertions unchanged.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-30T23:01:03Z @AI(typewright-v1 0.2.0 gate fix, on the owner's rulings "Add the 16th path (Recommended)" and "Add it there too (Recommended)"): the dom-gen snapshot's spelled-out paths gain `src/domain/ts_module/host_member.rs`, appended LAST (sixteen with `Cargo.toml`); the snapshot the two tests count is 16 files, the rest of their assertions unchanged.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): runs in place in the tracked `tests/fixtures/lanes`, one test at a time, under a guard that puts it back, even when a test fails.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
+
+#[path = "support/fixture_guard.rs"]
+mod fixture_guard;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Exit = typewright_mutate::gate_exit::GateExit;
@@ -49,32 +55,29 @@ fn row(label: &str, new: &str) -> String {
   format!("{label}\t{{root}}/src/lib.rs\tx * 2\t{new}\t3\t-\n")
 }
 
-/// A scratch repository with the fixture crate as `fixture` and `fixture2`, each with its own list.
-fn setup(
-  name: &str,
-) -> Result<
+/// One test at a time on `tests/fixtures/lanes`, which every test runs the gates in, in place.
+static FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Holds the lanes repository for one test.
+fn lock() -> std::sync::MutexGuard<'static, ()> {
+  FIXTURE
+    .lock()
+    .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// The tracked repository `tests/fixtures/lanes` (the fixture crate as `fixture` and `fixture2`, each with its own
+/// list) under a guard that puts it back; the settings to run in it.
+fn setup() -> Result<
   (
+    fixture_guard::FixtureGuard,
     std::path::PathBuf,
     typewright_mutate::run_settings::RunSettings,
   ),
   Failure,
 > {
-  let tracked = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture");
-  let repository = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-    .join(format!("lanes-{name}"))
-    .join("repository");
-  let _ = std::fs::remove_dir_all(&repository);
-  std::fs::create_dir_all(repository.join("scripts"))?;
-  for root in ["fixture", "fixture2"] {
-    std::fs::create_dir_all(repository.join(root).join("src"))?;
-    for file in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
-      std::fs::copy(tracked.join(file), repository.join(root).join(file))?;
-    }
-    std::fs::write(
-      repository.join("scripts").join(format!("{root}.tsv")),
-      row("K1-killed", "x * 3").replace("{root}", root),
-    )?;
-  }
+  let repository =
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lanes");
+  let restored = fixture_guard::FixtureGuard::new(&repository);
   let settings = typewright_mutate::settings_for::settings_for(
     &typewright_mutate::options::Options::default(),
     &repository,
@@ -83,6 +86,7 @@ fn setup(
     1_800_000_000,
   );
   Ok((
+    restored,
     repository,
     typewright_mutate::run_settings::RunSettings {
       timeout: std::time::Duration::from_secs(120),
@@ -97,11 +101,16 @@ fn run(
   gates: &[typewright_mutate::gate::Gate],
 ) -> (Exit, Vec<String>) {
   let lines = std::sync::Mutex::new(Vec::new());
-  let exit = typewright_mutate::run_gates::run_gates(settings, gates, &|line: &str| {
-    if let Ok(mut all) = lines.lock() {
-      all.push(line.to_string());
-    }
-  });
+  let exit = typewright_mutate::run_gates::run_gates(
+    &typewright_mutate::disk_files::DiskFiles,
+    settings,
+    gates,
+    &|line: &str| {
+      if let Ok(mut all) = lines.lock() {
+        all.push(line.to_string());
+      }
+    },
+  );
   (exit, lines.into_inner().unwrap_or_default())
 }
 
@@ -117,7 +126,8 @@ fn both_lanes_run_and_each_gate_leaves_its_out_and_exit_files_and_the_lock_is_re
   // ending `MUTATION GATE OK`; each `.exit` holds `0` and a line break; the summary lists both as OK and ends
   // `ALL MUTATION GATES OK`; and the lock file is gone afterwards.
   // Justification: this is the contract the M1 driver and `mutate-all.sh`'s summary read, plus the thread-scope plumbing.
-  let (_, settings) = setup("both")?;
+  let _held = lock();
+  let (_restored, _, settings) = setup()?;
   let (exit, lines) = run(&settings, &[B, A]);
   std::assert_eq!(exit, Exit::Ok, "{lines:#?}");
   std::assert!(has(&lines, "lane B: fixture ..."), "{lines:#?}");
@@ -156,8 +166,12 @@ fn both_lanes_run_and_each_gate_leaves_its_out_and_exit_files_and_the_lock_is_re
 fn a_run_while_the_lock_is_held_is_refused_and_touches_nothing() -> Result<(), Failure> {
   // Test: with the lock held, `run_gates` returns `Refused`, says another run holds the lock, and writes no `.out`.
   // Justification: the gates edit sources in place; two runs would judge one mutant against the other's edit.
-  let (_, settings) = setup("locked")?;
-  let held = typewright_mutate::run_lock::RunLock::acquire(&settings.lock)?;
+  let _held = lock();
+  let (_restored, _, settings) = setup()?;
+  let held = typewright_mutate::run_lock::RunLock::acquire(
+    &typewright_mutate::disk_files::DiskFiles,
+    &settings.lock,
+  )?;
   let (exit, lines) = run(&settings, &[B]);
   std::assert_eq!(exit, Exit::Refused, "{lines:#?}");
   std::assert!(
@@ -177,16 +191,25 @@ fn a_pending_journal_entry_refuses_the_run_until_recovery_puts_the_file_back() -
   // Test: a source file left mutated with its journal entry makes `run_gates` return `JournalPending` (6) with a
   // PENDING line and no `.out`; after `recover_command` the file is the original again, and the same run is Ok.
   // Justification: this is the owner's "journal" ruling in running code: a possibly-mutated tree is never measured.
-  let (repository, settings) = setup("pending")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   let file = repository.join("fixture/src/lib.rs");
   let original = std::fs::read(&file)?;
-  typewright_mutate::journal_write::journal_write(&settings.journal, &file, &original)?;
+  typewright_mutate::journal_write::journal_write(
+    &typewright_mutate::disk_files::DiskFiles,
+    &settings.journal,
+    &file,
+    &original,
+  )?;
   std::fs::write(&file, "pub fn double(x: i32) -> i32 { x * 99 }\n")?;
   let (exit, lines) = run(&settings, &[B]);
   std::assert_eq!(exit, Exit::JournalPending, "{lines:#?}");
   std::assert!(has(&lines, "PENDING "), "{lines:#?}");
   std::assert!(!settings.output.join("fixture.out").exists());
-  let (recovered, _) = typewright_mutate::recover_command::recover_command(&settings.journal);
+  let (recovered, _) = typewright_mutate::recover_command::recover_command(
+    &typewright_mutate::disk_files::DiskFiles,
+    &settings.journal,
+  );
   std::assert_eq!(recovered, Exit::Ok);
   std::assert_eq!(std::fs::read(&file)?, original);
   let (exit, lines) = run(&settings, &[B]);
@@ -199,7 +222,8 @@ fn a_stale_fragment_is_refused_in_the_preflight_before_any_gate_runs() -> Result
   // Test: a list whose fragment is not in its file gives `Refused`, a `STALE` line naming the list and the mutant,
   // the "retarget them first" line, and no `.out` (nothing ran, no baseline either).
   // Justification: a stale mutant would stop its gate as NOT APPLIED after hours; this catches it in seconds.
-  let (repository, settings) = setup("stale")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   std::fs::write(
     repository.join("scripts/fixture.tsv"),
     "M1-gone\tfixture/src/lib.rs\tthis text is nowhere\tx\t1\t-\n",
@@ -223,14 +247,25 @@ fn an_outcome_that_ends_the_run_stops_its_lane_and_is_the_runs_exit() -> Result<
   // `ReverifyFailed`, the second gate never starts (no `fixture2.out`), and the summary names the stopping outcome.
   // Justification: after a ledger has been caught lying the rest of the run's served kills are in doubt; the run
   // stops, as a restore failure or a moved tree stops it.
-  let (repository, settings) = setup("stops")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   std::fs::write(
     repository.join("scripts/fixture.tsv"),
     row("S1-survives", "x + 2").replace("{root}", "fixture"),
   )?;
-  let measured = typewright_mutate::measure_gate::measure_gate(&settings, &B, &[])?;
-  let rows = typewright_mutate::gate_rows::gate_rows(&settings, &B)?;
+  let measured = typewright_mutate::measure_gate::measure_gate(
+    &typewright_mutate::disk_files::DiskFiles,
+    &settings,
+    &B,
+    &[],
+  )?;
+  let rows = typewright_mutate::gate_rows::gate_rows(
+    &typewright_mutate::disk_files::DiskFiles,
+    &settings,
+    &B,
+  )?;
   typewright_mutate::ledger_put::ledger_put(
+    &typewright_mutate::disk_files::DiskFiles,
     &settings.ledger,
     &typewright_mutate::ledger_record::LedgerRecord {
       key: typewright_mutate::mutant_key::mutant_key(&measured.base, &rows[0]),
@@ -268,13 +303,14 @@ fn an_outcome_that_ends_the_run_stops_its_lane_and_is_the_runs_exit() -> Result<
 #[test]
 fn a_gate_that_reads_a_corpus_gets_a_snapshot_regenerated_from_the_unmutated_generator()
 -> Result<(), Failure> {
-  // Test: the scratch repository's ROOT is a tiny generator crate whose one test writes the two corpus directories
+  // Test: the repository's ROOT is a tiny generator crate whose one test writes the two corpus directories
   // (as the real crate's tests do). A lane-A gate that declares the two corpus variables is run: the run prints the
   // corpus lines, the snapshots exist under the output directory with what the generator wrote, a stale file in the
   // live corpus is not in the snapshot, and the gate ends Ok.
   // Justification: this is the oracle lane's input in miniature, through `run_gates` rather than the unit test of
   // `oracle_corpus`: the wiring from "a gate declares data it reads" to "it is given a private snapshot".
-  let (repository, settings) = setup("corpus")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   std::fs::create_dir_all(repository.join("tests"))?;
   std::fs::write(
     repository.join("Cargo.toml"),
@@ -328,7 +364,8 @@ fn a_tool_failure_inside_a_gate_is_written_to_its_out_and_ends_it_refused() -> R
   // `run_gate`; the run ends Failed (one gate did not pass), the gate's `.exit` holds `2`, and its `.out` ends with
   // the error naming the missing root.
   // Justification: a failure of the tool must be written where the driver reads, and must not look like a verdict.
-  let (_, settings) = setup("broken")?;
+  let _held = lock();
+  let (_restored, _, settings) = setup()?;
   let broken = typewright_mutate::gate::Gate {
     name: "broken",
     list: "fixture.tsv",
@@ -352,8 +389,8 @@ fn a_tool_failure_inside_a_gate_is_written_to_its_out_and_ends_it_refused() -> R
 }
 
 /// The paths the dom-gen gate's snapshot holds below a checkout, all but `Cargo.toml` (each test writes its own), with
-/// the bytes a scratch repository gives them; spelled out here, not read from `dom_gen_root::DOM_GEN_ROOT`, so a path wrong
-/// there is seen.
+/// the bytes the tests write for them in the repository; spelled out here, not read from `dom_gen_root::DOM_GEN_ROOT`,
+/// so a path wrong there is seen.
 const CRATE_FILES: [(&str, &str); 15] = [
   (".rustfmt.toml", "tab_spaces = 2\n"),
   ("dom-gen/areas.toml", "a"),
@@ -406,7 +443,7 @@ fn write_crate_root(repository: &std::path::Path, manifest: &str) -> Result<(), 
 #[test]
 fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_other_gates_variable()
 -> Result<(), Failure> {
-  // Test: the scratch repository's root is the tiny corpus generator and also holds the sixteen paths the dom-gen gate
+  // Test: the repository's root is the tiny corpus generator and also holds the sixteen paths the dom-gen gate
   // reads, plus a `src/lib.rs` it does not. One run of a lane-A gate declaring the two corpus variables and one
   // declaring `TYPEWRIGHT_ROOT` (whose judge requires its root to hold those paths' bytes and not `src/lib.rs`, and
   // `TYPEWRIGHT_CORPUS` to be unset) ends Ok and prints that the snapshot holds 16 files; `dom-gen-root` under the
@@ -414,7 +451,8 @@ fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_othe
   // Justification: the dom-gen gate runs beside lane B only because it reads this snapshot and nothing live; and a
   // variable meant for another gate would enter its key by value, a path, so each gate is given exactly what it
   // declares.
-  let (repository, settings) = setup("crate-root")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   std::fs::create_dir_all(repository.join("tests"))?;
   std::fs::write(
     repository.join("Cargo.lock"),
@@ -451,12 +489,13 @@ fn a_gate_that_reads_the_crate_root_is_given_a_snapshot_of_its_paths_and_no_othe
 #[test]
 fn a_run_of_only_a_gate_that_reads_the_crate_root_takes_its_snapshot_and_regenerates_no_corpus()
 -> Result<(), Failure> {
-  // Test: with the sixteen paths in the scratch repository (its root `Cargo.toml` is not a package, so a corpus step
+  // Test: with the sixteen paths in the repository (its root `Cargo.toml` is not a package, so a corpus step
   // would fail) and only the `TYPEWRIGHT_ROOT` gate given, the run ends Ok, prints the snapshot line, and prints no
   // `corpus:` line.
   // Justification: the corpus is a full run of the root crate's tests, which dom-gen no longer builds or reads; a
   // run of `--only dom-gen` must neither wait for it nor fail with it.
-  let (repository, settings) = setup("crate-root-alone")?;
+  let _held = lock();
+  let (_restored, repository, settings) = setup()?;
   write_crate_root(&repository, "[workspace]\n")?;
   let (exit, lines) = run(&settings, &[ROOTED]);
   std::assert_eq!(exit, Exit::Ok, "{lines:#?}");

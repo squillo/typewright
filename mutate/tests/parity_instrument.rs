@@ -18,7 +18,9 @@
 //! - 2026-10-28T15:50:00Z @AI(typewright-v1 P14 phase 4): computes REACHABILITY from the three entry points, over non-test code and exact `crate::name::` paths (the flat search could not hold once the core, which prints nothing, was separated from a shell of 47 modules that it must not refer to).
 //! - 2026-11-06T19:46:16Z @AI(typewright-v1 P14 phase 5): ADDED `editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_included_one_changes_it` and `the_excluded_list_has_no_name_twice` at the end of the file (no existing line changed): the 26 receipt modules must be excluded, and editing ANY excluded module (so every receipt module) must leave the orchestrator identity as it was. This replaces the plan's "identity pinned before and after the phase" test, which cannot hold because the exclusion list and `lib.rs` are themselves hashed (the identity moves once, by design).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 
@@ -53,7 +55,8 @@ fn the_excluded_modules_exist_and_the_verdict_path_cannot_reach_them() -> Result
   // Justification: it is the guard D3 named. An excluded module that the verdict path reaches could change what a
   // verdict means without changing the identity.
   let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-  let files = typewright_mutate::tree_files::tree_files(&root)?;
+  let files =
+    typewright_mutate::tree_files::tree_files(&typewright_mutate::disk_files::DiskFiles, &root)?;
   let excluded = typewright_mutate::instrument_excluded::INSTRUMENT_EXCLUDED;
   let mut by_module: std::collections::BTreeMap<String, std::collections::BTreeSet<String>> =
     std::collections::BTreeMap::new();
@@ -209,7 +212,8 @@ fn editing_any_excluded_module_leaves_the_identity_unchanged_and_editing_an_incl
   // "identity pinned before and after the phase", which cannot hold. The second half stops the first from passing
   // because the edit never reaches the hash: an included module's edit must be seen.
   let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-  let files = typewright_mutate::tree_files::tree_files(&root)?;
+  let files =
+    typewright_mutate::tree_files::tree_files(&typewright_mutate::disk_files::DiskFiles, &root)?;
   let excluded = typewright_mutate::instrument_excluded::INSTRUMENT_EXCLUDED;
   let before = typewright_mutate::instrument_identity::instrument_identity(&files, &excluded);
   let missing: Vec<&str> = RECEIPT_MODULES

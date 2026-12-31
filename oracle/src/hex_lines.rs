@@ -9,6 +9,7 @@
 //! - 2026-10-24T22:10:00Z @AI(typewright-v1 P1): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T04:14:40Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)" and "Read fixtures + gate (Recommended)"): `read_hex_lines` reads the file and hands its text to `parse`, the pure decode of its lines, and its file test reads the tracked fixtures under `tests/fixtures/hex` instead of files it writes.
 
 /// Every line of `path`, decoded.
 pub fn read_hex_lines(
@@ -19,15 +20,7 @@ pub fn read_hex_lines(
     reason: reason.to_string(),
   };
   let text = std::fs::read_to_string(path).map_err(|error| refuse(&error.to_string()))?;
-  let mut lines = std::vec::Vec::new();
-  for (number, line) in text.lines().enumerate() {
-    lines
-      .push(decode(line).map_err(|reason| refuse(&std::format!("line {}: {reason}", number + 1)))?);
-  }
-  if lines.is_empty() {
-    return std::result::Result::Err(refuse("the file holds no lines"));
-  }
-  std::result::Result::Ok(lines)
+  parse(&text).map_err(|reason| refuse(&reason))
 }
 
 /// One hex line as a string, or why it is not one.
@@ -56,6 +49,20 @@ fn decode(line: &str) -> std::result::Result<std::string::String, std::string::S
   }
   std::string::String::from_utf8(bytes)
     .map_err(|_| std::string::String::from("the bytes are not valid UTF-8"))
+}
+
+/// Every line of `text`, decoded, or why the text is not a list of hex lines (a bad line, by its number, or none).
+fn parse(
+  text: &str,
+) -> std::result::Result<std::vec::Vec<std::string::String>, std::string::String> {
+  let mut lines = std::vec::Vec::new();
+  for (number, line) in text.lines().enumerate() {
+    lines.push(decode(line).map_err(|reason| std::format!("line {}: {reason}", number + 1))?);
+  }
+  if lines.is_empty() {
+    return std::result::Result::Err(std::string::String::from("the file holds no lines"));
+  }
+  std::result::Result::Ok(lines)
 }
 
 #[cfg(test)]
@@ -105,25 +112,31 @@ mod tests {
     // last naming `line 2`.
     // Justification: an absent or empty list would make "every accepted constant parsed clean" vacuously
     // true; and a refusal must say which line to look at.
-    let directory =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-oracle-hex-lines-test");
-    let created = std::fs::create_dir_all(&directory);
-    std::assert!(created.is_ok());
+    // The files are tracked fixtures, read only; each is first read back as the text the case needs, so a fixture
+    // that changed (or a `missing.hex` someone added) fails here instead of weakening the case.
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hex");
+    let fixture = |path: &std::path::Path| std::fs::read_to_string(path).ok();
     let missing = directory.join("missing.hex");
-    let _ = std::fs::remove_file(&missing);
+    std::assert!(!missing.exists(), "{}", missing.display());
     std::assert!(super::read_hex_lines(&missing).is_err());
     let empty = directory.join("empty.hex");
-    std::assert!(std::fs::write(&empty, "").is_ok());
+    std::assert_eq!(fixture(&empty).as_deref(), std::option::Option::Some(""));
     std::assert!(super::read_hex_lines(&empty).is_err());
     let bad = directory.join("bad.hex");
-    std::assert!(std::fs::write(&bad, "6161\nzz\n").is_ok());
+    std::assert_eq!(
+      fixture(&bad).as_deref(),
+      std::option::Option::Some("6161\nzz\n")
+    );
     let message = match super::read_hex_lines(&bad) {
       std::result::Result::Err(error) => error.to_string(),
       std::result::Result::Ok(lines) => std::panic!("expected a refusal, got {lines:?}"),
     };
     std::assert!(message.contains("line 2"), "{message}");
     let good = directory.join("good.hex");
-    std::assert!(std::fs::write(&good, "6161\n3c62\n").is_ok());
+    std::assert_eq!(
+      fixture(&good).as_deref(),
+      std::option::Option::Some("6161\n3c62\n")
+    );
     std::assert_eq!(
       super::read_hex_lines(&good).ok(),
       std::option::Option::Some(std::vec!["aa".to_string(), "<b".to_string()])

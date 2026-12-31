@@ -16,9 +16,11 @@
 //! - 2026-10-26T05:20:00Z @AI(typewright-v1 P14 phase 1): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the comment counts the 20 gates of the table, now the `backstop` gate is in it (it had said 17 since before `dom-gen`); no code or expectation changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter.
 
 // The library's dependency is used by the library; the house marker keeps `unused_crate_dependencies` quiet for
 // this test target.
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 
@@ -98,7 +100,8 @@ fn every_list_has_the_row_count_the_shipped_awk_tool_sees() -> Result<(), Failur
   let mut total = 0;
   for gate in typewright_mutate::gates::GATES.iter() {
     let list = root.join("scripts").join(gate.list);
-    let rows = typewright_mutate::read_list::read_list(&list)?;
+    let rows =
+      typewright_mutate::read_list::read_list(&typewright_mutate::disk_files::DiskFiles, &list)?;
     std::assert_eq!(rows.len(), awk_row_count(&list)?, "{}", gate.name);
     std::assert!(!rows.is_empty(), "the {} list is empty", gate.name);
     total += rows.len();
@@ -121,7 +124,10 @@ fn every_occurrence_of_every_fragment_is_counted_and_placed_like_the_shipped_too
   let mut occurrences_checked = 0;
   let mut not_code = 0;
   for gate in typewright_mutate::gates::GATES.iter() {
-    let rows = typewright_mutate::read_list::read_list(&root.join("scripts").join(gate.list))?;
+    let rows = typewright_mutate::read_list::read_list(
+      &typewright_mutate::disk_files::DiskFiles,
+      &root.join("scripts").join(gate.list),
+    )?;
     for row in rows {
       let file = root.join(&row.file);
       let text = std::fs::read_to_string(&file)?;

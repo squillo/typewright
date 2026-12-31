@@ -20,9 +20,11 @@
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T13:17:54Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a row whose note declares a refusal is decided by `decide_refusal` over the judge's log; every other row as before.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): applies the mutation through the file port; its tests run on `MemoryFiles`.
 
 /// Runs `row` in `context` and returns its verdict.
 pub fn run_mutant(
+  files: &dyn crate::files_port::FilesPort,
   context: &crate::mutant_context::MutantContext<'_>,
   row: &crate::mutant_row::MutantRow,
 ) -> std::result::Result<crate::verdict::Verdict, crate::mutate_error::MutateError> {
@@ -37,7 +39,7 @@ pub fn run_mutant(
       row.file
     ));
   };
-  let bytes = match std::fs::read(&path) {
+  let bytes = match files.read(&path) {
     std::result::Result::Ok(bytes) => bytes,
     std::result::Result::Err(error) => {
       return not_applied(std::format!("cannot read {}: {error}", row.file));
@@ -75,7 +77,7 @@ pub fn run_mutant(
       row.old
     ));
   };
-  let edit = crate::applied_edit::AppliedEdit::apply(context.journal, &path, &mutated)?;
+  let edit = crate::applied_edit::AppliedEdit::apply(files, context.journal, &path, &mutated)?;
   let run = crate::staged_judge::staged_judge(context.first, context.flags, |arguments| {
     crate::run_command::run_command(
       "cargo",
@@ -120,14 +122,14 @@ mod tests {
     // Justification: this is the guard against a mutant list editing a file anywhere the user can write. The
     // outside file really contains `a`, so only the path check can be what stops the edit; reaching the judge would
     // also need cargo, which the directory below does not have a manifest for.
-    let base =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-run-mutant-escape");
-    let _ = std::fs::remove_dir_all(&base);
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let base = std::path::Path::new("/base");
     let repository = base.join("repository");
     let journal = base.join("journal");
-    std::assert!(std::fs::create_dir_all(&repository).is_ok());
+    files.put_dir(&repository);
     let outside = base.join("outside.rs");
-    std::assert!(std::fs::write(&outside, "let a = 1;\n").is_ok());
+    files.put_file(&outside, "let a = 1;\n");
     let context = crate::mutant_context::MutantContext {
       repository: &repository,
       directory: &repository,
@@ -138,17 +140,14 @@ mod tests {
       first: &[],
     };
     for file in [outside.display().to_string(), "../outside.rs".to_string()] {
-      match super::run_mutant(&context, &row(&file)) {
+      match super::run_mutant(port, &context, &row(&file)) {
         std::result::Result::Ok(crate::verdict::Verdict::NotApplied { reason }) => {
           std::assert!(reason.contains("not a plain path"), "{reason}");
         }
         other => std::panic!("expected NotApplied for {file}, got {other:?}"),
       }
     }
-    std::assert_eq!(
-      std::fs::read_to_string(&outside).unwrap_or_default(),
-      "let a = 1;\n"
-    );
-    std::assert!(!journal.exists());
+    std::assert_eq!(port.read_text(&outside).unwrap_or_default(), "let a = 1;\n");
+    std::assert!(port.kind(&journal).is_err());
   }
 }

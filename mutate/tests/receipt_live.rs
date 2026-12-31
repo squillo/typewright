@@ -1,6 +1,6 @@
 //! LIVE: the real repository's receipt facts encode, decode and verify against themselves, and the counts are printed.
 //!
-//! The unit tests prove `receipt write` and `receipt verify` on scratch repositories; they cannot say whether the
+//! The unit tests prove `receipt write` and `receipt verify` on fixture repositories; they cannot say whether the
 //! receipt holds for THIS repository: its twenty gates, its real mutant lists, its corpora. This test measures the
 //! live tree exactly as `receipt verify` does (`measure_receipt_facts`), builds the receipt those facts describe from
 //! first principles (not through `receipt_build`: no ledger is read here), encodes it, decodes it, measures AGAIN, and
@@ -31,7 +31,9 @@
 //! - 2026-12-07T14:43:25Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): the raw-list cross-check counts refusal declarations (`refuses ` notes) apart from the expected-survivor notes and requires them to be the refused rows, and the first-principles entry counts refused rows in `killed`, as `receipt_build` does: the printer list now declares three refusals. No other expectation changed.
 //! - 2026-12-07T16:42:08Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the first-principles receipt names one `refusal` line per declared refusal of the live tree (with a stand-in evidence, since no ledger is read), so it round-trips and verifies with the printer list's three refusals.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the module doc counts the table's 20 gates, now the `backstop` gate is in it (it had said eighteen since before `dom-gen`); no code or expectation changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter; the unit tests it is set against use fixture repositories.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 
@@ -62,7 +64,12 @@ fn live_settings(
     repository: repository.to_path_buf(),
     ..typewright_mutate::options::Options::default()
   };
-  typewright_mutate::resolve_settings::resolve_settings(&options, true).map_err(Failure::from)
+  typewright_mutate::resolve_settings::resolve_settings(
+    &typewright_mutate::disk_files::DiskFiles,
+    &options,
+    true,
+  )
+  .map_err(Failure::from)
 }
 
 /// Whether `gate` can be measured here: a gate that reads data needs the corpus directories to exist.
@@ -77,8 +84,11 @@ fn measure(
   settings: &typewright_mutate::run_settings::RunSettings,
   table: &[typewright_mutate::gate::Gate],
 ) -> Result<typewright_mutate::receipt_facts::Facts, Failure> {
-  let (facts, _roots) =
-    typewright_mutate::measure_receipt_facts::measure_receipt_facts(settings, table)?;
+  let (facts, _roots) = typewright_mutate::measure_receipt_facts::measure_receipt_facts(
+    &typewright_mutate::disk_files::DiskFiles,
+    settings,
+    table,
+  )?;
   Ok(facts)
 }
 
@@ -185,7 +195,10 @@ fn check_the_bash_tree(
   repository: &std::path::Path,
   facts: &typewright_mutate::receipt_facts::Facts,
 ) -> Result<(), Failure> {
-  let files = typewright_mutate::tree_files::tree_files(&repository.join("mutate"))?;
+  let files = typewright_mutate::tree_files::tree_files(
+    &typewright_mutate::disk_files::DiskFiles,
+    &repository.join("mutate"),
+  )?;
   let measured = typewright_mutate::tree_hash::tree_hash(&files);
   let with_tree: Vec<(&str, Option<&typewright_mutate::key::Key>)> = facts
     .gates
@@ -269,7 +282,7 @@ fn the_live_trees_facts_encode_decode_and_verify_against_themselves_and_the_coun
   // same receipt and encodes again to the same bytes; a second measurement equals the first and verifies the
   // decoded receipt with no problem; a different instrument makes it fail; each list's rows, notes and digest and
   // the bash gate's tree agree with what this test works out from the raw files; the counts are printed.
-  // Justification: the unit tests use scratch repositories. Only this one measures the real lists and roots, so
+  // Justification: the unit tests use fixture repositories. Only this one measures the real lists and roots, so
   // it is what stops a receipt that cannot describe this repository (a list the parser refuses, a root that cannot
   // be hashed, a receipt over the size limit) from being found for the first time by the push script.
   let repository = repository()?;

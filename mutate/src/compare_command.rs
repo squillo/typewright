@@ -8,9 +8,11 @@
 //! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): reads both outputs through the file port; its tests run on `MemoryFiles`.
 
 /// Compares the files at `first` and `second`.
 pub fn compare_command(
+  files: &dyn crate::files_port::FilesPort,
   first: &std::path::Path,
   second: &std::path::Path,
 ) -> (
@@ -18,7 +20,8 @@ pub fn compare_command(
   std::vec::Vec<std::string::String>,
 ) {
   let read = |path: &std::path::Path| {
-    std::fs::read_to_string(path)
+    files
+      .read_text(path)
       .map_err(|error| std::format!("cannot read {}: {error}", path.display()))
   };
   let (one, two) = match (read(first), read(second)) {
@@ -41,14 +44,12 @@ pub fn compare_command(
 
 #[cfg(test)]
 mod tests {
-  fn files(name: &str, first: &str, second: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    let dir = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-compare-command-{name}"));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::assert!(std::fs::create_dir_all(&dir).is_ok());
-    std::assert!(std::fs::write(dir.join("a.out"), first).is_ok());
-    std::assert!(std::fs::write(dir.join("b.out"), second).is_ok());
-    (dir.join("a.out"), dir.join("b.out"))
+  /// `/c/a.out` holding `first` and `/c/b.out` holding `second`, in memory.
+  fn files(first: &str, second: &str) -> crate::memory_files::MemoryFiles {
+    let files = crate::memory_files::MemoryFiles::new();
+    files.put_file("/c/a.out", first);
+    files.put_file("/c/b.out", second);
+    files
   }
 
   #[test]
@@ -56,29 +57,31 @@ mod tests {
     // Test: equal row lines (different tests named) give exit 0; a SURVIVED against a KILLED gives exit 1 with a
     // DIFFERS line; two files with no row lines give exit 1 (nothing compared).
     // Justification: the check passes only when something was compared and everything agreed.
-    let (a, b) = files(
-      "agree",
+    let (a, b) = (
+      std::path::Path::new("/c/a.out"),
+      std::path::Path::new("/c/b.out"),
+    );
+    let held = files(
       "KILLED       X  by: a \n",
       "KILLED       X  by: b (served from ledger)\n",
     );
     std::assert_eq!(
-      super::compare_command(&a, &b).0,
+      super::compare_command(&held, a, b).0,
       crate::gate_exit::GateExit::Ok
     );
-    let (a, b) = files(
-      "differ",
+    let held = files(
       "SURVIVED     X   <- the tests did not notice\n",
       "KILLED       X  by: b \n",
     );
-    let (exit, lines) = super::compare_command(&a, &b);
+    let (exit, lines) = super::compare_command(&held, a, b);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Failed);
     std::assert!(
       lines[0].starts_with("DIFFERS  X: first SURVIVED / second KILLED"),
       "{lines:?}"
     );
-    let (a, b) = files("none", "MUTATION GATE OK\n", "MUTATION GATE OK\n");
+    let held = files("MUTATION GATE OK\n", "MUTATION GATE OK\n");
     std::assert_eq!(
-      super::compare_command(&a, &b).0,
+      super::compare_command(&held, a, b).0,
       crate::gate_exit::GateExit::Failed
     );
   }
@@ -87,15 +90,16 @@ mod tests {
   fn an_unreadable_file_is_a_refusal_naming_it() {
     // Test: a missing first file, and a missing second file, are each exit 2 with a message naming that file.
     // Justification: a typo in a path must not read as "the outputs differ".
-    let (a, _) = files("missing", "KILLED       X  by: a \n", "");
+    let held = files("KILLED       X  by: a \n", "");
+    let a = std::path::Path::new("/c/a.out");
     let nowhere = std::path::PathBuf::from("/nonexistent/typewright/b.out");
-    let (exit, lines) = super::compare_command(&a, &nowhere);
+    let (exit, lines) = super::compare_command(&held, a, &nowhere);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Refused);
     std::assert!(
       lines[0].contains("/nonexistent/typewright/b.out"),
       "{lines:?}"
     );
-    let (exit, lines) = super::compare_command(&nowhere, &a);
+    let (exit, lines) = super::compare_command(&held, &nowhere, a);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Refused);
     std::assert!(
       lines[0].contains("/nonexistent/typewright/b.out"),

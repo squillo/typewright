@@ -13,7 +13,9 @@
 //! Revision History
 //! - 2026-10-28T00:40:00Z @AI(typewright-v1 P14 phase 3): NEW.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 
@@ -39,7 +41,10 @@ fn every_judged_roots_files_hash_like_the_system_tool_and_the_time_is_measured()
   let mut bytes_total = 0_usize;
   let mut hashed = Vec::new();
   for root in [".", "harness", "oracle", "mutate"] {
-    let files = typewright_mutate::tree_files::tree_files(&repository.join(root))?;
+    let files = typewright_mutate::tree_files::tree_files(
+      &typewright_mutate::disk_files::DiskFiles,
+      &repository.join(root),
+    )?;
     std::assert!(!files.is_empty(), "{root} has no package files");
     let once = typewright_mutate::tree_hash::tree_hash(&files);
     std::assert_eq!(
@@ -86,7 +91,9 @@ fn every_judged_roots_files_hash_like_the_system_tool_and_the_time_is_measured()
   let corpus = corpora
     .iter()
     .filter(|path| path.is_dir())
-    .map(|path| typewright_mutate::path_files::path_files(path, ""))
+    .map(|path| {
+      typewright_mutate::path_files::path_files(&typewright_mutate::disk_files::DiskFiles, path, "")
+    })
     .collect::<Result<Vec<_>, _>>()?;
   let corpus_files: usize = corpus.iter().map(Vec::len).sum();
   let corpus_bytes: usize = corpus.iter().flatten().map(|(_, bytes)| bytes.len()).sum();

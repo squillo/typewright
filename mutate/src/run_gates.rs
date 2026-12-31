@@ -12,21 +12,23 @@
 //! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): the corpus is regenerated only when a selected gate reads a variable other than the crate root, so a run of `dom-gen` alone pays for no root-crate test run; a gate reading `TYPEWRIGHT_ROOT` gets the crate snapshot, taken after the corpus; both lanes are given the corpora and the snapshot, and `run_lane` hands each gate its own.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on.
 
 /// Runs `gates` under `settings`, printing progress through `progress`.
 pub fn run_gates(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
   progress: &(dyn std::ops::Fn(&str) + std::marker::Sync),
 ) -> crate::gate_exit::GateExit {
-  let _lock = match crate::run_lock::RunLock::acquire(&settings.lock) {
+  let _lock = match crate::run_lock::RunLock::acquire(files, &settings.lock) {
     std::result::Result::Ok(lock) => lock,
     std::result::Result::Err(error) => {
       progress(&std::format!("refusing: {error}"));
       return crate::gate_exit::GateExit::Refused;
     }
   };
-  let (pending, lines) = crate::pending_command::pending_command(&settings.journal);
+  let (pending, lines) = crate::pending_command::pending_command(files, &settings.journal);
   if pending != crate::gate_exit::GateExit::Ok {
     lines.iter().for_each(|line| progress(line));
     progress(
@@ -34,7 +36,7 @@ pub fn run_gates(
     );
     return pending;
   }
-  match crate::preflight_problems::preflight_problems(settings, gates) {
+  match crate::preflight_problems::preflight_problems(files, settings, gates) {
     std::result::Result::Ok(problems) if problems.is_empty() => {}
     std::result::Result::Ok(problems) => {
       problems.iter().for_each(|line| progress(line));
@@ -48,7 +50,7 @@ pub fn run_gates(
       return crate::error_exit::error_exit(&error);
     }
   }
-  if let std::result::Result::Err(error) = std::fs::create_dir_all(&settings.output) {
+  if let std::result::Result::Err(error) = files.create_dirs(&settings.output, 0o777) {
     progress(&std::format!(
       "refusing: cannot create {}: {error}",
       settings.output.display()
@@ -59,7 +61,7 @@ pub fn run_gates(
   let corpus_read = |gate: &crate::gate::Gate| gate.reads.iter().any(|read| *read != dom_gen.0);
   let corpus = if gates.iter().any(corpus_read) {
     progress("corpus: regenerating from the unmutated generator ...");
-    match crate::oracle_corpus::oracle_corpus(settings) {
+    match crate::oracle_corpus::oracle_corpus(files, settings) {
       std::result::Result::Ok(environment) => {
         progress(&std::format!(
           "corpus: snapshot taken ({} corpora)",
@@ -77,7 +79,7 @@ pub fn run_gates(
   };
   let snapshot = if gates.iter().any(|gate| gate.reads.contains(&dom_gen.0)) {
     let target = settings.output.join(dom_gen.1);
-    match crate::snapshot_tree::snapshot_tree(&settings.repository, &target, &dom_gen.2) {
+    match crate::snapshot_tree::snapshot_tree(files, &settings.repository, &target, &dom_gen.2) {
       std::result::Result::Ok(files) => {
         progress(&std::format!(
           "crate: snapshot taken for dom-gen ({files} files)"
@@ -104,8 +106,9 @@ pub fn run_gates(
   };
   let (lane_a, lane_b) = (lane(crate::lane::Lane::A), lane(crate::lane::Lane::B));
   let results: std::vec::Vec<crate::gate_result::GateResult> = std::thread::scope(|scope| {
-    let beside = scope.spawn(|| crate::run_lane::run_lane(settings, &lane_a, &data, "A", progress));
-    let main = crate::run_lane::run_lane(settings, &lane_b, &data, "B", progress);
+    let beside =
+      scope.spawn(|| crate::run_lane::run_lane(files, settings, &lane_a, &data, "A", progress));
+    let main = crate::run_lane::run_lane(files, settings, &lane_b, &data, "B", progress);
     let beside = beside.join().unwrap_or_else(|_| {
       std::vec![crate::gate_result::GateResult {
         name: std::string::String::from("lane A"),

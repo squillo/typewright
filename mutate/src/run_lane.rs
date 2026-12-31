@@ -11,10 +11,12 @@
 //! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-11-28T01:06:53Z @AI(typewright-v1 gate speed SPD-2, on the owner's ruling "dom-gen to lane A"): each gate is given only the variables of `corpus_environment` it declares (the oracle the two corpora, as before; `dom-gen` the crate root), not the whole list.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on.
 
 /// Runs `gates` in order under `settings`; each is given the variables of `corpus_environment` (the data snapshots)
 /// that it declares and no other, since an undeclared one would enter its key by value, a path.
 pub fn run_lane(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
   corpus_environment: &[(std::string::String, std::string::String)],
@@ -29,7 +31,7 @@ pub fn run_lane(
       .filter(|(name, _)| gate.reads.contains(&name.as_str()))
       .cloned()
       .collect();
-    let result = crate::run_one_gate::run_one_gate(settings, gate, &environment);
+    let result = crate::run_one_gate::run_one_gate(files, settings, gate, &environment);
     progress(&std::format!(
       "lane {letter}: {} exit={} ({})",
       gate.name,

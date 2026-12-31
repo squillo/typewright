@@ -15,14 +15,7 @@
 //! - 2026-11-06T19:49:19Z @AI(typewright-v1 P14 phase 5): NEW (lane L4).
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
-
-/// Creates the temporary file (new, owner-only until it is complete).
-fn create(temporary: &std::path::Path) -> std::io::Result<std::fs::File> {
-  let mut options = std::fs::OpenOptions::new();
-  options.write(true).create_new(true);
-  std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-  options.open(temporary)
-}
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): creates the temporary with `create_new` at 0600, sets it to 0644 and renames it into place through the file port; its tests run on `MemoryFiles`.
 
 /// A name for a temporary file beside `name` that no other writer uses at the same time.
 fn temporary_name(name: &str) -> std::string::String {
@@ -38,6 +31,7 @@ fn temporary_name(name: &str) -> std::string::String {
 
 /// Writes `text` as the file `target`, replacing what is there, or says why it could not.
 pub fn receipt_put(
+  files: &dyn crate::files_port::FilesPort,
   target: &std::path::Path,
   text: &str,
 ) -> std::result::Result<(), crate::receipt_problem::ReceiptProblem> {
@@ -55,16 +49,15 @@ pub fn receipt_put(
     )));
   };
   let temporary = directory.join(temporary_name(name));
-  let mut file = create(&temporary).map_err(|error| failed(error.to_string()))?;
-  let outcome = std::io::Write::write_all(&mut file, text.as_bytes())
-    .and_then(|()| {
-      file.set_permissions(
-        <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o644),
-      )
-    })
-    .and_then(|()| std::fs::rename(&temporary, target));
+  // Created new and owner-only until it is complete; a failed create leaves nothing to remove.
+  files
+    .create_new(&temporary, text.as_bytes(), 0o600)
+    .map_err(|error| failed(error.to_string()))?;
+  let outcome = files
+    .set_mode(&temporary, 0o644)
+    .and_then(|()| files.rename(&temporary, target));
   if let std::result::Result::Err(error) = outcome {
-    let _ = std::fs::remove_file(&temporary);
+    let _ = files.remove_file(&temporary);
     return std::result::Result::Err(failed(error.to_string()));
   }
   std::result::Result::Ok(())
@@ -72,24 +65,17 @@ pub fn receipt_put(
 
 #[cfg(test)]
 mod tests {
-  fn scratch(name: &str) -> std::path::PathBuf {
-    let path = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-receipt-put-{name}"));
-    let _ = std::fs::remove_dir_all(&path);
-    std::assert!(std::fs::create_dir_all(&path).is_ok());
-    path
-  }
-
   /// The names in `directory`, sorted.
-  fn names(directory: &std::path::Path) -> std::vec::Vec<std::string::String> {
-    let mut names: std::vec::Vec<std::string::String> = std::fs::read_dir(directory)
-      .map(|entries| {
-        entries
-          .filter_map(|entry| entry.ok())
-          .map(|entry| entry.file_name().to_string_lossy().to_string())
-          .collect()
-      })
-      .unwrap_or_default();
+  fn names(
+    files: &dyn crate::files_port::FilesPort,
+    directory: &std::path::Path,
+  ) -> std::vec::Vec<std::string::String> {
+    let mut names: std::vec::Vec<std::string::String> = files
+      .names(directory)
+      .unwrap_or_default()
+      .into_iter()
+      .map(|name| name.to_string_lossy().to_string())
+      .collect();
     names.sort();
     names
   }
@@ -117,11 +103,14 @@ mod tests {
     // target reads back as exactly the same bytes.
     // Justification: the receipt is a sealed text whose check covers every byte; a write that changed one byte
     // (a trimmed line feed, a re-encoded character) would make a fresh receipt fail its own check.
-    let dir = scratch("whole");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/whole");
+    files.put_dir(dir);
     let target = dir.join("mutation-receipt.txt");
     let text = "gate\tdigest\tmutants-digest.tsv\té\n".repeat(400) + "check 38fe1addf8c2a598\n";
-    std::assert!(super::receipt_put(&target, &text).is_ok());
-    std::assert_eq!(std::fs::read(&target).unwrap_or_default(), text.as_bytes());
+    std::assert!(super::receipt_put(port, &target, &text).is_ok());
+    std::assert_eq!(port.read(&target).unwrap_or_default(), text.as_bytes());
   }
 
   #[test]
@@ -130,13 +119,15 @@ mod tests {
     // holds the target and nothing else.
     // Justification: a leftover temporary file would be picked up by `git add` or by the push script's allow-list
     // check, and a receipt that was not replaced would be a stale one presented as fresh.
-    let dir = scratch("replace");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/replace");
     let target = dir.join("mutation-receipt.txt");
-    std::assert!(std::fs::write(&target, "old").is_ok());
-    std::assert!(super::receipt_put(&target, "new").is_ok());
-    std::assert_eq!(std::fs::read_to_string(&target).unwrap_or_default(), "new");
+    files.put_file(&target, "old");
+    std::assert!(super::receipt_put(port, &target, "new").is_ok());
+    std::assert_eq!(port.read_text(&target).unwrap_or_default(), "new");
     std::assert_eq!(
-      names(&dir),
+      names(port, dir),
       std::vec![std::string::String::from("mutation-receipt.txt")]
     );
   }
@@ -148,22 +139,24 @@ mod tests {
     // leaves that directory's content untouched and leaves no temporary file beside it.
     // Justification: a failed write must say where it failed and must leave the old state alone: no directory is
     // invented, no receipt is half written, and nothing is left behind.
-    let dir = scratch("missing");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/missing");
+    files.put_dir(dir);
     let target = dir.join("no-such-directory").join("mutation-receipt.txt");
-    let reason = write_failed(super::receipt_put(&target, "text"), &target);
+    let reason = write_failed(super::receipt_put(port, &target, "text"), &target);
     std::assert!(!reason.is_empty());
-    std::assert!(!dir.join("no-such-directory").exists());
+    std::assert!(port.kind(&dir.join("no-such-directory")).is_err());
     let occupied = dir.join("mutation-receipt.txt");
-    std::assert!(std::fs::create_dir_all(&occupied).is_ok());
-    std::assert!(std::fs::write(occupied.join("inside"), "kept").is_ok());
-    let reason = write_failed(super::receipt_put(&occupied, "text"), &occupied);
+    files.put_file(occupied.join("inside"), "kept");
+    let reason = write_failed(super::receipt_put(port, &occupied, "text"), &occupied);
     std::assert!(!reason.is_empty());
     std::assert_eq!(
-      std::fs::read_to_string(occupied.join("inside")).unwrap_or_default(),
+      port.read_text(&occupied.join("inside")).unwrap_or_default(),
       "kept"
     );
     std::assert_eq!(
-      names(&dir),
+      names(port, dir),
       std::vec![std::string::String::from("mutation-receipt.txt")]
     );
   }
@@ -175,24 +168,16 @@ mod tests {
     // Justification: the receipt is tracked and read by other people and by a fresh clone; `ledger_put`'s 0600
     // would make it private to the writer, and a creation mode alone would depend on the umask, so the mode is set
     // explicitly.
-    let dir = scratch("mode");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/mode");
+    files.put_dir(dir);
     let target = dir.join("mutation-receipt.txt");
-    let mode = |path: &std::path::Path| {
-      std::fs::metadata(path)
-        .map(|metadata| std::os::unix::fs::PermissionsExt::mode(&metadata.permissions()) & 0o777)
-        .unwrap_or(0)
-    };
-    std::assert!(super::receipt_put(&target, "text").is_ok());
-    std::assert_eq!(mode(&target), 0o644);
-    std::assert!(
-      std::fs::set_permissions(
-        &target,
-        <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600)
-      )
-      .is_ok()
-    );
-    std::assert!(super::receipt_put(&target, "again").is_ok());
-    std::assert_eq!(mode(&target), 0o644);
+    std::assert!(super::receipt_put(port, &target, "text").is_ok());
+    std::assert_eq!(files.mode_of(&target).unwrap_or(0), 0o644);
+    std::assert!(port.set_mode(&target, 0o600).is_ok());
+    std::assert!(super::receipt_put(port, &target, "again").is_ok());
+    std::assert_eq!(files.mode_of(&target).unwrap_or(0), 0o644);
   }
 
   #[test]
@@ -201,40 +186,44 @@ mod tests {
     // the new text and leaves the file the link pointed at exactly as it was.
     // Justification: a write that followed the link would overwrite an arbitrary file the link names (a planted
     // link in a clone), and one that wrote the final path directly instead of renaming would do exactly that.
-    let dir = scratch("link");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/link");
     let other = dir.join("other.txt");
     let target = dir.join("mutation-receipt.txt");
-    std::assert!(std::fs::write(&other, "other").is_ok());
-    std::assert!(std::os::unix::fs::symlink(&other, &target).is_ok());
-    std::assert!(super::receipt_put(&target, "new receipt").is_ok());
-    std::assert_eq!(std::fs::read_to_string(&other).unwrap_or_default(), "other");
-    std::assert_eq!(
-      std::fs::read_to_string(&target).unwrap_or_default(),
-      "new receipt"
-    );
-    std::assert!(
-      std::fs::symlink_metadata(&target)
-        .map(|metadata| metadata.file_type().is_file())
-        .unwrap_or(false)
-    );
+    files.put_file(&other, "other");
+    files.put_link(&target, &other);
+    std::assert!(super::receipt_put(port, &target, "new receipt").is_ok());
+    std::assert_eq!(port.read_text(&other).unwrap_or_default(), "other");
+    std::assert_eq!(port.read_text(&target).unwrap_or_default(), "new receipt");
+    std::assert!(std::matches!(
+      port.kind(&target),
+      std::result::Result::Ok(crate::file_kind::FileKind::File { .. })
+    ));
   }
 
   #[test]
   fn writing_the_receipt_changes_no_roots_hash() {
-    // Test: in a scratch cargo root, the hash `measure_roots` gives for `.` is equal before and after the receipt
-    // is written at the root, and the receipt is there.
+    // Test: in a cargo root, the hash `measure_roots` gives for `.` is equal before and after the receipt is
+    // written at the root, and the receipt is there.
     // Justification: the receipt lives at the repository root, outside every root's package layout; if writing it
     // moved a root's hash it would change every gate's base and make the receipt stale the moment it was written.
-    let dir = scratch("roots");
+    let files = crate::memory_files::MemoryFiles::new();
+    let port: &dyn crate::files_port::FilesPort = &files;
+    let dir = std::path::Path::new("/roots");
     for file in ["Cargo.toml", "src/lib.rs", "tests/a.rs"] {
-      let path = dir.join(file);
-      std::assert!(std::fs::create_dir_all(path.parent().unwrap_or(&dir)).is_ok());
-      std::assert!(std::fs::write(&path, file.as_bytes()).is_ok());
+      files.put_file(dir.join(file), file.as_bytes());
     }
-    let before = crate::measure_roots::measure_roots(&dir, &["."]);
+    let before = crate::measure_roots::measure_roots(port, dir, &["."]);
     std::assert!(before.is_ok());
-    std::assert!(super::receipt_put(&dir.join("mutation-receipt.txt"), "text\n").is_ok());
-    std::assert!(dir.join("mutation-receipt.txt").is_file());
-    std::assert_eq!(crate::measure_roots::measure_roots(&dir, &["."]), before);
+    std::assert!(super::receipt_put(port, &dir.join("mutation-receipt.txt"), "text\n").is_ok());
+    std::assert!(std::matches!(
+      port.kind(&dir.join("mutation-receipt.txt")),
+      std::result::Result::Ok(crate::file_kind::FileKind::File { .. })
+    ));
+    std::assert_eq!(
+      crate::measure_roots::measure_roots(port, dir, &["."]),
+      before
+    );
   }
 }

@@ -10,27 +10,29 @@
 //! - 2026-10-28T13:30:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): renders `GateEvent`s (the core no longer builds lines).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on.
 
 /// Runs `gate`; `judge_environment` is what its judge is given.
 pub fn run_one_gate(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gate: &crate::gate::Gate,
   judge_environment: &[(std::string::String, std::string::String)],
 ) -> crate::gate_result::GateResult {
   let out_path = settings.output.join(std::format!("{}.out", gate.name));
   let exit_path = settings.output.join(std::format!("{}.exit", gate.name));
-  let _ = std::fs::remove_file(&exit_path);
-  let mut file = std::fs::File::create(&out_path);
+  let _ = files.remove_file(&exit_path);
+  let created = files.write(&out_path, b"");
   let mut summary: std::option::Option<std::string::String> = std::option::Option::None;
   let mut write = |line: &str| {
     if line.starts_with("== ") && line.contains(" mutants:") {
       summary = std::option::Option::Some(line.to_string());
     }
-    if let std::result::Result::Ok(file) = file.as_mut() {
-      let _ = std::io::Write::write_all(file, std::format!("{line}\n").as_bytes());
+    if created.is_ok() {
+      let _ = files.append(&out_path, std::format!("{line}\n").as_bytes());
     }
   };
-  let outcome = crate::run_gate::run_gate(settings, gate, judge_environment, &mut |event| {
+  let outcome = crate::run_gate::run_gate(files, settings, gate, judge_environment, &mut |event| {
     crate::render_event::render_event(event)
       .iter()
       .for_each(|line| write(line));
@@ -42,7 +44,7 @@ pub fn run_one_gate(
       crate::error_exit::error_exit(&error)
     }
   };
-  let _ = std::fs::write(&exit_path, std::format!("{}\n", exit.code()));
+  let _ = files.write(&exit_path, std::format!("{}\n", exit.code()).as_bytes());
   crate::gate_result::GateResult {
     name: gate.name.to_string(),
     exit,

@@ -10,7 +10,9 @@
 //! - 2026-10-26T05:20:00Z @AI(typewright-v1 P14 phase 1): NEW.
 //! - 2026-10-28T09:50:00Z @AI(typewright-v1 P14 phase 4): also compares the whole `--list` text with `render_gate_list` (the Rust `list` command).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 

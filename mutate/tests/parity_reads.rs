@@ -23,7 +23,9 @@
 //! - 2026-10-28T15:55:00Z @AI(typewright-v1 P14 phase 4): skips the `mutate` gate (never run by this tool, so never cached) and drops the allowance that existed only for its fixture's switch.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): the comment counts the 19 of the 20 gates this tool runs, now the `backstop` gate is in the table (it had said 17 of the 18 since before `dom-gen`); no code or expectation changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): the library calls take `DiskFiles`, the disk adapter.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
 
@@ -56,7 +58,10 @@ fn every_judged_source_reads_only_what_its_gate_declares() -> Result<(), Failure
     gates_scanned += 1;
     let mut read_names: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     for root in gate.compiles {
-      let files = typewright_mutate::tree_files::tree_files(&repository.join(root))?;
+      let files = typewright_mutate::tree_files::tree_files(
+        &typewright_mutate::disk_files::DiskFiles,
+        &repository.join(root),
+      )?;
       let hashed: std::collections::BTreeSet<String> =
         files.iter().map(|(path, _)| path.clone()).collect();
       for (path, bytes) in files {

@@ -72,6 +72,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T13:19:52Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): `refusal` and `decide_refusal`, the REFUSED verdict, appended LAST.
 //! - 2026-12-07T16:36:49Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): `refusal_entry` and `refusal_record`, the evidence of a REFUSED row, appended LAST.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): `disk_files`, `file_kind`, `files_port`, `files_port_node` and `memory_files` (the one port and its two adapters) and the test-only `memory_fixture` appended LAST; `checkout_temp_dir` removed with its file, as no test makes a tree in the system temp dir.
 
 #![forbid(unsafe_code)]
 
@@ -232,12 +233,20 @@ pub mod verdict;
 pub mod dom_gen_root;
 // Appended LAST (SPD-3, the owner's ruling "Two-stage judge"): a judge's first stage, then the full judge.
 pub mod staged_judge;
-// Appended LAST (SPD-1 step R10, the receipt-test race of the VM verify): the checkout's temp folder for test scratch.
-#[cfg(test)]
-mod checkout_temp_dir;
 // Appended LAST (the REFUSED verdict): a row's declared refusal, and the verdict of a row that declares one.
 pub mod decide_refusal;
 pub mod refusal;
 // Appended LAST (the REFUSED record): the ledger record a refusal leaves, and the receipt line that names it.
 pub mod refusal_entry;
 pub mod refusal_record;
+// Appended LAST (0.2.0 no scratch trees, the owner's ruling "Data in, port at the edge"): the one way the orchestrator
+// touches files, its node in hexser's graph, what a path holds, and the two adapters (the disk and a tree in memory).
+pub mod disk_files;
+pub mod file_kind;
+pub mod files_port;
+pub mod files_port_node;
+pub mod memory_files;
+// Appended LAST (0.2.0 no scratch trees, the owner's ruling "Read fixtures + gate"): a tracked fixture read into
+// memory at its own path, for the tests that run a process in it.
+#[cfg(test)]
+mod memory_fixture;

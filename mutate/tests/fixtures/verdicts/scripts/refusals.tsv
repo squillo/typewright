@@ -1,0 +1,7 @@
+# fixture_refusals.tsv: the REFUSED verdict on the fixture crate, judged by BOTH the bash tool and the orchestrator in
+# tests/fixture_verdicts.rs. 'x * 2' occurs at 3 in code; 'x * "2"' fails to build with E0277 at src/lib.rs (rustc's spelling).
+R1-refused	mutate/tests/fixture/src/lib.rs	x * 2	x * "2"	3	refuses E0277 src/lib.rs
+R2-another-code	mutate/tests/fixture/src/lib.rs	x * 2	x * "2"	3	refuses E0308 src/lib.rs
+R3-another-file	mutate/tests/fixture/src/lib.rs	x * 2	x * "2"	3	refuses E0277 src/main.rs
+R4-stale-and-killed	mutate/tests/fixture/src/lib.rs	x * 2	x * 3	3	refuses E0277 src/lib.rs
+R5-stale-and-survived	mutate/tests/fixture/src/lib.rs	x * 2	x + 2	3	refuses E0277 src/lib.rs

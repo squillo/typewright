@@ -8,24 +8,26 @@
 //! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): recovers through the file port; its tests run on `MemoryFiles`.
 
 /// Restores every journalled file under `journal`.
 pub fn recover_command(
+  files: &dyn crate::files_port::FilesPort,
   journal: &std::path::Path,
 ) -> (
   crate::gate_exit::GateExit,
   std::vec::Vec<std::string::String>,
 ) {
-  match crate::journal_recover::journal_recover(journal) {
-    std::result::Result::Ok(files) if files.is_empty() => (
+  match crate::journal_recover::journal_recover(files, journal) {
+    std::result::Result::Ok(restored) if restored.is_empty() => (
       crate::gate_exit::GateExit::Ok,
       std::vec![std::string::String::from(
         "nothing to recover: no journal entry is pending"
       )],
     ),
-    std::result::Result::Ok(files) => (
+    std::result::Result::Ok(restored) => (
       crate::gate_exit::GateExit::Ok,
-      files
+      restored
         .iter()
         .map(|file| std::format!("restored {}", file.display()))
         .collect(),
@@ -44,27 +46,27 @@ mod tests {
     // Test: a file left mutated with its journal entry is restored byte for byte, the line says `restored <file>`,
     // the exit is 0, and `pending_command` is clean afterwards; recovering again says nothing was pending.
     // Justification: the end-to-end of the recovery path, through the same commands a person runs.
-    let dir =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-command");
-    let _ = std::fs::remove_dir_all(&dir);
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/r");
     let file = dir.join("victim.rs");
     let journal = dir.join("journal");
-    std::assert!(std::fs::create_dir_all(&dir).is_ok());
-    std::assert!(std::fs::write(&file, "the original").is_ok());
-    std::assert!(crate::journal_write::journal_write(&journal, &file, b"the original").is_ok());
-    std::assert!(std::fs::write(&file, "the MUTATED text").is_ok());
-    let (exit, lines) = super::recover_command(&journal);
+    files.put_file(&file, "the original");
+    std::assert!(
+      crate::journal_write::journal_write(&files, &journal, &file, b"the original").is_ok()
+    );
+    files.put_file(&file, "the MUTATED text");
+    let (exit, lines) = super::recover_command(&files, &journal);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok);
     std::assert_eq!(lines, [std::format!("restored {}", file.display())]);
     std::assert_eq!(
-      std::fs::read_to_string(&file).unwrap_or_default(),
+      crate::files_port::FilesPort::read_text(&files, &file).unwrap_or_default(),
       "the original"
     );
     std::assert_eq!(
-      crate::pending_command::pending_command(&journal).0,
+      crate::pending_command::pending_command(&files, &journal).0,
       crate::gate_exit::GateExit::Ok
     );
-    let (exit, lines) = super::recover_command(&journal);
+    let (exit, lines) = super::recover_command(&files, &journal);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok);
     std::assert!(lines[0].starts_with("nothing to recover"), "{lines:?}");
   }
@@ -73,13 +75,14 @@ mod tests {
   fn a_restore_that_fails_is_exit_3() {
     // Test: an entry whose recorded target is a directory (so it cannot be rewritten) gives exit 3 and the error text.
     // Justification: a file that may still be mutated must never look recovered.
-    let dir =
-      crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-recover-command-fail");
-    let _ = std::fs::remove_dir_all(&dir);
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/r");
     let target = dir.join("a-directory");
-    std::assert!(std::fs::create_dir_all(&target).is_ok());
-    std::assert!(crate::journal_write::journal_write(&dir.join("journal"), &target, b"x").is_ok());
-    let (exit, lines) = super::recover_command(&dir.join("journal"));
+    files.put_dir(&target);
+    std::assert!(
+      crate::journal_write::journal_write(&files, &dir.join("journal"), &target, b"x").is_ok()
+    );
+    let (exit, lines) = super::recover_command(&files, &dir.join("journal"));
     std::assert_eq!(exit, crate::gate_exit::GateExit::RestoreFailed);
     std::assert!(lines[0].contains("NOT restored"), "{lines:?}");
   }

@@ -7,11 +7,14 @@
 //! module, a fragment that is not there, a file that is not there, and a killed mutant that carries a stale note.
 //! The expectations below are written by hand; none is read back from a run.
 //!
-//! IT EDITS A COPY, NEVER THE TRACKED FIXTURE. The test copies `tests/fixture` into the build's scratch directory
-//! and mutates that. This matters beyond tidiness: this test is the judge of the very code that restores files
-//! (`applied_edit`, `run_mutant`), so under a mutation gate a mutant that breaks the restore would otherwise leave
-//! the tracked fixture mutated, and every later mutant would be judged against a corrupted baseline and "killed"
-//! for the wrong reason. On a copy, the damage ends with the test.
+//! IT EDITS ITS OWN TRACKED COPY, NEVER `tests/fixture`. Both tests run in place on `tests/fixtures/verdicts`, a
+//! tracked repository holding a copy of the fixture crate at `mutate/tests/fixture` and the refusal list at
+//! `scripts/refusals.tsv`, one test at a time and under a `FixtureGuard`. This matters beyond tidiness: this test is
+//! the judge of the very code that restores files (`applied_edit`, `run_mutant`), so under a mutation gate a mutant
+//! that breaks the restore would otherwise leave the fixture mutated, and every later mutant would be judged against
+//! a corrupted baseline and "killed" for the wrong reason. The guard writes the kept bytes back itself, with
+//! `std::fs`, when the test ends however it ends; and a copy that was not put back fails the first assertion, which
+//! requires it to equal `tests/fixture`.
 //!
 //! WHY THIS IS A SEPARATE TARGET. It runs cargo about ten times, so it takes seconds, not milliseconds. It is the
 //! judge of the phase 2 files (`run_mutant`, `applied_edit`, `run_command`) in the `mutate` gate. It FAILS, never
@@ -26,9 +29,14 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T13:21:36Z @AI(typewright-v1 REFUSED verdict, on the owner's ruling "REFUSED verdict (Recommended)"): a second test, appended last: the REFUSED verdict on `tests/fixture_refusals.tsv`, judged by `run_mutant` and by `scripts/mutate.sh` on one copy, with byte-identical row and summary lines; the first test and its expectations are unchanged.
 //! - 2026-12-07T17:26:02Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): the parity test reads R1's evidence and holds both judges to the same `(evidence ...)` digest, byte for byte.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): runs in place on the tracked `tests/fixtures/verdicts`, one test at a time, under a guard that puts it back, even when a test fails.
 
+extern crate hexser as _;
 extern crate sha2 as _;
 extern crate thiserror as _;
+
+#[path = "support/fixture_guard.rs"]
+mod fixture_guard;
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Verdict = typewright_mutate::verdict::Verdict;
@@ -46,6 +54,15 @@ fn repository() -> Result<std::path::PathBuf, Failure> {
     .ok_or_else(|| Failure::from("mutate/ has no parent directory"))
 }
 
+/// One test at a time on `tests/fixtures/verdicts`, which both tests mutate in place.
+static FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// The tracked repository both tests run in: a copy of the fixture crate at `mutate/tests/fixture`, and the refusal
+/// list at `scripts/refusals.tsv`.
+fn verdicts() -> std::path::PathBuf {
+  std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/verdicts")
+}
+
 #[test]
 fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each()
 -> Result<(), Failure> {
@@ -57,18 +74,16 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
   // exits 101 for it exactly as for a failed assertion, and the shipped tool called it a kill); the hang row
   // proves the time limit ends a real cargo run; the restore assertions after every row are the property the
   // whole edit machinery exists for.
-  let scratch = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fixture-copy");
-  let _ = std::fs::remove_dir_all(&scratch);
+  let _held = FIXTURE
+    .lock()
+    .unwrap_or_else(std::sync::PoisonError::into_inner);
   // `root` mirrors the repository's layout, so the list's `mutate/tests/fixture/src/lib.rs` resolves inside the copy.
-  let root = scratch.join("repository");
+  let root = verdicts();
+  let _restored = fixture_guard::FixtureGuard::new(&root);
   let directory = root.join("mutate/tests/fixture");
-  std::fs::create_dir_all(directory.join("src"))?;
   let tracked = repository()?.join("mutate/tests/fixture");
-  for name in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
-    std::fs::copy(tracked.join(name), directory.join(name))?;
-  }
   let file = directory.join("src/lib.rs");
-  let journal = scratch.join("journal");
+  let journal = root.join(".gate/journal");
   let original = std::fs::read(&file)?;
   std::assert_eq!(
     original,
@@ -96,6 +111,7 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
   );
 
   let rows = typewright_mutate::read_list::read_list(
+    &typewright_mutate::disk_files::DiskFiles,
     &std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixture_mutants.tsv"),
   )?;
   std::assert_eq!(rows.len(), 11);
@@ -115,7 +131,11 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
       journal: &journal,
       first: &[],
     };
-    let verdict = typewright_mutate::run_mutant::run_mutant(&context, row)?;
+    let verdict = typewright_mutate::run_mutant::run_mutant(
+      &typewright_mutate::disk_files::DiskFiles,
+      &context,
+      row,
+    )?;
     // The property that matters most, checked after EVERY row, passing or not.
     std::assert_eq!(
       std::fs::read(&file)?,
@@ -124,7 +144,11 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
       row.label
     );
     std::assert_eq!(
-      typewright_mutate::journal_pending::journal_pending(&journal)?.len(),
+      typewright_mutate::journal_pending::journal_pending(
+        &typewright_mutate::disk_files::DiskFiles,
+        &journal
+      )?
+      .len(),
       0,
       "{}: a journal entry is left",
       row.label
@@ -185,7 +209,11 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
     first: &[],
   };
   std::assert_eq!(
-    typewright_mutate::run_mutant::run_mutant(&context, survivor)?,
+    typewright_mutate::run_mutant::run_mutant(
+      &typewright_mutate::disk_files::DiskFiles,
+      &context,
+      survivor
+    )?,
     Verdict::Killed {
       tests: std::vec!["tests::environment_gate".to_string()],
       stale_note: std::option::Option::None
@@ -197,13 +225,13 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
     "the fixture was not restored after the environment row"
   );
 
-  // The hanging mutant's whole process tree must be gone, not just cargo. The pattern is this run's own scratch
-  // directory, which is on the command line of the fixture's test binary and of nothing else, so another process
+  // The hanging mutant's whole process tree must be gone, not just cargo. The pattern is this test's own fixture
+  // repository, which is on the command line of the fixture's test binary and of nothing else, so another process
   // on a busy machine cannot satisfy it (a bare `mutate_fixture` could, and a spurious failure here reads as a
   // killed mutant under a mutation gate).
   let leftover = std::process::Command::new("pgrep")
     .arg("-f")
-    .arg(scratch.display().to_string())
+    .arg(root.display().to_string())
     .output()?;
   std::assert!(
     leftover.stdout.is_empty(),
@@ -213,30 +241,23 @@ fn every_kind_of_mutant_gets_its_verdict_and_the_fixture_is_restored_after_each(
   Ok(())
 }
 
-/// A scratch repository for the refusal rows: the fixture crate at its tracked path, the bash tool at
-/// `scripts/mutate.sh` and the refusal list at `scripts/refusals.tsv`. Returns the repository and the fixture's bytes.
-fn refusal_repository(scratch: &std::path::Path) -> Result<(std::path::PathBuf, Vec<u8>), Failure> {
-  let _ = std::fs::remove_dir_all(scratch);
-  let root = scratch.join("repository");
-  let directory = root.join("mutate/tests/fixture");
-  std::fs::create_dir_all(directory.join("src"))?;
-  std::fs::create_dir_all(root.join("scripts"))?;
+/// The repository for the refusal rows, `tests/fixtures/verdicts`: the fixture crate at its tracked path and the
+/// refusal list at `scripts/refusals.tsv`, each required to equal its tracked original (`tests/fixture` and
+/// `tests/fixture_refusals.tsv`). Returns the repository and the fixture's bytes.
+fn refusal_repository() -> Result<(std::path::PathBuf, Vec<u8>), Failure> {
+  let root = verdicts();
   let tracked = repository()?;
-  for name in ["Cargo.toml", "Cargo.lock", "src/lib.rs"] {
-    std::fs::copy(
-      tracked.join("mutate/tests/fixture").join(name),
-      directory.join(name),
-    )?;
-  }
-  std::fs::copy(
-    tracked.join("scripts/mutate.sh"),
-    root.join("scripts/mutate.sh"),
-  )?;
-  std::fs::copy(
-    tracked.join("mutate/tests/fixture_refusals.tsv"),
-    root.join("scripts/refusals.tsv"),
-  )?;
-  let original = std::fs::read(directory.join("src/lib.rs"))?;
+  std::assert_eq!(
+    std::fs::read(root.join("scripts/refusals.tsv"))?,
+    std::fs::read(tracked.join("mutate/tests/fixture_refusals.tsv"))?,
+    "the refusal list differs from `tests/fixture_refusals.tsv`"
+  );
+  let original = std::fs::read(root.join("mutate/tests/fixture/src/lib.rs"))?;
+  std::assert_eq!(
+    original,
+    std::fs::read(tracked.join("mutate/tests/fixture/src/lib.rs"))?,
+    "the copy differs from the tracked fixture"
+  );
   Ok((root, original))
 }
 
@@ -251,11 +272,17 @@ fn a_declared_refusal_gets_the_same_verdict_from_the_bash_tool_and_the_orchestra
   // (`render_summary`: `1 KILLED`, `4 INVALID`, the `1 REFUSED` line, `MUTATION GATE FAILED`), exiting 1.
   // Justification: the ruling's three cases (code and file match; code or file differ; the stale-declaration rule)
   // on a real cargo build, and the parity of the two judges, the bash tool being the independent instrument.
-  let scratch = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("refusal-copy");
-  let (root, original) = refusal_repository(&scratch)?;
+  let _held = FIXTURE
+    .lock()
+    .unwrap_or_else(std::sync::PoisonError::into_inner);
+  let _restored = fixture_guard::FixtureGuard::new(&verdicts());
+  let (root, original) = refusal_repository()?;
   let directory = root.join("mutate/tests/fixture");
-  let journal = scratch.join("journal");
-  let rows = typewright_mutate::read_list::read_list(&root.join("scripts/refusals.tsv"))?;
+  let journal = root.join(".gate/journal");
+  let rows = typewright_mutate::read_list::read_list(
+    &typewright_mutate::disk_files::DiskFiles,
+    &root.join("scripts/refusals.tsv"),
+  )?;
   let context = typewright_mutate::mutant_context::MutantContext {
     repository: &root,
     directory: &directory,
@@ -267,7 +294,11 @@ fn a_declared_refusal_gets_the_same_verdict_from_the_bash_tool_and_the_orchestra
   };
   let mut outcomes = Vec::new();
   for row in &rows {
-    let verdict = typewright_mutate::run_mutant::run_mutant(&context, row)?;
+    let verdict = typewright_mutate::run_mutant::run_mutant(
+      &typewright_mutate::disk_files::DiskFiles,
+      &context,
+      row,
+    )?;
     std::assert_eq!(
       std::fs::read(directory.join("src/lib.rs"))?,
       original,
@@ -328,12 +359,14 @@ fn a_declared_refusal_gets_the_same_verdict_from_the_bash_tool_and_the_orchestra
     expected.contains("== of the 1 kills, 1 REFUSED: "),
     "{expected}"
   );
+  // The bash tool finds its repository from its own path (`cd "$(dirname "$0")/.."`), so its tracked text is run
+  // with `$0` naming where it would sit in this repository.
+  let tool = std::fs::read_to_string(repository()?.join("scripts/mutate.sh"))?;
   let bash = std::process::Command::new("bash")
-    .args([
-      "scripts/mutate.sh",
-      "scripts/refusals.tsv",
-      "mutate/tests/fixture",
-    ])
+    .arg("-c")
+    .arg(&tool)
+    .arg(root.join("scripts/mutate.sh"))
+    .args(["scripts/refusals.tsv", "mutate/tests/fixture"])
     .current_dir(&root)
     .output()?;
   std::assert_eq!(String::from_utf8(bash.stdout)?, expected);

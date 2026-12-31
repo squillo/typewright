@@ -11,17 +11,19 @@
 //! - 2026-11-28T01:24:59Z @AI(typewright-v1 SPD-3, on the owner's ruling "Two-stage judge"): the test gates have no first stage (`first`).
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): reads each list's files through the file port; its tests run on `MemoryFiles`.
 
 /// The problem lines for the rows of `gates`' lists.
 pub fn preflight_problems(
+  files: &dyn crate::files_port::FilesPort,
   settings: &crate::run_settings::RunSettings,
   gates: &[crate::gate::Gate],
 ) -> std::result::Result<std::vec::Vec<std::string::String>, crate::mutate_error::MutateError> {
   let mut problems = std::vec::Vec::new();
   for gate in gates {
-    for row in crate::gate_rows::gate_rows(settings, gate)? {
+    for row in crate::gate_rows::gate_rows(files, settings, gate)? {
       let text = crate::list_file_path::list_file_path(&settings.repository, &row.file)
-        .and_then(|path| std::fs::read_to_string(path).ok());
+        .and_then(|path| files.read_text(&path).ok());
       let Some(text) = text else {
         problems.push(std::format!(
           "STALE {} {}: {} is not a readable text file below the repository",
@@ -62,25 +64,28 @@ mod tests {
     }
   }
 
-  fn repository(name: &str, rows: &str) -> crate::run_settings::RunSettings {
-    let dir = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-preflight-problems-{name}"));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::assert!(std::fs::create_dir_all(dir.join("scripts")).is_ok());
-    std::assert!(std::fs::create_dir_all(dir.join("src")).is_ok());
-    std::assert!(std::fs::write(dir.join("scripts/t.tsv"), rows).is_ok());
-    std::assert!(std::fs::write(
+  /// A repository in memory at `/r` holding the list `rows` and one source file, and its settings.
+  fn repository(
+    rows: &str,
+  ) -> (
+    crate::memory_files::MemoryFiles,
+    crate::run_settings::RunSettings,
+  ) {
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/r");
+    files.put_file(dir.join("scripts/t.tsv"), rows);
+    files.put_file(
       dir.join("src/a.rs"),
-      "// a + b in a comment\nfn f(a: i32, b: i32) -> i32 {\n  a + b\n}\n\nmod tests {\n  fn t() { let _ = 1 + 2; }\n}\n"
-    )
-    .is_ok());
-    crate::settings_for::settings_for(
+      "// a + b in a comment\nfn f(a: i32, b: i32) -> i32 {\n  a + b\n}\n\nmod tests {\n  fn t() { let _ = 1 + 2; }\n}\n",
+    );
+    let settings = crate::settings_for::settings_for(
       &crate::options::Options::default(),
-      &dir,
+      dir,
       crate::key::Key::of(b"i"),
       std::vec::Vec::new(),
       0,
-    )
+    );
+    (files, settings)
   }
 
   #[test]
@@ -90,8 +95,8 @@ mod tests {
     // and a `..` path are STALE "not a readable text file".
     // Justification: these are the pre-flight's four findings, in the shapes the shipped tool printed.
     let rows = "OK\tsrc/a.rs\ta + b\ta - b\t2\t-\nSTALE\tsrc/a.rs\ta + b\ta - b\t3\t-\nCOMMENT\tsrc/a.rs\ta + b\ta - b\t1\t-\nTESTS\tsrc/a.rs\t1 + 2\t1 - 2\t1\t-\nGONE\tsrc/none.rs\tx\ty\t1\t-\nUP\t../x.rs\tx\ty\t1\t-\n";
-    let problems =
-      super::preflight_problems(&repository("rows", rows), &[gate()]).unwrap_or_default();
+    let (files, settings) = repository(rows);
+    let problems = super::preflight_problems(&files, &settings, &[gate()]).unwrap_or_default();
     std::assert_eq!(problems.len(), 5, "{problems:#?}");
     std::assert!(
       problems.iter().all(|line| !line.contains(" OK:")),
@@ -125,13 +130,13 @@ mod tests {
   fn an_unreadable_list_is_an_error_not_silence() {
     // Test: a gate whose list file does not exist is `Refused`.
     // Justification: a pre-flight that skipped a list it could not read would report "OK" for it.
-    let settings = repository("list", "OK\tsrc/a.rs\ta + b\ta - b\t2\t-\n");
+    let (files, settings) = repository("OK\tsrc/a.rs\ta + b\ta - b\t2\t-\n");
     let missing = crate::gate::Gate {
       list: "absent.tsv",
       ..gate()
     };
     std::assert!(matches!(
-      super::preflight_problems(&settings, &[missing]),
+      super::preflight_problems(&files, &settings, &[missing]),
       std::result::Result::Err(crate::mutate_error::MutateError::Refused { .. })
     ));
   }

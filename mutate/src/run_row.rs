@@ -18,17 +18,20 @@
 //! - 2026-10-28T15:10:00Z @AI(typewright-v1 P14 phase 4): reports `GateEvent`s instead of lines (presentation moved to `render_event`).
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-07T16:36:49Z @AI(typewright-v1 REFUSED record, on the owner's ruling "Add refusal record (Recommended)"): a REFUSED verdict writes its refusal record (`RefusalRecord::to_ledger`) the way a kill writes its record; a failure to write it is reported and the run goes on.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): reads, records and removes ledger records through the file port.
 
 /// Runs `row` (whose key is `key`) in `run`; `reverify` says it was served and is being checked again.
 pub fn run_row(
+  files: &dyn crate::files_port::FilesPort,
   run: &crate::gate_run::GateRun,
   row: &crate::mutant_row::MutantRow,
   key: &crate::key::Key,
   reverify: bool,
   sink: &mut dyn FnMut(&crate::gate_event::GateEvent),
 ) -> std::result::Result<crate::row_step::RowStep, crate::mutate_error::MutateError> {
-  let verdict = crate::run_mutant::run_mutant(&run.context, row)?;
-  let after = crate::measure_roots::measure_roots(&run.settings.repository, run.gate.compiles)?;
+  let verdict = crate::run_mutant::run_mutant(files, &run.context, row)?;
+  let after =
+    crate::measure_roots::measure_roots(files, &run.settings.repository, run.gate.compiles)?;
   let moved = crate::changed_roots::changed_roots(&run.measured.roots, &after);
   if !moved.is_empty() {
     sink(&crate::gate_event::GateEvent::TreeChanged(moved));
@@ -42,7 +45,7 @@ pub fn run_row(
         crate::row_step::RowStep::Done(crate::row_outcome::RowOutcome::Reverified(tests)),
       ),
       other => {
-        crate::ledger_remove::ledger_remove(&run.settings.ledger, key)?;
+        crate::ledger_remove::ledger_remove(files, &run.settings.ledger, key)?;
         sink(&crate::gate_event::GateEvent::ReverifyFailed {
           label: row.label.clone(),
           ran: other,
@@ -60,7 +63,7 @@ pub fn run_row(
     &verdict,
     run.settings.now_seconds,
   ) && let std::result::Result::Err(error) =
-    crate::ledger_put::ledger_put(&run.settings.ledger, &record)
+    crate::ledger_put::ledger_put(files, &run.settings.ledger, &record)
   {
     sink(&crate::gate_event::GateEvent::RecordFailed {
       label: row.label.clone(),
@@ -75,7 +78,7 @@ pub fn run_row(
     &verdict,
     run.settings.now_seconds,
   ) && let std::result::Result::Err(error) =
-    crate::ledger_put::ledger_put(&run.settings.ledger, &record.to_ledger())
+    crate::ledger_put::ledger_put(files, &run.settings.ledger, &record.to_ledger())
   {
     sink(&crate::gate_event::GateEvent::RecordFailed {
       label: row.label.clone(),

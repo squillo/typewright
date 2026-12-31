@@ -17,20 +17,29 @@
 //! - 2026-10-28T01:10:00Z @AI(typewright-v1 P14 phase 3): skips a directory that carries cargo's `CACHEDIR.TAG` (found by `parity_keys`: 8 MB of untracked build output in `mutate/tests/fixture/target` entered the hash).
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): asks the file port what each path is (never following a link) and reads and lists through it; its tests run on `MemoryFiles`.
 
 /// What cargo writes in `CACHEDIR.TAG`: the cache-directory signature (https://bford.info/cachedir/).
 const CACHEDIR_SIGNATURE: &[u8] = b"Signature: 8a477f597d28d172789f06886806bc55";
 
 /// Whether `directory` is a cargo build directory: it holds a regular file `CACHEDIR.TAG` with the signature.
-fn is_build_directory(directory: &std::path::Path) -> bool {
+fn is_build_directory(
+  files: &dyn crate::files_port::FilesPort,
+  directory: &std::path::Path,
+) -> bool {
   let tag = directory.join("CACHEDIR.TAG");
-  std::fs::symlink_metadata(&tag).is_ok_and(|metadata| metadata.file_type().is_file())
-    && std::fs::read(&tag).is_ok_and(|bytes| bytes.starts_with(CACHEDIR_SIGNATURE))
+  files
+    .kind(&tag)
+    .is_ok_and(|kind| std::matches!(kind, crate::file_kind::FileKind::File { .. }))
+    && files
+      .read(&tag)
+      .is_ok_and(|bytes| bytes.starts_with(CACHEDIR_SIGNATURE))
 }
 
 /// The files at `path`, each as `(relative path, bytes)`; `relative` is the name `path` itself is given (empty for
 /// the start of a walk, so a directory's children are named by their own names).
 pub fn path_files(
+  files: &dyn crate::files_port::FilesPort,
   path: &std::path::Path,
   relative: &str,
 ) -> std::result::Result<
@@ -42,46 +51,44 @@ pub fn path_files(
     path: shown.clone(),
     reason: error.to_string(),
   };
-  let kind = std::fs::symlink_metadata(path)
-    .map_err(unreadable)?
-    .file_type();
-  if kind.is_symlink() {
+  let kind = files.kind(path).map_err(unreadable)?;
+  if kind == crate::file_kind::FileKind::Link {
     return std::result::Result::Err(crate::mutate_error::MutateError::Refused {
       path: shown,
       reason: std::string::String::from("a symbolic link in a hashed tree"),
     });
   }
-  if kind.is_file() {
-    let bytes = std::fs::read(path).map_err(|error| crate::mutate_error::MutateError::Read {
-      path: shown.clone(),
-      reason: error.to_string(),
-    })?;
+  if std::matches!(kind, crate::file_kind::FileKind::File { .. }) {
+    let bytes = files
+      .read(path)
+      .map_err(|error| crate::mutate_error::MutateError::Read {
+        path: shown.clone(),
+        reason: error.to_string(),
+      })?;
     return std::result::Result::Ok(std::vec![(relative.to_string(), bytes)]);
   }
-  if kind.is_dir() {
-    if is_build_directory(path) {
+  if kind == crate::file_kind::FileKind::Directory {
+    if is_build_directory(files, path) {
       return std::result::Result::Ok(std::vec::Vec::new());
     }
-    let listing =
-      std::fs::read_dir(path).map_err(|error| crate::mutate_error::MutateError::Read {
+    let listing = files
+      .names(path)
+      .map_err(|error| crate::mutate_error::MutateError::Read {
         path: shown.clone(),
         reason: error.to_string(),
       })?;
-    let mut files = std::vec::Vec::new();
+    let mut found = std::vec::Vec::new();
     for item in listing {
-      let item = item.map_err(|error| crate::mutate_error::MutateError::Read {
-        path: shown.clone(),
-        reason: error.to_string(),
-      })?;
-      let name = crate::entry_name::entry_name(item.file_name(), path)?;
+      let child_path = path.join(&item);
+      let name = crate::entry_name::entry_name(item, path)?;
       let child = if relative.is_empty() {
         name
       } else {
         std::format!("{relative}/{name}")
       };
-      files.extend(path_files(&item.path(), &child)?);
+      found.extend(path_files(files, &child_path, &child)?);
     }
-    return std::result::Result::Ok(files);
+    return std::result::Result::Ok(found);
   }
   std::result::Result::Err(crate::mutate_error::MutateError::Refused {
     path: shown,
@@ -91,13 +98,6 @@ pub fn path_files(
 
 #[cfg(test)]
 mod tests {
-  fn scratch(name: &str) -> std::path::PathBuf {
-    let path = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-path-files-{name}"));
-    let _ = std::fs::remove_dir_all(&path);
-    path
-  }
-
   fn sorted(
     mut files: std::vec::Vec<(std::string::String, std::vec::Vec<u8>)>,
   ) -> std::vec::Vec<(std::string::String, std::vec::Vec<u8>)> {
@@ -112,23 +112,24 @@ mod tests {
     // not UTF-8), and nothing for the empty directory.
     // Justification: the names and bytes are what a tree hash covers; the walk must find all of them and invent
     // none.
-    let dir = scratch("walk");
-    std::assert!(std::fs::create_dir_all(dir.join("sub/empty")).is_ok());
-    std::assert!(std::fs::write(dir.join("a.txt"), b"alpha").is_ok());
-    std::assert!(std::fs::write(dir.join("sub/b.txt"), b"be\xffta").is_ok());
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/walk");
+    files.put_dir(dir.join("sub/empty"));
+    files.put_file(dir.join("a.txt"), b"alpha");
+    files.put_file(dir.join("sub/b.txt"), b"be\xffta");
     std::assert_eq!(
-      super::path_files(&dir.join("a.txt"), "named").map(sorted),
+      super::path_files(&files, &dir.join("a.txt"), "named").map(sorted),
       std::result::Result::Ok(std::vec![("named".to_string(), b"alpha".to_vec())])
     );
     std::assert_eq!(
-      super::path_files(&dir, "").map(sorted),
+      super::path_files(&files, dir, "").map(sorted),
       std::result::Result::Ok(std::vec![
         ("a.txt".to_string(), b"alpha".to_vec()),
         ("sub/b.txt".to_string(), b"be\xffta".to_vec()),
       ])
     );
     std::assert_eq!(
-      super::path_files(&dir.join("sub"), "pre").map(sorted),
+      super::path_files(&files, &dir.join("sub"), "pre").map(sorted),
       std::result::Result::Ok(std::vec![("pre/b.txt".to_string(), b"be\xffta".to_vec())])
     );
   }
@@ -139,22 +140,22 @@ mod tests {
     // not exist: the first two are `Refused` naming the link, the third is `Read`.
     // Justification: a link can point outside the tree and change what it points at without changing itself, so a
     // hash over the tree would not mean what it says.
-    let dir = scratch("link");
-    std::assert!(std::fs::create_dir_all(&dir).is_ok());
-    std::assert!(std::fs::write(dir.join("real.txt"), b"x").is_ok());
-    std::assert!(std::os::unix::fs::symlink(dir.join("real.txt"), dir.join("alias.txt")).is_ok());
-    match super::path_files(&dir, "") {
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/link");
+    files.put_file(dir.join("real.txt"), b"x");
+    files.put_link(dir.join("alias.txt"), dir.join("real.txt"));
+    match super::path_files(&files, dir, "") {
       std::result::Result::Err(crate::mutate_error::MutateError::Refused { path, reason }) => {
         std::assert!(path.ends_with("alias.txt"), "{path}");
         std::assert!(reason.contains("symbolic link"), "{reason}");
       }
       other => std::panic!("expected Refused, got {other:?}"),
     }
-    match super::path_files(&dir.join("alias.txt"), "x") {
+    match super::path_files(&files, &dir.join("alias.txt"), "x") {
       std::result::Result::Err(crate::mutate_error::MutateError::Refused { .. }) => {}
       other => std::panic!("expected Refused for the link itself, got {other:?}"),
     }
-    match super::path_files(&dir.join("absent"), "x") {
+    match super::path_files(&files, &dir.join("absent"), "x") {
       std::result::Result::Err(crate::mutate_error::MutateError::Read { .. }) => {}
       other => std::panic!("expected Read, got {other:?}"),
     }
@@ -169,12 +170,9 @@ mod tests {
     // differs on every machine must not enter a key (a miss on every machine). The content test is cargo's own
     // marker.
     let signature = b"Signature: 8a477f597d28d172789f06886806bc55\n# created by cargo\n";
-    let dir = scratch("target");
-    let make = |path: &str, bytes: &[u8]| {
-      let full = dir.join(path);
-      std::assert!(std::fs::create_dir_all(full.parent().unwrap_or(&dir)).is_ok());
-      std::assert!(std::fs::write(full, bytes).is_ok());
-    };
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/tree");
+    let make = |path: &str, bytes: &[u8]| files.put_file(dir.join(path), bytes);
     make("target/x.rs", b"fn main() {}");
     make("build/CACHEDIR.TAG", signature);
     make("build/debug/deps/lib.rlib", b"binary");
@@ -190,19 +188,17 @@ mod tests {
     make("empty/z.rs", b"fn z() {}");
     make("good-tag-elsewhere", signature);
     make("linked/w.rs", b"fn w() {}");
-    std::assert!(
-      std::os::unix::fs::symlink(
-        dir.join("good-tag-elsewhere"),
-        dir.join("linked/CACHEDIR.TAG")
-      )
-      .is_ok()
+    files.put_link(
+      dir.join("linked/CACHEDIR.TAG"),
+      dir.join("good-tag-elsewhere"),
     );
     let names = |sub: &str| {
-      let mut names: std::vec::Vec<std::string::String> = super::path_files(&dir.join(sub), "")
-        .unwrap_or_default()
-        .into_iter()
-        .map(|(name, _)| name)
-        .collect();
+      let mut names: std::vec::Vec<std::string::String> =
+        super::path_files(&files, &dir.join(sub), "")
+          .unwrap_or_default()
+          .into_iter()
+          .map(|(name, _)| name)
+          .collect();
       names.sort();
       names
     };
@@ -211,7 +207,7 @@ mod tests {
     std::assert_eq!(names("keep"), ["source.rs"]);
     std::assert_eq!(names("other"), ["CACHEDIR.TAG", "y.rs"]);
     std::assert_eq!(names("empty"), ["CACHEDIR.TAG", "z.rs"]);
-    match super::path_files(&dir.join("linked"), "") {
+    match super::path_files(&files, &dir.join("linked"), "") {
       std::result::Result::Err(crate::mutate_error::MutateError::Refused { path, .. }) => {
         std::assert!(path.ends_with("CACHEDIR.TAG"), "{path}");
       }

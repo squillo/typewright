@@ -71,9 +71,9 @@ GT06-a-gate-is-misnamed	mutate/src/gates.rs	name: "digest",	name: "digestx",	1	-
 AE01-drop-never-restores	mutate/src/applied_edit.rs	restored: false,	restored: true,	1	-
 AE02-the-read-back-is-not-compared	mutate/src/applied_edit.rs	if back != self.original {	if false {	1	-
 AE03-a-restored-guard-restores-again-on-drop	mutate/src/applied_edit.rs	self.restored = true;	();	1	a second restore on drop repeats an idempotent write of the same bytes: no observable difference
-AE04-the-journal-entry-is-left-behind	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(&self.journal, &self.id)?;	();	1	-
-AE05-restore-writes-nothing-back	mutate/src/applied_edit.rs	std::fs::write(&self.target, &self.original)	std::fs::write(&self.target, b"")	1	-
-AE06-a-failed-write-is-not-cleaned-up	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(journal, &edit.id)?;	();	1	-
+AE04-the-journal-entry-is-left-behind	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(self.files, &self.journal, &self.id)?;	();	1	-
+AE05-restore-writes-nothing-back	mutate/src/applied_edit.rs	.write(&self.target, &self.original)	.write(&self.target, b"")	1	-
+AE06-a-failed-write-is-not-cleaned-up	mutate/src/applied_edit.rs	crate::journal_remove::journal_remove(files, journal, &edit.id)?;	();	1	-
 AE07-drop-restores-only-after-a-restore	mutate/src/applied_edit.rs	if !self.restored	if self.restored	1	-
 RC01-there-is-no-time-limit	mutate/src/run_command.rs	if started.elapsed() >= timeout {	if false {	1	-
 RC02-a-timeout-is-not-reported	mutate/src/run_command.rs	timed_out = true;	timed_out = false;	1	-
@@ -90,7 +90,7 @@ JA01-the-quiet-flag-is-misspelled	mutate/src/judge_arguments.rs	std::string::Str
 JA02-the-flags-are-dropped	mutate/src/judge_arguments.rs	arguments.extend(flags.iter().cloned());	();	1	-
 DV01-the-note-is-dropped-from-a-kill	mutate/src/decide_verdict.rs	stale_note: note.map(std::string::String::from),	stale_note: std::option::Option::None,	1	-
 DV02-a-pass-without-a-note-is-invalid	mutate/src/decide_verdict.rs	std::option::Option::None => crate::verdict::Verdict::Survived,	std::option::Option::None => crate::verdict::Verdict::Invalid,	1	-
-JW01-a-temporary-is-left-behind	mutate/src/journal_write.rs	std::fs::rename(&temporary, &finished)	std::fs::copy(&temporary, &finished).map(|_| ())	1	-
+JW01-a-temporary-is-left-behind	mutate/src/journal_write.rs	.rename(&temporary, &finished)	.write(&finished, bytes)	1	-
 JW02-the-original-is-not-recorded	mutate/src/journal_write.rs	("orig", original)	("orig", &b""[..])	1	-
 JW03-two-entries-share-an-id	mutate/src/journal_write.rs	let id = std::format!("{}-{nanos}", std::process::id());	let id = std::format!("{}-0", std::process::id());	1	-
 JR01-the-original-file-is-kept	mutate/src/journal_remove.rs	for suffix in ["target", "orig"] {	for suffix in ["target"] {	1	-
@@ -100,9 +100,9 @@ JP02-an-empty-path-is-accepted	mutate/src/journal_entries_for.rs	if target.is_em
 JP03-the-wrong-suffix-makes-an-entry	mutate/src/journal_pending.rs	.strip_suffix(".target")	.strip_suffix(".orig")	1	-
 JP04-a-missing-directory-is-an-error	mutate/src/journal_pending.rs	error.kind() == std::io::ErrorKind::NotFound	error.kind() != std::io::ErrorKind::NotFound	1	-
 JC01-recovery-does-not-compare	mutate/src/journal_recover.rs	if back != entry.original {	if false {	1	-
-JC02-a-recovered-entry-is-kept	mutate/src/journal_recover.rs	crate::journal_remove::journal_remove(directory, &entry.id)?;	();	1	-
+JC02-a-recovered-entry-is-kept	mutate/src/journal_recover.rs	crate::journal_remove::journal_remove(files, directory, &entry.id)?;	();	1	-
 JC03-the-restored-list-is-empty	mutate/src/journal_recover.rs	restored.push(entry.target);	();	1	-
-JC04-recovery-writes-nothing-back	mutate/src/journal_recover.rs	std::fs::write(&entry.target, &entry.original)	std::fs::write(&entry.target, b"")	1	-
+JC04-recovery-writes-nothing-back	mutate/src/journal_recover.rs	.write(&entry.target, &entry.original)	.write(&entry.target, b"")	1	-
 RM01-the-judge-gets-no-time	mutate/src/run_mutant.rs	context.timeout,	std::time::Duration::from_millis(1),	1	-
 RM02-the-judge-runs-in-the-wrong-directory	mutate/src/run_mutant.rs	context.directory,	context.repository,	1	-
 RM03-the-environment-is-not-passed	mutate/src/run_mutant.rs	context.environment,	&[],	1	-
@@ -142,12 +142,12 @@ MK05-the-base-is-ignored	mutate/src/mutant_key.rs	base.as_str().as_bytes(),	b"",
 MK06-the-label-is-in-the-key	mutate/src/mutant_key.rs	row.file.as_bytes(),	row.label.as_bytes(),	1	-
 EN01-the-reason-is-wrong	mutate/src/entry_name.rs	the file name is not valid UTF-8	the file name is fine	1	-
 PF01-any-signature-is-accepted	mutate/src/path_files.rs	bytes.starts_with(CACHEDIR_SIGNATURE)	bytes.starts_with(b"")	1	-
-PF02-a-link-tag-is-followed	mutate/src/path_files.rs	std::fs::symlink_metadata(&tag).is_ok_and	std::fs::metadata(&tag).is_ok_and	1	-
-PF03-a-build-directory-is-walked	mutate/src/path_files.rs	if is_build_directory(path) {	if false {	1	-
-PF04-a-link-is-not-refused-as-one	mutate/src/path_files.rs	if kind.is_symlink() {	if false {	1	-
+PF02-a-link-tag-is-followed	mutate/src/path_files.rs	.kind(&tag)	.canonical(&tag).and_then(|real| files.kind(&real))	1	-
+PF03-a-build-directory-is-walked	mutate/src/path_files.rs	if is_build_directory(files, path) {	if false {	1	-
+PF04-a-link-is-not-refused-as-one	mutate/src/path_files.rs	if kind == crate::file_kind::FileKind::Link {	if false {	1	-
 PF05-the-child-is-not-prefixed	mutate/src/path_files.rs	std::format!("{relative}/{name}")	name.clone()	1	-
 PF06-the-prefix-test-is-inverted	mutate/src/path_files.rs	if relative.is_empty() {	if !relative.is_empty() {	1	-
-PF07-the-recursion-is-dropped	mutate/src/path_files.rs	files.extend(path_files(&item.path(), &child)?);	files.extend(std::vec::Vec::new());	1	-
+PF07-the-recursion-is-dropped	mutate/src/path_files.rs	found.extend(path_files(files, &child_path, &child)?);	found.extend(std::vec::Vec::new());	1	-
 PF08-a-file-is-unnamed	mutate/src/path_files.rs	std::vec![(relative.to_string(), bytes)]	std::vec![(std::string::String::new(), bytes)]	1	-
 PF09-the-signature-is-wrong	mutate/src/path_files.rs	b"Signature: 8a477f597d28d172789f06886806bc55"	b"Signature: 8a477f597d28d172789f06886806bc56"	1	-
 TF01-the-lock-is-not-hashed	mutate/src/tree_files.rs	"Cargo.lock",	"Cargo.lck",	1	-
@@ -158,7 +158,7 @@ TF05-the-sources-are-not-hashed	mutate/src/tree_files.rs	"src",	"srcx",	1	-
 TF06-the-tests-are-not-hashed	mutate/src/tree_files.rs	"tests",	"testx",	1	-
 TF07-the-benches-are-not-hashed	mutate/src/tree_files.rs	"benches",	"benchx",	1	-
 TF08-the-examples-are-not-hashed	mutate/src/tree_files.rs	"examples"]	"examplex"]	1	-
-TF09-a-missing-manifest-is-allowed	mutate/src/tree_files.rs	if files.iter().any(|(path, _)| path == "Cargo.toml") {	if true {	1	-
+TF09-a-missing-manifest-is-allowed	mutate/src/tree_files.rs	if found.iter().any(|(path, _)| path == "Cargo.toml") {	if true {	1	-
 TF10-a-denied-stat-is-skipped	mutate/src/tree_files.rs	if error.kind() == std::io::ErrorKind::NotFound => {}	if error.kind() != std::io::ErrorKind::NotFound => {}	1	-
 TH01-the-files-are-not-sorted	mutate/src/tree_hash.rs	sorted.sort_by(|left, right| left.0.cmp(&right.0));	();	1	-
 TH02-the-path-is-not-hashed	mutate/src/tree_hash.rs	.flat_map(|((path, _), digest)| [path.as_bytes(), digest.as_bytes()]),	.flat_map(|((_, _), digest)| [digest.as_bytes(), digest.as_bytes()]),	1	-
@@ -234,14 +234,13 @@ RD15-the-unix-line-is-read-as-tests	mutate/src/record_decode.rs	field(4, "unix "
 LP01-the-version-is-missing	mutate/src/ledger_path.rs	root.join("v1").join(&key.as_str()[..2]).join(key.as_str())	root.join(&key.as_str()[..2]).join(key.as_str())	1	-
 LP02-the-shard-is-three-digits	mutate/src/ledger_path.rs	[..2]	[..3]	1	-
 LP03-the-file-is-the-key-less-its-shard	mutate/src/ledger_path.rs	.join(key.as_str())	.join(&key.as_str()[2..])	1	-
-LU01-the-file-is-world-readable	mutate/src/ledger_put.rs	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o644);	1	-
-LU02-the-directory-is-world-readable	mutate/src/ledger_put.rs	std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);	std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o755);	1	-
-LU03-the-record-is-never-renamed-into-place	mutate/src/ledger_put.rs	.and_then(|()| std::fs::rename(&temporary, &path));	.and_then(|()| std::result::Result::Ok(()));	1	-
-LU04-the-directories-are-not-created-recursively	mutate/src/ledger_put.rs	builder.recursive(true);	builder.recursive(false);	1	-
-LU05-a-failed-write-leaves-its-temporary	mutate/src/ledger_put.rs	let _ = std::fs::remove_file(&temporary);	();	1	-
-LG01-the-limit-is-doubled	mutate/src/ledger_get.rs	if metadata.len() > LIMIT {	if metadata.len() > LIMIT * 2 {	1	-
-LG02-the-limit-is-exclusive	mutate/src/ledger_get.rs	if metadata.len() > LIMIT {	if metadata.len() >= LIMIT {	1	-
-LG03-a-link-or-directory-is-read	mutate/src/ledger_get.rs	if !metadata.file_type().is_file() {	if false {	1	-
+LU01-the-file-is-world-readable	mutate/src/ledger_put.rs	.create_new(&temporary, text.as_bytes(), 0o600)	.create_new(&temporary, text.as_bytes(), 0o644)	1	-
+LU02-the-directory-is-world-readable	mutate/src/ledger_put.rs	files.create_dirs(directory, 0o700)	files.create_dirs(directory, 0o755)	1	-
+LU03-the-record-is-never-renamed-into-place	mutate/src/ledger_put.rs	.and_then(|()| files.rename(&temporary, &path));	.and_then(|()| std::result::Result::Ok(()));	1	-
+LU05-a-failed-write-leaves-its-temporary	mutate/src/ledger_put.rs	let _ = files.remove_file(&temporary);	();	1	-
+LG01-the-limit-is-doubled	mutate/src/ledger_get.rs	if len > LIMIT {	if len > LIMIT * 2 {	1	-
+LG02-the-limit-is-exclusive	mutate/src/ledger_get.rs	if len > LIMIT {	if len >= LIMIT {	1	-
+LG03-a-link-or-directory-is-read	mutate/src/ledger_get.rs	std::result::Result::Ok(crate::file_kind::FileKind::File { len }) => len,	std::result::Result::Ok(crate::file_kind::FileKind::File { len }) => len, std::result::Result::Ok(_) => 0,	1	-
 LG04-another-keys-record-is-a-hit	mutate/src/ledger_get.rs	std::result::Result::Ok(record) if record.key == *key =>	std::result::Result::Ok(record) if true =>	1	-
 LG05-a-missing-file-is-unreadable	mutate/src/ledger_get.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
 PA01-an-unreadable-row-is-not-listed	mutate/src/partition.rs	parts.unreadable.push((row, reason));	();	1	-
@@ -428,23 +427,23 @@ RPR05-records-is-plural	mutate/src/render_prune.rs	record(s) removed	records rem
 RPR06-the-dry-run-hint-is-short	mutate/src/render_prune.rs	(a dry run; pass --yes to remove them)	(a dry run)	1	-
 RPR07-the-removed-count-is-the-total	mutate/src/render_prune.rs	record(s) removed", plan.len()	record(s) removed", total	1	-
 LKY01-keys-are-not-sorted	mutate/src/ledger_keys.rs	keys.sort();	();	1	-
-LKY02-a-file-shard-is-walked	mutate/src/ledger_keys.rs	if !shard.file_type().is_ok_and(|kind| kind.is_dir()) {	if false {	1	-
+LKY02-a-file-shard-is-walked	mutate/src/ledger_keys.rs	.is_ok_and(|kind| kind == crate::file_kind::FileKind::Directory)	.is_ok_and(|_| true)	1	-
 LKY03-keys-are-not-collected	mutate/src/ledger_keys.rs	keys.push(key);	();	1	-
 LKY04-a-missing-ledger-is-an-error	mutate/src/ledger_keys.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
 LKY05-the-wrong-version-directory	mutate/src/ledger_keys.rs	let version = root.join("v1");	let version = root.join("v2");	1	-
 LRM01-removing-twice-is-an-error	mutate/src/ledger_remove.rs	if error.kind() == std::io::ErrorKind::NotFound => {	if error.kind() != std::io::ErrorKind::NotFound => {	1	-
 PAL01-every-process-exists	mutate/src/process_alive.rs	.is_ok_and(|status| status.success())	.is_ok_and(|_| true)	1	-
 PAL02-only-the-first-process-is-asked-about	mutate/src/process_alive.rs	.args(["-p", &pid.to_string()])	.args(["-p", "1"])	1	-
-RLK01-the-lock-does-not-exclude	mutate/src/run_lock.rs	options.write(true).create_new(true);	options.write(true).create(true);	1	-
-RLK02-the-lock-is-world-readable	mutate/src/run_lock.rs	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);	std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o644);	1	-
+RLK01-the-lock-does-not-exclude	mutate/src/run_lock.rs	match files.create_new(path, pid.to_string().as_bytes(), 0o600) {	match files.write(path, pid.to_string().as_bytes()) {	1	-
+RLK02-the-lock-is-world-readable	mutate/src/run_lock.rs	pid.to_string().as_bytes(), 0o600)	pid.to_string().as_bytes(), 0o644)	1	-
 RLK03-a-live-lock-is-replaced	mutate/src/run_lock.rs	if crate::process_alive::process_alive(owner) || attempt == 1 {	if crate::process_alive::process_alive(owner) && attempt == 1 {	1	-
 RLK04-liveness-is-not-asked	mutate/src/run_lock.rs	if crate::process_alive::process_alive(owner) || attempt == 1 {	if false || attempt == 1 {	1	-
 RLK05-the-pid-written-is-wrong	mutate/src/run_lock.rs	pid.to_string().as_bytes()	b"1"	1	-
-RLK06-a-stale-lock-is-not-removed	mutate/src/run_lock.rs	std::fs::remove_file(path).map_err(|error| refused(error.to_string()))?;	();	1	-
+RLK06-a-stale-lock-is-not-removed	mutate/src/run_lock.rs	.remove_file(path)	.kind(path).map(|_| ())	1	-
 RLK07-a-foreign-lock-is-removed-on-drop	mutate/src/run_lock.rs	text.trim() == self.pid.to_string()	true	1	-
 RLK08-a-padded-pid-is-not-a-number	mutate/src/run_lock.rs	ascii_number(text.trim())	ascii_number(&text)	1	-
-MRS01-roots-lose-their-names	mutate/src/measure_roots.rs	(name.to_string(), crate::tree_hash::tree_hash(&files))	(std::string::String::new(), crate::tree_hash::tree_hash(&files))	1	-
-MRS02-every-root-hashes-alike	mutate/src/measure_roots.rs	crate::tree_hash::tree_hash(&files)	crate::tree_hash::tree_hash(&[])	1	-
+MRS01-roots-lose-their-names	mutate/src/measure_roots.rs	(name.to_string(), crate::tree_hash::tree_hash(&found))	(std::string::String::new(), crate::tree_hash::tree_hash(&found))	1	-
+MRS02-every-root-hashes-alike	mutate/src/measure_roots.rs	crate::tree_hash::tree_hash(&found)	crate::tree_hash::tree_hash(&[])	1	-
 SFR01-the-ledger-moves	mutate/src/settings_for.rs	repository.join(".gate/ledger")	repository.join(".gate/ledgers")	1	-
 SFR02-the-journal-moves	mutate/src/settings_for.rs	repository.join(".gate/journal")	repository.join(".gate/journals")	1	-
 SFR03-the-lock-moves	mutate/src/settings_for.rs	repository.join(".gate/run.lock")	repository.join(".gate/run.lck")	1	-
@@ -457,7 +456,7 @@ SFR09-the-environment-is-lost	mutate/src/settings_for.rs	environment,	environmen
 BSL01-a-pass-is-red	mutate/src/baseline.rs	crate::judged::Judged::Passed => std::option::Option::None,	crate::judged::Judged::Passed => std::option::Option::Some(std::vec::Vec::new()),	1	-
 BSL02-the-exit-code-is-ignored	mutate/src/baseline.rs	classify_judge(run.exit_code, run.timed_out, &run.output)	classify_judge(Some(0), run.timed_out, &run.output)	1	-
 BSL03-no-log-is-shown	mutate/src/baseline.rs	tail_lines(&run.output, SHOWN)	tail_lines(&run.output, 0)	1	-
-MGT01-no-root-is-measured	mutate/src/measure_gate.rs	measure_roots(&settings.repository, gate.compiles)?	measure_roots(&settings.repository, &[])?	1	-
+MGT01-no-root-is-measured	mutate/src/measure_gate.rs	measure_roots(files, &settings.repository, gate.compiles)?	measure_roots(files, &settings.repository, &[])?	1	-
 MGT02-the-instrument-is-not-in-the-base	mutate/src/measure_gate.rs	instrument: &settings.instrument,	instrument: &crate::key::Key::of(b""),	1	-
 MGT03-the-flags-are-not-in-the-base	mutate/src/measure_gate.rs	flags: &flags,	flags: &[],	1	-
 MGT04-the-environment-is-not-in-the-base	mutate/src/measure_gate.rs	environment: &environment,	environment: &[],	1	-
@@ -467,12 +466,12 @@ MGT07-the-toolchain-is-not-in-the-base	mutate/src/measure_gate.rs	toolchain: &to
 RWT01-a-moved-tree-is-not-noticed	mutate/src/run_row.rs	if !moved.is_empty() {	if false {	1	-
 RWT02-a-moved-tree-is-a-failure	mutate/src/run_row.rs	crate::gate_exit::GateExit::TreeChanged,	crate::gate_exit::GateExit::Failed,	1	-
 RWT03-reverify-is-ignored	mutate/src/run_row.rs	if reverify {	if false {	1	-
-RWT04-a-false-record-is-kept	mutate/src/run_row.rs	crate::ledger_remove::ledger_remove(&run.settings.ledger, key)?;	();	1	-
+RWT04-a-false-record-is-kept	mutate/src/run_row.rs	crate::ledger_remove::ledger_remove(files, &run.settings.ledger, key)?;	();	1	-
 RWT05-a-false-record-is-a-failure	mutate/src/run_row.rs	crate::gate_exit::GateExit::ReverifyFailed,	crate::gate_exit::GateExit::Failed,	1	-
 RWT06-a-reverified-kill-is-served	mutate/src/run_row.rs	crate::row_outcome::RowOutcome::Reverified(tests)	crate::row_outcome::RowOutcome::Served(tests)	1	-
 RWT07-the-record-has-the-wrong-base	mutate/src/run_row.rs	&run.measured.base,	&crate::key::Key::of(b""),	1	-
 RWT08-the-record-has-no-time	mutate/src/run_row.rs	run.settings.now_seconds,	0,	1	-
-RWT09-nothing-is-recorded	mutate/src/run_row.rs	crate::ledger_put::ledger_put(&run.settings.ledger, &record)	std::result::Result::<(), crate::mutate_error::MutateError>::Ok(())	1	-
+RWT09-nothing-is-recorded	mutate/src/run_row.rs	crate::ledger_put::ledger_put(files, &run.settings.ledger, &record)	std::result::Result::<(), crate::mutate_error::MutateError>::Ok(())	1	-
 RWT10-a-failed-record-is-not-reported	mutate/src/run_row.rs	reason: std::format!("{error}"),	reason: std::string::String::new(),	1	-
 RGT01-the-day-number-is-wrong	mutate/src/run_gate.rs	settings.now_seconds / 86_400,	settings.now_seconds / 86_401,	1	-
 RGT02-reverify-is-lost	mutate/src/run_gate.rs	settings.reverify,	0,	1	-
@@ -522,32 +521,32 @@ ERX02-other-failures-are-failures	mutate/src/error_exit.rs	_ => crate::gate_exit
 TLN01-the-tail-is-empty	mutate/src/tail_lines.rs	lines.len().saturating_sub(count)	lines.len()	1	-
 TLN02-the-tail-is-one-line-too-long	mutate/src/tail_lines.rs	.saturating_sub(count)	.saturating_sub(count + 1)	1	-
 GRW01-the-list-is-in-the-wrong-directory	mutate/src/gate_rows.rs	.join("scripts")	.join("script")	1	-
-SNT01-a-stale-copy-is-kept	mutate/src/snapshot_tree.rs	let _ = std::fs::remove_dir_all(to);	();	1	-
-SNT02-the-count-is-zero	mutate/src/snapshot_tree.rs	std::result::Result::Ok(files.len())	std::result::Result::Ok(0)	1	-
+SNT01-a-stale-copy-is-kept	mutate/src/snapshot_tree.rs	let _ = files.remove_tree(to);	();	1	-
+SNT02-the-count-is-zero	mutate/src/snapshot_tree.rs	std::result::Result::Ok(found.len())	std::result::Result::Ok(0)	1	-
 SNT03-every-file-has-one-name	mutate/src/snapshot_tree.rs	let target = to.join(relative);	let target = to.join("x");	1	-
 PCM01-a-clean-journal-is-pending	mutate/src/pending_command.rs	std::result::Result::Ok(entries) if entries.is_empty() => (	std::result::Result::Ok(entries) if !entries.is_empty() => (	1	-
 PCM02-a-pending-entry-is-a-failure	mutate/src/pending_command.rs	crate::gate_exit::GateExit::JournalPending,	crate::gate_exit::GateExit::Failed,	1	-
 PCM03-an-unreadable-journal-is-clean	mutate/src/pending_command.rs	crate::gate_exit::GateExit::JournalPending,	crate::gate_exit::GateExit::Ok,	2	-
-RCV01-a-nothing-to-recover-run-restores	mutate/src/recover_command.rs	std::result::Result::Ok(files) if files.is_empty() => (	std::result::Result::Ok(files) if !files.is_empty() => (	1	-
+RCV01-a-nothing-to-recover-run-restores	mutate/src/recover_command.rs	std::result::Result::Ok(restored) if restored.is_empty() => (	std::result::Result::Ok(restored) if !restored.is_empty() => (	1	-
 RCV02-a-failed-restore-is-a-failure	mutate/src/recover_command.rs	crate::gate_exit::GateExit::RestoreFailed,	crate::gate_exit::GateExit::Failed,	1	-
 PRC01-prune-does-the-opposite	mutate/src/prune_command.rs	if yes {	if !yes {	1	-
-PRC02-the-ledger-is-not-asked	mutate/src/prune_command.rs	crate::ledger_get::ledger_get(ledger, key)	crate::lookup::Lookup::Miss	1	-
+PRC02-the-ledger-is-not-asked	mutate/src/prune_command.rs	crate::ledger_get::ledger_get(files, ledger, key)	crate::lookup::Lookup::Miss	1	-
 PRC03-the-age-is-ignored	mutate/src/prune_command.rs	crate::prune_plan::prune_plan(&found, now_seconds, older_than_days)	crate::prune_plan::prune_plan(&found, now_seconds, 30)	1	-
 CMC01-nothing-compared-agrees	mutate/src/compare_command.rs	comparison.compared > 0 &&	true &&	1	-
 CMC02-a-difference-agrees	mutate/src/compare_command.rs	comparison.differences.is_empty()	true	1	-
 PFP01-the-stale-line-changes	mutate/src/preflight_problems.rs	occurrence(s) in {}, wanted {}	found in {}, wanted {}	1	-
 PFP02-the-no-op-line-changes	mutate/src/preflight_problems.rs	"NOOP {} {}:	"NOP {} {}:	1	-
-PFP03-no-file-is-readable	mutate/src/preflight_problems.rs	.and_then(|path| std::fs::read_to_string(path).ok());	.and_then(|_| std::option::Option::<std::string::String>::None);	1	-
+PFP03-no-file-is-readable	mutate/src/preflight_problems.rs	.and_then(|path| files.read_text(&path).ok());	.and_then(|_| std::option::Option::<std::string::String>::None);	1	-
 RSS01-a-missing-instrument-is-fine-for-run	mutate/src/resolve_settings.rs	std::result::Result::Err(error) if needs_instrument => {	std::result::Result::Err(error) if false => {	1	-
-RSS02-the-repository-is-not-made-absolute	mutate/src/resolve_settings.rs	std::fs::canonicalize(&options.repository)	std::result::Result::<std::path::PathBuf, std::io::Error>::Ok(options.repository.clone())	1	-
+RSS02-the-repository-is-not-made-absolute	mutate/src/resolve_settings.rs	files.canonical(&options.repository)	std::result::Result::<std::path::PathBuf, std::io::Error>::Ok(options.repository.clone())	1	-
 RSS03-the-environment-is-lost	mutate/src/resolve_settings.rs	crate::ambient_from_process::ambient_from_process(),	std::vec::Vec::new(),	1	-
 RSS04-the-clock-is-lost	mutate/src/resolve_settings.rs	crate::unix_now::unix_now(),	0,	1	-
 IFR01-the-identity-is-read-from-the-wrong-directory	mutate/src/instrument_for.rs	repository.join("mutate")	repository.join("mutat")	1	-
 IFR02-nothing-is-excluded	mutate/src/instrument_for.rs	&crate::instrument_excluded::INSTRUMENT_EXCLUDED	&[]	1	-
 UNW01-the-clock-is-in-milliseconds	mutate/src/unix_now.rs	elapsed.as_secs()	elapsed.as_millis() as u64	1	-
 OCP01-the-snapshot-has-another-name	mutate/src/oracle_corpus.rs	"oracle-corpus",	"oracle-corpu",	1	-
-OCP02-a-stale-live-corpus-is-kept	mutate/src/oracle_corpus.rs	let _ = std::fs::remove_dir_all(settings.repository.join(source));	();	1	-
-OCP04-a-missing-corpus-is-not-refused	mutate/src/oracle_corpus.rs	if !settings.repository.join(source).is_dir() {	if false {	1	-
+OCP02-a-stale-live-corpus-is-kept	mutate/src/oracle_corpus.rs	let _ = files.remove_tree(&settings.repository.join(source));	();	1	-
+OCP04-a-missing-corpus-is-not-refused	mutate/src/oracle_corpus.rs	if files.kind(&settings.repository.join(source)).ok()	if false && files.kind(&settings.repository.join(source)).ok()	1	-
 DSP01-a-usage-error-is-a-failure	mutate/src/dispatch.rs	crate::gate_exit::GateExit::Refused	crate::gate_exit::GateExit::Failed	1	-
 DSP02-a-usage-error-goes-to-standard-output	mutate/src/dispatch.rs	std::eprintln!("{message}");	std::println!("{message}");	1	-
 DSP03-list-prints-nothing	mutate/src/dispatch.rs	std::print!(	std::eprint!(	1	-
@@ -654,10 +653,10 @@ RDC27-the-gate-line-number-loses-its-plus-one	mutate/src/receipt_decode.rs	split
 RDC28-the-bad-value-names-the-next-column	mutate/src/receipt_decode.rs	      .get(column)	      .get(column + 1)	1	-
 RDC29-the-bash-word-is-not-compared	mutate/src/receipt_decode.rs	*word == crate::receipt_encode::BASH	true	1	-
 RDC30-a-carriage-return-ends-a-line-like-a-line-feed	mutate/src/receipt_decode.rs	rest.split('\n').collect()	rest.split('\n').map(|line| line.trim_end_matches('\r')).collect()	1	-
-RRD01-a-link-or-a-directory-is-read-like-a-file	mutate/src/receipt_read.rs	!metadata.file_type().is_file()	false	1	-
+RRD01-a-link-or-a-directory-is-read-like-a-file	mutate/src/receipt_read.rs	std::result::Result::Ok(crate::file_kind::FileKind::File { len }) => len,	std::result::Result::Ok(crate::file_kind::FileKind::File { len }) => len, std::result::Result::Ok(_) => 0,	1	-
 RRD02-a-missing-file-is-unreadable-not-absent	mutate/src/receipt_read.rs	error.kind() == std::io::ErrorKind::NotFound	error.kind() != std::io::ErrorKind::NotFound	1	-
-RRD03-a-file-of-exactly-the-limit-is-oversize	mutate/src/receipt_read.rs	metadata.len() > crate	metadata.len() >= crate	1	-
-RRD04-the-stat-size-gate-is-removed	mutate/src/receipt_read.rs	metadata.len() > crate::receipt_decode::MAX_BYTES as u64	false	1	-
+RRD03-a-file-of-exactly-the-limit-is-oversize	mutate/src/receipt_read.rs	len > crate	len >= crate	1	-
+RRD04-the-stat-size-gate-is-removed	mutate/src/receipt_read.rs	len > crate::receipt_decode::MAX_BYTES as u64	false	1	-
 RRD05-the-bounded-read-stops-at-the-limit	mutate/src/receipt_read.rs	as u64 + 1	as u64	1	-
 RRD06-the-bounded-read-is-unbounded	mutate/src/receipt_read.rs	crate::receipt_decode::MAX_BYTES as u64 + 1	u64::MAX	1	-
 GFO01-the-list-digest-is-over-trimmed-text	mutate/src/gate_facts_of.rs	crate::key::Key::of(list)	crate::key::Key::of(text.trim().as_bytes())	1	-
@@ -723,28 +722,28 @@ RBD13-a-survivor-is-ignored	mutate/src/receipt_build.rs	evidence.survived > 0	fa
 RBD14-expected-counts-the-killed-rows	mutate/src/receipt_build.rs	expected: count(crate::row_verdict::RowVerdict::Expected),	expected: count(crate::row_verdict::RowVerdict::Killed),	1	-
 RBD15-killed-and-expected-counts-are-swapped	mutate/src/receipt_build.rs	row.2 == verdict	row.2 != verdict	1	-
 RBD16-evidence-is-applied-to-runner-gates	mutate/src/receipt_build.rs	runner_problems(gate, lookup)	runner_problems(gate, lookup).into_iter().chain(bash_problems(gate, evidence)).collect::<std::vec::Vec<_>>()	1	-
-RPT01-the-final-path-is-written-directly	mutate/src/receipt_put.rs	.and_then(|()| std::fs::rename(&temporary, target));	.and_then(|()| std::fs::write(target, text.as_bytes()));	1	-
-RPT02-a-failed-write-leaves-its-temporary-file	mutate/src/receipt_put.rs	let _ = std::fs::remove_file(&temporary);	let _ = &temporary;	1	-
-RPT03-the-mode-is-0600	mutate/src/receipt_put.rs	from_mode(0o644)	from_mode(0o600)	1	-
+RPT01-the-final-path-is-written-directly	mutate/src/receipt_put.rs	.and_then(|()| files.rename(&temporary, target));	.and_then(|()| files.write(target, text.as_bytes()));	1	-
+RPT02-a-failed-write-leaves-its-temporary-file	mutate/src/receipt_put.rs	let _ = files.remove_file(&temporary);	let _ = &temporary;	1	-
+RPT03-the-mode-is-0600	mutate/src/receipt_put.rs	.set_mode(&temporary, 0o644)	.set_mode(&temporary, 0o600)	1	-
 RPT04-a-failed-write-maps-to-ok	mutate/src/receipt_put.rs	return std::result::Result::Err(failed(error.to_string()));	return std::result::Result::Ok(());	1	-
 RPT05-the-failure-names-another-path	mutate/src/receipt_put.rs	path: shown.clone(),	path: std::string::String::from("elsewhere"),	1	-
 RGC01-the-pending-check-is-gone	mutate/src/receipt_gate_clear.rs	exit != crate::gate_exit::GateExit::Ok	false	1	-
-RGC02-the-lock-is-taken-at-another-file	mutate/src/receipt_gate_clear.rs	crate::run_lock::RunLock::acquire(&settings.lock)	crate::run_lock::RunLock::acquire(&settings.lock.with_extension("other"))	1	-
+RGC02-the-lock-is-taken-at-another-file	mutate/src/receipt_gate_clear.rs	crate::run_lock::RunLock::acquire(files, &settings.lock)	crate::run_lock::RunLock::acquire(files, &settings.lock.with_extension("other"))	1	-
 RGC03-an-unreadable-journal-reads-as-clean	mutate/src/receipt_gate_clear.rs	exit != crate::gate_exit::GateExit::Ok	exit != crate::gate_exit::GateExit::Ok && !lines.iter().any(|line| line.contains("cannot be read"))	1	-
 RGC04-the-pending-lines-are-dropped	mutate/src/receipt_gate_clear.rs	return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Pending { lines });	return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Pending { lines: std::vec::Vec::new() });	1	-
-RVC01-the-pending-check-is-skipped	mutate/src/receipt_verify_command.rs	crate::receipt_gate_clear::receipt_gate_clear(settings)	crate::receipt_gate_clear::receipt_gate_clear(&crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
-RVC02-the-receipt-is-read-before-the-pending-check	mutate/src/receipt_verify_command.rs	let _clear = match crate::receipt_gate_clear::receipt_gate_clear(settings) {	if let std::result::Result::Err(problem) = crate::receipt_read::receipt_read(receipt, gates) { return refuse(&[problem]); } let _clear = match crate::receipt_gate_clear::receipt_gate_clear(settings) {	1	-
+RVC01-the-pending-check-is-skipped	mutate/src/receipt_verify_command.rs	crate::receipt_gate_clear::receipt_gate_clear(files, settings)	crate::receipt_gate_clear::receipt_gate_clear(files, &crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
+RVC02-the-receipt-is-read-before-the-pending-check	mutate/src/receipt_verify_command.rs	let _clear = match crate::receipt_gate_clear::receipt_gate_clear(files, settings) {	if let std::result::Result::Err(problem) = crate::receipt_read::receipt_read(files, receipt, gates) { return refuse(&[problem]); } let _clear = match crate::receipt_gate_clear::receipt_gate_clear(files, settings) {	1	-
 RVC03-the-verify-result-is-ignored	mutate/src/receipt_verify_command.rs	if problems.is_empty() {	if true {	1	-
 RVC04-an-unreadable-receipt-exits-as-a-failure	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(problem) => return (crate::gate_exit::GateExit::Failed, lines_of(&[problem])),	2	-
 RVC05-the-summary-is-printed-on-failure	mutate/src/receipt_verify_command.rs	refuse(&problems)	{ let (exit, mut lines) = refuse(&problems); lines.push(crate::render_receipt_summary::render_receipt_summary(&decoded)); (exit, lines) }	1	-
 RVC06-the-summary-is-not-printed-on-success	mutate/src/receipt_verify_command.rs	if problems.is_empty() {	if problems.is_empty() { return (crate::gate_exit::GateExit::Ok, std::vec::Vec::new()); } if problems.is_empty() {	1	-
 RVC07-the-problem-lines-are-dropped	mutate/src/receipt_verify_command.rs	.map(|problem| problem.to_string())	.filter(|_| false).map(|problem| problem.to_string())	1	-
 RVC08-the-tree-moved-check-compares-a-tree-with-itself	mutate/src/receipt_verify_command.rs	crate::receipt_tree_moved::receipt_tree_moved(&before, &after)	crate::receipt_tree_moved::receipt_tree_moved(&before, &before)	1	-
-RWC01-the-pending-check-is-skipped	mutate/src/receipt_write_command.rs	crate::receipt_gate_clear::receipt_gate_clear(settings)	crate::receipt_gate_clear::receipt_gate_clear(&crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
+RWC01-the-pending-check-is-skipped	mutate/src/receipt_write_command.rs	crate::receipt_gate_clear::receipt_gate_clear(files, settings)	crate::receipt_gate_clear::receipt_gate_clear(files, &crate::run_settings::RunSettings { journal: settings.journal.join("none"), ..settings.clone() })	1	-
 RWC02-a-receipt-is-written-though-the-build-refused	mutate/src/receipt_write_command.rs	std::result::Result::Err(problems) => return refuse(&problems),	std::result::Result::Err(problems) => { let _ = crate::receipt_put::receipt_put(receipt, "partial\n"); return refuse(&problems); }	1	-
 RWC03-the-existing-receipt-is-removed-before-building	mutate/src/receipt_write_command.rs	let lookup = |key: &crate::key::Key|	let _ = std::fs::remove_file(receipt); let lookup = |key: &crate::key::Key|	1	-
-RWC04-a-bash-output-of-exactly-the-cap-is-oversize	mutate/src/receipt_write_command.rs	metadata.len() > OUTPUT_LIMIT	metadata.len() >= OUTPUT_LIMIT	1	-
-RWC05-the-bash-output-is-read-from-another-path	mutate/src/receipt_write_command.rs	read_output(path)	read_output(&path.with_extension("other"))	1	-
+RWC04-a-bash-output-of-exactly-the-cap-is-oversize	mutate/src/receipt_write_command.rs	len > OUTPUT_LIMIT	len >= OUTPUT_LIMIT	1	-
+RWC05-the-bash-output-is-read-from-another-path	mutate/src/receipt_write_command.rs	read_output(files, path)	read_output(files, &path.with_extension("other"))	1	-
 RWC06-a-survivor-in-the-bash-output-exits-as-refused	mutate/src/receipt_write_command.rs	crate::receipt_exit::receipt_exit(problems),	if problems.iter().any(|problem| std::matches!(problem, crate::receipt_problem::ReceiptProblem::BashNotClean { .. })) { crate::gate_exit::GateExit::Refused } else { crate::receipt_exit::receipt_exit(problems) },	1	-
 RWC07-the-path-line-is-not-printed	mutate/src/receipt_write_command.rs	    ],	    ].into_iter().take(1).collect(),	1	-
 RWC08-the-summary-is-built-from-another-receipt	mutate/src/receipt_write_command.rs	render_receipt_summary(&built)	render_receipt_summary(&crate::receipt::Receipt { instrument: built.instrument.clone(), toolchain: built.toolchain.clone(), gates: std::vec::Vec::new(), refusals: std::vec::Vec::new() })	1	-
@@ -757,8 +756,8 @@ RPW06-the-receipt-flag-sets-the-bash-output	mutate/src/parse_arguments.rs	receip
 RPW07-the-bash-output-flag-sets-the-receipt	mutate/src/parse_arguments.rs	bash_output: std::option::Option::Some(std::path::PathBuf::from(value)),	receipt: std::option::Option::Some(std::path::PathBuf::from(value)),	1	-
 RPW08-the-write-verb-gives-the-verify-command	mutate/src/parse_arguments.rs	if verb == "write" => std::result::Result::Ok(crate::command::Command::ReceiptWrite)	if verb == "write" => std::result::Result::Ok(crate::command::Command::ReceiptVerify)	1	-
 RPW09-the-usage-drops-the-receipt-verbs	mutate/src/parse_arguments.rs	 | receipt write | receipt verify> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes\n  receipt write:  --repository DIR --ledger DIR --receipt FILE --bash-output FILE\n  receipt verify: --repository DIR --receipt FILE	> [flags]\n  preflight: --repository DIR --only A,B\n  run:       --repository DIR --only A,B --ledger DIR --output DIR --reverify N --timeout SECONDS\n  pending, recover: --repository DIR\n  prune:     --repository DIR --ledger DIR --older-than DAYS --yes	1	-
-RDS01-receipt-write-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_write(&options, settings(true))	receipt_write(&options, settings(false))	1	-
-RDS02-receipt-verify-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_verify(&options, settings(true))	receipt_verify(&options, settings(false))	1	-
+RDS01-receipt-write-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_write(files, &options, settings(true))	receipt_write(files, &options, settings(false))	1	-
+RDS02-receipt-verify-does-not-need-the-orchestrator	mutate/src/dispatch.rs	receipt_verify(files, &options, settings(true))	receipt_verify(files, &options, settings(false))	1	-
 RDS03-receipt-verify-uses-the-selection-that-drops-mutate	mutate/src/dispatch.rs	&crate::gates::GATES,	&crate::select_gates::select_gates(&[], &crate::gates::GATES).unwrap_or_default(),	2	-
 RDS04-the-default-receipt-file-is-not-the-constant	mutate/src/dispatch.rs	join(crate::receipt::FILE)	join("mutation-receipt.json")	1	-
 RDS05-the-receipt-flag-is-ignored	mutate/src/dispatch.rs	.clone()	.clone().filter(|_| false)	1	-
@@ -767,10 +766,10 @@ RSH16-the-extra-gate-name-is-not-cut	mutate/src/receipt_shape.rs	name: crate::re
 RSH17-the-wrong-order-found-name-is-not-cut	mutate/src/receipt_shape.rs	found: crate::receipt_problem::ReceiptProblem::cut(name),	found: name.to_string(),	1	-
 RSH18-the-wrong-list-found-name-is-not-cut	mutate/src/receipt_shape.rs	found: crate::receipt_problem::ReceiptProblem::cut(&entry.list),	found: entry.list.clone(),	1	-
 RPW10-receipt-write-takes-extra-words	mutate/src/parse_arguments.rs	[verb] if verb == "write"	[verb, ..] if verb == "write"	1	-
-RWC14-only-a-link-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	if !metadata.file_type().is_file() {	if metadata.file_type().is_symlink() {	1	-
-RWC09-a-linked-bash-output-is-followed	mutate/src/receipt_write_command.rs	std::fs::symlink_metadata(path)	std::fs::metadata(path)	1	-
-RWC10-only-a-directory-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	!metadata.file_type().is_file()	metadata.file_type().is_dir()	1	-
-RWC11-a-failed-receipt-put-is-ignored	mutate/src/receipt_write_command.rs	crate::receipt_put::receipt_put(receipt, &text)	crate::receipt_put::receipt_put(receipt, &text).or(std::result::Result::<(), crate::receipt_problem::ReceiptProblem>::Ok(()))	1	-
+RWC14-only-a-link-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	let crate::file_kind::FileKind::File { len } = kind else {	let crate::file_kind::FileKind::File { len } = (if std::matches!(kind, crate::file_kind::FileKind::Link | crate::file_kind::FileKind::File { .. }) { kind } else { crate::file_kind::FileKind::File { len: 0 } }) else {	1	-
+RWC09-a-linked-bash-output-is-followed	mutate/src/receipt_write_command.rs	.kind(path)	.canonical(path).and_then(|real| files.kind(&real))	1	-
+RWC10-only-a-directory-is-refused-as-not-a-regular-file	mutate/src/receipt_write_command.rs	let crate::file_kind::FileKind::File { len } = kind else {	let crate::file_kind::FileKind::File { len } = (if std::matches!(kind, crate::file_kind::FileKind::Directory | crate::file_kind::FileKind::File { .. }) { kind } else { crate::file_kind::FileKind::File { len: 0 } }) else {	1	-
+RWC11-a-failed-receipt-put-is-ignored	mutate/src/receipt_write_command.rs	crate::receipt_put::receipt_put(files, receipt, &text)	crate::receipt_put::receipt_put(files, receipt, &text).or(std::result::Result::<(), crate::receipt_problem::ReceiptProblem>::Ok(()))	1	-
 RWC12-a-failed-receipt-put-prints-nothing	mutate/src/receipt_write_command.rs	return refuse(&[problem]);	return (crate::gate_exit::GateExit::Refused, std::vec::Vec::new());	1	-
 RWC13-a-failed-receipt-put-exits-as-a-failure	mutate/src/receipt_write_command.rs	return refuse(&[problem]);	return (crate::gate_exit::GateExit::Failed, std::vec![problem.to_string()]);	1	-
 RVC09-a-failed-second-measurement-reads-as-the-first-roots	mutate/src/receipt_verify_command.rs	std::result::Result::Err(problem) => return refuse(&[problem]),	std::result::Result::Err(_) => before.clone(),	4	-
@@ -794,7 +793,7 @@ GR03-dom-gen-reads-nothing	mutate/src/gates.rs	reads: &["TYPEWRIGHT_ROOT"],	read
 GR04-the-snapshot-leaves-out-the-rustfmt-config	mutate/src/dom_gen_root.rs	".rustfmt.toml",	".rustfmt",	1	-
 GR05-the-snapshot-has-another-name	mutate/src/dom_gen_root.rs	"dom-gen-root",	"dom-gen-roots",	1	-
 SNT04-the-empty-name-is-joined	mutate/src/snapshot_tree.rs	let path = if name.is_empty() {	let path = if false {	1	-
-SNT05-a-named-file-loses-its-path	mutate/src/snapshot_tree.rs	files.extend(crate::path_files::path_files(&path, name)?);	files.extend(crate::path_files::path_files(&path, "")?);	1	-
+SNT05-a-named-file-loses-its-path	mutate/src/snapshot_tree.rs	found.extend(crate::path_files::path_files(files, &path, name)?);	found.extend(crate::path_files::path_files(files, &path, "")?);	1	-
 RGS08-the-crate-snapshot-is-skipped	mutate/src/run_gates.rs	let snapshot = if gates.iter().any(|gate| gate.reads.contains(&dom_gen.0)) {	let snapshot = if false {	1	-
 RLN05-a-gate-is-given-every-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| true)	1	-
 RLN06-a-gate-is-given-no-variable	mutate/src/run_lane.rs	.filter(|(name, _)| gate.reads.contains(&name.as_str()))	.filter(|_| false)	1	-
@@ -871,7 +870,18 @@ RFU51-verify-skips-the-refusals	mutate/src/receipt_verify.rs	problems.extend(ref
 RFU52-an-unnamed-refusal-passes	mutate/src/receipt_verify.rs	.filter(|row| !named.contains(row))	.filter(|_| false)	1	-
 RFU53-a-refusal-named-twice-passes	mutate/src/receipt_verify.rs	} else if named[..index].contains(line) {	} else if false {	1	-
 RFU54-refusal-lines-in-any-order-pass	mutate/src/receipt_verify.rs	if problems.is_empty()	if false	1	-
-RFU55-the-refusal-record-is-written-to-the-journal	mutate/src/run_row.rs	crate::ledger_put::ledger_put(&run.settings.ledger, &record.to_ledger())	crate::ledger_put::ledger_put(&run.settings.journal, &record.to_ledger())	1	-
+RFU55-the-refusal-record-is-written-to-the-journal	mutate/src/run_row.rs	crate::ledger_put::ledger_put(files, &run.settings.ledger, &record.to_ledger())	crate::ledger_put::ledger_put(files, &run.settings.journal, &record.to_ledger())	1	-
 RFU56-the-facts-list-no-refusal	mutate/src/gate_facts_of.rs	.and_then(crate::refusal::Refusal::parse)	.and_then(|_| std::option::Option::<crate::refusal::Refusal>::None)	1	-
 RFU57-a-refusal-mismatch-is-a-refusal-not-a-failure	mutate/src/receipt_problem.rs	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Failed,	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Refused,	1	-
 GR06-the-snapshot-leaves-out-the-core-names	mutate/src/dom_gen_root.rs	"src/domain/ts_module/host_member.rs",	"src/domain/ts_module/host_members.rs",	1	-
+DFS01-a-link-is-followed	mutate/src/disk_files.rs	std::fs::symlink_metadata(path)?	std::fs::metadata(path)?	1	-
+DFS02-a-link-is-not-named-one	mutate/src/disk_files.rs	if kind.is_symlink() {	if false {	1	-
+DFS03-a-file-is-not-named-one	mutate/src/disk_files.rs	} else if kind.is_file() {	} else if false {	1	-
+DFS04-a-file-has-no-length	mutate/src/disk_files.rs	len: metadata.len(),	len: 0,	1	-
+DFS05-a-directory-is-not-named-one	mutate/src/disk_files.rs	} else if kind.is_dir() {	} else if false {	1	-
+DFS06-the-bounded-read-is-unbounded	mutate/src/disk_files.rs	std::io::Read::take(file, limit)	std::io::Read::take(file, u64::MAX)	1	-
+DFS07-the-bounded-read-stops-one-short	mutate/src/disk_files.rs	std::io::Read::take(file, limit)	std::io::Read::take(file, limit.saturating_sub(1))	1	-
+DFS08-the-path-is-not-resolved	mutate/src/disk_files.rs	std::fs::canonicalize(path)	std::result::Result::Ok(path.to_path_buf())	1	-
+DFS09-a-directory-lists-nothing	mutate/src/disk_files.rs	.map(|entry| entry.map(|entry| entry.file_name()))	.filter(|_| false).map(|entry| entry.map(|entry| entry.file_name()))	1	-
+DFS10-a-read-gives-nothing	mutate/src/disk_files.rs	std::fs::read(path)	std::result::Result::Ok(std::vec::Vec::new())	1	-
+DFS11-a-text-read-gives-nothing	mutate/src/disk_files.rs	std::fs::read_to_string(path)	std::result::Result::Ok(std::string::String::new())	1	-

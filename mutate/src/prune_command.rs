@@ -7,9 +7,11 @@
 //! - 2026-10-28T13:00:00Z @AI(typewright-v1 P14 phase 4): NEW.
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): lists, reads and removes ledger records through the file port; its tests run on `MemoryFiles`.
 
 /// Prunes the ledger at `ledger` as of `now_seconds`; `yes` makes it real.
 pub fn prune_command(
+  files: &dyn crate::files_port::FilesPort,
   ledger: &std::path::Path,
   now_seconds: u64,
   older_than_days: u64,
@@ -18,7 +20,7 @@ pub fn prune_command(
   crate::gate_exit::GateExit,
   std::vec::Vec<std::string::String>,
 ) {
-  let keys = match crate::ledger_keys::ledger_keys(ledger) {
+  let keys = match crate::ledger_keys::ledger_keys(files, ledger) {
     std::result::Result::Ok(keys) => keys,
     std::result::Result::Err(error) => {
       return (
@@ -29,12 +31,19 @@ pub fn prune_command(
   };
   let found: std::vec::Vec<(crate::key::Key, crate::lookup::Lookup)> = keys
     .iter()
-    .map(|key| (key.clone(), crate::ledger_get::ledger_get(ledger, key)))
+    .map(|key| {
+      (
+        key.clone(),
+        crate::ledger_get::ledger_get(files, ledger, key),
+      )
+    })
     .collect();
   let plan = crate::prune_plan::prune_plan(&found, now_seconds, older_than_days);
   if yes {
     for (key, _) in &plan {
-      if let std::result::Result::Err(error) = crate::ledger_remove::ledger_remove(ledger, key) {
+      if let std::result::Result::Err(error) =
+        crate::ledger_remove::ledger_remove(files, ledger, key)
+      {
         return (
           crate::gate_exit::GateExit::Refused,
           std::vec![std::format!("{error}")],
@@ -60,18 +69,20 @@ mod tests {
     }
   }
 
-  fn ledger(name: &str) -> std::path::PathBuf {
-    let dir = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-prune-command-{name}"));
-    let _ = std::fs::remove_dir_all(&dir);
+  /// Where the ledger is, in memory.
+  const LEDGER: &str = "/ledger";
+
+  /// A ledger in memory with a fresh record, a 90-day-old one and a garbage file.
+  fn ledger() -> crate::memory_files::MemoryFiles {
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new(LEDGER);
     let day = 86_400;
     for (seed, when) in [("fresh", 99 * day), ("old", 10 * day)] {
-      std::assert!(crate::ledger_put::ledger_put(&dir, &record(seed, when)).is_ok());
+      std::assert!(crate::ledger_put::ledger_put(&files, dir, &record(seed, when)).is_ok());
     }
-    let broken = crate::ledger_path::ledger_path(&dir, &crate::key::Key::of(b"broken"));
-    std::assert!(std::fs::create_dir_all(broken.parent().unwrap_or(&dir)).is_ok());
-    std::assert!(std::fs::write(&broken, "garbage").is_ok());
-    dir
+    let broken = crate::ledger_path::ledger_path(dir, &crate::key::Key::of(b"broken"));
+    files.put_file(&broken, "garbage");
+    files
   }
 
   #[test]
@@ -79,8 +90,9 @@ mod tests {
     // Test: with a fresh record, a 90-day-old one and a garbage file, `prune` at 30 days without `--yes` plans two
     // removals out of three, prints `would remove`, exits 0, and all three records are still there.
     // Justification: the default must be safe.
-    let dir = ledger("dry");
-    let (exit, lines) = super::prune_command(&dir, 100 * 86_400, 30, false);
+    let files = ledger();
+    let dir = std::path::Path::new(LEDGER);
+    let (exit, lines) = super::prune_command(&files, dir, 100 * 86_400, 30, false);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok);
     std::assert_eq!(
       lines
@@ -97,7 +109,7 @@ mod tests {
       "{lines:?}"
     );
     std::assert_eq!(
-      crate::ledger_keys::ledger_keys(&dir).map(|keys| keys.len()),
+      crate::ledger_keys::ledger_keys(&files, dir).map(|keys| keys.len()),
       std::result::Result::Ok(3)
     );
   }
@@ -107,8 +119,9 @@ mod tests {
     // Test: with `--yes`, two records are removed, the fresh one is still a hit, the old one and the broken one are
     // misses, and the lines say `removed`.
     // Justification: the real run does exactly the plan.
-    let dir = ledger("yes");
-    let (exit, lines) = super::prune_command(&dir, 100 * 86_400, 30, true);
+    let files = ledger();
+    let dir = std::path::Path::new(LEDGER);
+    let (exit, lines) = super::prune_command(&files, dir, 100 * 86_400, 30, true);
     std::assert_eq!(exit, crate::gate_exit::GateExit::Ok);
     std::assert!(
       lines
@@ -117,15 +130,15 @@ mod tests {
       "{lines:?}"
     );
     std::assert!(matches!(
-      crate::ledger_get::ledger_get(&dir, &crate::key::Key::of(b"fresh")),
+      crate::ledger_get::ledger_get(&files, dir, &crate::key::Key::of(b"fresh")),
       crate::lookup::Lookup::Hit(_)
     ));
     std::assert_eq!(
-      crate::ledger_get::ledger_get(&dir, &crate::key::Key::of(b"old")),
+      crate::ledger_get::ledger_get(&files, dir, &crate::key::Key::of(b"old")),
       crate::lookup::Lookup::Miss
     );
     std::assert_eq!(
-      crate::ledger_get::ledger_get(&dir, &crate::key::Key::of(b"broken")),
+      crate::ledger_get::ledger_get(&files, dir, &crate::key::Key::of(b"broken")),
       crate::lookup::Lookup::Miss
     );
   }
@@ -135,7 +148,8 @@ mod tests {
     // Test: no ledger directory gives exit 0 and `0 of 0`.
     // Justification: a machine that has never recorded anything.
     let (exit, lines) = super::prune_command(
-      &crate::checkout_temp_dir::checkout_temp_dir().join("typewright-mutate-prune-none"),
+      &crate::memory_files::MemoryFiles::new(),
+      std::path::Path::new(LEDGER),
       1,
       30,
       true,

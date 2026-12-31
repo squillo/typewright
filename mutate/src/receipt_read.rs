@@ -12,6 +12,7 @@
 //! - 2026-11-06T19:55:30Z @AI(typewright-v1 P14 phase 5): NEW (lane L2).
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): asks the file port what is at the path (never following a link) and reads at most one byte past the limit through it; its tests run on `MemoryFiles`.
 
 /// `path` as text for a problem.
 fn shown(path: &std::path::Path) -> std::string::String {
@@ -47,11 +48,18 @@ fn read_bounded(
 
 /// The receipt in the file at `path`, if it is a plain file within the size limit that decodes against `gates`.
 pub fn receipt_read(
+  files: &dyn crate::files_port::FilesPort,
   path: &std::path::Path,
   gates: &[crate::gate::Gate],
 ) -> std::result::Result<crate::receipt::Receipt, crate::receipt_problem::ReceiptProblem> {
-  let metadata = match std::fs::symlink_metadata(path) {
-    std::result::Result::Ok(metadata) => metadata,
+  let len = match files.kind(path) {
+    std::result::Result::Ok(crate::file_kind::FileKind::File { len }) => len,
+    std::result::Result::Ok(_) => {
+      return std::result::Result::Err(unreadable(
+        path,
+        "not a regular file (a link, a directory or a device is never followed)",
+      ));
+    }
     std::result::Result::Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
       return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Absent {
         path: shown(path),
@@ -61,20 +69,17 @@ pub fn receipt_read(
       return std::result::Result::Err(unreadable(path, &error.to_string()));
     }
   };
-  if !metadata.file_type().is_file() {
-    return std::result::Result::Err(unreadable(
-      path,
-      "not a regular file (a link, a directory or a device is never followed)",
-    ));
-  }
-  if metadata.len() > crate::receipt_decode::MAX_BYTES as u64 {
+  if len > crate::receipt_decode::MAX_BYTES as u64 {
     return std::result::Result::Err(crate::receipt_problem::ReceiptProblem::Oversize {
       limit: crate::receipt_decode::MAX_BYTES,
-      found_at_least: usize::try_from(metadata.len()).unwrap_or(usize::MAX),
+      found_at_least: usize::try_from(len).unwrap_or(usize::MAX),
     });
   }
-  let file = std::fs::File::open(path).map_err(|error| unreadable(path, &error.to_string()))?;
-  let bytes = read_bounded(file, path)?;
+  // The port reads to one byte past the limit and no further; `read_bounded` decides what that amounts to.
+  let read = files
+    .read_at_most(path, crate::receipt_decode::MAX_BYTES as u64 + 1)
+    .map_err(|error| unreadable(path, &error.to_string()))?;
+  let bytes = read_bounded(read.as_slice(), path)?;
   crate::receipt_decode::receipt_decode(&bytes, gates)
 }
 
@@ -98,14 +103,6 @@ mod tests {
     [crate::gates::GATES[0], crate::gates::GATES[16]]
   }
 
-  fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = crate::checkout_temp_dir::checkout_temp_dir()
-      .join(std::format!("typewright-mutate-receipt-read-{name}"));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::assert!(std::fs::create_dir_all(&dir).is_ok());
-    dir
-  }
-
   /// A refusal that must be `Unreadable`: its path and its reason.
   fn unreadable(
     result: Result<crate::receipt::Receipt, Problem>,
@@ -122,17 +119,19 @@ mod tests {
     // the path as given, and not `Unreadable`.
     // Justification: `Absent` is the refusal that tells a person to write the receipt; a receipt that is not
     // there is the commonest case and must not read like damage.
-    let dir = scratch("absent");
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/absent");
+    files.put_dir(dir);
     let path = dir.join("mutation-receipt.txt");
     std::assert_eq!(
-      super::receipt_read(&path, &gates()),
+      super::receipt_read(&files, &path, &gates()),
       Err(Problem::Absent {
         path: path.display().to_string()
       })
     );
     let deeper = dir.join("no-such-directory").join("mutation-receipt.txt");
     std::assert_eq!(
-      super::receipt_read(&deeper, &gates()),
+      super::receipt_read(&files, &deeper, &gates()),
       Err(Problem::Absent {
         path: deeper.display().to_string()
       })
@@ -145,17 +144,18 @@ mod tests {
     // `Unreadable` naming the path and saying it is not a regular file.
     // Justification: a link at the receipt's path could point the check at a file somebody else made, so it is
     // never followed (the idiom of `ledger_get`); the good file behind the link would otherwise have passed.
-    let dir = scratch("link");
+    let files = crate::memory_files::MemoryFiles::new();
+    let dir = std::path::Path::new("/link");
     let real = dir.join("real.txt");
-    std::assert!(std::fs::write(&real, GOLDEN).is_ok());
+    files.put_file(&real, GOLDEN);
     let link = dir.join("link.txt");
-    std::assert!(std::os::unix::fs::symlink(&real, &link).is_ok());
+    files.put_link(&link, &real);
     let dangling = dir.join("dangling.txt");
-    std::assert!(std::os::unix::fs::symlink(dir.join("nothing.txt"), &dangling).is_ok());
+    files.put_link(&dangling, dir.join("nothing.txt"));
     let folder = dir.join("folder.txt");
-    std::assert!(std::fs::create_dir_all(&folder).is_ok());
+    files.put_dir(&folder);
     for path in [&link, &dangling, &folder] {
-      let (shown, reason) = unreadable(super::receipt_read(path, &gates()));
+      let (shown, reason) = unreadable(super::receipt_read(&files, path, &gates()));
       std::assert_eq!(shown, path.display().to_string());
       std::assert!(reason.contains("not a regular file"), "{reason}");
     }
@@ -167,12 +167,12 @@ mod tests {
     // which a read bounded to one byte past could not have reported).
     // Justification: an over-limit input is refused loudly and unread (the design book ch15 §235); the exact length in
     // the problem shows the refusal came from the stat, not from reading.
-    let dir = scratch("oversize");
-    let path = dir.join("big.txt");
+    let files = crate::memory_files::MemoryFiles::new();
+    let path = std::path::Path::new("/oversize/big.txt");
     let limit = crate::receipt_decode::MAX_BYTES;
-    std::assert!(std::fs::write(&path, std::vec![b'a'; limit + 7]).is_ok());
+    files.put_file(path, std::vec![b'a'; limit + 7]);
     std::assert_eq!(
-      super::receipt_read(&path, &gates()),
+      super::receipt_read(&files, path, &gates()),
       Err(Problem::Oversize {
         limit,
         found_at_least: limit + 7
@@ -185,11 +185,11 @@ mod tests {
     // Test: a file of exactly MAX_BYTES bytes of `a` is read in full and is `Truncated` (no final line feed), a
     // decoder refusal, and is not `Oversize`.
     // Justification: the limit is inclusive; the boundary file must reach the decoder.
-    let dir = scratch("exact");
-    let path = dir.join("exact.txt");
-    std::assert!(std::fs::write(&path, std::vec![b'a'; crate::receipt_decode::MAX_BYTES]).is_ok());
+    let files = crate::memory_files::MemoryFiles::new();
+    let path = std::path::Path::new("/exact/exact.txt");
+    files.put_file(path, std::vec![b'a'; crate::receipt_decode::MAX_BYTES]);
     std::assert_eq!(
-      super::receipt_read(&path, &gates()),
+      super::receipt_read(&files, path, &gates()),
       Err(Problem::Truncated)
     );
   }
@@ -199,10 +199,10 @@ mod tests {
     // Test: the golden text written to a file reads back as the receipt the decoder makes of those bytes, with
     // both gates (`digest`, then `mutate`).
     // Justification: the reader must add nothing and lose nothing between the file system and the decoder.
-    let dir = scratch("good");
-    let path = dir.join("mutation-receipt.txt");
-    std::assert!(std::fs::write(&path, GOLDEN).is_ok());
-    let read = super::receipt_read(&path, &gates())
+    let files = crate::memory_files::MemoryFiles::new();
+    let path = std::path::Path::new("/good/mutation-receipt.txt");
+    files.put_file(path, GOLDEN);
+    let read = super::receipt_read(&files, path, &gates())
       .unwrap_or_else(|problem| std::panic!("the golden file was refused: {problem}"));
     std::assert_eq!(
       crate::receipt_decode::receipt_decode(GOLDEN.as_bytes(), &gates()),
