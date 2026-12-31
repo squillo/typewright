@@ -11,6 +11,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on; its tests run in place on the tracked `tests/fixture`, one at a time.
 //! - 2026-12-31T14:56:36Z @AI(typewright-v1 0.2.0 no scratch trees, the gate on 35f1fe5): the time-out test clears the fixture's build output before its 1 ms run: in place, cargo passed the built fixture before the first 25 ms look on the Linux VM gate (Ok(None)), and failed the test under 865 of 878 mutants. The function takes no file port; the line above says it does in error.
+//! - 2026-12-31T16:11:06Z @AI(typewright-v1 0.2.0 no scratch trees, the gate on 4f66d45): the time-out test no longer removes the fixture's build output, which could take `CACHEDIR.TAG` away while the identity test walks `tests/`; its cargo builds into `target/time-out` under this crate's own build output, where every run is stopped at the 1 ms limit.
 
 /// How many log lines a red baseline shows.
 const SHOWN: usize = 25;
@@ -90,11 +91,16 @@ mod tests {
     // Test: a limit too short for cargo to finish makes the baseline red (not an error, not green).
     // Justification: a baseline that did not finish has not passed.
     let (dir, _held) = fixture();
-    // The fixture's build output goes first, so cargo has a crate to build: on the Linux VM gate, cargo passed the
-    // already-built fixture in under 0.1 s, before the run's first look at it, and a run that has ended is not one
-    // that ran past its limit.
-    let _ = std::fs::remove_dir_all(dir.join("target"));
-    match super::baseline(&dir, &[], &[], std::time::Duration::from_millis(1)) {
+    // Cargo builds into a directory of its own under this crate's build output, where every run is stopped at this
+    // limit, so it always has a crate to build: on the Linux VM gate, cargo passed the already-built fixture in under
+    // 0.1 s, before the run's first look at it, and a run that has ended is not one that ran past its limit. Nothing
+    // below `tests/` is removed, so the orchestrator's identity, which hashes `tests/`, never reads a file mid-delete.
+    let target = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/time-out");
+    let environment = [(
+      std::string::String::from("CARGO_TARGET_DIR"),
+      target.display().to_string(),
+    )];
+    match super::baseline(&dir, &[], &environment, std::time::Duration::from_millis(1)) {
       std::result::Result::Ok(std::option::Option::Some(_)) => {}
       other => std::panic!("expected red, got {other:?}"),
     }

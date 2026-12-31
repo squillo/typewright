@@ -12,6 +12,7 @@
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-14T07:56:45Z @AI(typewright-v1 0.2.0 Phase C P, on the owner's rulings "Sealed macros (Recommended)" and "New 20th gate (Recommended)"): with the `backstop` gate the table holds 20 gates: the preflight test's comment counts the 19 this tool runs, and the receipt-verify test (and its scratch directory) is renamed for the whole table; the counts had stood at 17 and eighteen since before `dom-gen`. No assertion changed.
 //! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): runs the binary in the tracked `tests/fixtures/cli`, in place and one test at a time, under a guard that puts back what a test wrote, even when it fails; no directory is made in the build's temp dir.
+//! - 2026-12-31T16:12:11Z @AI(typewright-v1 0.2.0 no scratch trees, the gate on 4f66d45): the run-refusal and preflight tests take the fixture lock before the binary measures this repository: it hashes `mutate/tests`, which the other tests write in place, and read a ledger file as it was removed (`cannot read .../cli/stale/ledger/v1/e8`).
 
 extern crate hexser as _;
 extern crate sha2 as _;
@@ -87,6 +88,9 @@ fn run_refuses_a_mistyped_gate_and_the_bash_only_gate_before_doing_anything() ->
   // Test: `run --only nosuchgate` exits 2 and says `is not a gate` listing the real ones (the false green of the
   // shipped tool, fixed); `run --only mutate` exits 2 and says the bash tool runs it; neither prints a gate line.
   // Justification: both are decided before the lock, the journal, the pre-flight or any cargo.
+  // The binary measures this repository, whose `mutate/tests` the other tests write in place, so it runs under
+  // their lock.
+  let _held = lock();
   let root = repository()?;
   let (code, out, err) = run(&["run", "--repository", &root, "--only", "nosuchgate"])?;
   std::assert_eq!(code, 2, "{err}");
@@ -107,10 +111,11 @@ fn preflight_passes_on_this_repositorys_own_lists_and_fails_on_a_stale_one() -> 
   // Test: `preflight` on this repository (all 19 gates the tool runs) exits 0 and says pre-flight OK; on the tracked
   // repository `tests/fixtures/cli/stale`, whose one list has a fragment that is not in its file it exits 2, with a `STALE` line on standard error.
   // Justification: this is the Rust pre-flight judged against the live lists, the same population the bash one reads.
+  // The lock is taken first: the binary measures this repository, whose `mutate/tests` the other tests write in place.
+  let _held = lock();
   let (code, out, err) = run(&["preflight", "--repository", &repository()?])?;
   std::assert_eq!(code, 0, "{out}{err}");
   std::assert!(out.contains("pre-flight OK"), "{out}");
-  let _held = lock();
   let (_restored, dir) = fixture("stale");
   let (code, _, err) = run(&[
     "preflight",
