@@ -61,6 +61,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex`, appended last: a regular-expression literal from a closed character class.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `Expr::DynamicImportComputed`, appended last, with `dynamic_import_computed`, appended last: `import(specifier)` whose specifier is an expression the program evaluates when it runs, printed and typed as `DynamicImport` is. `DynamicImport` and its sealed `ImportSpecifier` are unchanged.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): the variant `OptionalIndex { object, key: IndexKey }`, `object?.[key]`, appended LAST, and its builder `Expr::optional_index`, appended last in the impl. A link of the optional chain, as `OptionalMember` is; not a `Reference`.
 
 /// An expression.
 #[derive(Debug, Clone, PartialEq)]
@@ -257,6 +258,17 @@ pub enum Expr<
   /// `DynamicImport` and its sealed `ImportSpecifier`; this arm is the one, visibly distinct, place a run-time value
   /// reaches `import()`. Appended last.
   DynamicImportComputed(std::boxed::Box<Expr<V>>),
+  /// `object?.[key]`: the element at `key` when `object` is neither `null` nor `undefined`, else `undefined`, with the
+  /// key not evaluated. Appended last. It is a link of an optional chain, as `OptionalMember` and `OptionalCall` are: a
+  /// member access, an index or a call built on top of it (`a?.['2fa'].b`, `a?.['2fa']()`) belongs to the same chain
+  /// and is skipped with it. It is not a `Reference`, so it cannot be assigned to. The key is an `IndexKey`, so a
+  /// quoted key a `.` cannot spell, such as a store property `2fa`, is read through a chain.
+  OptionalIndex {
+    /// The object, which may be nullish.
+    object: std::boxed::Box<Expr<V>>,
+    /// The key read.
+    key: crate::domain::ts_module::index_key::IndexKey<V>,
+  },
 }
 
 impl Expr {
@@ -776,6 +788,26 @@ impl Expr {
   /// ```
   pub fn dynamic_import_computed(specifier: Expr) -> Expr {
     Expr::DynamicImportComputed(std::boxed::Box::new(specifier))
+  }
+
+  /// `object?.[key]`, a link of an optional chain (`Expr::OptionalIndex`).
+  ///
+  /// ```
+  /// let link = typewright::domain::ts_module::expr::Expr::optional_index(
+  ///   typewright::domain::ts_module::expr::Expr::null(),
+  ///   typewright::domain::ts_module::index_key::IndexKey::string("2fa")?,
+  /// );
+  /// std::assert!(std::matches!(
+  ///   link,
+  ///   typewright::domain::ts_module::expr::Expr::OptionalIndex { .. }
+  /// ));
+  /// # std::result::Result::Ok::<(), typewright::error::ident_error::IdentError>(())
+  /// ```
+  pub fn optional_index(object: Expr, key: crate::domain::ts_module::index_key::IndexKey) -> Expr {
+    Expr::OptionalIndex {
+      object: std::boxed::Box::new(object),
+      key,
+    }
   }
 }
 

@@ -83,6 +83,7 @@
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): two tests, appended last: `never` and function types with a rest parameter (G24, G25), byte-pinned alone, in a union, as an array element, as a parameter and as an arrow's return annotation, with the model's digest; and the extension's `StcChromeScripting` declaration printed through `print_ambient_interface` (G26), pinned byte for byte with no `export`.
 //! - 2026-12-12T17:27:07Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): a comment in the rest-parameter test: the pair is not written to the corpus, because the oracle does not read `never` or a rest parameter yet, so its digest is pinned by hand from the grammar.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): optional indexes are emitted for the oracle as `optional_index`, appended LAST.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Boxed<T> = proptest::strategy::BoxedStrategy<T>;
@@ -5025,5 +5026,55 @@ fn an_interface_prints_alone_with_no_export_through_the_ambient_door() -> Result
     typewright::domain::compile_native::compile_native(&module).ts(),
     std::format!("export {expected}\n")
   );
+  Ok(())
+}
+
+#[test]
+fn optional_indexes_are_emitted_for_the_oracle() -> Result<(), Failure> {
+  // Test: a classic script holding an optional index alone, after an optional member, continued by a member and by a
+  // call, under a `??`, as a `new` callee and as the object of an assignment target prints the pinned bytes twice and
+  // is written to the corpus as `optional_index`.
+  // Justification: where a chain ends decides what is skipped. The oracle reads `(chain ...)` where oxc ends each
+  // chain and `(optindex ...)` for each optional index, so a group the printer added or dropped, or a `?.` it lost,
+  // moves the wrapper or the word and the digests differ.
+  let member = typewright::domain::ts_module::member_name::MemberName::new;
+  let opt = |object: Expr| -> Result<Expr, Failure> {
+    Ok(Expr::optional_index(
+      object,
+      typewright::domain::ts_module::index_key::IndexKey::string("2fa")?,
+    ))
+  };
+  let place = typewright::domain::ts_module::reference::Reference::Member {
+    object: Box::new(opt(name("a")?)?),
+    property: member("b")?,
+  };
+  let shapes = vec![
+    opt(name("a")?)?,
+    opt(Expr::optional_member(name("S0")?, member("STORE")?))?,
+    Expr::member(opt(name("a")?)?, member("b")?),
+    Expr::call(opt(name("a")?)?, vec![name("d")?]),
+    Expr::binary(
+      typewright::domain::ts_module::binary_op::BinaryOp::Coalesce,
+      opt(name("a")?)?,
+      Expr::string("none"),
+    ),
+    Expr::construct(opt(name("a")?)?, vec![]),
+    Expr::assign(place, name("d")?),
+  ];
+  let module = typewright::domain::ts_module::module::TsModule::iife(
+    typewright::domain::artifact::script_kind::ScriptKind::Classic,
+    typewright::domain::ts_module::print_style::PrintStyle::SingleQuote,
+    shapes.into_iter().map(Stmt::Expression).collect(),
+  );
+  let artifact = typewright::domain::compile_native::compile_native(&module);
+  std::assert_eq!(
+    artifact,
+    typewright::domain::compile_native::compile_native(&module)
+  );
+  std::assert_eq!(
+    artifact.js(),
+    "(function () {\n  a?.['2fa'];\n  S0?.STORE?.['2fa'];\n  a?.['2fa'].b;\n  a?.['2fa'](d);\n  a?.['2fa'] ?? 'none';\n  new (a?.['2fa'])();\n  (a?.['2fa']).b = d;\n})();\n"
+  );
+  crate::corpus::emit("optional_index", &module)?;
   Ok(())
 }

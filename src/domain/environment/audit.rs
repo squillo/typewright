@@ -78,6 +78,7 @@
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` needs no capability (G24); `TsType::FunctionWithRest` is judged by its parameters, its rest's element and its result, as `FunctionOf` is by its parameters and result (G25); a test, appended last.
 //! - 2026-12-22T03:36:29Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import`, appended last, needs no capability: it names a type another module exports and is erased from the JavaScript, as `Named` is.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TsType::TypeofGlobalThis` needs no capability, and `TsType::TypeofClass` is judged as the class's `Dom` type is, by its interface (a class a worker lacks is refused there); a test, appended last.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): an optional index is judged as the index it reads (a quoted or position key keeps a host-rooted chain, a computed key is itself read); a test, appended LAST.
 
 /// The first reason `module` cannot run in `environment`, in source order, or `Ok`. `port` answers which
 /// crossings a host call makes; the consumer's composition root chooses it.
@@ -655,7 +656,8 @@ fn expr<
     crate::domain::ts_module::expr::Expr::Literal(_)
     | crate::domain::ts_module::expr::Expr::This => std::result::Result::Ok(()),
     crate::domain::ts_module::expr::Expr::Reference(_)
-    | crate::domain::ts_module::expr::Expr::OptionalMember { .. } => {
+    | crate::domain::ts_module::expr::Expr::OptionalMember { .. }
+    | crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => {
       access(value, environment, port, bound).map(|_| ())
     }
     crate::domain::ts_module::expr::Expr::Call { callee, args }
@@ -930,6 +932,17 @@ fn access<
       }
       std::result::Result::Ok(rooted)
     }
+    // An optional index reads what its index would: a string or a position key keeps the chain, and a key computed
+    // at run time is audited and ends it.
+    crate::domain::ts_module::expr::Expr::OptionalIndex { object, key } => reference(
+      &crate::domain::ts_module::reference::Reference::Index {
+        object: object.clone(),
+        key: key.clone(),
+      },
+      environment,
+      port,
+      bound,
+    ),
     other => expr(other, environment, port, bound).map(|()| false),
   }
 }
@@ -2549,5 +2562,33 @@ mod tests {
     );
     std::assert_eq!(audited(std::vec![div], Environment::Page), OK);
     std::assert_eq!(audited(std::vec![event], worker), OK);
+  }
+
+  #[test]
+  fn an_optional_index_is_judged_as_the_index_it_reads() {
+    // Test: in a service worker `globalThis?.[0].document` and `globalThis?.['b-c'].document` are refused, as their
+    // plain indexes are; `globalThis?.[key].document` is read; and `globalThis?.[document]` reads `document` itself,
+    // which is refused.
+    // Justification: a string or a position key keeps a chain rooted at a host global, so the member after it is the
+    // host's; a key computed at run time ends the chain and is itself read.
+    let worker = Environment::ServiceWorker;
+    let no_dom = refused_member(worker, Capability::Dom, "document");
+    let at = |key| Expr::optional_index(free("globalThis"), key);
+    let position = at(crate::domain::ts_module::index_key::IndexKey::position(0));
+    std::assert_eq!(read(member(position, "document"), worker), no_dom);
+    let quoted = at(crate::domain::ts_module::index_key::IndexKey::string("b-c").expect("a key"));
+    std::assert_eq!(read(member(quoted, "document"), worker), no_dom);
+    let computed = at(crate::domain::ts_module::index_key::IndexKey::computed(
+      free("key"),
+    ));
+    std::assert_eq!(read(member(computed, "document"), worker), OK);
+    let keyed = at(crate::domain::ts_module::index_key::IndexKey::computed(
+      free("document"),
+    ));
+    std::assert_eq!(
+      read(keyed, worker),
+      global(worker, Capability::Dom, "document"),
+      "a computed key is itself read"
+    );
   }
 }

@@ -67,6 +67,7 @@
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): a hand pin for `(ty import STR NAME)`, appended last.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a hand pin for `(ty typeof NAME)`, appended last.
 //! - 2026-12-24T17:58:30Z @AI(typewright-v1 0.2.0 Phase D door, on the owner's ruling "Opaque output (Recommended)"): a `Script` constructor returns a `Program`, so this file reads one (a test that still needs the body model reads it through the transitional `module()`).
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): a test that an optional index digests as a link of its chain, appended LAST.
 
 type Failure = std::boxed::Box<dyn std::error::Error>;
 type Expr = typewright::domain::ts_module::expr::Expr;
@@ -2773,6 +2774,29 @@ fn a_type_query_digests_as_typeof_with_its_name() -> Result<(), Failure> {
   std::assert_eq!(
     of_body(body, true),
     "(program (iife (let (bind a (ty typeof globalThis))) (let (bind b (ty union (ty typeof AbortSignal) (ty null)))) (let (bind c (ty array (ty typeof AbortSignal))))))"
+  );
+  Ok(())
+}
+
+#[test]
+fn an_optional_index_digests_as_a_link_of_its_chain() -> Result<(), Failure> {
+  // Test: `a?.['b-c']` is `(chain (optindex (name a) (str "b-c")))`, and `a?.['b-c'].d` is the same link under a
+  // member, in one chain.
+  // Justification: written by hand from the grammar. An optional index under the word `index` would let a printer that
+  // dropped the `?.` agree with the model, and a link outside the chain would let one that ended the chain early agree.
+  let link = || -> Result<Expr, Failure> {
+    Ok(Expr::optional_index(
+      name("a")?,
+      typewright::domain::ts_module::index_key::IndexKey::string("b-c")?,
+    ))
+  };
+  std::assert_eq!(
+    of_expr(link()?),
+    "(program (iife (expr (chain (optindex (name a) (str \"b-c\"))))))"
+  );
+  std::assert_eq!(
+    of_expr(member(link()?, "d")?),
+    "(program (iife (expr (chain (member (optindex (name a) (str \"b-c\")) d)))))"
   );
   Ok(())
 }

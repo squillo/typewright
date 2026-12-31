@@ -37,8 +37,8 @@
 //!          | (call EXPR ARG*) | (arrow (params BIND*) [(returns TYPE)] (body STMT*)) | (assign EXPR EXPR)
 //!          | (unary not|typeof|neg EXPR) | (binary eq|ne|and|or|coalesce|pow|in|instanceof|add|gt|sub|mul|div|rem|lt|le|ge EXPR EXPR)
 //!          | (object PROPERTY*)   PROPERTY := (entry STR EXPR) | (spread EXPR) | (computed EXPR EXPR)
-//!          | (chain EXPR)   around the member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
-//!            or (optcall EXPR ARG*)
+//!          | (chain EXPR)   around the member or call that ends an optional chain; a link in it is (optmember EXPR NAME),
+//!            (optcall EXPR ARG*) or (optindex EXPR KEY)
 //! ARG     := EXPR | (spread EXPR)   an argument, or an item of an array; an array hole is unsupported
 //!          | (cond EXPR EXPR EXPR) | (this) | (super ARG*)   the call that opens a derived constructor
 //!          | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] (body STMT*)) | (await EXPR)
@@ -129,6 +129,7 @@
 //! - 2026-12-10T02:54:35Z @AI(typewright-v1 G11-G14 for the STC popup, on the owner's word "CODE EVERYTHING WE CAN!"): a qualified type name with no type arguments (`chrome.runtime.Port`) is `(ty qualified NAME NAME+)`, the leftmost name then each member, as the model's digest writes `TsType::Qualified` (`qualified_name`, NEW, appended last); one with type arguments stays `(unsupported type-reference)`.
 //! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): an import type with one name and nothing else (`import('./bindings/Page').Page`) is `(ty import STR NAME)`, the specifier then the name, as the model's digest writes `TsType::Import`; one with import options, type arguments, no name or a dotted name is `(unsupported import-type)`; no existing node changes.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): a type query of one name with no type arguments (`typeof globalThis`, `typeof AbortSignal`) is `(ty typeof NAME)`, a new grammar node; any other query is `(unsupported type-query)`; no existing node changes; five rows in `tests/digest.rs`.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): an optional index is `(optindex EXPR KEY)`, a link of its chain, in place of `(index EXPR KEY)` under a chain; the grammar line names it.
 
 /// The digest of `source` parsed as `language` under the grammar `kind` chooses, or why it did not parse.
 pub fn digest(
@@ -1184,13 +1185,12 @@ fn member_digest(access: &oxc::ast::ast::StaticMemberExpression, out: &mut Sink<
 
 /// `(index EXPR KEY)` for `object[key]`: a string or a number literal key (the untyped model's), or a key computed
 /// at run time (the typed layer's, `a[i]`), digested as the expression it is. An optional index (`a?.[k]`) is
-/// `(unsupported optional-index)`: the model has none.
+/// `(optindex EXPR KEY)`, a link of its chain, as `optmember` is.
 fn index_digest(access: &oxc::ast::ast::ComputedMemberExpression, out: &mut Sink<'_>) {
-  if access.optional {
-    out.push_str("(unsupported optional-index)");
-    return;
-  }
-  out.push_str("(index ");
+  out.push_str(match access.optional {
+    true => "(optindex ",
+    false => "(index ",
+  });
   expr(&access.object, out);
   out.push(' ');
   expr(&access.expression, out);

@@ -37,8 +37,8 @@
 //!           | (cond EXPR EXPR EXPR) | (this)
 //!           | (new EXPR ARG*) | (array ARG*) | (asyncarrow (params BIND*) [(returns TYPE)] BODY) | (await EXPR)
 //!           | (template STR (EXPR STR)+)       the text parts as the MODEL holds them, a hole between each two
-//!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME)
-//!             or (optcall EXPR ARG*)
+//!           | (chain EXPR)   around a member or call that ends an optional chain; a link in it is (optmember EXPR NAME),
+//!             (optcall EXPR ARG*) or (optindex EXPR (str STR))
 //!           | (dynimport EXPR)   a dynamic import, inside (as ... (ty promise (ty unknown))) in the TypeScript reading
 //!             (a sealed specifier and one computed at run time digest alike: EXPR is the specifier expression)
 //!           | (regex STR STR)   a regular-expression literal: its body and its flags
@@ -140,6 +140,7 @@
 //! - 2026-12-12T16:45:17Z @AI(typewright-v1 G24-G26, for the PRD-824-EXT STC lead): `TsType::Never` is `(ty never)` (G24), and `TsType::FunctionWithRest` is `(ty fn (params (bind NAME TYPE)* (rest (bind NAME (ty array TYPE)))) (returns TYPE))`, the rest last inside the parameters with its array type (G25); new grammar nodes, no existing node changes.
 //! - 2026-12-22T03:48:16Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): `TsType::Import` is `(ty import STR NAME)`, the specifier then the name read from it, a new grammar node the oracle's walker restates; no existing node changes.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): `TsType::TypeofGlobalThis` is `(ty typeof globalThis)` and `TsType::TypeofClass` `(ty typeof NAME)`, the class's name, a new grammar node the oracle's walker restates; no existing node changes.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): an optional index is `(optindex EXPR (str STR))` or its position or computed key, a link of its chain; the grammar line names it.
 
 /// The digest of `module` as the TypeScript projection reads (`typed`) or the JavaScript projection
 /// reads (`!typed`: no annotations).
@@ -897,6 +898,7 @@ fn in_optional_chain(value: &typewright::domain::ts_module::expr::Expr) -> bool 
     typewright::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
     typewright::domain::ts_module::expr::Expr::OptionalCall { .. } => true,
     typewright::domain::ts_module::expr::Expr::Crossing { value, .. } => in_optional_chain(value),
+    typewright::domain::ts_module::expr::Expr::OptionalIndex { .. } => true,
     _ => false,
   }
 }
@@ -1165,6 +1167,12 @@ fn node(value: &typewright::domain::ts_module::expr::Expr, typed: bool, out: &mu
     // Printed through the same import call as a sealed specifier, so it digests the same way, over its expression.
     typewright::domain::ts_module::expr::Expr::DynamicImportComputed(specifier) => {
       dynamic_import_digest(specifier, typed, out)
+    }
+    // A link of an optional chain, as `optmember` is; its key digests as an index's does.
+    typewright::domain::ts_module::expr::Expr::OptionalIndex { object, key } => {
+      out.push_str("(optindex ");
+      link(object, typed, out);
+      key_digest(key, typed, out);
     }
   }
 }

@@ -1933,3 +1933,7 @@ VGD05-guard-or-never-gives	src/rust/guard_not_null_or.rs	self.give_if(&subject.i
 VGD06-guard-or-gives-when-present	src/rust/guard_not_null_or.rs	self.give_if(&subject.is_null(), fallback)?;	self.give_if(&subject.is_null().not(), fallback)?;	1	-
 GDO01-guard-defined-or-never-gives	src/rust/guard_defined_or.rs	self.give_if(&subject.is_undefined(), fallback)?;	let _ = fallback;	1	-
 GDO02-guard-defined-or-gives-when-defined	src/rust/guard_defined_or.rs	self.give_if(&subject.is_undefined(), fallback)?;	self.give_if(&subject.is_undefined().not(), fallback)?;	1	-
+OIX01-an-optional-index-is-no-chain-link	src/domain/ts_module/expr_printer.rs	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => true,	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => false,	1	-
+OIX02-an-optional-index-prints-a-plain-dot	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::OptionalDot);	writer.token(crate::domain::ts_module::token::Token::Dot);	3	-
+OIX03-an-optional-index-binds-loosely	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => Precedence::Call,	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => Precedence::Unary,	1	-
+OIX04-an-optional-index-is-judged-off-its-object	src/domain/environment/audit.rs	object: object.clone(),	object: std::boxed::Box::new(crate::domain::ts_module::expr::Expr::This),	1	-

@@ -68,6 +68,7 @@
 //! - 2026-12-10T13:33:14Z @AI(typewright-v1 G16-G17 for the STC content script, on the owner's word "CODE EVERYTHING WE CAN!"): the white-space literals `/\s+/g` and `/\s+/` digest their escaped pattern and their flags, none for the second, and a call's regex argument digests in place; the test, appended last.
 //! - 2026-12-22T03:50:18Z @AI(typewright-v1 0.2.0 Phase C TsRs, on the owner's ruling "Everywhere, bytes kept (Recommended)"): seven type rows, appended last: an import type with one name (`import('./bindings/Page').Page`), as an alias and as an annotation, is `(ty import STR NAME)` and not a qualified name; one with type arguments, import options, a dotted name or no name is outside the grammar.
 //! - 2026-12-22T05:24:24Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)"): five type rows, appended last: a type query of one name (`typeof globalThis`, `typeof AbortSignal`, as a union member and as an array element) is `(ty typeof NAME)`, and a qualified one, or one with type arguments, is outside the grammar.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index (ICONS ask 2), on the owner's standing permission for these rows "Yes, each as it lands" (2026-11-18)): the two rows "an optional index is outside the grammar" become "an optional index is a link of its chain" and "an optional index with a quoted key is a link of its chain", expecting `(optindex (name a) (str "b"))` and `(optindex (name a) (str "b-c"))` inside the chain (the second keeps its tamper, the index without `?.`); the marker row "an optional computed member" is in the grammar, `(chain (call (optindex (name a) (name b))))`.
 
 // The oracle's dependencies are used by the library; the house marker keeps
 // `unused_crate_dependencies` (`warn`) quiet for this test target.
@@ -1450,9 +1451,9 @@ fn rows() -> std::vec::Vec<Row> {
       "(a?.()).b"
     ),
     js(
-      "an optional index is outside the grammar",
+      "an optional index is a link of its chain",
       "x(a?.['b']);",
-      "(expr (call (name x) (chain (unsupported optional-index))))",
+      "(expr (call (name x) (chain (optindex (name a) (str \"b\")))))",
       "a?.['b']",
       "a['b']"
     ),
@@ -1583,9 +1584,9 @@ fn rows() -> std::vec::Vec<Row> {
       "(a?.b)['c-d']"
     ),
     js(
-      "an optional index is outside the grammar",
+      "an optional index with a quoted key is a link of its chain",
       "x(a?.['b-c']);",
-      "(expr (call (name x) (chain (unsupported optional-index))))",
+      "(expr (call (name x) (chain (optindex (name a) (str \"b-c\")))))",
       "a?.['b-c']",
       "a['b-c']"
     ),
@@ -2017,9 +2018,9 @@ fn a_construct_outside_the_grammar_is_marked_never_skipped() {
       "(unsupported multiple-declarators)",
     ),
     (
-      "an optional computed member",
+      "an optional computed member is in the grammar since 0.2.0's optional index (the owner's permission for this row, 2026-11-18, \"Yes, each as it lands\")",
       wrapped("a?.[b]();"),
-      "(unsupported optional-index)",
+      "(chain (call (optindex (name a) (name b))))",
     ),
     (
       "a method definition",

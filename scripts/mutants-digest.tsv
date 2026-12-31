@@ -96,3 +96,5 @@ TSRD03-import-digest-loses-its-name	tests/corpus/digest.rs	out.push_str(imported
 # --- 0.2.0 Phase C C, on the owner's ruling "Spell all (Recommended)": `TsType::TypeofGlobalThis` and `TsType::TypeofClass` digest as `(ty typeof NAME)`; `printer_digest::a_type_query_digests_as_typeof_with_its_name` judges them.
 DCC01-typeof-global-this-digests-as-unknown	tests/corpus/digest.rs	out.push_str("(ty typeof globalThis)");	out.push_str("(ty unknown)");	1	-
 DCC02-a-class-query-digests-as-a-name	tests/corpus/digest.rs	out.push_str(&std::format!("(ty typeof {})", interface.text()));	out.push_str(&std::format!("(ty name {})", interface.text()));	1	-
+DGI01-an-optional-index-digests-as-an-index	tests/corpus/digest.rs	out.push_str("(optindex ");	out.push_str("(index ");	1	-
+DGI02-an-optional-index-is-no-chain-link	tests/corpus/digest.rs	typewright::domain::ts_module::expr::Expr::OptionalIndex { .. } => true,	typewright::domain::ts_module::expr::Expr::OptionalIndex { .. } => false,	1	-

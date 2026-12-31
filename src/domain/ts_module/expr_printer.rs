@@ -87,6 +87,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): the `Expr::Regex` arm, appended last: `/body/flags` as it is.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): the `DynamicImport` arm's body moves, byte for byte, into `print_import_call`, and the `Expr::DynamicImportComputed` arm, appended last, prints through it, so a run-time specifier prints exactly as a sealed one does; no printed byte of an existing node changes; a test, appended last.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): an optional index prints `object?.[key]` and is a link of the optional chain; a test of where its chain is and is not grouped, appended LAST.
 
 /// Writes `expr` in `projection`.
 pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
@@ -277,6 +278,11 @@ pub(crate) fn print_expr<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     // differ only in where the specifier came from.
     crate::domain::ts_module::expr::Expr::DynamicImportComputed(specifier) => {
       print_import_call(writer, specifier, projection)
+    }
+    crate::domain::ts_module::expr::Expr::OptionalIndex { object, key } => {
+      print_object(writer, object, projection);
+      writer.token(crate::domain::ts_module::token::Token::OptionalDot);
+      print_key(writer, key, projection);
     }
   }
 }
@@ -637,6 +643,7 @@ fn in_optional_chain<V: crate::domain::ts_module::vocabulary::Vocabulary>(
     ) => in_optional_chain(object),
     crate::domain::ts_module::expr::Expr::Call { callee, .. } => in_optional_chain(callee),
     crate::domain::ts_module::expr::Expr::OptionalCall { .. } => true,
+    crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => true,
     _ => false,
   }
 }
@@ -2712,5 +2719,46 @@ mod tests {
       "(import(base + 'a.js') as Promise< unknown>).then",
       "(import(base + 'a.js')).then",
     );
+  }
+
+  #[test]
+  fn an_optional_index_prints_its_chain_and_is_grouped_where_a_chain_may_not_stand() {
+    // Test: `a?.['2fa']`; `S0?.STORE?.['2fa']`, `a?.['2fa'].b` and `a?.['2fa']()` continue the chain with no group;
+    // `a.b?.['2fa']`; a loose object is grouped, `(a || b)?.['2fa']`; a chain as a `new` callee and as the object of
+    // an assignment target is grouped.
+    // Justification: an optional index is a link of the chain, so what follows it is skipped with it; `new
+    // a?.['2fa']()` and `a?.['2fa'].b = c` are SyntaxErrors, so those two groups are required, and a group anywhere
+    // else would end the chain early.
+    let member = |text: &str| match crate::domain::ts_module::member_name::MemberName::new(text) {
+      std::result::Result::Ok(name) => name,
+      std::result::Result::Err(refusal) => std::panic!("{refusal}"),
+    };
+    let opt = |object| match crate::domain::ts_module::index_key::IndexKey::string("2fa") {
+      std::result::Result::Ok(key) => {
+        crate::domain::ts_module::expr::Expr::optional_index(object, key)
+      }
+      std::result::Result::Err(refusal) => std::panic!("{refusal}"),
+    };
+    pins(&opt(name("a")), "a?.['2fa']", "a?.['2fa']");
+    let store = crate::domain::ts_module::expr::Expr::optional_member(name("S0"), member("STORE"));
+    pins(&opt(store), "S0?.STORE?.['2fa']", "S0?.STORE?.['2fa']");
+    pins(&dot(opt(name("a")), "b"), "a?.['2fa'].b", "a?.['2fa'].b");
+    let called = crate::domain::ts_module::expr::Expr::call(opt(name("a")), std::vec![]);
+    pins(&called, "a?.['2fa']()", "a?.['2fa']()");
+    pins(&opt(dot(name("a"), "b")), "a.b?.['2fa']", "a.b?.['2fa']");
+    let either = bin(
+      crate::domain::ts_module::binary_op::BinaryOp::Or,
+      name("a"),
+      name("b"),
+    );
+    pins(&opt(either), "(a || b)?.['2fa']", "(a || b)?.['2fa']");
+    let made = crate::domain::ts_module::expr::Expr::construct(opt(name("a")), std::vec![]);
+    pins(&made, "new (a?.['2fa'])()", "new (a?.['2fa'])()");
+    let place = crate::domain::ts_module::reference::Reference::Member {
+      object: std::boxed::Box::new(opt(name("a"))),
+      property: member("b"),
+    };
+    let assigned = crate::domain::ts_module::expr::Expr::assign(place, name("c"));
+    pins(&assigned, "(a?.['2fa']).b = c", "(a?.['2fa']).b = c");
   }
 }

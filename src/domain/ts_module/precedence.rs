@@ -52,6 +52,7 @@
 //! - 2026-12-05T21:49:13Z @AI(typewright-v1 19-char-class, on the owner's rulings "write all ts and js with typewright via rust" and "Full migration, popup first"): `Expr::Regex` is Primary.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-08T14:29:17Z @AI(founder-invite lane, run-time dynamic import): `Expr::DynamicImportComputed` is `Primary`, appended last: it prints inside its own parentheses, as `DynamicImport` does, whatever its specifier binds as; a test, appended last. No level added or moved; no existing assertion changed.
+//! - 2026-12-31T03:17:17Z @AI(typewright-v1 0.2.0 Phase D step (b), the optional index the web i18n store asked for (ICONS ask 2), under TW-11's optional chaining): an optional index binds as a call does, as the other links of the chain do.
 
 /// A binding strength, weakest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -133,6 +134,7 @@ impl Precedence {
       // A run-time specifier's import prints inside the same parentheses as a sealed one's (see
       // `Expr::DynamicImportComputed`), whatever its specifier binds as.
       crate::domain::ts_module::expr::Expr::DynamicImportComputed(_) => Precedence::Primary,
+      crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => Precedence::Call,
     }
   }
 
