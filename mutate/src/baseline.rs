@@ -10,6 +10,7 @@
 //! - 2026-12-01T17:10:04Z @AI(typewright-v1 SPD-1 step R10, the receipt-test race of the VM verify): the tests' scratch is under `checkout_temp_dir`, this checkout's folder in the system temp dir.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
 //! - 2026-12-31T05:32:47Z @AI(typewright-v1 0.2.0 no scratch trees, on the owner's rulings "Data in, port at the edge (Recommended)", "Read fixtures + gate (Recommended)" and "Tracked fixture in place (Recommended)"): takes the file port and passes it on; its tests run in place on the tracked `tests/fixture`, one at a time.
+//! - 2026-12-31T14:56:36Z @AI(typewright-v1 0.2.0 no scratch trees, the gate on 35f1fe5): the time-out test clears the fixture's build output before its 1 ms run: in place, cargo passed the built fixture before the first 25 ms look on the Linux VM gate (Ok(None)), and failed the test under 865 of 878 mutants. The function takes no file port; the line above says it does in error.
 
 /// How many log lines a red baseline shows.
 const SHOWN: usize = 25;
@@ -89,6 +90,10 @@ mod tests {
     // Test: a limit too short for cargo to finish makes the baseline red (not an error, not green).
     // Justification: a baseline that did not finish has not passed.
     let (dir, _held) = fixture();
+    // The fixture's build output goes first, so cargo has a crate to build: on the Linux VM gate, cargo passed the
+    // already-built fixture in under 0.1 s, before the run's first look at it, and a run that has ended is not one
+    // that ran past its limit.
+    let _ = std::fs::remove_dir_all(dir.join("target"));
     match super::baseline(&dir, &[], &[], std::time::Duration::from_millis(1)) {
       std::result::Result::Ok(std::option::Option::Some(_)) => {}
       other => std::panic!("expected red, got {other:?}"),
