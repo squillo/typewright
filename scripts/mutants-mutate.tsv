@@ -874,3 +874,4 @@ RFU54-refusal-lines-in-any-order-pass	mutate/src/receipt_verify.rs	if problems.i
 RFU55-the-refusal-record-is-written-to-the-journal	mutate/src/run_row.rs	crate::ledger_put::ledger_put(&run.settings.ledger, &record.to_ledger())	crate::ledger_put::ledger_put(&run.settings.journal, &record.to_ledger())	1	-
 RFU56-the-facts-list-no-refusal	mutate/src/gate_facts_of.rs	.and_then(crate::refusal::Refusal::parse)	.and_then(|_| std::option::Option::<crate::refusal::Refusal>::None)	1	-
 RFU57-a-refusal-mismatch-is-a-refusal-not-a-failure	mutate/src/receipt_problem.rs	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Failed,	| Self::RefusalMismatch { .. } => crate::gate_exit::GateExit::Refused,	1	-
+GR06-the-snapshot-leaves-out-the-core-names	mutate/src/dom_gen_root.rs	"src/domain/ts_module/host_member.rs",	"src/domain/ts_module/host_members.rs",	1	-
