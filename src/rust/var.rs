@@ -12,6 +12,7 @@
 //! - 2026-11-20T19:26:22Z @AI(typewright-v1 TW-9, on the owner's ruling "SingleQuote / DoubleQuote"): `PrintStyle::HouseClassic` is `PrintStyle::SingleQuote` and `PrintStyle::HouseDouble` is `PrintStyle::DoubleQuote` (names only; no printed byte and no expected value changes).
 //! - 2026-11-28T22:21:01Z @AI(typewright-v1 TW-11 Unicode bindings, on the owner's ruling "A name enum per position"): carry the validated name through reads and narrowing.
 //! - 2026-12-06T19:05:55Z @AI(typewright-v1 PROD scrub, on the owner's ruling "Neutralize, keep history (Recommended)"): internal names and references in this file neutralized for the public release; no code changed.
+//! - 2026-12-31T16:57:07Z @AI(typewright-v1 0.2.0 Phase D step (b), the typed optional chain, on the owner's ruling "Add it as x.chain(b, |v| ..) (Recommended)"): `chain`, appended last in the main block: `self?.link` for a name whose value may be missing, bounded by `MaybeMissing` in its own `where` clause so that a name whose value is never missing is refused with that trait's message, not sent to `Iterator::chain`.
 
 /// A declared name of TypeScript type `T`.
 pub struct Var<'s, T: crate::rust::ty::Ty> {
@@ -36,6 +37,44 @@ impl<'s, T: crate::rust::ty::Ty> Var<'s, T> {
   /// The printed name.
   pub fn name(&self) -> &crate::domain::js_literal::name::Name {
     &self.name
+  }
+
+  /// `self?.link`, for a name whose value may be missing (`MaybeMissing`: a `P | null` or a `P | undefined`): `link`
+  /// builds a read on a handle of `self` as a `P`, valid in `link` only, and the link on the handle prints `?.`: a
+  /// member (`self?.url`), a method call (`self?.trim()`), an index (`self?.[i]`) or a call (`self?.(a)`), with the
+  /// links above it as they were (`self?.trim().length`). When `self` is missing the chain gives `undefined`, so the
+  /// value is typed `U | undefined` (`Chained::Out`), never a plain `U`: it is tested or given a fallback before use. A
+  /// link that gives a `P | null` cannot end a chain (`Chained`). The value reads `self`'s declarations, then those the
+  /// link reads besides the handle. The bound is this method's own, so a name whose value is never missing is refused
+  /// with `MaybeMissing`'s message.
+  ///
+  /// # Errors
+  ///
+  /// `NotAChain` when the link does not read the handle exactly once, at its root, through members, indexes and calls;
+  /// `OutOfScope` when `self` or the link reads a declaration whose block has closed.
+  pub fn chain<U: crate::rust::chained::Chained, F>(
+    &self,
+    b: &mut crate::rust::block::Block<
+      's,
+      '_,
+      impl crate::rust::ty::Ty,
+      impl crate::rust::place::Place,
+    >,
+    link: F,
+  ) -> std::result::Result<
+    crate::rust::ex::Ex<'s, <U as crate::rust::chained::Chained>::Out>,
+    crate::error::build_error::BuildError,
+  >
+  where
+    T: crate::rust::maybe_missing::MaybeMissing,
+    F: FnOnce(
+      &Var<'s, <T as crate::rust::maybe_missing::MaybeMissing>::Present>,
+    ) -> std::result::Result<
+      crate::rust::ex::Ex<'s, U>,
+      crate::error::build_error::BuildError,
+    >,
+  {
+    crate::rust::optional_link::optional_link(self, b, link)
   }
 }
 

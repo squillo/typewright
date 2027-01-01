@@ -5,7 +5,10 @@
 //! reading a member through it is not offered, which is what makes "call a method on a
 //! possibly-null value" a compile error in Rust where TypeScript only warns under
 //! `strictNullChecks`. A guard (`Block::guard_not_null`, `Block::guard_instance_of`) is the way to
-//! a non-null handle, and `unwrap_or` to a non-null value.
+//! a non-null handle, and `unwrap_or` to a non-null value. `chain`, on a declared name of it, is the
+//! way to read through it: `x?.url`, `x?.trim()`, `x?.[i]`, `f?.(a)`, built on a handle of `x` as a
+//! `P`, whose value is always `T | undefined`, never a plain `T`, so it is tested or given a
+//! fallback before use too.
 //!
 //! Revision History
 //! - 2026-10-22T14:50:00Z @AI(typewright-v1 TW-3): NEW. `is_null` and `strict_eq_value`.
@@ -19,6 +22,7 @@
 //! - 2026-12-22T16:46:54Z @AI(typewright-v1 0.2.0 Phase C C, on the owner's ruling "Make it total (Recommended)"): `ts_type` removed: it is made from `spelling`, as every marker's is.
 //! - 2026-12-23T16:27:40Z @AI(typewright-v1 0.2.0 Phase C C+D, on the owner's ruling "B: Ambient+Reach (Recommended)"): `Ambient`, appended last: it is one when its part is, with its part's reach, as the audit walks its part.
 //! - 2026-12-29T07:10:16Z @AI(typewright-v1 0.2.0 lane M nullish coalescing, on the owner's rulings "Both kinds (Recommended)" and "unwrap_or + or (Recommended)"): `unwrap_or` and `or`, appended last in its `Ex` block: `self ?? fallback`, typed `P`, and `self ?? other`, typed as `self` is.
+//! - 2026-12-31T16:57:07Z @AI(typewright-v1 0.2.0 Phase D step (b), the typed optional chain, on the owner's ruling "Add it as x.chain(b, |v| ..) (Recommended)"): the module documentation names `chain` (`Var::chain`, for a name whose value may be missing) as the way to read through a nullable.
 
 /// `P | null`.
 #[derive(Debug)]

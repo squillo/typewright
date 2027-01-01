@@ -60,6 +60,7 @@
 //! - 2026-12-30T04:15:00Z @AI(typewright-v1 0.2.0 Phase D step (b), number operators): `typed_number_operators`, appended last.
 //! - 2026-12-30T16:56:10Z @AI(typewright-v1 0.2.0 Phase D step (b), value guards, on the owner's ruling "Value guards (Recommended)"): `typed_find_first`, appended last with `dom-core`.
 //! - 2026-12-30T19:32:29Z @AI(typewright-v1 0.2.0 Phase D step (b), TsRecord NonNull for the web i18n store, on the owner's ruling "Make it NonNull (Recommended)"): `typed_nested_record`, appended last.
+//! - 2026-12-31T15:54:00Z @AI(typewright-v1 0.2.0 Phase D step (b), the typed optional chain, on the owner's ruling "Add it as x.chain(b, |v| ..) (Recommended)"): `typed_optional_chain`, appended last.
 
 // The library's dependencies the tests do not name; the house marker keeps
 // `unused_crate_dependencies` (workspace `warn`) quiet for this test target.
@@ -234,3 +235,6 @@ mod typed_find_first;
 
 // A record of records read by two keys, each read guarded, pinned and written to the corpus.
 mod typed_nested_record;
+
+// Four chains read through values that may be missing with `?.`, one of each link, pinned and written to the corpus.
+mod typed_optional_chain;

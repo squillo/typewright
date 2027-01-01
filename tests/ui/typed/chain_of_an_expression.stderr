@@ -1,0 +1,14 @@
+error[E0599]: `Ex<'_, Nullable<TsString>>` is not an iterator
+  --> tests/ui/typed/chain_of_an_expression.rs:15:27
+   |
+15 |       let trimmed = maybe.chain(b, |v| std::result::Result::Ok(v.trim()))?;
+   |                           ^^^^^ `Ex<'_, Nullable<TsString>>` is not an iterator
+   |
+  ::: src/rust/ex.rs
+   |
+   | pub struct Ex<'s, T: crate::rust::ty::Ty> {
+   | ----------------------------------------- doesn't satisfy `Ex<'_, Nullable<TsString>>: Iterator`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Ex<'_, Nullable<TsString>>: Iterator`
+           which is required by `&mut Ex<'_, Nullable<TsString>>: Iterator`

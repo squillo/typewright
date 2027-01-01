@@ -1937,3 +1937,11 @@ OIX01-an-optional-index-is-no-chain-link	src/domain/ts_module/expr_printer.rs	cr
 OIX02-an-optional-index-prints-a-plain-dot	src/domain/ts_module/expr_printer.rs	writer.token(crate::domain::ts_module::token::Token::OptionalDot);	writer.token(crate::domain::ts_module::token::Token::Dot);	3	-
 OIX03-an-optional-index-binds-loosely	src/domain/ts_module/precedence.rs	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => Precedence::Call,	crate::domain::ts_module::expr::Expr::OptionalIndex { .. } => Precedence::Unary,	1	-
 OIX04-an-optional-index-is-judged-off-its-object	src/domain/environment/audit.rs	object: object.clone(),	object: std::boxed::Box::new(crate::domain::ts_module::expr::Expr::This),	1	-
+OC01-a-chain-member-link-left-plain	src/rust/chain_root.rs	let link = Expr::optional_member((**object).clone(), property.clone());	let link = Expr::member((**object).clone(), property.clone());	1	-
+OC02-a-chain-index-link-left-plain	src/rust/chain_root.rs	let link = Expr::optional_index((**object).clone(), key.clone());	let link = Expr::index((**object).clone(), key.clone());	1	-
+OC03-a-chain-call-link-left-plain	src/rust/chain_root.rs	let link = Expr::optional_call_with((**callee).clone(), args.clone());	let link = Expr::call_with((**callee).clone(), args.clone());	1	-
+OC04-every-name-is-the-chain-root	src/rust/chain_root.rs	) => name == root,	) => true,	1	-
+OC05-a-handle-read-twice-is-a-chain	src/rust/optional_link.rs	(std::option::Option::Some(read), std::option::Option::None) => read.id() == alias,	(std::option::Option::Some(read), _) => read.id() == alias,	1	-
+OC06-a-chain-drops-its-subjects-reads	src/rust/optional_link.rs	[subject.refs(), &outer[..]].concat(),	outer,	1	-
+OC07-the-outer-link-is-made-optional-instead-of-the-root	src/rust/chain_root.rs	chain_root(object, root).map(|inner| Expr::member(inner, property.clone()))	std::option::Option::Some(Expr::optional_member((**object).clone(), property.clone()))	1	-
+OC08-a-chain-of-a-maybe-undefined-link-loses-its-undefined	src/rust/chained.rs	type Out = crate::rust::or_undefined::OrUndefined<P>;	type Out = P;	1	-

@@ -1,0 +1,7 @@
+error[E0277]: `Nullable<TsString>` cannot end a `?.` chain
+  --> tests/ui/typed/chain_ending_in_a_nullable.rs:20:20
+   |
+20 |       let _ = node.chain(b, |v| v.get_attribute(&title));
+   |                    ^^^^^ the trait `Chained` is not implemented for `Nullable<TsString>`
+   |
+   = note: a chain ends in a value never null, a `P | undefined`, or `void`; a `P | null` would give `P | null | undefined`, which has no marker: narrow it first or `unwrap_or`

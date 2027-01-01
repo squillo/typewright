@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/typed/chain_read_used_as_plain.rs:17:41
+   |
+17 |       let shown = b.string("> ").concat(&trimmed);
+   |                                  ------ ^^^^^^^^ expected `&Ex<'_, TsString>`, found `&Ex<'_, OrUndefined<TsString>>`
+   |                                  |
+   |                                  arguments to this method are incorrect
+   |
+   = note: expected reference `&Ex<'_, TsString>`
+              found reference `&Ex<'_, OrUndefined<TsString>>`
+note: method defined here
+  --> src/rust/ts_string.rs
+   |
+   |   pub fn concat(
+   |          ^^^^^^

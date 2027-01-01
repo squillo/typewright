@@ -34,6 +34,7 @@
 //! - 2026-12-28T04:33:06Z @AI(typewright-v1 0.2.0 overlay publish door, on the owner's ruling "Publish over hooks (Recommended)"): `PublishedEntries`, appended LAST: a `publish_global` whose writes are not its contract's listed entries, each once.
 //! - 2026-12-29T00:15:39Z @AI(typewright-v1 0.2.0 value try, on the owner's rulings "Try as a body's tail (Recommended)" and "TryGiven (Recommended)"): `AfterTryGive`, appended last, refuses what is built after a value try, with its message test.
 //! - 2026-12-29T04:19:53Z @AI(typewright-v1 0.2.0 own arguments, on the owner's rulings "Typed, function bodies only (Recommended)" and "Void, 0-5 params (Recommended)"): `OuterArguments`, appended last, refuses a `function` declared inside another that reads the outer one's `arguments`, with its message test.
+//! - 2026-12-31T15:43:34Z @AI(typewright-v1 0.2.0 Phase D step (b), the typed optional chain, on the owner's ruling "Add it as x.chain(b, |v| ..) (Recommended)"): `NotAChain`, appended last, refuses a `chain` link that does not read its handle exactly once, at its root, through members, indexes and calls, with its message test, appended last.
 
 /// Why a typed builder refused to build.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
@@ -163,6 +164,20 @@ pub enum BuildError {
      `arguments` names its own; hold the outer `arguments` in a `const` in the outer body and read that"
   )]
   OuterArguments,
+  /// A link given to `chain` (on a `Var` of a `Nullable<P>` or an `OrUndefined<P>`) that is not a chain of its handle:
+  /// it reads the handle twice, or not at all, or not at its root (under an operator, as another value's argument, or
+  /// alone), or it reads another declaration of the subject's name, such as a narrowed handle of it. A `?.` chain tests
+  /// its value once and stands on the link that reads it, so only member reads, index reads and calls built on the
+  /// handle, read once, have that form (`x?.a.b()`). Appended last.
+  #[error(
+    "the link given to `chain` on {ident:?} is not a chain of its handle: it must read the handle exactly once, at \
+     its root, through member reads, index reads and calls (`x?.a.b()`, `x?.[i]`, `f?.(a)`); build the link from the \
+     handle's own members, and read anything else outside the chain"
+  )]
+  NotAChain {
+    /// The subject's name, as printed.
+    ident: std::string::String,
+  },
 }
 
 #[cfg(test)]
@@ -281,5 +296,20 @@ mod tests {
       message.contains("in a `const` in the outer body"),
       "{message}"
     );
+  }
+
+  #[test]
+  fn a_not_a_chain_refusal_names_its_subject_the_rule_and_what_to_do() {
+    // Test: the refusal of a `chain` link that is not a chain of its handle quotes the subject's name, names `chain`,
+    // says the handle is read exactly once and at its root, and names the fix: the handle's own members.
+    // Justification: a refusal a caller cannot act on gets unwrapped.
+    let message = super::BuildError::NotAChain {
+      ident: std::string::String::from("visit"),
+    }
+    .to_string();
+    std::assert!(message.contains("\"visit\""), "{message}");
+    std::assert!(message.contains("`chain`"), "{message}");
+    std::assert!(message.contains("exactly once, at its root"), "{message}");
+    std::assert!(message.contains("the handle's own members"), "{message}");
   }
 }

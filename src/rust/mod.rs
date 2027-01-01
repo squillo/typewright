@@ -103,6 +103,7 @@
 //! - 2026-12-30T15:10:22Z @AI(typewright-v1 0.2.0 Phase D step (b), WeakSet, on the owner's ruling "Sealed WeakKey trait (Recommended)"): `weak_key`, appended last.
 //! - 2026-12-30T16:56:10Z @AI(typewright-v1 0.2.0 Phase D step (b), value guards, on the owner's ruling "Value guards (Recommended)"): `give_if` and `guard_not_null_or`, appended last.
 //! - 2026-12-30T19:32:29Z @AI(typewright-v1 0.2.0 Phase D step (b), TsRecord NonNull for the web i18n store, on the owner's ruling "Make it NonNull (Recommended)"): `guard_defined_or`, appended last.
+//! - 2026-12-31T16:57:07Z @AI(typewright-v1 0.2.0 Phase D step (b), the typed optional chain, on the owner's ruling "Add it as x.chain(b, |v| ..) (Recommended)"): `chained`, `optional_link`, `chain_root` and `maybe_missing`, appended last.
 
 pub mod block;
 pub mod click;
@@ -763,3 +764,11 @@ mod give_if;
 mod guard_not_null_or;
 // `Block::guard_defined_or`: `if (subject === undefined) { return fallback; }`, then `subject` as a `P`.
 mod guard_defined_or;
+// `Chained`: a type a `?.` chain can end in, and the type the chain gives.
+pub mod chained;
+// `x?.link`: the one builder behind `chain` on a `Nullable` or an `OrUndefined`.
+mod optional_link;
+// `chain_root`: a link built on a handle, with the link on the handle made optional.
+mod chain_root;
+// `MaybeMissing`: a type whose value may be missing, which `chain` reads through with `?.`.
+pub mod maybe_missing;

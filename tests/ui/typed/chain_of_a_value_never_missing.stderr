@@ -1,0 +1,23 @@
+error[E0277]: `TsString` is never missing, so `chain` has nothing to read through with `?.`
+  --> tests/ui/typed/chain_of_a_value_never_missing.rs:14:26
+   |
+14 |       let trimmed = text.chain(b, |v| std::result::Result::Ok(v.trim()))?;
+   |                          ^^^^^ the trait `MaybeMissing` is not implemented for `TsString`
+   |
+   = note: `chain` reads through a `P | null` or a `P | undefined`; read a value that is never missing with its own members, without `?.`
+help: the following other types implement trait `MaybeMissing`
+  --> src/rust/maybe_missing.rs
+   |
+   | impl<P: crate::rust::non_null::NonNull> MaybeMissing for crate::rust::nullable::Nullable<P> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Nullable<P>`
+...
+   | impl<P: crate::rust::non_null::NonNull> MaybeMissing for crate::rust::or_undefined::OrUndefined<P> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `OrUndefined<P>`
+note: required by a bound in `Var::<'s, T>::chain`
+  --> src/rust/var.rs
+   |
+   |   pub fn chain<U: crate::rust::chained::Chained, F>(
+   |          ----- required by a bound in this associated function
+...
+   |     T: crate::rust::maybe_missing::MaybeMissing,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Var::<'s, T>::chain`
